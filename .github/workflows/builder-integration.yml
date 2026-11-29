@@ -51,7 +51,7 @@ jobs:
           }
           with open("project-workspace/build-request.json", "w", encoding="utf-8") as f:
               json.dump(request, f, indent=2)
-              f.write("\\n")
+              f.write("\n")
           PY
 
       - name: Validate request
