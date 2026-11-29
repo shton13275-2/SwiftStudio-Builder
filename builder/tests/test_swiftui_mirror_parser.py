@@ -77,6 +77,25 @@ class SwiftUIMirrorParserTests(unittest.TestCase):
         ''')
         self.assertEqual([n.text for n in result.root.children], ["Sibling"])
 
+    def test_button_trailing_label_closure_is_parsed_without_action_execution(self):
+        result = parse_swiftui_preview("""
+        var body: some View {
+            Button(action: { sideEffect() }) { Text("Closure label") }
+        }
+        """)
+        self.assertEqual(result.root.kind, "Button")
+        self.assertEqual(result.root.text, "Closure label")
+        self.assertEqual(result.root.children[0].kind, "Text")
+
+    def test_button_named_label_closure_is_parsed(self):
+        result = parse_swiftui_preview("""
+        var body: some View {
+            Button { action() } label: { Text("Named label") }
+        }
+        """)
+        self.assertEqual(result.root.text, "Named label")
+        self.assertEqual(result.root.children[0].text, "Named label")
+
     def test_text_alignment_modifier_is_captured(self):
         result = parse_swiftui_preview("""
         var body: some View {
