@@ -110,6 +110,24 @@ def detect_sourcekit_lsp(explicit_path: str | None = None):
     ))
     for root in roots:
         candidates.extend((root / "bin" / "sourcekit-lsp.exe", root / "bin" / "sourcekit-lsp"))
+        # Swift's Windows installer may place IDE tools in versioned toolchain
+        # directories instead of a flat Swift\\bin directory.
+        toolchains = root / "Toolchains"
+        if toolchains.is_dir():
+            try:
+                for toolchain in toolchains.iterdir():
+                    if not toolchain.is_dir():
+                        continue
+                    for bin_dir in (
+                        toolchain / "usr" / "bin",
+                        toolchain / "bin",
+                    ):
+                        candidates.extend((
+                            bin_dir / "sourcekit-lsp.exe",
+                            bin_dir / "sourcekit-lsp",
+                        ))
+            except OSError:
+                pass
 
     for item in candidates:
         try:
