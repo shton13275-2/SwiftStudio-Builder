@@ -48,7 +48,7 @@ class SourceSubmissionSelectionTests(unittest.TestCase):
             workflows.mkdir(parents=True)
             (workflows / "build.yml").write_text("name: Build", encoding="utf-8")
             (workflows / "build.yaml").write_text("name: Build", encoding="utf-8")
-            (workflows / "hidden.yml").write_text("hidden", encoding="utf-8")
+            (workflows / ".hidden.yml").write_text("hidden", encoding="utf-8")
             hidden = root / ".other"
             hidden.mkdir()
             (hidden / "file.swift").write_text("excluded", encoding="utf-8")
