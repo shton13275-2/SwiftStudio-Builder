@@ -22,9 +22,11 @@ class GitHubActionsClientTests(unittest.TestCase):
             {"ref": "main", "inputs": {"request_id": "req-01", "project_path": ".", "scheme": "Demo"}},
         )
 
-    @patch.object(GitHubActionsClient, "_request", side_effect=[[{"name": "main"}, {"name": "dev"}], [{"name": "feature"}]])
+    @patch.object(GitHubActionsClient, "_request", side_effect=[[{"name": f"branch-{i}"} for i in range(100)], [{"name": "feature"}]])
     def test_list_branches_paginates(self, request):
-        self.assertEqual(self.client.list_branches("owner/repo"), ["main", "dev", "feature"])
+        branches = self.client.list_branches("owner/repo")
+        self.assertEqual(len(branches), 101)
+        self.assertEqual(branches[-1], "feature")
         self.assertEqual(request.call_args_list[0].args, ("GET", "/repos/owner/repo/branches?per_page=100&page=1"))
         self.assertEqual(request.call_args_list[1].args, ("GET", "/repos/owner/repo/branches?per_page=100&page=2"))
 
