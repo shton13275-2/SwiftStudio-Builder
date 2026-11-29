@@ -37,7 +37,7 @@ _TOKEN_RE = re.compile(
     r'(?P<number>\d+(?:\.\d+)?)|(?P<symbol>.)',
     re.MULTILINE,
 )
-SUPPORTED_CONTAINERS = {"VStack", "HStack", "ZStack"}
+SUPPORTED_CONTAINERS = {"VStack", "HStack", "ZStack", "LazyVStack", "LazyHStack", "ScrollView", "Form", "Group"}
 SUPPORTED_LEAF = {"Text", "Button", "Spacer", "Image"}
 SUPPORTED_MODIFIERS = {"padding", "frame", "background", "foregroundStyle",
                        "foregroundColor", "font", "cornerRadius", "opacity"}
@@ -135,6 +135,9 @@ class _Parser:
                 spacing = re.search(r"spacing\s*:\s*(\d+(?:\.\d+)?)", raw_args)
                 if spacing:
                     container_modifiers["spacing"] = spacing.group(1)
+                if name == "ScrollView":
+                    axis = "horizontal" if "horizontal" in raw_args and "vertical" not in raw_args else "vertical"
+                    container_modifiers["orientation"] = axis
             else:
                 text = self.string_arg()
         if name in SUPPORTED_CONTAINERS:
