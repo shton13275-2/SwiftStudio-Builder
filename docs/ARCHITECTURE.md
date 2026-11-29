@@ -50,7 +50,7 @@ The result schema standardizes status, diagnostics, toolchain details, and artif
 
 The reusable workflow `.github/workflows/builder-integration.yml` is wired into CI. It checks out the caller project and Builder tools, validates the request, executes the supported `inspect` target, generates a structured result with SHA-256 metadata, and uploads request/result/inspection JSON. [Run #94](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46223108792) completed successfully. The `simulator` target is defined but not executable through the request runner yet; caller-project compilation is future work.
 
-## Pipeline stages
+## v0.7 — Caller-project Simulator builds (planned)\n\nNext: execute the `simulator` target for caller projects, discover/select schemes, build unsigned for iOS Simulator, validate/package the app, and verify artifact handoff.\n\n## Pipeline stages
 
 1. Validate configuration and paths.
 2. Inspect project input.

@@ -28,7 +28,7 @@ Implemented:
 - Request validator and unit tests; supported targets are `inspect` and `simulator`
 - Workspace-relative POSIX path checks (rejects absolute paths, Windows separators, and traversal segments)
 - Common structured result helper
-- Reusable GitHub Actions workflow `.github/workflows/builder-integration.yml`, which checks out the caller project and Builder tools, validates the request, and uploads request/result JSON
+- Reusable GitHub Actions workflow `.github/workflows/builder-integration.yml`, which checks out the caller project and Builder tools, validates the request, executes inspection, and uploads request/result/inspection JSON
 - CI invokes the reusable workflow with a sample request
 
 **Current supported request target:** `inspect`. The reusable workflow validates the request, inspects the caller's project directory, creates structured result JSON with a SHA-256 for the inspection report, and uploads request/result/inspection JSON. [Run #94](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46223108792) completed successfully. The `simulator` target remains defined in the request schema but is not yet executable by the request runner.
