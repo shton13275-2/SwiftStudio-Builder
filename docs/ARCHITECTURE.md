@@ -11,18 +11,19 @@ Builder is not a replacement for Xcode, Swift compiler, Apple SDKs, or signing i
 ```
 Windows SwiftStudio IDE
   -> project files/repository
+  -> versioned build request
   -> workflow trigger or reusable workflow
   -> macOS runner + Apple toolchain
   -> build, tests, diagnostics
   -> output validation
   -> packaging and artifact upload
-  -> status/log/artifact metadata back to IDE
+  -> versioned result metadata back to IDE
 ```
 
 ## Implemented and CI-verified through v0.5
 
 - Workspace inspection: Swift files, Package.swift, Xcode project/workspace detection, JSON report, workspace path checks.
-- Swift compiler experiment: compile a controlled sample and smoke-run it; capture tool version, output, exit codes, and report.
+- Swift compiler experiment: compile a controlled sample and smoke-run it; capture toolchain, outputs, exit codes, and report.
 - iOS Simulator prototype: minimal SwiftUI Xcode sample built for generic iOS Simulator without signing; app bundle checks.
 - Packaging: validate app bundle and ZIP contents, reject unsafe paths, generate manifest and SHA-256, upload package and reports.
 
@@ -32,6 +33,26 @@ Evidence:
 - [Run #46 — package validation/upload](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46220821562)
 
 The verified v0.5 package is an unsigned iOS Simulator app package. It is not a device IPA and does not prove device installation.
+
+## v0.6 — Integration contracts (in progress)
+
+Files under `builder/integration/` define a versioned request and result JSON Schema.
+
+Request fields:
+- `schema_version`: currently `1.0`
+- `request_id`: constrained identifier for correlation
+- `target`: `inspect` or `simulator`
+- `project_path`: workspace-relative POSIX path; absolute paths, Windows-style separators, and parent traversal are rejected
+
+The Python validator rejects missing or unknown fields and invalid values. Unit tests cover valid requests, missing/extra fields, unsupported targets, absolute/parent paths, Windows-style paths, and malformed IDs. CI runs this validator against a sample request.
+
+The result schema standardizes:
+- status (`queued`, `running`, `success`, `failure`, `cancelled`)
+- diagnostics with severity and optional file/line
+- toolchain details (runner OS, Swift, Xcode, SDK)
+- artifact name, size, SHA-256, and optional URL
+
+Current v0.6 validation is in progress; request validation is implemented, while common result reporting and reusable workflow integration are not yet complete.
 
 ## Pipeline stages
 
@@ -45,11 +66,7 @@ The verified v0.5 package is an unsigned iOS Simulator app package. It is not a 
 8. Upload artifacts and reports.
 9. Future IDE integration: expose build request, status, logs, and artifact metadata.
 
-## v0.6 integration design focus
-
-Define a versioned build request/result format and reusable workflow interface. Request inputs should be constrained and validated; outputs should consistently report queued/running/success/failure, diagnostics, toolchain metadata, validation, and artifact information. Keep permissions least-privilege and avoid leaking secrets. Validate integration with a controlled sample before using external project input.
-
-## Safety and reproducibility
+## Integration safety
 
 - Treat project input as untrusted.
 - Validate workspace-relative paths and reject paths outside workspace.
@@ -61,7 +78,7 @@ Define a versioned build request/result format and reusable workflow interface. 
 
 ## IPA/signing distinction
 
-An archive or IPA file alone is not proof that it is signed, provisioned, compatible, or installable. Research signing/export requirements separately; report validation scope accurately.
+An archive or IPA alone does not prove it is signed, provisioned, compatible, or installable. Research signing/export requirements separately; report validation scope accurately.
 
 ## Engineering rules
 
