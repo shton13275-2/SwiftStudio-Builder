@@ -56,7 +56,7 @@ The reusable workflow checks out both the caller project and Builder tools. It c
 - Windows SwiftStudio IDE UI/editor
 - IDE-to-GitHub source submission workflow
 - IDE-triggered build and result retrieval
-- Reusable workflow project inspection/build (currently contract validation only)
+- Reusable workflow `simulator` target and caller-project compilation
 - IPA export
 - device signing/provisioning
 - physical iPhone installation validation
