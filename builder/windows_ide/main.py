@@ -45,7 +45,12 @@ class SwiftStudioApp:
         name = simpledialog.askstring("New Swift Project", "Project name:")
         if not name:
             return
-        try:\n            safe_name = sanitize_project_name(name)\n        except ValueError as exc:\n            messagebox.showerror("Invalid project name", str(exc))\n            return\n        folder = filedialog.askdirectory(title="Choose location for the project")
+        try:
+            safe_name = sanitize_project_name(name)
+        except ValueError as exc:
+            messagebox.showerror("Invalid project name", str(exc))
+            return
+        folder = filedialog.askdirectory(title="Choose location for the project")
         if not folder:
             return
         destination = Path(folder) / safe_name
