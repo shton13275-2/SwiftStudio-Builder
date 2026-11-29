@@ -19,7 +19,7 @@ struct MirrorSmokeView: View {
             }
             Button("Disabled action") { shouldNeverRun() }
             ScrollView(.horizontal) {
-                HStack { Text("Scrollable card").frame(width: 180) }
+                HStack { Text("Scrollable card").frame(width: 500) }
             }
             ZStack {
                 Text("Overlay background").frame(width: 180, height: 100).background(Color.blue)
@@ -55,6 +55,14 @@ def run_smoke_test():
         scroll_frame = scroll_frames[0]
         if str(scroll_frame._mirror_scrollbar.cget("orient")) != "horizontal":
             raise AssertionError(f"Horizontal ScrollView should use a horizontal scrollbar; got {scroll_frame._mirror_scrollbar.cget('orient')!r}, node orientation={getattr(scroll_frame, '_mirror_scroll_orientation', 'not stored')!r}.")
+        root.update()
+        scroll_canvas = scroll_frame._mirror_scroll_canvas
+        scroll_region = scroll_canvas.bbox("all")
+        if not scroll_region or scroll_region[2] <= scroll_canvas.winfo_width():
+            raise AssertionError(f"Horizontal content should overflow and be scrollable; bbox={scroll_region}, viewport={scroll_canvas.winfo_width()}.")
+        scroll_range = scroll_frame._mirror_scrollbar.get()
+        if scroll_range[1] >= 1.0:
+            raise AssertionError(f"Horizontal scrollbar should have a nontrivial scroll range, got {scroll_range}.")
         overlay_labels = [w for w in _all_widgets(preview.content_frame)
                          if isinstance(w, tk.Label) and w.cget("text") in ("Overlay background", "Overlay foreground")]
         if len(overlay_labels) != 2:
