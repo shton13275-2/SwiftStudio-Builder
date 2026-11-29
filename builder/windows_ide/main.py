@@ -1,6 +1,7 @@
 """Early Windows UI prototype for SwiftStudio (Tkinter)."""
 from pathlib import Path
 import uuid
+import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
@@ -36,6 +37,7 @@ class SwiftStudioApp:
         self._cloud_poll_job = None
         self._cloud_poll_run_id = None
         self._cloud_poll_interval_ms = 20000
+        self._cloud_poll_inflight = False
         self._build_ui()
 
     def _build_ui(self):
@@ -651,7 +653,7 @@ class SwiftStudioApp:
         ttk.Button(buttons, text="Start Build", command=start_build).pack(side="right")
 
     def toggle_cloud_tracking(self):
-        if self._cloud_poll_job is not None:
+        if self._cloud_poll_run_id is not None:
             self._stop_cloud_tracking()
             return
         if not self.last_workflow_run_id:
@@ -664,6 +666,7 @@ class SwiftStudioApp:
         if not self.github_client or not self.github_repository:
             return
         self._cloud_poll_run_id = run_id
+        self._cloud_poll_inflight = False
         self.cloud_track_button.configure(text="Stop Tracking")
         self.status_var.set(f"Tracking GitHub Actions run {run_id}…")
         self._cloud_poll_job = self.root.after(1000, self._poll_cloud_build)
@@ -676,20 +679,44 @@ class SwiftStudioApp:
                 pass
         self._cloud_poll_job = None
         self._cloud_poll_run_id = None
+        self._cloud_poll_inflight = False
         if hasattr(self, "cloud_track_button"):
             self.cloud_track_button.configure(text="Auto Track")
 
     def _poll_cloud_build(self):
         self._cloud_poll_job = None
         run_id = self._cloud_poll_run_id
-        if run_id is None or not self.github_client or not self.github_repository:
+        client = self.github_client
+        repository = self.github_repository
+        if run_id is None or not client or not repository:
             self._stop_cloud_tracking()
             return
-        try:
-            run = self.github_client.get_run(self.github_repository, run_id)
-        except (GitHubAPIError, ValueError, KeyError) as exc:
+        if self._cloud_poll_inflight:
+            return
+        self._cloud_poll_inflight = True
+
+        def request_status():
+            try:
+                run = client.get_run(repository, run_id)
+                result = (run, None)
+            except (GitHubAPIError, ValueError, KeyError) as exc:
+                result = (None, str(exc))
+            try:
+                self.root.after(0, lambda: self._handle_cloud_poll_result(run_id, result))
+            except tk.TclError:
+                # The window may have been closed while the request was running.
+                return
+
+        threading.Thread(target=request_status, daemon=True).start()
+
+    def _handle_cloud_poll_result(self, run_id, result):
+        if run_id != self._cloud_poll_run_id:
+            return
+        self._cloud_poll_inflight = False
+        run, error = result
+        if error:
             self.status_var.set(f"Run {run_id}: status check failed")
-            self._log(f"Auto tracking run {run_id} failed: {exc}")
+            self._log(f"Auto tracking run {run_id} failed: {error}")
             self._cloud_poll_job = self.root.after(self._cloud_poll_interval_ms, self._poll_cloud_build)
             return
         status = str(run.get("status", "unknown"))
