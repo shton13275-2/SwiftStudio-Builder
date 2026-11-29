@@ -74,7 +74,7 @@ class GitHubActionsClientTests(unittest.TestCase):
 
     @patch.object(GitHubActionsClient, "_request")
     def test_push_files_rejects_git_paths_and_non_text_before_network(self, request):
-        for files in ({" .git/config": "x"}, {".git/config": "x"}, {"App.swift": 123}):
+        for files in ({"../escape.swift": "x"}, {".git/config": "x"}, {"App.swift": 123}):
             with self.subTest(files=files):
                 with self.assertRaises(ValueError):
                     self.client.push_files("owner/repo", "main", files, "Commit")
