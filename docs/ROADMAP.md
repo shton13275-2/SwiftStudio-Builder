@@ -1,66 +1,65 @@
 # Roadmap
 
-This is the milestone checklist. See [AI_HANDOFF.md](AI_HANDOFF.md) for the full vision, constraints, rules, and AI continuation instructions.
+See [AI_HANDOFF.md](AI_HANDOFF.md) for project rules and current context.
 
 ## v0.1 — Actions scaffold (completed)
 - [x] Repository and project direction
-- [x] README
-- [x] macOS Actions workflow
+- [x] README and macOS Actions workflow
 - [x] Python Builder entry point
 - [x] Configuration validation
 - [x] Workflow summary/logging
 
-## v0.2 — Swift project inspection (implemented; CI success confirmed)
-- [x] Detect Swift source files and package manifests
+## v0.2 — Swift project inspection (completed)
+- [x] Detect Swift sources and package manifests
 - [x] Detect Xcode project/workspace containers
-- [x] Report recognized project formats
-- [x] Export inspection report as JSON
-- [x] Add unit tests for detection
-- [x] Confirm CI workflow succeeds on GitHub Actions (Run #14 success)
+- [x] JSON inspection report
+- [x] Unit tests
+- [x] CI success confirmed (Run #14)
 
-## v0.3 — Swift compile experiment (next)
-- [ ] Compile a minimal Swift sample on macOS runner
-- [ ] Capture compiler diagnostics and exit status clearly
-- [ ] Produce structured build result (success/failure and basic metadata)
-- [ ] Add tests/fixtures where applicable
-- [ ] Confirm GitHub Actions CI is green
+## v0.3 — Swift compile experiment (completed)
+- [x] Compile a controlled Swift sample on macOS
+- [x] Capture diagnostics and exit status
+- [x] Produce structured result metadata
+- [x] Tests
+- [x] CI success confirmed (Run #22)
 
-## v0.4 — iOS build prototype (next)
-- [ ] Confirm Xcode/SDK availability and version on selected runner
-- [ ] Define and document supported project input format
-- [ ] Build a minimal iOS sample app using runner tools
-- [ ] Validate generated app bundle output
-- [ ] Document what is and is not proven (no installability claims without validation)
+## v0.4 — iOS Simulator build prototype (completed)
+- [x] Record Xcode/SDK toolchain details
+- [x] Minimal SwiftUI sample Xcode project and shared scheme
+- [x] Build for generic iOS Simulator without signing
+- [x] Validate generated app bundle
+- [x] CI success confirmed (Run #37)
 
-## v0.5 — Packaging and artifacts
-- [ ] Define supported output types and artifact metadata
-- [ ] Validate output structure before packaging
-- [ ] Package verified build output
-- [ ] Upload artifact and report its link/metadata
-- [ ] Test artifact retrieval path
+## v0.5 — Packaging and artifacts (completed)
+- [x] Define Simulator output and package metadata
+- [x] Validate app bundle structure before packaging
+- [x] ZIP package and verify archive contents/path safety
+- [x] Manifest and SHA-256 checksum
+- [x] Upload package and reports
+- [x] CI success confirmed (Run #46)
 
-## Later — Builder integration
-- [ ] Design a reusable workflow interface for app repositories
+## v0.6 — Reusable Builder integration interface (next)
 - [ ] Define build request/result schema
-- [ ] Investigate safe workflow triggering and permissions
-- [ ] Provide machine-readable status/log/artifact information for future IDE
-- [ ] Test integration end-to-end
+- [ ] Design reusable workflow interface for external app repositories
+- [ ] Specify minimum permissions and safe input constraints
+- [ ] Return machine-readable status, diagnostics, toolchain details, and artifact metadata
+- [ ] Add tests for schema/validation
+- [ ] Verify integration in GitHub Actions end-to-end
 
 ## Later — Windows SwiftStudio IDE
-- [ ] Create project and edit Swift sources on Windows
-- [ ] Connect project to a GitHub repository
-- [ ] Push project changes automatically/user-confirmed as appropriate
-- [ ] Trigger cloud build
-- [ ] Show status and diagnostics
+- [ ] Create and edit Swift projects on Windows
+- [ ] Connect project to GitHub
+- [ ] Submit source and trigger cloud build
+- [ ] Show progress, diagnostics, and build results
 - [ ] Retrieve artifacts
 
-## Later — IPA and signing research
-- [ ] Research supported archive/export workflow using current Xcode runner
-- [ ] Identify signing/provisioning requirements and constraints
-- [ ] Define validation for generated IPA structure and metadata
-- [ ] Test installation only in an authorized, supported environment
-- [ ] Document distinctions between unsigned output, signed output, and installable output
+## Later — IPA/signing research
+- [ ] Research supported Xcode archive/export flow and runner capabilities
+- [ ] Identify signing and provisioning requirements
+- [ ] Validate IPA archive structure and metadata if export is supported
+- [ ] Confirm installation only in a supported, authorized environment
+- [ ] Clearly distinguish unsigned output, signed output, and installability
 
 ## Completion rule
 
-A milestone is complete only when its implementation, relevant tests, documentation, and CI/validation evidence are complete. A green CI run only confirms the steps included in that workflow; it does not automatically confirm future milestones.
+A milestone is complete only after implementation, tests, documentation, and CI/validation evidence are complete. A green CI run only proves the steps actually included.
