@@ -1,6 +1,6 @@
 # SwiftStudio Windows UI Prototype
 
-This is an early desktop UI prototype using Python's Tkinter.
+This is an early desktop UI prototype using Python/Tkinter.
 
 ## Run on Windows
 
@@ -15,18 +15,21 @@ python builder/windows_ide/main.py
 
 ## Current features
 
-- New project creates a small SwiftUI starter project in a selected folder.
+- New project creates a SwiftUI starter with a minimal Xcode project and shared scheme.
 - Open project folder and display a basic file tree.
 - Open text files in a simple editor and save them.
-- Build button clearly indicates cloud integration is not yet connected to the UI.
+- Editor line numbers and synchronized vertical scrolling.
+- Basic Swift syntax highlighting for keywords, common types, numbers, strings, and comments.
+- Cursor row/column display.
+- Cloud Build button indicates cloud integration is not yet connected to the UI.
 
-## Not implemented yet
+## Limitations
 
-- Swift syntax highlighting and advanced editor features.
-- GitHub sign-in/token storage.
-- Push source files / dispatch workflow from UI.
-- Build status polling and artifact download.
-- iOS device signing or IPA export.
+- Syntax highlighting is regex-based, not a Swift parser or language server.
+- No multi-file tabs, code completion, diagnostics, or debugger yet.
+- GitHub sign-in/token storage and source submission are not implemented.
+- Build status polling and artifact download are not connected to the UI.
+- iOS device signing or IPA export are not implemented.
+- The Tkinter application has not yet been tested on Windows; generated Xcode template builds are validated separately in macOS CI.
 
-This is a prototype; project files are created locally and no GitHub upload is performed.
-\n\nThe generated project template is validated in macOS CI with xcodebuild for the iOS Simulator. This does not yet verify the Tkinter application on Windows.\n
+The prototype edits local files only and does not upload project contents to GitHub.
