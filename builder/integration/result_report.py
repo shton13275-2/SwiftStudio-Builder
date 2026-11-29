@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
+from urllib.parse import urlparse
 from typing import Any
 
 RESULT_KEYS = {"schema_version", "request_id", "status", "builder_version", "diagnostics", "toolchain", "artifacts"}
@@ -21,8 +23,8 @@ def create_result(
     toolchain: dict[str, Any] | None = None,
     artifacts: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    if status not in {"queued", "running", "success", "failure", "cancelled"}:
-        raise ValueError(f"Unsupported status: {status}")
+    if not isinstance(status, str) or status not in {"queued", "running", "success", "failure", "cancelled"}:
+        raise ValueError("Unsupported status.")
     return {
         "schema_version": "1.0",
         "request_id": request_id,
@@ -45,7 +47,8 @@ def validate_result(result: object) -> list[str]:
         errors.append("schema_version must be '1.0'.")
     if not isinstance(result.get("request_id"), str) or not result["request_id"]:
         errors.append("request_id must be a non-empty string.")
-    if result.get("status") not in {"queued", "running", "success", "failure", "cancelled"}:
+    status = result.get("status")
+    if not isinstance(status, str) or status not in {"queued", "running", "success", "failure", "cancelled"}:
         errors.append("status is invalid.")
     if not isinstance(result.get("builder_version"), str) or not result["builder_version"]:
         errors.append("builder_version must be a non-empty string.")
@@ -57,11 +60,12 @@ def validate_result(result: object) -> list[str]:
             if not isinstance(item, dict) or not {"level", "message"}.issubset(item) or set(item) - DIAGNOSTIC_KEYS:
                 errors.append(f"diagnostics[{index}] has invalid fields.")
                 continue
-            if item.get("level") not in {"info", "warning", "error"} or not isinstance(item.get("message"), str):
+            level = item.get("level")
+            if not isinstance(level, str) or level not in {"info", "warning", "error"} or not isinstance(item.get("message"), str):
                 errors.append(f"diagnostics[{index}] has invalid level/message.")
             if item.get("file") is not None and not isinstance(item["file"], str):
                 errors.append(f"diagnostics[{index}].file must be a string or null.")
-            if item.get("line") is not None and (not isinstance(item["line"], int) or item["line"] < 1):
+            if item.get("line") is not None and (not isinstance(item["line"], int) or isinstance(item["line"], bool) or item["line"] < 1):
                 errors.append(f"diagnostics[{index}].line must be a positive integer or null.")
     toolchain = result.get("toolchain")
     if not isinstance(toolchain, dict) or set(toolchain) - TOOLCHAIN_KEYS:
@@ -78,12 +82,15 @@ def validate_result(result: object) -> list[str]:
                 continue
             if not isinstance(item.get("name"), str) or not item["name"]:
                 errors.append(f"artifacts[{index}].name must be non-empty.")
-            if not isinstance(item.get("size_bytes"), int) or item["size_bytes"] < 0:
+            if not isinstance(item.get("size_bytes"), int) or isinstance(item["size_bytes"], bool) or item["size_bytes"] < 0:
                 errors.append(f"artifacts[{index}].size_bytes must be a non-negative integer.")
-            if item.get("sha256") is not None and (not isinstance(item["sha256"], str) or len(item["sha256"]) != 64):
+            if item.get("sha256") is not None and (not isinstance(item["sha256"], str) or not re.fullmatch(r"[0-9a-fA-F]{64}", item["sha256"])):
                 errors.append(f"artifacts[{index}].sha256 must be a 64-character string or null.")
-            if item.get("download_url") is not None and not isinstance(item["download_url"], str):
-                errors.append(f"artifacts[{index}].download_url must be a string or null.")
+            if item.get("download_url") is not None:
+                url = item["download_url"]
+                parsed = urlparse(url) if isinstance(url, str) else None
+                if not parsed or parsed.scheme not in {"http", "https"} or not parsed.netloc:
+                    errors.append(f"artifacts[{index}].download_url must be an absolute HTTP(S) URL or null.")
     return errors
 
 
