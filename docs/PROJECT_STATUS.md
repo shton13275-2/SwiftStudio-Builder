@@ -1,6 +1,6 @@
 # Project Status and Goal
 
-Last updated: 2026-11-29
+Last updated: 2026-11-29\n\n## Windows executable milestone (verified)\n\n- A standalone `SwiftStudio.exe` was packaged using PyInstaller `--onefile --windowed` on `windows-latest`.\n- Windows Actions Run #1 succeeded: build, startup smoke test (8-second process-liveness check), and artifact upload. https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46255774476\n- Artifact `SwiftStudio-Windows-Executable` is available from the run page; size is about 14 MB and expiry is 2027-02-27.\n- Smoke test confirms only basic startup/process liveness, not full interactive functionality. Real Windows GUI, GitHub token connection, source commit, dispatch, and artifact download via the UI remain unverified.
 
 This document is the concise project overview for the user and for AI assistants continuing development. Read this together with `README.md`, `docs/AI_HANDOFF.md`, `docs/ARCHITECTURE.md`, and `docs/ROADMAP.md` before making changes.
 
@@ -56,12 +56,12 @@ Implemented in code (runtime validation may still be outstanding):
 - Build status tracking with automatic polling and stop control
 - Build/run diagnostics, selected-job log retrieval, and extraction of compiler error/warning/note lines
 - Artifact listing and ZIP download
-- Builder workflows for inspection, Swift compile experiment, unsigned Simulator build, and new unsigned device IPA build/package target (CI verification pending)
+- Builder workflows for inspection, Swift compile experiment, unsigned Simulator build, and unsigned device IPA build/package (CI verified)
 - Reusable workflow for caller-project Simulator builds
 
 ## Not yet verified or not yet implemented
 
-- Actual Windows runtime/GUI behavior
+- Actual Windows runtime/interactive GUI behavior (basic packaged startup smoke test now passed on a Windows Actions runner)
 - Live GitHub token storage, permissions, and dispatch end-to-end on Windows
 - Full live dispatch from a separate caller repository and artifact retrieval through the IDE
 - Diagnostic parsing into structured source file/line/column fields and source navigation
