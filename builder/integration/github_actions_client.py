@@ -119,7 +119,7 @@ class GitHubActionsClient:
             page += 1
         return names
 
-    def push_files(self, repository: str, branch: str, files: dict[str, str], message: str) -> str:
+    def push_files(self, repository: str, branch: str, files: dict[str, str | bytes], message: str) -> str:
         """Commit multiple UTF-8 text files to an existing branch in one commit."""
         import base64
 
@@ -138,10 +138,11 @@ class GitHubActionsClient:
                 or any(ch in path for ch in (chr(92), ":"))
                 or any(ord(ch) < 32 for ch in path)
                 or any(segment in {"", ".", "..", ".git"} for segment in path.split("/"))
-                or not isinstance(text_content, str)
+                or not isinstance(text_content, (str, bytes))
             ):
                 raise ValueError(f"Unsafe repository-relative file path or content: {path!r}")
-            size = len(text_content.encode("utf-8"))
+            raw_content = text_content.encode("utf-8") if isinstance(text_content, str) else text_content
+            size = len(raw_content)
             if size > 1_000_000 or total_bytes + size > 10_000_000:
                 raise ValueError("Source submission exceeds the file or total-size limit.")
             total_bytes += size
@@ -157,7 +158,7 @@ class GitHubActionsClient:
             blob = self._request(
                 "POST",
                 f"/repos/{repository_path}/git/blobs",
-                {"content": base64.b64encode(text_content.encode("utf-8")).decode("ascii"), "encoding": "base64"},
+                {"content": base64.b64encode(raw_content).decode("ascii"), "encoding": "base64"},
             )
             entries.append({"path": path, "mode": "100644", "type": "blob", "sha": blob["sha"]})
 
