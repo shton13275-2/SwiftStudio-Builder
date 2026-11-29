@@ -560,14 +560,14 @@ class SwiftStudioApp:
         def finish_verification(result):
             verification_inflight["value"] = False
             connect_button.configure(state="normal")
-            client, canonical_name, branches, default_branch, error = result
+            client, canonical_name, branches, default_branch, token, error = result
             if error:
                 messagebox.showerror("GitHub connection failed", error, parent=dialog)
                 self._log(f"GitHub repository verification failed: {error}")
                 return
             branch_entry.configure(values=branches, state="readonly")
             branch_var.set(default_branch if default_branch in branches else branches[0])
-            verified.update(client=client, repository=canonical_name, token=token_var.get().strip() or verified.get("token"))
+            verified.update(client=client, repository=canonical_name, token=token)
             repository_entry.configure(state="disabled")
             token_entry.configure(state="disabled")
             connect_button.configure(text="Confirm Connection")
@@ -603,9 +603,9 @@ class SwiftStudioApp:
                         if not branches:
                             raise GitHubAPIError("No accessible branches were found in this repository.")
                         default_branch = repository_info.get("default_branch") or "main"
-                        result = (client, canonical_name, branches, default_branch, None)
+                        result = (client, canonical_name, branches, default_branch, token, None)
                     except (ValueError, RuntimeError, GitHubAPIError) as exc:
-                        result = (None, None, None, None, str(exc))
+                        result = (None, None, None, None, None, str(exc))
                     try:
                         self.root.after(0, lambda: finish_verification(result))
                     except tk.TclError:
