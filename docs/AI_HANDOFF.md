@@ -26,8 +26,8 @@ Current Builder target is an **unsigned iOS Simulator app package**. Physical-de
 - Run #135: caller-project Simulator build.
 - Run #146: reusable workflow exercised with repository-root path.
 - Run #217: generated Windows IDE project template built in Xcode CI.
-- Run #280: latest confirmed full CI success observed during this repair sequence; includes earlier audit repairs, but does not cover the newest subsequent commits.
-- Run #282: CI success for cloud-project-path validation UI at commit 6a91fce. Subsequent broad audit changes are not yet verified.
+- Run #280: CI success for project-tree symlink/root checks.
+- Run #282: latest confirmed full CI success observed during this repair sequence, including cloud-project-path validation UI at commit 6a91fce. Subsequent broad audit changes are not yet verified.
 
 Do not treat these historical green runs as proof of the latest branch. The latest audit/repair CI runs are pending or queued at the time of this update.
 
