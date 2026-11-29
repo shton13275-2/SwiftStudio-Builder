@@ -35,13 +35,28 @@ def package_simulator_app(workspace: pathlib.Path, app_path: pathlib.Path, outpu
     info_path = app_path / "Info.plist"
     if not info_path.is_file():
         raise FileNotFoundError("App bundle is missing Info.plist.")
-    with info_path.open("rb") as stream:
-        info = plistlib.load(stream)
+    try:
+        with info_path.open("rb") as stream:
+            info = plistlib.load(stream)
+    except (OSError, plistlib.InvalidFileException, ValueError):
+        raise ValueError("App bundle Info.plist is invalid.") from None
+    if not isinstance(info, dict):
+        raise ValueError("App bundle Info.plist must contain a dictionary.")
     bundle_id = info.get("CFBundleIdentifier")
     executable_name = info.get("CFBundleExecutable")
-    executable = app_path / str(executable_name) if executable_name else None
-    if not bundle_id or not executable or not executable.is_file() or executable.stat().st_size == 0:
-        raise ValueError("App bundle validation failed: bundle ID or executable missing/invalid.")
+    if (
+        not isinstance(bundle_id, str)
+        or not bundle_id.strip()
+        or not isinstance(executable_name, str)
+        or not executable_name
+        or pathlib.Path(executable_name).name != executable_name
+        or "/" in executable_name
+        or "\\\\" in executable_name
+    ):
+        raise ValueError("App bundle validation failed: bundle ID or executable name is invalid.")
+    executable = app_path / executable_name
+    if executable.is_symlink() or not executable.is_file() or executable.stat().st_size == 0:
+        raise ValueError("App bundle validation failed: executable missing or invalid.")
 
     output_dir.mkdir(parents=True, exist_ok=True)
     archive_path = output_dir / f"{app_path.name}-Simulator.zip"
