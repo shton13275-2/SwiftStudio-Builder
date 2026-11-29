@@ -4,7 +4,7 @@
 
 SwiftStudio is a Windows-first IDE for creating and editing Swift/iOS projects without a Mac. It uses this repository as the cloud build backend: source files are submitted to GitHub, a caller workflow triggers the reusable macOS Simulator build, and the IDE retrieves status and artifacts.
 
-This is a planning document, not an implementation claim.
+The current Tkinter prototype and starter project generator are implemented. Generated project files include Swift sources, a minimal .xcodeproj, and a shared scheme. CI validates the generated template using xcodebuild on macOS; the Windows UI runtime remains untested on Windows.
 
 ## User workflow
 
