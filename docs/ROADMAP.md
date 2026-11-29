@@ -40,7 +40,7 @@ Read [PROJECT_STATUS.md](PROJECT_STATUS.md) and [AI_HANDOFF.md](AI_HANDOFF.md) f
 - [x] Bounded binary source submission with explicit preview/confirmation.
 - [x] Static fallback completion popup.
 - [ ] Validate interactive GUI and GitHub operations on a real Windows desktop.
-- [ ] Move remaining synchronous Connect GitHub, source commit, and dispatch operations to workers; add progress/cancellation. Check Build and artifact download/inspection are now asynchronous.
+- [ ] GitHub Connect verification/branch listing, source commit, dispatch, Check Build status/job/artifact listing, and artifact download/inspection are now worker-based. Detailed progress and cancellation UI remain future work.
 - [x] Restricted `.github/workflows` tree visibility and prominent workflow-config warnings in submission review (CI pending).
 - [ ] Gradually refactor large `main.py` into maintainable modules.
 
