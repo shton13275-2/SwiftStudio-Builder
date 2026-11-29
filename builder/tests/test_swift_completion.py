@@ -46,12 +46,10 @@ class SwiftCompletionTests(unittest.TestCase):
             }
             with patch("builder.windows_ide.swift_completion.shutil.which", return_value=None):
                 with patch.dict(os.environ, env, clear=False):
-                    with patch("builder.windows_ide.swift_completion.os.environ", os.environ):
-                        with patch("builder.windows_ide.swift_completion.Path.is_file", wraps=Path.is_file):
-                            self.assertEqual(
-                                detect_sourcekit_lsp(),
-                                str(executable.resolve()),
-                            )
+                    self.assertEqual(
+                        detect_sourcekit_lsp(),
+                        str(executable.resolve()),
+                    )
 
     def test_lsp_discovery_returns_none_when_unavailable(self):
         with patch("builder.windows_ide.swift_completion.shutil.which", return_value=None):
