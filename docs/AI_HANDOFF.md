@@ -62,8 +62,7 @@ Next milestone v0.8: Windows IDE-facing source submission, workflow trigger, sta
 
 - Windows SwiftStudio IDE UI/editor
 - IDE-to-GitHub source submission workflow
-- IDE-triggered build and result retrieval
-- Windows SwiftStudio IDE, source submission, workflow trigger/status retrieval, artifact download (v0.8)
+- IDE-triggered build and result retrieval (planned v0.8)
 - IPA export
 - device signing/provisioning
 - physical iPhone installation validation

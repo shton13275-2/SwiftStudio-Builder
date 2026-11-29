@@ -73,5 +73,6 @@ jobs:
             echo ""
             echo "- Runner: macOS hosted runner"
             echo "- Sample pipeline: Swift compile + unsigned iOS Simulator build + package validation"
-            echo "- Reusable request workflow: caller-project Simulator build and artifact upload"\n            echo "- Device signing, IPA export, and installation: not implemented"
+            echo "- Reusable request workflow: caller-project Simulator build and artifact upload"
+            echo "- Device signing, IPA export, and installation: not implemented"
           } >> "$GITHUB_STEP_SUMMARY"

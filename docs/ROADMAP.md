@@ -52,13 +52,24 @@ See [AI_HANDOFF.md](AI_HANDOFF.md) for project rules and current context.
 - [x] Verify request/result/inspection JSON artifact handoff for `inspect` (Run #94)
 - [x] CI success for v0.6 integration interface (Run #94)
 
-## v0.7 — Caller-project Simulator builds (planned)
-- [ ] Execute `simulator` target through reusable workflow
-- [ ] Detect Xcode project/workspace and select scheme
-- [ ] Build caller project for iOS Simulator without signing
-- [ ] Validate app bundle and package outputs
-- [ ] Generate manifest/checksum and structured result
-- [ ] Upload build artifacts and verify end-to-end in CI
+## v0.7 — Caller-project Simulator builds (completed)
+- [x] Execute `simulator` target through reusable workflow
+- [x] Detect one Xcode workspace/project; prefer workspace if present
+- [x] Discover schemes; auto-select a sole scheme or accept explicit scheme
+- [x] Build caller project for generic iOS Simulator without signing
+- [x] Validate app bundle metadata and executable
+- [x] Package ZIP, manifest, package report, and SHA-256
+- [x] Generate structured result with toolchain/artifact metadata
+- [x] Upload request/result/build outputs, including log
+- [x] CI verification confirmed (Run #131)
+
+## v0.8 — IDE-facing request handoff (planned)
+- [ ] Submit project source from Windows IDE to GitHub
+- [ ] Trigger Builder workflow using request ID, project path, and optional scheme
+- [ ] Track workflow run ID and status
+- [ ] Retrieve diagnostics/logs and artifact metadata
+- [ ] Download build artifacts from IDE
+- [ ] Verify permissions and credential handling end-to-end
 
 ## Later — Windows SwiftStudio IDE
 - [ ] Create and edit Swift projects on Windows

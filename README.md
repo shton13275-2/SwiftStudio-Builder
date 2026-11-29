@@ -64,6 +64,6 @@ Current follow-up commits add structured handling for unexpected runner errors a
 - Artifacts: sample pipeline package and reports; reusable workflow uploads request/result plus Simulator ZIP, manifest, validation report, and build log
 - Job summary: reports run outcome
 
-## Next milestone
+## Next milestone — v0.8
 
-Implement the reusable `simulator` target for caller projects and verify the build artifact handoff. This remains groundwork for Windows IDE integration, separate from signing/IPA research.
+Implement IDE-facing source submission, workflow triggering, build status/diagnostic retrieval, and artifact handoff. The Windows IDE is not implemented yet. Device signing and IPA export remain separate research.
