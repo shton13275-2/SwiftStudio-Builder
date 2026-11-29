@@ -14,7 +14,7 @@ Provide an automatically updating, fast Windows-side approximation of SwiftUI la
 - No execution of user Swift code, closures, expressions, scripts, or project build commands in the local mirror.
 - Parser handles balanced braces/parentheses and string/comment boundaries; if unsupported or ambiguous syntax is encountered, emits a diagnostic and safely falls back to an explanatory placeholder instead of inventing output.
 - Update scheduling uses debounce (initial target 500–700 ms), cancels superseded render work, and applies results only on Tk main thread.
-- Device canvas initially targets iPhone-like portrait proportions, with scale-to-fit and light/dark toggle planned.
+- Device canvas uses an iPhone-like portrait proportion, centers and scales to fit, and has a light/dark toggle. Static font presets, frame dimensions and stack spacing have basic approximation support.
 
 ## Rendering approach
 Keep the parser/model separate from UI. Initial normalized nodes are data-only (kind, text/label, children, modifiers, source span, warnings). Tk renderer maps nodes to widgets. Pure helper tests must not import Tkinter because the macOS CI Python environment may not ship `_tkinter`. Layout approximations are documented: SwiftUI spacing, font metrics, dynamic type, safe-area, navigation, state, animations, and platform controls may differ.
