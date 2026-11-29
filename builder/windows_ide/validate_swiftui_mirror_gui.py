@@ -1,5 +1,9 @@
 """Windows Tk smoke test for the SwiftUI Mirror preview window."""
 import tkinter as tk
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from builder.windows_ide.swiftui_mirror_renderer import SwiftUIMirrorPreview
 
