@@ -29,7 +29,7 @@ Current Builder targets include an **unsigned iOS Simulator package** and the un
 - Run #280: CI success for project-tree symlink/root checks.
 - Run #282: latest confirmed full CI success observed during this repair sequence, including cloud-project-path validation UI at commit 6a91fce. Subsequent broad audit changes are not yet verified.
 
-Do not treat these historical green runs as proof of the latest branch. The latest audit/repair CI runs are pending or queued at the time of this update.
+Do not treat these historical green runs as proof of the latest branch. Latest verified results: Builder CI Run #448 succeeded after executable-packaging changes. Windows Executable Build Run #1 succeeded, including packaging, an 8-second startup smoke test, and artifact upload.
 
 ## Current implementation
 
@@ -42,7 +42,7 @@ Do not treat these historical green runs as proof of the latest branch. The late
 - Caller workflow template at templates/swiftstudio-cloud-build.yml.
 - Build output, reports, package, manifest, SHA-256, and Xcode log are uploaded as artifacts.
 
-### Windows IDE prototype (Tkinter)
+### Windows IDE prototype and standalone package
 - Create/open Swift project, browse files, multiple editor tabs, save/save-all, unsaved-change prompts, line numbers, synchronized scrolling, simple highlighting, cursor status.
 - GitHub repository verification and branch selection.
 - Token storage through the verified Windows Credential Manager keyring backend.
@@ -52,7 +52,7 @@ Do not treat these historical green runs as proof of the latest branch. The late
 - Automatic run polling (20-second interval, requests off the UI thread, stop control) is implemented.
 - Manual Check Build displays run metadata, job status/conclusion, failed/cancelled/timed-out step names, and a job-log viewer that downloads selected job logs asynchronously (size-limited and token-redacted), with extraction of compiler error/warning/note lines.
 - Artifact listing and ZIP download are available from the Check Build flow; artifact ZIPs are saved without automatic extraction.
-- Windows desktop runtime and live token/dispatch have not been verified.
+- Standalone PyInstaller `SwiftStudio.exe` was built on `windows-latest`; Run #1 succeeded. Artifact link: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46255774476\n- Startup smoke test confirms the executable stayed alive for 8 seconds. Full interactive Windows behavior, token storage, live dispatch, and artifact retrieval remain unverified.
 - Windows desktop runtime and live token/dispatch have not been verified.
 
 ## Audit repairs made on 2026-11-29
