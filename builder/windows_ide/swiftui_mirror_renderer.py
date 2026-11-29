@@ -9,9 +9,9 @@ except ImportError:
 
 
 try:
-    from .swiftui_mirror_helpers import static_color as _static_color
+    from .swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier
 except ImportError:
-    from swiftui_mirror_helpers import static_color as _static_color
+    from swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier
 
 
 class SwiftUIMirrorPreview:
@@ -95,7 +95,8 @@ class SwiftUIMirrorPreview:
             orientation = "horizontal" if node.kind == "HStack" else "vertical"
             frame = tk.Frame(parent, background=bg)
             frame._mirror_orientation = orientation
-            frame.pack(fill="both", expand=node.kind != "HStack", padx=3, pady=3)
+            frame._mirror_spacing = numeric_modifier(node.modifiers.get("spacing"), default=6, maximum=32)
+            frame.pack(fill="both", expand=node.kind != "HStack", padx=2, pady=2)
             if node.kind == "ZStack":
                 # Layering is represented as a vertical sequence, not true overlap.
                 for child in node.children:
@@ -108,22 +109,25 @@ class SwiftUIMirrorPreview:
         label_text = node.text or ("Button" if node.kind == "Button" else "Image placeholder" if node.kind == "Image" else "")
         foreground = _static_color(node.modifiers.get("foregroundStyle") or node.modifiers.get("foregroundColor"), fg)
         background = _static_color(node.modifiers.get("background"), bg)
+        font_size, bold = font_spec(node.modifiers.get("font"))
+        font_style = "bold" if bold else "normal"
         if node.kind == "Button":
-            widget = tk.Button(parent, text=label_text, relief="groove", background=background, foreground=foreground, state="disabled")
+            widget = tk.Button(parent, text=label_text, relief="groove", background=background, foreground=foreground, font=("Segoe UI", font_size, font_style), state="disabled")
         elif node.kind == "Spacer":
-            widget = tk.Frame(parent, background=bg, height=8)
+            orientation = getattr(parent, "_mirror_orientation", "vertical")
+            widget = tk.Frame(parent, background=bg, width=18 if orientation == "horizontal" else 2, height=2 if orientation == "horizontal" else 8)
         else:
-            font_style = "bold" if "title" in str(node.modifiers.get("font", "")).lower() else "normal"
-            widget = tk.Label(parent, text=label_text, background=background, foreground=foreground, font=("Segoe UI", 12, font_style), anchor="w")
-        padding = node.modifiers.get("padding")
-        pad = 5
-        if isinstance(padding, str):
-            try:
-                pad = max(0, min(24, int(float(padding))))
-            except (ValueError, TypeError):
-                pass
+            widget = tk.Label(parent, text=label_text, background=background, foreground=foreground, font=("Segoe UI", font_size, font_style), anchor="w")
+        pad = numeric_modifier(node.modifiers.get("padding"), default=4, maximum=24)
         pack_side = "left" if getattr(parent, "_mirror_orientation", "vertical") == "horizontal" else "top"
-        widget.pack(side=pack_side, fill="x" if pack_side == "top" else "none", padx=pad, pady=pad)
+        spacing = numeric_modifier(getattr(parent, "_mirror_spacing", 6), default=6, maximum=32)
+        dimensions = frame_dimensions(node.modifiers.get("frame"))
+        if "width" in dimensions:
+            widget.configure(width=max(1, round(dimensions["width"] / 7)))
+        if "height" in dimensions:
+            widget.configure(height=max(1, round(dimensions["height"] / 18)))
+        fill = "y" if pack_side == "left" else "x"
+        widget.pack(side=pack_side, fill=fill, padx=(spacing // 2 + pad, spacing // 2 + pad), pady=(spacing // 2 + pad, spacing // 2 + pad))
         return widget
 
     def close(self):
