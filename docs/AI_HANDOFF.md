@@ -102,9 +102,11 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Interactive GUI/live token operations still unverified; worker tasks do not yet have detailed progress or cancellation UI.
 
 
-## SwiftUI Mirror live preview work
-- User approved pursuing a Windows-local fast approximate preview that updates automatically while editing.
-- Design document: [SWIFTUI_MIRROR_PREVIEW.md](SWIFTUI_MIRROR_PREVIEW.md), on `feature/swiftui-mirror-preview`.
-- Important constraint: do not execute Swift source, arbitrary expressions, or closures in the Windows mirror. Parse only a supported subset; report unsupported constructs.
-- Keep the mirror distinct from Apple Simulator/Xcode preview. No latency promise until measured.
-- Current branch contains the design and roadmap only; parser, renderer, and UI integration are not yet implemented.
+## SwiftUI Mirror live preview implementation
+- User approved a Windows-local approximate preview that refreshes automatically after edits.
+- Design/spec: [SWIFTUI_MIRROR_PREVIEW.md](SWIFTUI_MIRROR_PREVIEW.md), branch `feature/swiftui-mirror-preview`.
+- Parser/model: `builder/windows_ide/swiftui_mirror_parser.py`; tests in `builder/tests/test_swiftui_mirror_parser.py`.
+- Tk renderer/window: `builder/windows_ide/swiftui_mirror_renderer.py`; helper tests in `builder/tests/test_swiftui_mirror_renderer.py`.
+- Toolbar button `SwiftUI Mirror` opens preview for active Swift tab. Refresh is debounced at 600 ms; switching tabs updates the preview; light/dark toggle exists.
+- Safety: no Swift source/actions/closures are executed. Unsupported expressions are diagnosed and skipped as a unit. ZStack is not true overlapping composition; dynamic/custom views and most SwiftUI semantics are not supported.
+- Fresh CI required to verify parser/renderer/integration commits. Interactive Windows GUI validation remains pending.
