@@ -62,3 +62,19 @@ def numeric_modifier(raw, default=0, minimum=0, maximum=48):
     if not match:
         return default
     return max(minimum, min(maximum, round(float(match.group(1)))))
+
+
+def alignment_anchor(alignment, default="center"):
+    """Translate static SwiftUI alignment names into Tk anchor values."""
+    value = str(alignment or "").lower()
+    horizontal = "w" if "leading" in value else "e" if "trailing" in value else ""
+    vertical = "n" if "top" in value else "s" if "bottom" in value else ""
+    if value in (".leading", ".trailing", ".center"):
+        return {".leading": "w", ".trailing": "e", ".center": "center"}.get(value, default)
+    if horizontal and vertical:
+        return vertical + horizontal
+    if horizontal:
+        return horizontal
+    if vertical:
+        return vertical
+    return default
