@@ -61,6 +61,14 @@ class SourceSubmissionSelectionTests(unittest.TestCase):
                 self.skipTest("Symlink creation unavailable in this environment")
             self.assertEqual(collect_submission_files(root), [])
 
+    def test_skips_file_over_remaining_total_budget_and_keeps_later_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "A.swift").write_text("1234", encoding="utf-8")
+            (root / "B.swift").write_text("12", encoding="utf-8")
+            result = collect_submission_files(root, max_total_bytes=2)
+            self.assertEqual([item.relative_path for item in result], ["B.swift"])
+
     def test_total_bytes_and_file_count_limits(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
