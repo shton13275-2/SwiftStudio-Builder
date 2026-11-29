@@ -15,7 +15,7 @@ SWIFT_PATTERNS = {
     "type": re.compile(r"\b(?:String|Int|Double|Float|Bool|Array|Dictionary|Set|Optional|View|App|Scene|Color|Text|Image|Button|VStack|HStack|ZStack|List|NavigationStack|WindowGroup)\b"),
     "number": re.compile(r"\b\d+(?:\.\d+)?\b"),
     "string": re.compile(r'"(?:\\.|[^"\\])*"'),
-    "comment": re.compile(r"//[^\\n]*"),
+    "comment": re.compile(r"//[^\n]*"),
 }
 
 
