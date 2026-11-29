@@ -13,9 +13,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 
 from builder.integration.result_report import create_result, write_result, validate_result
 from builder.integration.validate_build_request import validate_request
-from builder.run_builder import inspect_project\nfrom builder.integration.build_simulator_request import build_simulator_request
+from builder.run_builder import inspect_project
+from builder.integration.build_simulator_request import build_simulator_request
 
-BUILDER_VERSION = "0.6.0"
+BUILDER_VERSION = "0.7.0"
 
 
 def execute_request(request: object, workspace: pathlib.Path, inspection_output: pathlib.Path) -> dict:
