@@ -8,6 +8,7 @@ import hashlib
 import json
 import pathlib
 import sys
+import zipfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 
@@ -33,7 +34,14 @@ def execute_request(request: object, workspace: pathlib.Path, inspection_output:
     request_id = request["request_id"]
     workspace_root = workspace.resolve()
     if request["target"] == "simulator":
-        build = build_simulator_request(request, workspace_root)
+        try:
+            build = build_simulator_request(request, workspace_root)
+        except Exception as exc:
+            build = {
+                "success": False,
+                "diagnostics": [f"Simulator build runner error: {type(exc).__name__}: {exc}"],
+                "artifacts": [],
+            }
         artifact_records = []
         for artifact in build.get("artifacts", []):
             artifact_path = pathlib.Path(artifact["path"]).resolve()
