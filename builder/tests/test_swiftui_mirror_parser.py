@@ -25,6 +25,14 @@ class SwiftUIMirrorParserTests(unittest.TestCase):
         self.assertEqual(result.root.children[1].text, "Tap")
         self.assertEqual(len(result.root.children[2].children), 2)
 
+    def test_stack_spacing_is_parsed(self):
+        result = parse_swiftui_preview('''
+        var body: some View {
+            VStack(spacing: 14) { Text("Spaced") }
+        }
+        ''')
+        self.assertEqual(result.root.modifiers.get("spacing"), "14")
+
     def test_static_modifiers_are_recorded(self):
         result = parse_swiftui_preview('''
         var body: some View {
