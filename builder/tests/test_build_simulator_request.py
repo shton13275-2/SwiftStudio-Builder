@@ -54,7 +54,8 @@ class SimulatorRequestBuildTests(unittest.TestCase):
             (project / "project.xcworkspace").mkdir(parents=True)
             detected = discover_container(root)
             self.assertEqual(detected[0], "project")
-            self.assertEqual(detected[1], project)
+            # macOS may expose temporary paths through /var or its /private alias.
+            self.assertEqual(detected[1].resolve(), project.resolve())
 
     def test_fails_when_multiple_project_containers_are_ambiguous(self):
         with tempfile.TemporaryDirectory() as tmp:
