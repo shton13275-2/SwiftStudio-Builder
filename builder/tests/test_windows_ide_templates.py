@@ -12,11 +12,11 @@ class ProjectTemplateTests(unittest.TestCase):
         compile(path.read_text(encoding="utf-8"), str(path), "exec")
 
     def test_line_numbers_follow_newline_count(self):
-        self.assertEqual(line_number_text("first\nsecond\nthird"), "1\n2\n3")
+        self.assertEqual(line_number_text("first\\nsecond\\nthird"), "1\\n2\\n3")
         self.assertEqual(line_number_text(""), "1")
 
     def test_swift_highlighting_detects_basic_tokens(self):
-        tokens = find_swift_tokens('let title: String = "Hi"\n// comment')
+        tokens = find_swift_tokens('let title: String = "Hi"\\n// comment')
         kinds = [kind for kind, _start, _end in tokens]
         self.assertIn("keyword", kinds)
         self.assertIn("type", kinds)
