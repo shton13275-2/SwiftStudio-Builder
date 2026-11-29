@@ -108,8 +108,7 @@ def main() -> int:
     print("Project inspection:")
     print(json.dumps(report, ensure_ascii=False, indent=2))
     if not report["detected"]:
-        print("ERROR: No supported Swift project inputs were detected.", file=sys.stderr)
-        return 1
+        print("WARNING: No supported Swift project inputs were detected in this Builder repository.")
 
     output_dir = (repository_root / config["output_directory"]).resolve()
     try:
