@@ -56,7 +56,7 @@ Submission selection deliberately includes eligible `.github/workflows/*.yml|yam
 
 **Status: limitation, not a regression.**
 
-The GUI uses the local static completion provider. The LSP client module is groundwork and has no editor integration. Probe #15 failed: Swift 6.4.3 is installed and LSP initialization succeeds, but Swift typecheck fails with `unable to load standard library for target x86_64-unknown-windows-msvc`; completion returns `Loading the standard library failed`. The diagnostic confirms the reported Windows import directories do not exist at the checked locations. The latest probe change now checks runtime library paths too; its result is pending.
+The GUI uses the local static completion provider. The LSP client module is groundwork and has no editor integration. Probe #15 failed: Swift 6.4.3 is installed and LSP initialization succeeds, but Swift typecheck fails with `unable to load standard library for target x86_64-unknown-windows-msvc`; completion returns `Loading the standard library failed`. The diagnostic confirms the reported Windows import directories do not exist at the checked locations. Windows Probe #17 completed: installation/discovery and probe unit tests passed, but the real typecheck/completion probe still failed. The expanded inventory found runtime DLLs (including swiftCore.dll) but no Swift.swiftmodule files in the checked standard-library import locations; the exact import paths reported by the toolchain were absent. This strengthens the evidence for an incomplete/misconfigured toolchain installation, while not yet identifying the correct supported Windows package/configuration.
 
 **Next:** inspect the new complete runtime inventory, identify a supported toolchain configuration from evidence, and keep the static fallback until a real nonempty completion response is proven.
 
@@ -87,7 +87,7 @@ The detection-only dialog used escaped backslash-newline sequences, which displa
 ## Verified positive controls
 
 - Builder CI #496 passed before this audit's edits.
-- Windows EXE Build #24 passed before this audit's edits.
+- Windows EXE Build #31 passed the packaging/startup smoke test after the runtime-path probe code change.
 - Generated SwiftUI template build is part of Builder CI.
 - Source selection has file/type/size limits, symlink exclusions, known credential-file filtering, and filename review warnings.
 - GitHub log/artifact download redirects require HTTPS and strip Authorization; tests cover the handler.
@@ -97,7 +97,7 @@ The detection-only dialog used escaped backslash-newline sequences, which displa
 
 ## CI status for audit repairs
 
-The endpoint restriction, duplicate-artifact handling, runtime-path probe coverage, and LSP-dialog newline repair have been committed. Their follow-up Builder CI and Windows EXE build are currently queued/running or may be superseded by concurrency; verify the latest runs before marking them CI-verified.
+The endpoint restriction, duplicate-artifact handling, runtime-path probe coverage, LSP-dialog newline repair, and documentation repairs are committed. Windows Probe #17's unit-test step passed, and Windows EXE Build #31 passed. Builder CI #512 is running on the latest code; earlier Builder CI runs were cancelled/superseded. Verify #512 before marking the complete audit repair set CI-verified.
 
 ## Recommended priority
 
