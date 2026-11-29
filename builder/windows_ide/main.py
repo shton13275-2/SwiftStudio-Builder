@@ -151,8 +151,8 @@ class SwiftStudioApp:
         if path:
             messagebox.showinfo(
                 "Swift Language Server",
-                "SourceKit-LSP executable found:\\n" + path
-                + "\\n\\nThis version detects the toolchain but has not connected it to project completion yet.",
+                "SourceKit-LSP executable found:\n" + path
+                + "\n\nThis version detects the toolchain but has not connected it to project completion yet.",
             )
         else:
             messagebox.showinfo(
