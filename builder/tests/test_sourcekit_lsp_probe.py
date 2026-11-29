@@ -35,6 +35,7 @@ class SourceKitLSPProbeTests(unittest.TestCase):
         result = _parse_target_info(__import__("json").dumps(data))
         self.assertEqual(result["runtimeResourcePath"], data["paths"]["runtimeResourcePath"])
         self.assertEqual(result["runtimeLibraryImportPaths"], data["paths"]["runtimeLibraryImportPaths"])
+        self.assertEqual(result["runtimeLibraryPaths"], data["paths"]["runtimeLibraryPaths"])
         self.assertNotIn("unrelated", result)
 
     def test_resource_tree_inventory_checks_actual_paths(self):
