@@ -19,7 +19,7 @@ Future flow: Windows IDE edits project → pushes source to GitHub → macOS wor
 - [Run #37 — iOS Simulator build verified](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46220695328)
 - [Run #22 — Swift compile and smoke-run verified](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46220542555)
 
-This output is an **unsigned Simulator app package**, not a device-installable IPA. Device signing, provisioning, IPA export/install validation are not implemented. The Windows GUI is still a prototype and interactive Windows testing is pending. A standalone `SwiftStudio.exe` has been built and startup-smoke-tested on a Windows GitHub Actions runner (Run #1). Download it from the [Windows Executable Build run](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46255774476) under Artifacts. The executable is approximately 14 MB; the artifact is temporary and expires on 2027-02-27.
+The v0.5 stage specifically produces an **unsigned Simulator app package**. A separate later CI stage now builds a generic iOS-device target and packages an **unsigned IPA**; that IPA is not directly installable on a normal iPhone/iPad. Device signing, provisioning, and install validation remain out of scope. The Windows GUI is still a prototype and interactive Windows testing is pending. A standalone `SwiftStudio.exe` has been built and startup-smoke-tested on Windows Actions (latest verified EXE run #31); download the artifact from the [Windows Executable Build run](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46264226306). The 8-second process-liveness smoke test is not a full interactive GUI test.
 
 ## Windows standalone executable (first verified build)
 
@@ -54,7 +54,7 @@ The reusable workflow has structured handling for unexpected runner errors and a
 A full source/test/docs review found and repaired the CI-breaking Tkinter dialog syntax, corrected a pagination test to model a full 100-item page, made generated-folder exclusions case-insensitive, and hardened project-path/schema validation. The audit added regression tests confirming normal named Xcode project containers (for example, Demo.xcodeproj) are included in the project tree and source submission. A prior diagnosis that these folders were hidden was incorrect; their names do not begin with a dot. Additional checks prune generated folders and symlinks from the tree/inspection, harden result validation and app-bundle metadata, normalize generated bundle identifiers, validate source commits before creating blobs, skip files exceeding the remaining submission byte budget, and request workflow-dispatch run details. Superseded same-ref CI runs are now cancelled to avoid queueing redundant full builds. CI for the newest repair set is still pending; the Windows runtime and live dispatch remain unverified.
 ## Docs (read before changes)
 
-1. [AI_HANDOFF.md](docs/AI_HANDOFF.md) — project context and contributor instructions
+1. [Documentation index](docs/README.md) — documentation navigation\n2. [AI_HANDOFF.md](docs/AI_HANDOFF.md) — project context and contributor instructions
 2. [ARCHITECTURE.md](docs/ARCHITECTURE.md) — architecture and technical boundaries
 3. [ROADMAP.md](docs/ROADMAP.md) — milestone checklist
 
@@ -80,7 +80,7 @@ A full source/test/docs review found and repaired the CI-breaking Tkinter dialog
 Added `templates/swiftstudio-cloud-build.yml`, a workflow-dispatch template that callers can copy into their own repository. It exposes request ID, project path (including `.` for the repository root), and optional scheme, then calls the reusable Simulator builder. Static template tests passed in [Run #143](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46224531117). The public reusable workflow reference and repository-root project path were also exercised successfully in [Run #146](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46224669410).
 
 
-Added `docs/IDE_INTEGRATION_API.md` and `builder/integration/github_actions_client.py`. The Python helper supports committing multiple UTF-8 project files, triggering the caller workflow, requesting workflow-run details, reading run status and artifact metadata, downloading artifacts, and a `submit_and_dispatch()` convenience method. Unit tests use mocked GitHub API calls; they do not perform real repository writes or dispatch. A live dispatch from a separate caller repository remains unverified. The Windows IDE prototype now includes GitHub repository/branch connection, source preview and confirmed source commit, and confirmed cloud dispatch. The UI displays the run ID and URL returned by GitHub when available; live Windows runtime validation, run polling, diagnostics, and artifact retrieval UI remain pending. Device signing and IPA export remain separate research.
+Added `docs/IDE_INTEGRATION_API.md` and `builder/integration/github_actions_client.py`. The Python helper supports committing multiple UTF-8 project files, triggering the caller workflow, requesting workflow-run details, reading run status and artifact metadata, downloading artifacts, and a `submit_and_dispatch()` convenience method. Unit tests use mocked GitHub API calls; they do not perform real repository writes or dispatch. A live dispatch from a separate caller repository remains unverified. The Windows IDE prototype now includes GitHub repository/branch connection, source-submission review and confirmed commits, confirmed cloud dispatch, run status and job-step inspection, job-log viewing, artifact listing/download, and artifact ZIP metadata/checksum inspection. Auto Track and read-only Sync Preview are also implemented. These UI interactions are source-reviewed and covered by tests where possible, but full interactive Windows runtime validation is still pending. The unsigned device IPA target is implemented; signing and installation remain out of scope.
 
 
 ## Windows IDE prototype
@@ -96,7 +96,7 @@ It can create starter Swift source files locally, open a folder, browse files, e
 
 ## Unsigned device IPA verification (new CI stage)
 
-Builder CI now includes `builder/verify_device_ipa_sample.py`, which runs a real generic iOS-device Xcode build for the bundled `HelloIOS` sample with signing disabled, packages the result as an IPA, and verifies ZIP integrity, required `Payload/HelloIOS.app` entries, safe paths, manifest metadata, and SHA-256 consistency. The workflow uploads the IPA, manifest, validation report, and device build log as `swiftstudio-builder-device-ipa`. **This verification stage has been added to CI but has not yet been confirmed green on a completed Actions run.** The output is unsigned and is not directly installable on a normal iPhone/iPad.
+Builder CI now includes `builder/verify_device_ipa_sample.py`, which runs a real generic iOS-device Xcode build for the bundled `HelloIOS` sample with signing disabled, packages the result as an IPA, and verifies ZIP integrity, required `Payload/HelloIOS.app` entries, safe paths, manifest metadata, and SHA-256 consistency. The workflow uploads the IPA, manifest, validation report, and device build log as `swiftstudio-builder-device-ipa`. **This verification stage is CI-verified in Run #400 (linked below).** The output is unsigned and is not directly installable on a normal iPhone/iPad.
 
 
 ## Verified unsigned device IPA CI (2026-11-29)
@@ -111,7 +111,7 @@ Builder CI now includes `builder/verify_device_ipa_sample.py`, which runs a real
 - Cloud Build target selection (unsigned Device IPA / iOS Simulator) is CI-verified in Run #407: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46250336440
 - Downloaded artifact ZIPs are now inspected without extraction; manifests, bundle ID, build target, signing state, artifact size, SHA-256, and checksum/size verification status are displayed.
 - Artifact-inspection helper tests and UI integration tests passed in Run #413: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46250680125
-- Next: safer source synchronization (deleted-file preview and confirmation), binary assets, then gradually modularize the IDE UI. Windows runtime remains unverified.
+- Read-only Sync Preview (additions, updates, conservative deletion candidates) is implemented; no delete/commit action exists. Bounded binary source assets are implemented. Next priorities are UI responsiveness, workflow-file review visibility, LSP diagnosis, and gradual UI modularization. Windows runtime remains unverified.
 
 
 ## Swift code completion (prototype)
