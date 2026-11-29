@@ -2,7 +2,13 @@
 
 This is an early desktop UI prototype using Python/Tkinter.
 
-## Standalone executable\n\nA first packaged build is available from GitHub Actions: [Windows Executable Build Run #1](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46255774476). Open the run and download the `SwiftStudio-Windows-Executable` artifact. Extract the ZIP and run `SwiftStudio.exe`. The executable was built and startup-smoke-tested on a Windows runner; full interactive use has not yet been verified.\n\nFuture pushes touching Builder source/build files trigger the Windows executable workflow, and manual runs are also supported. See [Windows executable build notes](../../docs/WINDOWS_EXE_BUILD.md).\n\n## Run from source on Windows
+## Standalone executable
+
+A first packaged build is available from GitHub Actions: [Windows Executable Build Run #1](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46255774476). Open the run and download the `SwiftStudio-Windows-Executable` artifact. Extract the ZIP and run `SwiftStudio.exe`. The executable was built and startup-smoke-tested on a Windows runner; full interactive use has not yet been verified.
+
+Future pushes touching Builder source/build files trigger the Windows executable workflow, and manual runs are also supported. See [Windows executable build notes](../../docs/WINDOWS_EXE_BUILD.md).
+
+## Run from source on Windows
 
 1. Install Python 3 (ensure Tkinter is included).
 2. Install the optional credential-store dependency: python -m pip install -r requirements-windows.txt.
