@@ -61,7 +61,7 @@ See [AI_HANDOFF.md](AI_HANDOFF.md) for project rules and current context.
 - [x] Package ZIP, manifest, package report, and SHA-256
 - [x] Generate structured result with toolchain/artifact metadata
 - [x] Upload request/result/build outputs, including log
-- [x] CI verification confirmed (Run #131)
+- [x] CI verification confirmed (Run #135)
 
 ## v0.8 — IDE-facing request handoff (planned)
 - [ ] Submit project source from Windows IDE to GitHub

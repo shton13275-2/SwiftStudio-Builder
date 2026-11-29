@@ -32,7 +32,7 @@ Run #46 completed successfully. All job steps succeeded, including tests, inspec
 
 v0.6 request/result contracts and validation are implemented.
 
-v0.7 reusable caller-project Simulator builds are implemented and verified in [Run #131](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46224150001). The workflow:
+v0.7 reusable caller-project Simulator builds are implemented and verified in [Run #135](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46224285553). The workflow:
 - Checks out caller project and Builder tools with credential persistence disabled
 - Validates the request, including optional scheme
 - Detects a single Xcode workspace/project and shared scheme
@@ -42,7 +42,7 @@ v0.7 reusable caller-project Simulator builds are implemented and verified in [R
 - Emits structured Build Result JSON with Xcode/Swift versions and artifact metadata
 - Uploads request/result and build outputs
 
-The CI caller sample build was successful. The uploaded request artifact was 31,229 bytes; the app ZIP was 21,487 bytes. The output is for iOS Simulator only, not a physical-device IPA.
+The CI caller sample build was successful. The uploaded request artifact was 31,217 bytes; the app ZIP was 21,487 bytes. The output is for iOS Simulator only, not a physical-device IPA.
 
 Latest follow-up commits add structured exception handling and artifact upload even when builds fail. CI verification for those refinements is pending.
 

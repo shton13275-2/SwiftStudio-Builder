@@ -38,7 +38,7 @@ The reusable workflow now supports the `simulator` target:
 - Upload request, result, package, manifest, validation report, and Xcode build log
 - Caller checkout uses read-only permissions and disables credential persistence
 
-**CI verification:** [Run #131](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46224150001) passed both the Builder test/prototype job and the reusable caller-project Simulator build. The uploaded request artifact was 31,229 bytes; the app ZIP recorded by the result was 21,487 bytes. This is an unsigned Simulator package, not an IPA.
+**CI verification:** [Run #135](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46224285553) passed both the Builder test/prototype job and the reusable caller-project Simulator build. The uploaded request artifact was 31,217 bytes; the app ZIP recorded by the result was 21,487 bytes. This is an unsigned Simulator package, not an IPA.
 
 Current follow-up commits add structured handling for unexpected runner errors and artifact upload on failure; their CI verification is pending at the time of this documentation update.
 
