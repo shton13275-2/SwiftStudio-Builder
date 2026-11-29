@@ -79,7 +79,7 @@ A full source/test/docs review found and repaired the CI-breaking Tkinter dialog
 - Artifacts: sample Simulator package/reports and unsigned device IPA/manifest/validation report/build log; reusable workflow uploads request/result and the selected target's build outputs
 - Job summary: reports run outcome
 
-## v0.8 in progress — Cloud build trigger template
+## v0.8 implemented — Cloud build trigger and IDE handoff (live validation pending)
 
 Added `templates/swiftstudio-cloud-build.yml`, a workflow-dispatch template that callers can copy into their own repository. It exposes request ID, project path (including `.` for the repository root), and optional scheme, then calls the reusable Builder for the selected Simulator or unsigned device-IPA target. Static template tests passed in [Run #143](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46224531117). The public reusable workflow reference and repository-root project path were also exercised successfully in [Run #146](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46224669410).
 
@@ -95,8 +95,7 @@ An early local UI prototype is available (Python/Tkinter):
 python builder/windows_ide/main.py
 ```
 
-It can create starter Swift source files locally, open a folder, browse files, edit, and save. The editor now includes multi-file tabs, nested project folders, line numbers, basic Swift syntax highlighting, and cursor position feedback. The template generates Swift source files, a minimal .xcodeproj, and a shared scheme. CI runs xcodebuild on the generated project for the iOS Simulator. The editor/helper tests and full Builder pipeline passed in [Run #217](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46227980464). This validates the template build on macOS; the Windows UI itself is not yet tested on Windows. GitHub integration is connected to the prototype: repository/branch selection, source preview and confirmed commit, and confirmed workflow dispatch are implemented. The live Windows UI and GitHub token workflow have not yet been tested on Windows. Run-status polling and artifact retrieval remain pending. See [IDE architecture](docs/IDE_ARCHITECTURE.md) and [prototype README](builder/windows_ide/README.md).
-
+It creates starter SwiftUI projects and supports project editing, GitHub repository/branch connection, source preview and confirmed commits, confirmed cloud dispatch (Simulator or unsigned Device IPA), run/job status, selected job logs/diagnostic extraction, artifact download/ZIP inspection, Auto Track, and read-only Sync Preview. Static fallback completion is implemented. The Windows GUI remains unverified interactively; EXE CI only checks process liveness for eight seconds. Some network operations are synchronous and can block the UI. See [IDE architecture](docs/IDE_ARCHITECTURE.md), [integration API](docs/IDE_INTEGRATION_API.md), and [prototype README](builder/windows_ide/README.md).
 
 ## Unsigned device IPA verification (new CI stage)
 
@@ -129,4 +128,4 @@ Builder CI now includes `builder/verify_device_ipa_sample.py`, which runs a real
 
 ## SourceKit-LSP Windows feasibility check
 
-Swift.org lists Windows support for SourceKit-LSP and documents Swift Toolchain installation via WinGet. This is a toolchain support statement, not yet a verified guarantee for SwiftUI/iOS Xcode project completion in SwiftStudio. A dedicated Windows Actions workflow now installs the toolchain and performs a JSON-RPC initialize probe, checking that the server advertises completion. Its result must be confirmed before the project claims Windows LSP runtime support. The probe does not yet request completion items or connect SourceKit-LSP to the editor.
+Swift.org lists Windows support for SourceKit-LSP and documents Swift Toolchain installation via WinGet. This is a toolchain support statement, not yet a verified guarantee for SwiftUI/iOS Xcode project completion in SwiftStudio. A dedicated Windows Actions workflow installs the toolchain, performs JSON-RPC initialization, opens a Swift source file and requests completion. Probe #17 installed/discovered the tool and passed probe unit tests, but actual typecheck/completion failed with standard-library loading. The LSP client is not connected to the editor; static fallback remains active.
