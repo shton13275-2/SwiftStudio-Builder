@@ -69,3 +69,9 @@ builder/windows_ide/source_submission.py selects UTF-8 text files with a whiteli
 - Cloud Build target picker (Device IPA unsigned / Simulator) is CI-verified in Run #407.
 - Artifact download now performs ZIP inspection without extraction and displays app filename, Bundle ID, target, signing state, byte size, SHA-256, checksum verification, and physical-device installability when manifest data exists. Run #413 passed: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46250680125
 - Next: implement safe deletion synchronization with preview and explicit confirmation, followed by bounded binary file submission. Windows runtime remains unverified.
+
+
+## Safe sync preview foundation (not UI-integrated yet)
+- `GitHubActionsClient.list_repository_tree(repository, branch)` fetches branch reference, commit tree SHA, and recursive tree; if GitHub marks the result truncated, it raises and does not provide a partial tree.
+- `builder/windows_ide/sync_preview.py` compares selected local file contents with remote blob SHAs to detect additions/updates and creates a restricted deletion-candidate list. Existing local paths (even those filtered out from upload) can be passed to protect them.
+- This foundation performs no commits or deletions. UI integration and explicit deletion confirmation are future work; remote deletion must never be automatic.
