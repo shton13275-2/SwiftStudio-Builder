@@ -218,3 +218,12 @@ A dedicated CI script now builds the bundled HelloIOS sample for generic iOS Dev
 - Follow-up CI for these audit changes is pending; don't claim them CI-verified yet.
 - Remaining priority findings: synchronous network calls can block Tkinter; workflow files are hidden from the project tree despite being included in source review; Windows EXE CI is process-liveness smoke-only; SourceKit-LSP completion is not integrated and remains blocked by standard-library loading.
 - Added `docs/README.md` as the documentation entry point and refreshed the repair backlog.
+
+
+## SourceKit-LSP Probe #17 result — 2026-11-29
+
+- Windows Swift 6.4.3 installation and tool discovery succeeded; probe unit tests passed; diagnostic artifact upload succeeded.
+- Actual typecheck/completion still failed. The expanded runtime inventory found `swiftCore.dll` in runtime binary locations, but no `Swift.swiftmodule` in the checked standard-library import locations. The reported import directories are absent. The LSP error remains `Loading the standard library failed`.
+- Probe #17: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46264226283
+- This is evidence that the current WinGet-installed toolchain lacks or misreferences the standard-library module files needed by the probe; it does not yet establish the correct Windows toolchain install/configuration.
+- Keep local fallback completion active and defer editor LSP integration.
