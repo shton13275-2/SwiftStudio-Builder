@@ -100,6 +100,7 @@ class GitHubActionsClient:
                 or not path
                 or path.startswith("/")
                 or any(ch in path for ch in (chr(92), ":"))
+                or any(ord(ch) < 32 for ch in path)
                 or any(segment in {"", ".", "..", ".git"} for segment in path.split("/"))
                 or not isinstance(text_content, str)
             ):
@@ -109,6 +110,11 @@ class GitHubActionsClient:
                 raise ValueError("Source submission exceeds the file or total-size limit.")
             total_bytes += size
             validated_files.append((path, text_content))
+        validated_paths = {path for path, _text in validated_files}
+        for path in validated_paths:
+            parts = path.split("/")
+            if any("/".join(parts[:index]) in validated_paths for index in range(1, len(parts))):
+                raise ValueError(f"Conflicting repository paths: {path!r}")
         encoded_branch = urllib.parse.quote(branch, safe="")
         entries = []
         for path, text_content in validated_files:
