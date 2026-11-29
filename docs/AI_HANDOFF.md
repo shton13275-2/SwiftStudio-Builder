@@ -40,7 +40,7 @@ The user is a beginner and prefers direct repo edits and complete outcomes over 
 - Unsigned device IPA sample CI #400 passed: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46249936336
 - Artifact metadata UI tests Run #413 passed: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46250680125
 - SourceKit-LSP Probe #17 installed/discovered tools and passed probe unit tests, but actual Swift typecheck/completion failed with standard-library loading. The inventory found runtime DLLs but no `Swift.swiftmodule` in the checked import paths: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46264226283
-- Latest audit code/docs edits are awaiting a complete green Builder CI. Windows GUI/live token/caller-repo validation remains unverified.
+- Builder CI #536's unit-test step and generated-template build, Swift sample compile, and request-contract validation passed; the full run was cancelled/superseded during later Simulator/reusable-build stages. Windows EXE Build #36 passed. Latest docs-only Builder CI #537 is pending. Full audit set does not yet have a completed green Builder CI.
 
 ## Audit and open issues
 
