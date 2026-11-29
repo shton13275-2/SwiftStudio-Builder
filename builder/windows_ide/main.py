@@ -45,7 +45,8 @@ class SwiftStudioApp:
         ttk.Button(toolbar, text="Close Tab", command=self.close_active_tab).pack(side="left", padx=3)
         ttk.Button(toolbar, text="Connect GitHub", command=self.connect_github).pack(side="left", padx=3)
         ttk.Button(toolbar, text="Submit Source", command=self.submit_project).pack(side="left", padx=3)
-        ttk.Button(toolbar, text="Build (Cloud)", command=self.start_cloud_build).pack(side="left", padx=3)\n        ttk.Button(toolbar, text="Check Build", command=self.check_cloud_build).pack(side="left", padx=3)
+        ttk.Button(toolbar, text="Build (Cloud)", command=self.start_cloud_build).pack(side="left", padx=3)
+        ttk.Button(toolbar, text="Check Build", command=self.check_cloud_build).pack(side="left", padx=3)
 
         split = ttk.Panedwindow(self.root, orient="horizontal")
         split.pack(fill="both", expand=True)
