@@ -59,4 +59,4 @@ jobs:
         run: python -m unittest builder.tests.test_sourcekit_lsp_probe -v
 
       - name: Initialize SourceKit-LSP and verify completion capability
-        run: python builder/windows_ide/sourcekit_lsp_probe.py
+        run: python -m builder.windows_ide.sourcekit_lsp_probe
