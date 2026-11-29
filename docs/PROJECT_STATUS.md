@@ -197,3 +197,9 @@ A dedicated CI script now builds the bundled HelloIOS sample for generic iOS Dev
 - SourceKit-LSP Windows Probe Run #8 passed all steps on Windows Actions: Swift Toolchain 6.4.3 installed, Swift and SourceKit-LSP executables located, framing unit test passed, LSP initialize advertised completionProvider, and shutdown succeeded. This verifies server startup and initialization on the CI Windows runner only.
 - Extended the probe to open a temporary Swift document containing the prefix `pri`, issue `textDocument/completion`, and require a nonempty response. Probe Run #9, Builder CI #483, and Windows EXE Run #17 are pending at this checkpoint.
 - Actual editor integration, project-specific SwiftUI/Xcode context, and interactive GUI remain unverified.
+
+
+### SourceKit-LSP transport foundation (2026-11-29)
+- Added `sourcekit_lsp_client.py` with JSON-RPC transport, process lifecycle, initialize handshake, didOpen/didChange, and completion response normalization. Added focused protocol unit tests.
+- The client groundwork is committed but CI verification is pending. No editor integration yet; local fallback remains the active completion provider until probe #9 and client tests pass.
+- Windows EXE Run #17 passed packaging/startup smoke testing, but it does not validate SourceKit-LSP completion integration.
