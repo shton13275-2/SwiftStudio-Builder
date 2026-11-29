@@ -107,7 +107,7 @@ Builder CI now includes `builder/verify_device_ipa_sample.py`, which runs a real
 - Confirmed generic iOS-device Xcode build with signing disabled, IPA validation, and artifact upload.
 - Artifact: `swiftstudio-builder-device-ipa` (IPA, manifest, validation report, device build log).
 - The IPA is unsigned and not directly installable on an ordinary iPhone/iPad.
-- The Windows Cloud Build dialog now offers **Device IPA (unsigned)** and **iOS Simulator** targets (commits 606616f and 8e510b7). CI for this UI update is pending.
+- The Windows Cloud Build dialog now offers **Device IPA (unsigned)** and **iOS Simulator** targets (commits 606616f and 8e510b7). Cloud target selection is verified by CI Run #569; Windows interactive UI remains untested.
 
 
 ## Latest verified IDE update (2026-11-29)
