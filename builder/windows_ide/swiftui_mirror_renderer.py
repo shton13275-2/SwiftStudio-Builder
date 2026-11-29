@@ -91,11 +91,11 @@ class SwiftUIMirrorPreview:
         self.diagnostics.set("Warnings: " + "; ".join(messages[:4]) if messages else "No parser warnings for supported syntax.")
 
     def _render_node(self, parent, node: PreviewNode, bg, fg, pack_widget=True):
-        if node.kind in ("VStack", "HStack", "ZStack", "LazyVStack", "LazyHStack", "ScrollView", "Form", "Group"):
+        if node.kind == "ScrollView":
+            return self._render_scroll_view(parent, node, bg, fg, pack_widget)
+        if node.kind in ("VStack", "HStack", "ZStack", "LazyVStack", "LazyHStack", "Form", "Group"):
             if node.kind in ("HStack", "LazyHStack"):
                 orientation = "horizontal"
-            elif node.kind == "ScrollView":
-                orientation = node.modifiers.get("orientation", "vertical")
             else:
                 orientation = "vertical"
             frame = tk.Frame(parent, background=bg)
@@ -147,6 +147,35 @@ class SwiftUIMirrorPreview:
         if pack_widget:
             widget.pack(side=pack_side, fill=fill, padx=(spacing // 2 + pad, spacing // 2 + pad), pady=(spacing // 2 + pad, spacing // 2 + pad))
         return widget
+
+    def _render_scroll_view(self, parent, node, bg, fg, pack_widget=True):
+        orientation = node.modifiers.get("orientation", "vertical")
+        frame = tk.Frame(parent, background=bg)
+        canvas = tk.Canvas(frame, background=bg, highlightthickness=0)
+        scrollbar = ttk.Scrollbar(frame, orient=orientation, command=canvas.xview if orientation == "horizontal" else canvas.yview)
+        if orientation == "horizontal":
+            canvas.configure(xscrollcommand=scrollbar.set)
+            scrollbar.pack(side="bottom", fill="x")
+            canvas.pack(side="top", fill="both", expand=True)
+        else:
+            canvas.configure(yscrollcommand=scrollbar.set)
+            scrollbar.pack(side="right", fill="y")
+            canvas.pack(side="left", fill="both", expand=True)
+        inner = tk.Frame(canvas, background=bg)
+        inner._mirror_orientation = orientation
+        inner._mirror_spacing = numeric_modifier(node.modifiers.get("spacing"), default=6, maximum=32)
+        window_id = canvas.create_window(0, 0, window=inner, anchor="nw")
+        inner.bind("<Configure>", lambda _event: canvas.configure(scrollregion=canvas.bbox("all")))
+        canvas.bind("<Configure>", lambda event: canvas.itemconfigure(
+            window_id, width=event.width if orientation == "vertical" else None,
+            height=event.height if orientation == "horizontal" else None))
+        for child in node.children:
+            self._render_node(inner, child, bg, fg)
+        frame._mirror_scroll_canvas = canvas
+        frame._mirror_scrollbar = scrollbar
+        if pack_widget:
+            frame.pack(fill="both", expand=True, padx=2, pady=2)
+        return frame
 
     def close(self):
         if self.pending_job:
