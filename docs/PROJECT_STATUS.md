@@ -102,7 +102,7 @@ Builder CI #569 completed successfully, including all configured tests and build
 
 ## Additional audit repair — ZIP path validation
 
-Artifact ZIP inspection now also rejects Windows drive-prefixed member paths and malformed components (AUD-11). Regression test committed; latest Builder CI verification is pending. See the audit and backlog.
+Artifact ZIP inspection rejects drive-prefixed paths, colon-containing components, and malformed components (AUD-11); the regression tests are included in successful Builder CI #569. See the audit and backlog.
 
 
 ## ZIP path validation expanded
