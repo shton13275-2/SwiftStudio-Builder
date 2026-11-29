@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  integration-contract:
+  reusable-simulator-build:
     name: Reusable Builder simulator build check
     uses: ./.github/workflows/builder-integration.yml
     with:
@@ -69,9 +69,9 @@ jobs:
         if: always()
         run: |
           {
-            echo "## SwiftStudio Builder v0.5 prototype"
+            echo "## SwiftStudio Builder CI"
             echo ""
             echo "- Runner: macOS hosted runner"
-            echo "- Stage: Swift compile + unsigned iOS Simulator build + package validation"
-            echo "- Device signing, IPA export, and installation: not implemented"
+            echo "- Sample pipeline: Swift compile + unsigned iOS Simulator build + package validation"
+            echo "- Reusable request workflow: caller-project Simulator build and artifact upload"\n            echo "- Device signing, IPA export, and installation: not implemented"
           } >> "$GITHUB_STEP_SUMMARY"

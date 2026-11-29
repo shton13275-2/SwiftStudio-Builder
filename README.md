@@ -23,15 +23,24 @@ This output is an **unsigned Simulator app package**, not a device-installable I
 
 ## v0.6 completed — Reusable integration interface
 
-Implemented:
-- Versioned JSON Schema for build requests and results
-- Request validator and unit tests; supported targets are `inspect` and `simulator`
-- Workspace-relative POSIX path checks (rejects absolute paths, Windows separators, and traversal segments)
-- Common structured result helper
-- Reusable GitHub Actions workflow `.github/workflows/builder-integration.yml`, which checks out the caller project and Builder tools, validates the request, executes inspection, and uploads request/result/inspection JSON
-- CI invokes the reusable workflow with a sample request
+Implemented versioned build request/result JSON contracts, input/output validation, structured reporting, and a callable GitHub Actions workflow. The request path is workspace-relative and rejects traversal/absolute paths. The optional `scheme` field supports choosing an Xcode scheme when a project exposes multiple schemes.
 
-**Current supported request target:** `inspect`. The reusable workflow validates the request, inspects the caller's project directory, creates structured result JSON with a SHA-256 for the inspection report, and uploads request/result/inspection JSON. [Run #94](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46223108792) completed successfully. The `simulator` target remains defined in the request schema but is not yet executable by the request runner.
+## v0.7 completed — Caller-project Simulator builds
+
+The reusable workflow now supports the `simulator` target:
+
+- Detect a single Xcode workspace or project (workspace preferred when one is present)
+- Discover shared schemes; auto-select a sole scheme or require an explicit `scheme` for multiple schemes
+- Build for generic iOS Simulator with signing disabled
+- Validate the built app's Info.plist, bundle ID, and executable
+- Package the app ZIP, manifest, package report, and SHA-256 metadata
+- Generate structured Build Result JSON with Xcode/Swift toolchain versions and artifact metadata
+- Upload request, result, package, manifest, validation report, and Xcode build log
+- Caller checkout uses read-only permissions and disables credential persistence
+
+**CI verification:** [Run #131](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46224150001) passed both the Builder test/prototype job and the reusable caller-project Simulator build. The uploaded request artifact was 31,229 bytes; the app ZIP recorded by the result was 21,487 bytes. This is an unsigned Simulator package, not an IPA.
+
+Current follow-up commits add structured handling for unexpected runner errors and artifact upload on failure; their CI verification is pending at the time of this documentation update.
 
 ## Docs (read before changes)
 
@@ -42,9 +51,9 @@ Implemented:
 ## Repository layout
 
 - `.github/workflows/builder-ci.yml` — Builder CI pipeline
-- `.github/workflows/builder-integration.yml` — reusable contract-validation workflow
+- `.github/workflows/builder-integration.yml` — reusable request/build workflow
 - `builder/` — Builder scripts, configuration, samples and tests
-- `builder/integration/` — versioned request/result contracts, validator and result helper
+- `builder/integration/` — request/result contracts, validators, inspect runner, and Simulator build runner
 - `docs/` — project handoff, architecture and roadmap
 
 ## Current workflow
@@ -52,7 +61,7 @@ Implemented:
 - Trigger: push to `main` or manual dispatch
 - Runner: GitHub-hosted macOS
 - Checks: Python tests, integration request validation, reusable contract check, repository inspection, Swift compile/smoke run, unsigned Simulator build, app/package validation
-- Artifacts: verified Simulator ZIP, app bundle, reports; reusable workflow uploads request/result/inspection JSON
+- Artifacts: sample pipeline package and reports; reusable workflow uploads request/result plus Simulator ZIP, manifest, validation report, and build log
 - Job summary: reports run outcome
 
 ## Next milestone

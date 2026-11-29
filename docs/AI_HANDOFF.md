@@ -28,29 +28,34 @@ Verified Actions:
 
 Run #46 completed successfully. All job steps succeeded, including tests, inspection, Swift compile/smoke run, Simulator build, package validation, and artifact upload. Uploaded artifact: `swiftstudio-builder-v0.5-package` (33,768 bytes at verification). It is a verified unsigned Simulator app package with reports/manifest/checksum, not a device IPA.
 
-## 4. v0.6 current state (completed)
+## 4. Current verified state (v0.7 completed)
 
-Implemented:
-- `builder/integration/build_request.schema.json` and `build_result.schema.json`
-- Strict request validator, sample request, and validator tests
-- CI validator step
-- Structured result helper and unit tests
-- Reusable workflow `.github/workflows/builder-integration.yml` for request validation/result JSON upload
-- Main CI invokes reusable workflow with a sample request
+v0.6 request/result contracts and validation are implemented.
 
-The reusable workflow checks out both the caller project and Builder tools. It validates the request, executes the supported `inspect` target, emits structured result and inspection JSON, and uploads the files. [Run #94](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46223108792) passed the full CI pipeline and reusable inspection job. The `simulator` target is not executable through the request runner yet.
+v0.7 reusable caller-project Simulator builds are implemented and verified in [Run #131](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46224150001). The workflow:
+- Checks out caller project and Builder tools with credential persistence disabled
+- Validates the request, including optional scheme
+- Detects a single Xcode workspace/project and shared scheme
+- Builds unsigned for generic iOS Simulator
+- Validates app bundle metadata/executable
+- Packages ZIP, manifest, checksum and validation report
+- Emits structured Build Result JSON with Xcode/Swift versions and artifact metadata
+- Uploads request/result and build outputs
 
-Next milestone (v0.7): implement scheme discovery/selection and unsigned caller-project Simulator builds, then package/validate outputs and verify artifact handoff in CI.
+The CI caller sample build was successful. The uploaded request artifact was 31,229 bytes; the app ZIP was 21,487 bytes. The output is for iOS Simulator only, not a physical-device IPA.
 
+Latest follow-up commits add structured exception handling and artifact upload even when builds fail. CI verification for those refinements is pending.
+
+Next milestone v0.8: Windows IDE-facing source submission, workflow trigger, status/log retrieval, and artifact handoff.
 ## 5. Implemented components
 
 - `.github/workflows/builder-ci.yml`: push/manual workflow, macOS runner, tests, contract check, inspection, Swift compile/smoke, unsigned Simulator build, package validation/upload, job summary.
-- `.github/workflows/builder-integration.yml`: callable workflow for request validation, project inspection, structured result generation, and JSON artifact upload.
+- `.github/workflows/builder-integration.yml`: callable workflow for validated caller-project Simulator builds and result/artifact upload.
 - `builder/run_builder.py`: inspect Swift files and common Swift/Xcode project inputs, JSON report, workspace safeguards.
 - `builder/compile_swift.py`: compile controlled sample and smoke-run; record toolchain, outputs and exit status.
 - `builder/build_ios_sample.py`: build committed SwiftUI sample for generic iOS Simulator without signing; validate app bundle.
 - `builder/package_simulator_app.py`: validate app bundle, ZIP, archive contents/path safety, manifest/checksum/report.
-- `builder/integration/`: versioned contracts, validator, request execution, structured result validation/helper and sample.
+- `builder/integration/`: versioned contracts, validator, inspection runner, Simulator build runner, result helper and sample.
 - `builder/tests/`: automated tests.
 
 ## 6. What is not implemented or verified
@@ -58,7 +63,7 @@ Next milestone (v0.7): implement scheme discovery/selection and unsigned caller-
 - Windows SwiftStudio IDE UI/editor
 - IDE-to-GitHub source submission workflow
 - IDE-triggered build and result retrieval
-- Reusable workflow `simulator` target and caller-project compilation (v0.7)
+- Windows SwiftStudio IDE, source submission, workflow trigger/status retrieval, artifact download (v0.8)
 - IPA export
 - device signing/provisioning
 - physical iPhone installation validation

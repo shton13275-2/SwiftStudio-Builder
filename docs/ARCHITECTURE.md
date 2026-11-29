@@ -36,23 +36,28 @@ The verified v0.5 package is an unsigned iOS Simulator app package. It is not a 
 
 ## v0.6 — Reusable integration interface (completed)
 
-Versioned JSON Schema files under `builder/integration/` define request and result contracts.
+Versioned JSON Schema files under `builder/integration/` define build request/result contracts. Requests include schema version, request ID, target, workspace-relative project path, and an optional scheme. Validation rejects unknown fields and unsafe paths. Results include status, diagnostics, toolchain metadata, and artifact details.
 
-Request fields:
-- `schema_version`: currently `1.0`
-- `request_id`: constrained identifier for correlation
-- `target`: `inspect` or `simulator`
-- `project_path`: workspace-relative POSIX path; absolute paths, Windows-style separators, and parent traversal are rejected
+## v0.7 — Caller-project Simulator builds (completed and verified)
 
-The validator rejects missing or unknown fields and invalid values. Tests cover valid requests, missing/extra fields, unsupported targets, absolute/parent paths, Windows-style paths, and malformed IDs. CI runs request validation.
+The reusable workflow `.github/workflows/builder-integration.yml` checks out the caller source and Builder tools with `persist-credentials: false`, validates the request, and executes the supported target.
 
-The result schema standardizes status, diagnostics, toolchain details, and artifact metadata. The common result helper and unit tests are implemented.
+For `simulator`, Builder:
+- Detects one Xcode workspace/project (prefers a single workspace; otherwise a single project)
+- Discovers schemes and selects the sole scheme or the requested scheme; multiple schemes without a selection are reported as an error
+- Builds for generic iOS Simulator with signing disabled
+- Validates app bundle Info.plist, bundle ID, and executable
+- Packages the app as ZIP, creates manifest and validation report, and computes SHA-256
+- Emits Build Result JSON with toolchain versions and artifact metadata
+- Uploads request, result, package, manifest, report, and build log; upload is configured to run even after build failure
 
-The reusable workflow `.github/workflows/builder-integration.yml` is wired into CI. It checks out the caller project and Builder tools, validates the request, executes the supported `inspect` target, generates a structured result with SHA-256 metadata, and uploads request/result/inspection JSON. [Run #94](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46223108792) completed successfully. The `simulator` target is defined but not executable through the request runner yet; caller-project compilation is future work.
+**Verification:** [Run #131](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46224150001) passed both the full Builder CI job and the reusable Simulator build job. The reusable workflow built the repository's sample caller project and uploaded a 31,229-byte artifact. The contained Simulator ZIP was 21,487 bytes. Xcode 26.6 and Swift 6.3.3 were recorded in the result.
 
-## v0.7 — Caller-project Simulator builds (planned)
+Latest follow-up changes add structured handling of runner exceptions and failure artifact upload; their CI confirmation is pending.
 
-Next: execute the `simulator` target for caller projects, discover/select schemes, build unsigned for iOS Simulator, validate/package the app, and verify artifact handoff.
+## v0.8 — IDE-facing request handoff (planned)
+
+Next: source submission, workflow dispatch, build status/diagnostic retrieval, and artifact handoff to the Windows IDE. The Windows IDE is not part of this repository yet.
 
 ## Pipeline stages
 
