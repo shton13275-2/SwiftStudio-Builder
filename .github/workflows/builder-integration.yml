@@ -15,6 +15,10 @@ on:
         description: Workspace-relative project path
         required: true
         type: string
+      scheme:
+        description: Optional Xcode scheme for simulator builds
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -40,6 +44,7 @@ jobs:
           REQUEST_ID: ${{ inputs.request_id }}
           TARGET: ${{ inputs.target }}
           PROJECT_PATH: ${{ inputs.project_path }}
+          SCHEME: ${{ inputs.scheme }}
         run: |
           python3 - <<'PY'
           import json, os
@@ -49,6 +54,8 @@ jobs:
               "target": os.environ["TARGET"],
               "project_path": os.environ["PROJECT_PATH"],
           }
+          if os.environ.get("SCHEME"):
+              request["scheme"] = os.environ["SCHEME"]
           with open("project-workspace/build-request.json", "w", encoding="utf-8") as f:
               json.dump(request, f, indent=2)
               f.write("\n")
@@ -74,4 +81,8 @@ jobs:
             project-workspace/build-request.json
             project-workspace/build-result.json
             project-workspace/project-inspection.json
+            project-workspace/build-output/ci-sample/packages/*.zip
+            project-workspace/build-output/ci-sample/packages/*.manifest.json
+            project-workspace/build-output/ci-sample/packages/package-validation-report.json
+            project-workspace/build-output/ci-sample/xcodebuild.log
           if-no-files-found: error
