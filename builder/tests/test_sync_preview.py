@@ -6,7 +6,7 @@ from builder.windows_ide.sync_preview import build_sync_preview
 
 def blob_sha(content):
     raw = content.encode("utf-8") if isinstance(content, str) else content
-    return hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\\0" + raw).hexdigest()
+    return hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
 
 
 class SyncPreviewTests(unittest.TestCase):
