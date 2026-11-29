@@ -66,7 +66,7 @@ jobs:
             --result build-result.json \
             --inspection project-inspection.json
 
-      - name: Upload contract result
+      - name: Upload inspection result
         uses: actions/upload-artifact@v4
         with:
           name: builder-contract-result-${{ inputs.request_id }}
