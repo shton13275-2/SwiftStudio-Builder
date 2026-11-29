@@ -124,3 +124,20 @@ The token must be supplied securely by the caller. This module does not provide 
 - [Create or update repository contents](https://docs.github.com/en/rest/repos/contents#create-or-update-file-contents)
 
 Status: reusable workflow and caller template are implemented; the Python API helper is implemented with unit tests. A real separate caller-repository dispatch has not yet been performed, and Windows IDE integration remains unimplemented.
+
+
+## 9. Windows IDE GitHub connection (implemented prototype)
+
+The Tkinter toolbar now includes **Connect GitHub**. The dialog accepts:
+- A repository in `owner/name` format.
+- A fine-grained personal access token (masked in the UI), or a blank token field to load a previously stored token.
+
+The IDE verifies repository access with `GET /repos/{owner}/{repo}`. It stores the token only after that check succeeds. The initial check requires repository metadata read access; it does not prove that the token can push source files or dispatch workflows.
+
+Credential storage is isolated in `builder/windows_ide/credential_store.py`. It uses Python keyring only when the active backend is Windows Credential Manager (`WinVaultKeyring` / Windows backend). It refuses to store or load credentials on other platforms or through an unverified backend. Install the optional dependency on Windows with:
+
+```powershell
+python -m pip install -r requirements-windows.txt
+```
+
+The token is not written to source files, project configuration, logs, or the cloud workflow. The current UI connection step does not push files or start a build. Live verification on a Windows desktop with a user-created token is still pending.
