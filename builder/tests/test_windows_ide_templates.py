@@ -33,6 +33,24 @@ class ProjectTemplateTests(unittest.TestCase):
         self.assertIn("string", kinds)
         self.assertIn("comment", kinds)
 
+    def test_project_tree_helper_skips_symlinks(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            external = root.parent / "outside"
+            external.mkdir(exist_ok=True)
+            (external / "secret.swift").write_text("secret", encoding="utf-8")
+            link = root / "linked"
+            try:
+                link.symlink_to(external, target_is_directory=True)
+            except (OSError, NotImplementedError):
+                self.skipTest("Symlink creation unavailable in this environment")
+            self.assertEqual(project_tree_entries(root), [])
+
+    def test_project_tree_helper_rejects_missing_root(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaises(ValueError):
+                project_tree_entries(Path(temp) / "missing")
+
     def test_project_tree_helper_lists_nested_directories_and_files(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
