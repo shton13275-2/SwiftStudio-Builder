@@ -51,7 +51,7 @@ For `simulator`, Builder:
 - Emits Build Result JSON with toolchain versions and artifact metadata
 - Uploads request, result, package, manifest, report, and build log; upload is configured to run even after build failure
 
-**Verification:** [Run #135](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46224285553) passed both the full Builder CI job and the reusable Simulator build job. The reusable workflow built the repository's sample caller project and uploaded a 31,229-byte artifact. The contained Simulator ZIP was 21,487 bytes. Xcode 26.6 and Swift 6.3.3 were recorded in the result.
+**Verification:** [Run #135](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46224285553) passed both the full Builder CI job and the reusable Simulator build job. The reusable workflow built the repository's sample caller project and uploaded a 31,217-byte artifact. The contained Simulator ZIP was 21,487 bytes. Xcode 26.6 and Swift 6.3.3 were recorded in the result.
 
 Run #135 verifies structured runner-exception handling and upload-on-failure configuration.
 
