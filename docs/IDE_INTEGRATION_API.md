@@ -1,6 +1,6 @@
 # SwiftStudio IDE — GitHub Integration API Contract (draft)
 
-This document defines the GitHub REST API flow for the future Windows SwiftStudio IDE. The Python client implements branch listing, source commit, dispatch (including requesting returned run details), run-status, artifact-list, and artifact-download operations with mocked unit tests. The Windows connection dialog verifies repository access and loads branches for selection. The source-submit UI previews filtered files, destination, count/size, commit message, and requires explicit confirmation before committing. Workflow dispatch is wired through a build dialog with explicit confirmation. The client requests and displays the returned run ID and URL when GitHub provides run details. Run-status polling, diagnostics, and artifact download UI remain unwired.
+This document defines the GitHub REST API flow for the future Windows SwiftStudio IDE. The Python client implements branch listing, source commit (validates file paths/content and applies file/size limits before creating blobs), dispatch (including requesting returned run details), run-status, artifact-list, and artifact-download operations with mocked unit tests. The Windows connection dialog verifies repository access and loads branches for selection. The source-submit UI previews filtered files, destination, count/size, commit message, and requires explicit confirmation before committing. Workflow dispatch is wired through a build dialog with explicit confirmation. The client requests and displays the returned run ID and URL when GitHub provides run details. Run-status polling, diagnostics, and artifact download UI remain unwired.
 
 ## 1. Prepare a caller repository
 
@@ -141,4 +141,4 @@ Credential storage is isolated in `builder/windows_ide/credential_store.py`. It 
 python -m pip install -r requirements-windows.txt
 ```
 
-The token is not written to source files, project configuration, logs, or the cloud workflow. The current UI connection step does not push files or start a build. Live verification on a Windows desktop with a user-created token is still pending.
+The token is not written to source files, project configuration, logs, or the cloud workflow. The connection dialog itself only verifies repository access and stores the credential. Separate source-submission and cloud-build actions are implemented in the prototype, but live verification on a Windows desktop with a user-created token is still pending.
