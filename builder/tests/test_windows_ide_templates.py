@@ -29,6 +29,13 @@ class ProjectTemplateTests(unittest.TestCase):
         self.assertIn('"iOS Simulator": "simulator"', source)
         self.assertIn('"target": target', source)
 
+    def test_source_submission_preview_labels_binary_assets(self):
+        path = Path(__file__).parents[1] / "windows_ide" / "main.py"
+        source = path.read_text(encoding="utf-8")
+        self.assertIn("if item.is_binary:", source)
+        self.assertIn('tags.append("BINARY")', source)
+        self.assertIn("item.content for item in files", source)
+
     def test_artifact_metadata_inspection_is_connected_to_download_flow(self):
         path = Path(__file__).parents[1] / "windows_ide" / "main.py"
         source = path.read_text(encoding="utf-8")
