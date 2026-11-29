@@ -54,6 +54,15 @@ class ArtifactInspectionTests(unittest.TestCase):
             self.assertEqual(result["metadata"], [])
             self.assertIn("unsafe member paths", result["warnings"][0])
 
+    def test_rejects_windows_drive_paths_in_zip_members(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "drive-path.zip"
+            with zipfile.ZipFile(path, "w") as archive:
+                archive.writestr("C:/outside.txt", "unsafe")
+            result = inspect_artifact_zip(path)
+            self.assertEqual(result["metadata"], [])
+            self.assertIn("unsafe member paths", result["warnings"][0])
+
     def test_duplicate_artifact_basenames_are_not_verified_ambiguously(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
