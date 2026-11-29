@@ -163,6 +163,8 @@ class GitHubActionsClientTests(unittest.TestCase):
         result = self.client.push_files("owner/repo", "main", {"App.swift": "print(1)", "Sources/Hello.swift": "print(2)"}, "Add Swift files")
         self.assertEqual(result, "new-commit")
         self.assertEqual(request.call_count, 7)
+        self.assertEqual(request.call_args_list[0].args[2]["content"], base64.b64encode(b"print(1)").decode("ascii"))
+        self.assertEqual(request.call_args_list[1].args[2]["content"], base64.b64encode(b"print(2)").decode("ascii"))
         self.assertEqual(request.call_args_list[-1].args, (
             "PATCH", "/repos/owner/repo/git/refs/heads/main",
             {"sha": "new-commit", "force": False},
