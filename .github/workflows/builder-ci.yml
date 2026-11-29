@@ -29,20 +29,26 @@ jobs:
       - name: Inspect repository Swift project
         run: python3 builder/run_builder.py
 
-      - name: Upload inspection report
+      - name: Compile and smoke-run Swift sample
+        run: python3 builder/compile_swift.py
+
+      - name: Upload inspection and compile reports
         uses: actions/upload-artifact@v4
         with:
-          name: swiftstudio-project-inspection
-          path: build-output/project-inspection.json
+          name: swiftstudio-builder-v0.3-results
+          path: |
+            build-output/project-inspection.json
+            build-output/swift-compile/swift-compile-report.json
+            build-output/swift-compile/swift-compile-sample
           if-no-files-found: error
 
       - name: Add workflow summary
         if: always()
         run: |
           {
-            echo "## SwiftStudio Builder v0.2"
+            echo "## SwiftStudio Builder v0.3"
             echo ""
             echo "- Runner: macOS hosted runner"
-            echo "- Stage: Swift project inspection"
-            echo "- Compilation and IPA generation: not implemented"
+            echo "- Stage: project inspection + Swift compile experiment"
+            echo "- iOS app compilation and IPA generation: not implemented"
           } >> "$GITHUB_STEP_SUMMARY"
