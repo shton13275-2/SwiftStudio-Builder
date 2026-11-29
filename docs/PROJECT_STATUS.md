@@ -72,7 +72,7 @@ Implemented in code (runtime validation may still be outstanding):
 
 Do not confuse code implementation with runtime verification. A CI run verifies only the stages it actually executes.
 
-## Roadmap and next work
+## Deferred audit repairs\n\nTrack findings, priorities, and verification status in [REPAIR_BACKLOG_2026-11-29.md](REPAIR_BACKLOG_2026-11-29.md). Items in that backlog are audit-reported and pending source verification.\n\n## Roadmap and next work
 
 ### 1. Verify current CI and repair failures
 - Check the latest Actions runs and commit SHA.

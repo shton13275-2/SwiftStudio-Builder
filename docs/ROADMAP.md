@@ -118,7 +118,7 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the current goal, progress, accep
 - [x] CI green for the latest repair set (Run #375)
 - [ ] Live Windows runtime test
 
-## Next — Unsigned device IPA output (no signing support planned)
+## Audit follow-up backlog\n\nSee [REPAIR_BACKLOG_2026-11-29.md](REPAIR_BACKLOG_2026-11-29.md) for the prioritized issues to verify and repair, including submission/security, source sync, artifact handling, reproducibility, and documentation cleanup. Do not mark audit items complete without evidence.\n\n## Next — Unsigned device IPA output (no signing support planned)
 - [ ] Add iOS-device build target to the versioned request contract (unsigned only)
 - [ ] Build caller projects for generic iOS device with code signing disabled
 - [ ] Validate the device-built .app bundle and metadata

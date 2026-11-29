@@ -102,7 +102,7 @@ Do not treat these historical green runs as proof of the latest branch. The late
 7. Update README, handoff, architecture, and roadmap when state changes.
 8. Clearly distinguish verified, unverified, and planned work.
 
-## Next priorities
+## Audit follow-up\n\nSee [REPAIR_BACKLOG_2026-11-29.md](REPAIR_BACKLOG_2026-11-29.md) for the audit-reported issue list and repair sequence. The findings are pending independent source verification; verify current code/tests/CI before acting.\n\n## Next priorities
 
 1. Confirm the latest full CI run green; repair any failing tests or build stages.
 2. Re-audit source submission, project tree, and cloud path/dispatch behavior.
