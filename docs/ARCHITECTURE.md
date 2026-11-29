@@ -63,7 +63,7 @@ The Tkinter prototype now connects to a GitHub repository, selects a branch, pre
 
 ## 2026-11-29 repository audit
 
-Repairs were made for a CI syntax error, a pagination test mock, case-insensitive generated-folder filtering, project-path/schema validation, symlink/generated-folder pruning, result validation, and workflow dispatch response handling. Regression tests confirm normal named .xcodeproj/.xcworkspace containers are visible and eligible for source submission. Earlier diagnosis of these folders as hidden was incorrect; actual names such as Demo.xcodeproj do not start with a dot. Latest repair-set CI is pending; don't mark these repairs verified until the newest Actions run is green.
+Repairs were made for a CI syntax error, pagination test mock, case-insensitive generated-folder filtering, project-path/schema validation, symlink/generated-folder pruning, result validation, workflow-dispatch response handling, source-commit input/path/size validation, source selection byte-budget handling, generated bundle-ID normalization, and app-bundle metadata/executable validation. Same-ref CI concurrency now cancels superseded runs. Regression tests confirm normal named .xcodeproj/.xcworkspace containers are visible and eligible for source submission. Earlier diagnosis of these folders as hidden was incorrect; actual names such as Demo.xcodeproj do not start with a dot. Latest repair-set CI is pending; don't mark these repairs verified until the newest Actions run is green.
 
 ## Pipeline stages
 
