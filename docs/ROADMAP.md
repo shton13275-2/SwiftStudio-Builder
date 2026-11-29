@@ -67,6 +67,7 @@ See [AI_HANDOFF.md](AI_HANDOFF.md) for project rules and current context.
 - [x] Template calls reusable Builder Simulator workflow
 - [x] Add static template tests and CI verification
 - [x] Document dispatch/status/artifact API contract
+- [x] Add confirmed workflow-dispatch UI to the Windows prototype (live dispatch remains pending)
 - [ ] Dispatch template from a separate caller repository (live test remains pending)
 - [x] Implement Python GitHub API client for multi-file commits, dispatch, run status, and artifact APIs
 - [x] Add submit_and_dispatch orchestration and mocked unit tests
