@@ -1,4 +1,7 @@
 import unittest
+import os
+import tempfile
+from pathlib import Path
 from unittest.mock import patch
 
 from builder.windows_ide.swift_completion import (
@@ -30,6 +33,25 @@ class SwiftCompletionTests(unittest.TestCase):
         with patch("builder.windows_ide.swift_completion.shutil.which", return_value=None):
             with patch("builder.windows_ide.swift_completion.Path.is_file", return_value=True):
                 self.assertIsNotNone(detect_sourcekit_lsp("fake-sourcekit-lsp.exe"))
+
+    def test_lsp_discovery_finds_versioned_toolchain_layout(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "Swift"
+            executable = root / "Toolchains" / "6.4.3+Asserts" / "usr" / "bin" / "sourcekit-lsp.exe"
+            executable.parent.mkdir(parents=True)
+            executable.write_text("", encoding="utf-8")
+            env = {
+                "ProgramFiles": temp,
+                "LOCALAPPDATA": str(Path(temp) / "Local"),
+            }
+            with patch("builder.windows_ide.swift_completion.shutil.which", return_value=None):
+                with patch.dict(os.environ, env, clear=False):
+                    with patch("builder.windows_ide.swift_completion.os.environ", os.environ):
+                        with patch("builder.windows_ide.swift_completion.Path.is_file", wraps=Path.is_file):
+                            self.assertEqual(
+                                detect_sourcekit_lsp(),
+                                str(executable.resolve()),
+                            )
 
     def test_lsp_discovery_returns_none_when_unavailable(self):
         with patch("builder.windows_ide.swift_completion.shutil.which", return_value=None):
