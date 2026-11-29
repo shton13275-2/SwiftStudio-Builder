@@ -117,7 +117,11 @@ class GitHubActionsClientTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.client.dispatch("owner/repo", "../build.yml", "main", {})
         with self.assertRaises(ValueError):
+            self.client.dispatch("owner/repo", "bad\\\\workflow.yml", "main", {})
+        with self.assertRaises(ValueError):
             self.client.dispatch("owner/repo", "build.yml", " ", {})
+        with self.assertRaises(ValueError):
+            self.client.dispatch("owner/repo", "build.yml", "main", {"bad": 1})
 
 
 if __name__ == "__main__":
