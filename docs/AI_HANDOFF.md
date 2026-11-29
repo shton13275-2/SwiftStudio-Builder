@@ -194,3 +194,14 @@ Do not treat these historical green runs as proof of the latest branch. Latest v
 - Windows Probe #9 verified Swift 6.4.3 and SourceKit-LSP installation, executable discovery, and initialize capability negotiation, but failed on the actual completion request: `Loading the standard library failed` (LSP -32001). This is a real blocker; no successful completion response has been confirmed.
 - The probe script was updated to typecheck a Swift sample using the installed `swiftc` before starting LSP and capture stderr to aid diagnosis. CI result for this diagnostic revision is pending.
 - Do not integrate LSP completion into Tkinter yet. Keep the local fallback active. Investigate whether Windows Swift standard library typechecking works and use the preserved SourceKit-LSP diagnostics to isolate the failure before proceeding.
+
+
+## Repository audit handoff — 2026-11-29
+
+- Read [docs/README.md](README.md) as the documentation index and [REPOSITORY_AUDIT_2026-11-29.md](REPOSITORY_AUDIT_2026-11-29.md) for findings.
+- Confirmed audit repairs committed: safe relative-only API endpoint validation (avoids bearer-token leakage to arbitrary HTTPS URLs), unique ZIP basename requirement for checksum verification, expanded Swift runtime-path diagnostics, and corrected LSP dialog newlines. CI verification for these edits is pending.
+- Current open P1: synchronous GitHub network operations in Connect, Submit Source, Check Build, and artifact download/inspection can block the Tk UI. Move to workers with UI-thread marshaling and progress/error states.
+- Current open P2: workflow files are included in the submission review but hidden in the IDE project tree; add safe workflow visibility and prominent executable-configuration review warning.
+- Bounded binary source submission and read-only Sync Preview are implemented. No deletion action exists.
+- Windows EXE CI is only an 8-second process-liveness smoke test; real GUI and GitHub workflow interactions are not validated.
+- SourceKit-LSP: actual completion still fails due standard-library loading on Windows Swift 6.4.3. New probe inspects runtimeLibraryPaths in addition to import/resource paths. Check latest probe report before further conclusions; do not integrate LSP into editor until nonempty completion is confirmed.
