@@ -72,7 +72,7 @@ python builder/windows_ide/main.py
 ## SwiftUI Mirror preview (feature branch)
 
 - Toolbar opens a local approximation window for the active Swift tab. Editor changes refresh after a 600 ms debounce; switching tabs also refreshes.
-- Supported initial subset: Text, VStack/HStack/ZStack (ZStack is sequential approximation), Button labels (disabled/non-interactive), Spacer, Image placeholder, common static modifiers, basic fonts/frame/spacing/colors.
+- Supported subset: Text, VStack/HStack/ZStack (ZStack sequential), LazyVStack/LazyHStack, ScrollView (axis-aware layout, no scrolling), Form, Group, disabled Button labels, Spacer, Image placeholder, common static modifiers, basic fonts/frame/spacing/colors, multiline text alignment and lineLimit parsing (no truncation).
 - No Swift code or actions are executed. Dynamic/custom SwiftUI constructs are unsupported and diagnosed.
 - Windows smoke script `validate_swiftui_mirror_gui.py` runs in the Windows EXE workflow. It checks widget construction, nested stack text/button rendering, theme toggle and refresh.
 - CI evidence: Builder CI #624 and Windows EXE Build #69; links in `docs/PROJECT_STATUS.md`.
