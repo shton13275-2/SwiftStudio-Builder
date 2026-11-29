@@ -717,25 +717,40 @@ class SwiftStudioApp:
             if not confirm:
                 return
             preview.destroy()
-            try:
-                commit_sha = self.github_client.push_files(
-                    self.github_repository,
-                    self.github_branch,
-                    {item.relative_path: item.content for item in files},
-                    commit_message,
-                )
-            except Exception as exc:
-                messagebox.showerror("GitHub upload failed", str(exc))
-                self._log(f"Source submission failed: {exc}")
-                return
-            self._log(f"Source committed to {self.github_repository}/{self.github_branch}: {commit_sha}")
-            messagebox.showinfo(
-                "Source submitted",
-                f"Source files committed successfully.\nCommit: {commit_sha}",
-            )
+            client, repository, branch = self.github_client, self.github_repository, self.github_branch
+            submission = {item.relative_path: item.content for item in files}
+            self.status_var.set(f"Submitting {len(files)} files to GitHub…")
+            self._log(f"Submitting {len(files)} reviewed files in background to {repository}/{branch}.")
+
+            def worker():
+                try:
+                    commit_sha = client.push_files(repository, branch, submission, commit_message)
+                    result = (commit_sha, None)
+                except Exception as exc:
+                    result = (None, str(exc))
+                try:
+                    self.root.after(0, lambda: self._handle_source_submission_result(repository, branch, result))
+                except tk.TclError:
+                    return
+
+            threading.Thread(target=worker, daemon=True).start()
         ttk.Button(buttons, text="Cancel", command=preview.destroy).pack(side="right", padx=(6, 0))
         ttk.Button(buttons, text="Review & Upload", command=submit).pack(side="right")
         message_entry.focus_set()
+
+    def _handle_source_submission_result(self, repository, branch, result):
+        commit_sha, error = result
+        if error:
+            self.status_var.set("GitHub source submission failed")
+            messagebox.showerror("GitHub upload failed", error)
+            self._log(f"Source submission failed: {error}")
+            return
+        self.status_var.set(f"Source submitted: {repository}/{branch}")
+        self._log(f"Source committed to {repository}/{branch}: {commit_sha}")
+        messagebox.showinfo(
+            "Source submitted",
+            f"Source files committed successfully.\nCommit: {commit_sha}",
+        )
 
     def start_cloud_build(self):
         if not self.project_dir:
