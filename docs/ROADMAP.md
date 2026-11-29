@@ -91,7 +91,9 @@ See [AI_HANDOFF.md](AI_HANDOFF.md) for project rules and current context.
 - [x] Add line numbers, synchronized scrolling, basic Swift highlighting, and cursor position
 - [x] Add CI checks for Python syntax and editor action structure
 - [ ] Run and visually validate the Tkinter app on Windows
-- [ ] Connect GitHub authentication securely
+- [x] Add GitHub repository connection dialog and repository-access verification
+- [x] Store tokens only through the verified Windows Credential Manager backend
+- [ ] Validate the connection flow on an actual Windows desktop
 - [ ] Submit project source and trigger cloud build
 - [ ] Show cloud build progress, diagnostics, and results
 - [ ] Retrieve artifacts
