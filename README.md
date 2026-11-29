@@ -90,3 +90,11 @@ It can create starter Swift source files locally, open a folder, browse files, e
 ## Unsigned device IPA verification (new CI stage)
 
 Builder CI now includes `builder/verify_device_ipa_sample.py`, which runs a real generic iOS-device Xcode build for the bundled `HelloIOS` sample with signing disabled, packages the result as an IPA, and verifies ZIP integrity, required `Payload/HelloIOS.app` entries, safe paths, manifest metadata, and SHA-256 consistency. The workflow uploads the IPA, manifest, validation report, and device build log as `swiftstudio-builder-device-ipa`. **This verification stage has been added to CI but has not yet been confirmed green on a completed Actions run.** The output is unsigned and is not directly installable on a normal iPhone/iPad.
+
+
+## Verified unsigned device IPA CI (2026-11-29)
+- Run #400 completed successfully: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46249936336
+- Confirmed generic iOS-device Xcode build with signing disabled, IPA validation, and artifact upload.
+- Artifact: `swiftstudio-builder-device-ipa` (IPA, manifest, validation report, device build log).
+- The IPA is unsigned and not directly installable on an ordinary iPhone/iPad.
+- The Windows Cloud Build dialog now offers **Device IPA (unsigned)** and **iOS Simulator** targets (commits 606616f and 8e510b7). CI for this UI update is pending.
