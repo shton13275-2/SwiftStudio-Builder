@@ -15,7 +15,7 @@ Read this handoff, README.md, docs/ARCHITECTURE.md, docs/ROADMAP.md, and the rel
 
 Windows IDE creates/edits a Swift project, commits source to GitHub, dispatches a caller workflow, and eventually displays status/logs/artifacts from a macOS build.
 
-Current Builder target is an **unsigned iOS Simulator app package**. Physical-device IPA export, signing, provisioning, and installation are not implemented.
+Current Builder target is an **unsigned iOS Simulator app package**. The planned next target is an **unsigned device IPA** created by building for generic iOS device with code signing disabled, then packaging the .app inside Payload and ZIP packaging as .ipa. Signing, certificates, provisioning profiles, and signed IPA export are explicitly out of scope. Unsigned IPA packaging does not itself make the app installable on a device.
 
 ## Verified historical milestones
 

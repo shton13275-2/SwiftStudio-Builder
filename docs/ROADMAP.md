@@ -118,11 +118,18 @@ See AI_HANDOFF.md for project rules and current context.
 - [x] CI green for the latest repair set (Run #375)
 - [ ] Live Windows runtime test
 
-## Later — IPA/signing research
-- [ ] Research supported Xcode archive/export flow and runner capabilities
-- [ ] Identify signing and provisioning requirements
-- [ ] Validate IPA archive structure and metadata if export is supported
-- [ ] Clearly distinguish unsigned output, signed output, and installability
+## Next — Unsigned device IPA output (no signing support planned)
+- [ ] Add iOS-device build target to the versioned request contract (unsigned only)
+- [ ] Build caller projects for generic iOS device with code signing disabled
+- [ ] Validate the device-built .app bundle and metadata
+- [ ] Package the app into the standard Payload/<App>.app structure and create .ipa
+- [ ] Validate IPA ZIP contents and path safety
+- [ ] Produce manifest and SHA-256 checksum for the IPA
+- [ ] Upload IPA and reports as GitHub Actions artifacts
+- [ ] Add IDE artifact filtering/download and IPA metadata display
+- [ ] Live end-to-end test from a separate caller repository
+
+Signing, certificates, provisioning profiles, and signed IPA export are explicitly out of scope.
 
 ## Completion rule
 

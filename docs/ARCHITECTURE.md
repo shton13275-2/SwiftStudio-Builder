@@ -87,9 +87,11 @@ Repairs were made for a CI syntax error, pagination test mock, case-insensitive 
 - Record toolchain versions.
 - Validate outputs before labeling them usable.
 
-## IPA/signing distinction
+## Planned unsigned device IPA target
 
-An archive or IPA alone does not prove it is signed, provisioned, compatible, or installable. Research signing/export requirements separately; report validation scope accurately.
+The planned device build target will use the generic iOS device SDK/toolchain with code signing disabled, validate the produced .app bundle, package it under the standard `Payload/<App>.app` directory, and create a ZIP-based `.ipa` artifact. Validate ZIP contents and path safety, record metadata and SHA-256, and upload the artifact.
+
+Signing, certificates, provisioning profiles, signed IPA export, and installability are explicitly out of scope. An unsigned IPA is a package artifact and is not directly installable on ordinary iOS devices. Keep the Simulator package target distinct from the device IPA target.
 
 ## Engineering rules
 
