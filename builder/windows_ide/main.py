@@ -1,19 +1,14 @@
 """Early Windows UI prototype for SwiftStudio (Tkinter)."""
 from pathlib import Path
-import re
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
 try:
     from .project_templates import sanitize_project_name, write_project
+    from .editor_helpers import SWIFT_PATTERNS, line_number_text, find_swift_tokens, project_tree_entries
 except ImportError:  # Running this file directly from the repository root
     from project_templates import sanitize_project_name, write_project
-
-
-try:
-    from .editor_helpers import SWIFT_PATTERNS, line_number_text, find_swift_tokens
-except ImportError:
-    from editor_helpers import SWIFT_PATTERNS, line_number_text, find_swift_tokens
+    from editor_helpers import SWIFT_PATTERNS, line_number_text, find_swift_tokens, project_tree_entries
 
 
 class SwiftStudioApp:
@@ -23,7 +18,8 @@ class SwiftStudioApp:
         self.root.geometry("1100x720")
         self.project_dir = None
         self.current_file = None
-        self._highlight_job = None
+        self.editors = {}
+        self._highlight_jobs = {}
         self._build_ui()
 
     def _build_ui(self):
@@ -45,31 +41,9 @@ class SwiftStudioApp:
         self.tree.pack(fill="both", expand=True, padx=5, pady=5)
         self.tree.bind("<<TreeviewSelect>>", self._tree_selected)
 
-        editor_frame = ttk.Frame(right)
-        editor_frame.pack(fill="both", expand=True)
-        self.line_numbers = tk.Text(
-            editor_frame, width=5, padx=5, takefocus=0, borderwidth=0,
-            background="#252526", foreground="#858585", state="disabled",
-            wrap="none", font=("Consolas", 11),
-        )
-        self.line_numbers.pack(side="left", fill="y")
-        self.editor = tk.Text(editor_frame, wrap="none", undo=True, font=("Consolas", 11))
-        self.editor.pack(side="left", fill="both", expand=True)
-        ybar = ttk.Scrollbar(editor_frame, orient="vertical", command=self._scroll_editor)
-        ybar.pack(side="right", fill="y")
-        xbar = ttk.Scrollbar(right, orient="horizontal", command=self.editor.xview)
-        xbar.pack(fill="x")
-        self.editor.configure(yscrollcommand=self._on_editor_scroll, xscrollcommand=xbar.set)
-        self.line_numbers.configure(yscrollcommand=ybar.set)
-
-        for tag, color in {
-            "keyword": "#569CD6", "type": "#4EC9B0", "number": "#B5CEA8",
-            "string": "#CE9178", "comment": "#6A9955",
-        }.items():
-            self.editor.tag_configure(tag, foreground=color)
-        self.editor.bind("<KeyRelease>", self._editor_changed)
-        self.editor.bind("<ButtonRelease-1>", self._update_cursor_status)
-        self.editor.bind("<MouseWheel>", self._mousewheel_sync)
+        self.notebook = ttk.Notebook(right)
+        self.notebook.pack(fill="both", expand=True)
+        self.notebook.bind("<<NotebookTabChanged>>", self._tab_changed)
         status = ttk.Frame(self.root, padding=(6, 3))
         status.pack(fill="x")
         self.status_var = tk.StringVar(value="No project open")
@@ -79,46 +53,113 @@ class SwiftStudioApp:
         self.output = tk.Text(self.root, height=5, state="disabled", font=("Consolas", 9))
         self.output.pack(fill="x")
 
-    def _scroll_editor(self, *args):
-        self.editor.yview(*args)
-        self.line_numbers.yview(*args)
+    def _create_editor_tab(self, path: Path):
+        tab = ttk.Frame(self.notebook)
+        editor_frame = ttk.Frame(tab)
+        editor_frame.pack(fill="both", expand=True)
+        gutter = tk.Text(
+            editor_frame, width=5, padx=5, takefocus=0, borderwidth=0,
+            background="#252526", foreground="#858585", state="disabled",
+            wrap="none", font=("Consolas", 11),
+        )
+        gutter.pack(side="left", fill="y")
+        editor = tk.Text(editor_frame, wrap="none", undo=True, font=("Consolas", 11))
+        editor.pack(side="left", fill="both", expand=True)
+        ybar = ttk.Scrollbar(editor_frame, orient="vertical")
+        ybar.pack(side="right", fill="y")
+        xbar = ttk.Scrollbar(tab, orient="horizontal", command=editor.xview)
+        xbar.pack(fill="x")
+        editor.configure(yscrollcommand=lambda first, last: self._sync_scroll(editor, gutter, ybar, first, last), xscrollcommand=xbar.set)
+        ybar.configure(command=lambda *args: self._scroll_pair(editor, gutter, *args))
+        for tag, color in {
+            "keyword": "#569CD6", "type": "#4EC9B0", "number": "#B5CEA8",
+            "string": "#CE9178", "comment": "#6A9955",
+        }.items():
+            editor.tag_configure(tag, foreground=color)
+        editor.bind("<KeyRelease>", self._editor_changed)
+        editor.bind("<ButtonRelease-1>", self._update_cursor_status)
+        editor.bind("<MouseWheel>", self._mousewheel_sync)
+        self.notebook.add(tab, text=path.name)
+        self.editors[str(path)] = {"path": path, "tab": tab, "editor": editor, "gutter": gutter, "scrollbar": ybar}
+        self.notebook.select(tab)
+        return editor
 
-    def _on_editor_scroll(self, first, last):
-        self.line_numbers.yview_moveto(first)
-        self.root.after_idle(lambda: self.line_numbers.yview_moveto(self.editor.yview()[0]))
+    def _scroll_pair(self, editor, gutter, *args):
+        editor.yview(*args)
+        gutter.yview(*args)
+
+    def _sync_scroll(self, editor, gutter, scrollbar, first, last):
+        scrollbar.set(first, last)
+        gutter.yview_moveto(first)
 
     def _mousewheel_sync(self, event):
-        self.root.after_idle(lambda: self.line_numbers.yview_moveto(self.editor.yview()[0]))
+        editor = event.widget
+        data = self._editor_data(editor)
+        if data:
+            self.root.after_idle(lambda: data["gutter"].yview_moveto(editor.yview()[0]))
         return None
 
-    def _editor_changed(self, _event=None):
-        self._update_line_numbers()
-        self._update_cursor_status()
-        if self._highlight_job is not None:
-            self.root.after_cancel(self._highlight_job)
-        self._highlight_job = self.root.after(120, self._highlight_swift)
+    def _editor_data(self, editor):
+        for data in self.editors.values():
+            if data["editor"] is editor:
+                return data
+        return None
 
-    def _update_line_numbers(self):
-        content = self.editor.get("1.0", "end-1c")
-        numbered = line_number_text(content)
-        self.line_numbers.configure(state="normal")
-        self.line_numbers.delete("1.0", "end")
-        self.line_numbers.insert("1.0", numbered)
-        self.line_numbers.configure(state="disabled")
-        self.line_numbers.yview_moveto(self.editor.yview()[0])
-
-    def _highlight_swift(self):
-        self._highlight_job = None
-        for tag in SWIFT_PATTERNS:
-            self.editor.tag_remove(tag, "1.0", "end")
-        if not self.current_file or self.current_file.suffix != ".swift":
+    def _editor_changed(self, event=None):
+        editor = event.widget if event else self._active_editor()
+        if not editor:
             return
-        content = self.editor.get("1.0", "end-1c")
-        for tag, start, end in find_swift_tokens(content):
-            self.editor.tag_add(tag, f"1.0+{start}c", f"1.0+{end}c")
+        data = self._editor_data(editor)
+        if data:
+            self._update_line_numbers(editor, data["gutter"])
+        self._update_cursor_status(event)
+        if editor in self._highlight_jobs:
+            self.root.after_cancel(self._highlight_jobs[editor])
+        self._highlight_jobs[editor] = self.root.after(120, lambda: self._highlight_swift(editor))
 
-    def _update_cursor_status(self, _event=None):
-        row, column = self.editor.index("insert").split(".")
+    def _update_line_numbers(self, editor, gutter):
+        numbered = line_number_text(editor.get("1.0", "end-1c"))
+        gutter.configure(state="normal")
+        gutter.delete("1.0", "end")
+        gutter.insert("1.0", numbered)
+        gutter.configure(state="disabled")
+        gutter.yview_moveto(editor.yview()[0])
+
+    def _highlight_swift(self, editor):
+        self._highlight_jobs.pop(editor, None)
+        data = self._editor_data(editor)
+        if not data or data["path"].suffix != ".swift":
+            return
+        for tag in SWIFT_PATTERNS:
+            editor.tag_remove(tag, "1.0", "end")
+        content = editor.get("1.0", "end-1c")
+        for tag, start, end in find_swift_tokens(content):
+            editor.tag_add(tag, f"1.0+{start}c", f"1.0+{end}c")
+
+    def _active_editor(self):
+        selected = self.notebook.select()
+        for data in self.editors.values():
+            if str(data["tab"]) == selected:
+                return data["editor"]
+        return None
+
+    def _tab_changed(self, _event=None):
+        editor = self._active_editor()
+        data = self._editor_data(editor) if editor else None
+        if data:
+            self.current_file = data["path"]
+            self.status_var.set(f"Editing: {data['path']}")
+            self._update_cursor_status()
+        else:
+            self.current_file = None
+            self.status_var.set("No file open")
+            self.cursor_var.set("Ln 1, Col 1")
+
+    def _update_cursor_status(self, event=None):
+        editor = event.widget if event and isinstance(event.widget, tk.Text) else self._active_editor()
+        if not editor:
+            return
+        row, column = editor.index("insert").split(".")
         self.cursor_var.set(f"Ln {row}, Col {int(column) + 1}")
 
     def new_project(self):
@@ -150,15 +191,27 @@ class SwiftStudioApp:
             self.open_project_path(Path(folder))
 
     def open_project_path(self, path: Path):
+        for editor in list(self._highlight_jobs):
+            self.root.after_cancel(self._highlight_jobs.pop(editor))
+        self.editors.clear()
+        for tab in self.notebook.tabs():
+            self.notebook.forget(tab)
         self.project_dir = path
         self.current_file = None
-        self.editor.delete("1.0", "end")
-        self._update_line_numbers()
         self.tree.delete(*self.tree.get_children())
         root_node = self.tree.insert("", "end", text=path.name, open=True, values=(str(path),))
-        for item in sorted(path.rglob("*")):
-            if item.is_file() and not any(part.startswith(".") for part in item.relative_to(path).parts):
-                self.tree.insert(root_node, "end", text=str(item.relative_to(path)), values=(str(item),))
+        nodes = {".": root_node}
+        for relative, name, full_path, is_dir in project_tree_entries(path):
+            parent = str(Path(relative).parent).replace("\\", "/")
+            if parent == ".":
+                parent_node = root_node
+            else:
+                parent_node = nodes.get(parent, root_node)
+            if is_dir:
+                node = self.tree.insert(parent_node, "end", text=name, open=False, values=(str(full_path),))
+                nodes[relative] = node
+            else:
+                self.tree.insert(parent_node, "end", text=name, values=(str(full_path),))
         self.status_var.set(f"Project: {path}")
         self.cursor_var.set("Ln 1, Col 1")
         self._log(f"Opened project: {path}")
@@ -174,25 +227,29 @@ class SwiftStudioApp:
         file_path = Path(values[0])
         if not file_path.is_file():
             return
+        key = str(file_path)
+        if key in self.editors:
+            self.notebook.select(self.editors[key]["tab"])
+            return
         try:
             content = file_path.read_text(encoding="utf-8")
         except (OSError, UnicodeError) as exc:
             messagebox.showerror("Open file failed", str(exc))
             return
-        self.current_file = file_path
-        self.editor.delete("1.0", "end")
-        self.editor.insert("1.0", content)
-        self._update_line_numbers()
-        self._highlight_swift()
-        self._update_cursor_status()
-        self.status_var.set(f"Editing: {file_path}")
+        editor = self._create_editor_tab(file_path)
+        editor.insert("1.0", content)
+        data = self.editors[key]
+        self._update_line_numbers(editor, data["gutter"])
+        self._highlight_swift(editor)
+        self._tab_changed()
 
     def save_file(self):
-        if not self.current_file:
+        editor = self._active_editor()
+        if not self.current_file or not editor:
             messagebox.showinfo("Save", "Select a file in the project tree first.")
             return
         try:
-            self.current_file.write_text(self.editor.get("1.0", "end-1c"), encoding="utf-8")
+            self.current_file.write_text(editor.get("1.0", "end-1c"), encoding="utf-8")
         except OSError as exc:
             messagebox.showerror("Save failed", str(exc))
             return
