@@ -26,7 +26,7 @@ class LSPMessageReader:
     def _pump(self):
         try:
             while True:
-                chunk = self._stream.read(4096)
+                chunk = self._stream.read1(4096)
                 if not chunk:
                     self._chunks.put(None)
                     return
