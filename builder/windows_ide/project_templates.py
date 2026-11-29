@@ -39,7 +39,7 @@ def create_project_files(project_name: str) -> dict[str, str]:
   archiveVersion = 1;
   objectVersion = 56;
   objects = {{
-    A10000000000000000000001 = {{ isa = PBXProject; attributes = {{ LastUpgradeCheck = 1600; }}; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; mainGroup = A10000000000000000000002; productRefGroup = A10000000000000000000005; projectDirPath = ""; projectRoot = ""; targets = (A10000000000000000000008,); }};
+    A10000000000000000000001 = {{ isa = PBXProject; attributes = {{ LastUpgradeCheck = 1600; }}; buildConfigurationList = A10000000000000000000010; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; mainGroup = A10000000000000000000002; productRefGroup = A10000000000000000000005; projectDirPath = ""; projectRoot = ""; targets = (A10000000000000000000008,); }};
     A10000000000000000000002 = {{ isa = PBXGroup; children = (A10000000000000000000003, A10000000000000000000005,); sourceTree = "<group>"; }};
     A10000000000000000000003 = {{ isa = PBXGroup; children = (A10000000000000000000004, A10000000000000000000006,); name = Sources; path = Sources; sourceTree = "<group>"; }};
     A10000000000000000000004 = {{ isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = {name}App.swift; sourceTree = "<group>"; }};
