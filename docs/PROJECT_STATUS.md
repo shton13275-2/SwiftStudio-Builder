@@ -185,3 +185,9 @@ A dedicated CI script now builds the bundled HelloIOS sample for generic iOS Dev
 - Added a unit test for JSON-RPC Content-Length framing. The main CI and Windows executable build also need to confirm these new Python files don't regress.
 - Probe tests toolchain/server startup and LSP initialization only. It does not yet test a completion request, Xcode project support, SwiftUI SDK completion, or editor integration.
 - Next: inspect the Windows probe workflow; if green, extend it to open a sample Swift source and request completions before implementing an asynchronous editor LSP client.
+
+
+### SourceKit-LSP Windows probe update (2026-11-29)
+- Windows Probe Run #7 failed in the PowerShell tool-discovery step after WinGet installation succeeded. The root cause was using the `.Source` property for a file object returned by recursive `Get-ChildItem`; file objects expose `.FullName`.
+- Updated the workflow to normalize both discovered tool paths (CommandInfo uses `.Source`, file objects use `.FullName`) before invoking Swift or adding the LSP directory to PATH.
+- Follow-up Windows Probe Run #8 and Builder CI Run #480 are queued/in progress at the time of this update. Runtime verification remains pending.
