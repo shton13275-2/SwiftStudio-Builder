@@ -7,11 +7,13 @@ try:
     from .project_templates import sanitize_project_name, write_project
     from .editor_helpers import SWIFT_PATTERNS, line_number_text, find_swift_tokens, project_tree_entries
     from .credential_store import load_github_token, store_github_token
+    from .source_submission import collect_submission_files
     from ..integration.github_actions_client import GitHubActionsClient, GitHubAPIError
 except ImportError:  # Running this file directly from the repository root
     from project_templates import sanitize_project_name, write_project
     from editor_helpers import SWIFT_PATTERNS, line_number_text, find_swift_tokens, project_tree_entries
     from credential_store import load_github_token, store_github_token
+    from source_submission import collect_submission_files
     from builder.integration.github_actions_client import GitHubActionsClient, GitHubAPIError
 
 
@@ -39,6 +41,7 @@ class SwiftStudioApp:
         ttk.Button(toolbar, text="Save All", command=self.save_all).pack(side="left", padx=3)
         ttk.Button(toolbar, text="Close Tab", command=self.close_active_tab).pack(side="left", padx=3)
         ttk.Button(toolbar, text="Connect GitHub", command=self.connect_github).pack(side="left", padx=3)
+        ttk.Button(toolbar, text="Submit Source", command=self.submit_project).pack(side="left", padx=3)
         ttk.Button(toolbar, text="Build (Cloud)", command=self.build_placeholder).pack(side="left", padx=3)
 
         split = ttk.Panedwindow(self.root, orient="horizontal")
@@ -426,6 +429,94 @@ class SwiftStudioApp:
         ttk.Button(buttons, text="Connect", command=connect).pack(side="right")
         repository_entry.focus_set()
         dialog.bind("<Return>", lambda _event: connect())
+
+    def submit_project(self):
+        if not self.project_dir:
+            messagebox.showinfo("Submit Source", "Open a project first.")
+            return
+        if not self.github_client or not self.github_repository or not self.github_branch:
+            messagebox.showinfo("Submit Source", "Connect GitHub and select a repository and branch first.")
+            return
+        if not self.save_all():
+            return
+        try:
+            files = collect_submission_files(self.project_dir)
+        except (OSError, ValueError) as exc:
+            messagebox.showerror("Source selection failed", str(exc))
+            return
+        if not files:
+            messagebox.showwarning("No files selected", "No eligible text files were found. Nothing was uploaded.")
+            return
+
+        total_bytes = sum(item.size_bytes for item in files)
+        preview = tk.Toplevel(self.root)
+        preview.title("Review Source Submission")
+        preview.transient(self.root)
+        preview.grab_set()
+        preview.geometry("680x500")
+        frame = ttk.Frame(preview, padding=12)
+        frame.pack(fill="both", expand=True)
+        ttk.Label(
+            frame,
+            text=f"Repository: {self.github_repository}\\nBranch: {self.github_branch}\\n"
+                 f"Files: {len(files)}  |  Total: {total_bytes:,} bytes",
+            justify="left",
+        ).pack(anchor="w", pady=(0, 10))
+        ttk.Label(frame, text="Files selected (excluded files are not shown):").pack(anchor="w")
+        listing_frame = ttk.Frame(frame)
+        listing_frame.pack(fill="both", expand=True, pady=(4, 10))
+        listing = tk.Listbox(listing_frame, selectmode="none", font=("Consolas", 9))
+        listing_scroll = ttk.Scrollbar(listing_frame, orient="vertical", command=listing.yview)
+        listing.configure(yscrollcommand=listing_scroll.set)
+        listing.pack(side="left", fill="both", expand=True)
+        listing_scroll.pack(side="right", fill="y")
+        for item in files:
+            listing.insert("end", f"{item.relative_path}  ({item.size_bytes:,} bytes)")
+        message_var = tk.StringVar(value="SwiftStudio source submission")
+        ttk.Label(frame, text="Commit message:").pack(anchor="w")
+        message_entry = ttk.Entry(frame, textvariable=message_var)
+        message_entry.pack(fill="x", pady=(3, 8))
+        ttk.Label(
+            frame,
+            text="Review every file before continuing. Automatic filtering is not a guarantee that secrets are absent.",
+            wraplength=630,
+        ).pack(anchor="w", pady=(0, 8))
+
+        buttons = ttk.Frame(frame)
+        buttons.pack(anchor="e")
+        def submit():
+            commit_message = message_var.get().strip()
+            if not commit_message:
+                messagebox.showerror("Invalid commit message", "Enter a commit message.", parent=preview)
+                return
+            confirm = messagebox.askyesno(
+                "Confirm GitHub upload",
+                f"Upload and commit {len(files)} files to {self.github_repository} ({self.github_branch})?\\n\\n"
+                "This changes the remote branch. Continue?",
+                parent=preview,
+            )
+            if not confirm:
+                return
+            preview.destroy()
+            try:
+                commit_sha = self.github_client.push_files(
+                    self.github_repository,
+                    self.github_branch,
+                    {item.relative_path: item.content for item in files},
+                    commit_message,
+                )
+            except Exception as exc:
+                messagebox.showerror("GitHub upload failed", str(exc))
+                self._log(f"Source submission failed: {exc}")
+                return
+            self._log(f"Source committed to {self.github_repository}/{self.github_branch}: {commit_sha}")
+            messagebox.showinfo(
+                "Source submitted",
+                f"Source files committed successfully.\\nCommit: {commit_sha}",
+            )
+        ttk.Button(buttons, text="Cancel", command=preview.destroy).pack(side="right", padx=(6, 0))
+        ttk.Button(buttons, text="Review & Upload", command=submit).pack(side="right")
+        message_entry.focus_set()
 
     def build_placeholder(self):
         messagebox.showinfo(
