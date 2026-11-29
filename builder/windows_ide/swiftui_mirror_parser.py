@@ -111,6 +111,21 @@ class _Parser:
             self.diagnostics.append(PreviewDiagnostic("Unclosed argument list."))
         return value
 
+    def parse_static_label(self):
+        if self.peek("label"):
+            self.take("label")
+            self.take(":")
+        if not self.take("{"):
+            return None
+        label_tokens = self.skip_group("{", "}")
+        label_parser = _Parser(label_tokens)
+        label_node = label_parser.parse_node()
+        self.diagnostics.extend(label_parser.diagnostics)
+        if not label_node:
+            self.diagnostics.append(PreviewDiagnostic("Button label closure has no supported static view."))
+            return None
+        return label_node
+
     def parse_node(self):
         start_token = self.peek()
         if not start_token or start_token[0] != "identifier":
@@ -128,6 +143,7 @@ class _Parser:
         text = ""
         children = []
         container_modifiers = {}
+        has_button_arguments = False
         if self.peek("("):
             if name in SUPPORTED_CONTAINERS:
                 args = self.skip_group("(", ")")
@@ -139,6 +155,8 @@ class _Parser:
                     axis = "horizontal" if "horizontal" in raw_args and "vertical" not in raw_args else "vertical"
                     container_modifiers["orientation"] = axis
             else:
+                if name == "Button":
+                    has_button_arguments = True
                 text = self.string_arg()
         if name in SUPPORTED_CONTAINERS:
             if self.peek("{"):
@@ -160,9 +178,29 @@ class _Parser:
             else:
                 self.diagnostics.append(PreviewDiagnostic(f"{name} requires a child block."))
         elif name == "Button":
-            # Button's action closure is intentionally ignored, never executed.
-            if self.peek("{"):
-                self.skip_group("{", "}")
+            # Actions are skipped; only static label syntax is parsed.
+            if text:
+                if self.peek("{"):
+                    self.skip_group("{", "}")
+                if self.peek("label"):
+                    label_node = self.parse_static_label()
+                    if label_node:
+                        children.append(label_node)
+                        if not text:
+                            text = label_node.text
+            elif has_button_arguments:
+                label_node = self.parse_static_label()
+                if label_node:
+                    children.append(label_node)
+                    text = label_node.text or "Button"
+            else:
+                if self.peek("{"):
+                    self.skip_group("{", "}")
+                if self.peek("label"):
+                    label_node = self.parse_static_label()
+                    if label_node:
+                        children.append(label_node)
+                        text = label_node.text or "Button"
         elif name == "Image":
             text = text or "Image"
         node = PreviewNode(name, text, children, modifiers=container_modifiers,
