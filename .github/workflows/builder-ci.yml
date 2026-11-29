@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   inspection-tests:
-    name: Run Builder inspection tests
+    name: Run Builder experiments
     runs-on: macos-latest
     steps:
       - name: Checkout
@@ -22,6 +22,7 @@ jobs:
           python3 --version
           swift --version
           xcodebuild -version
+          xcodebuild -showsdks
 
       - name: Run unit tests
         run: python3 -m unittest discover -s builder/tests -v
@@ -32,23 +33,28 @@ jobs:
       - name: Compile and smoke-run Swift sample
         run: python3 builder/compile_swift.py
 
-      - name: Upload inspection and compile reports
+      - name: Build iOS sample for Simulator (unsigned)
+        run: python3 builder/build_ios_sample.py
+
+      - name: Upload Builder experiment results
         uses: actions/upload-artifact@v4
         with:
-          name: swiftstudio-builder-v0.3-results
+          name: swiftstudio-builder-experiments
           path: |
             build-output/project-inspection.json
             build-output/swift-compile/swift-compile-report.json
             build-output/swift-compile/swift-compile-sample
+            build-output/ios-sample/ios-build-report.json
+            build-output/ios-sample/DerivedData/Build/Products/Debug-iphonesimulator/HelloIOS.app
           if-no-files-found: error
 
       - name: Add workflow summary
         if: always()
         run: |
           {
-            echo "## SwiftStudio Builder v0.3"
+            echo "## SwiftStudio Builder v0.4 prototype"
             echo ""
             echo "- Runner: macOS hosted runner"
-            echo "- Stage: project inspection + Swift compile experiment"
-            echo "- iOS app compilation and IPA generation: not implemented"
+            echo "- Stage: Swift compile experiment + unsigned iOS Simulator build"
+            echo "- Device signing, IPA export, and installation: not implemented"
           } >> "$GITHUB_STEP_SUMMARY"
