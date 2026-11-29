@@ -14,6 +14,7 @@ try:
     from .sync_preview import build_sync_preview
     from ..integration.github_actions_client import GitHubActionsClient, GitHubAPIError
     from .artifact_inspection import inspect_artifact_zip
+    from .swift_completion import completion_candidates, completion_prefix, detect_sourcekit_lsp
 except ImportError:  # Running this file directly from the repository root
     from project_templates import sanitize_project_name, write_project
     from editor_helpers import SWIFT_PATTERNS, line_number_text, find_swift_tokens, project_tree_entries
@@ -22,6 +23,7 @@ except ImportError:  # Running this file directly from the repository root
     from sync_preview import build_sync_preview
     from builder.integration.github_actions_client import GitHubActionsClient, GitHubAPIError
     from builder.windows_ide.artifact_inspection import inspect_artifact_zip
+    from builder.windows_ide.swift_completion import completion_candidates, completion_prefix, detect_sourcekit_lsp
 
 
 class SwiftStudioApp:
@@ -33,6 +35,11 @@ class SwiftStudioApp:
         self.current_file = None
         self.editors = {}
         self._highlight_jobs = {}
+        self._completion_popup = None
+        self._completion_list = None
+        self._completion_items = []
+        self._completion_editor = None
+        self._completion_job = None
         self.root.protocol("WM_DELETE_WINDOW", self._on_window_close)
         self.github_client = None
         self.github_repository = None
@@ -60,6 +67,7 @@ class SwiftStudioApp:
         ttk.Button(toolbar, text="Check Build", command=self.check_cloud_build).pack(side="left", padx=3)
         self.cloud_track_button = ttk.Button(toolbar, text="Auto Track", command=self.toggle_cloud_tracking)
         self.cloud_track_button.pack(side="left", padx=3)
+        ttk.Button(toolbar, text="Check Swift LSP", command=self._check_sourcekit_lsp).pack(side="left", padx=3)
 
         split = ttk.Panedwindow(self.root, orient="horizontal")
         split.pack(fill="both", expand=True)
@@ -125,6 +133,9 @@ class SwiftStudioApp:
         }.items():
             editor.tag_configure(tag, foreground=color)
         editor.bind("<KeyRelease>", self._editor_changed)
+        editor.bind("<KeyRelease>", self._completion_key_release, add="+")
+        editor.bind("<Control-space>", self._completion_manual, add="+")
+        editor.bind("<KeyPress>", self._completion_key_press, add="+")
         editor.bind("<ButtonRelease-1>", self._update_cursor_status)
         editor.bind("<MouseWheel>", self._mousewheel_sync)
         self.notebook.add(tab, text=self._display_tab_name(path))
@@ -134,6 +145,133 @@ class SwiftStudioApp:
         }
         self.notebook.select(tab)
         return editor
+
+    def _check_sourcekit_lsp(self):
+        path = detect_sourcekit_lsp()
+        if path:
+            messagebox.showinfo(
+                "Swift Language Server",
+                "SourceKit-LSP executable found:\\n" + path
+                + "\\n\\nThis version detects the toolchain but has not connected it to project completion yet.",
+            )
+        else:
+            messagebox.showinfo(
+                "Swift Language Server",
+                "SourceKit-LSP was not found. Install the official Swift Windows toolchain "
+                "or configure it on PATH. Local fallback completion remains available.",
+            )
+
+    def _completion_manual(self, event=None):
+        editor = event.widget if event and isinstance(event.widget, tk.Text) else self._active_editor()
+        if editor:
+            self._show_completion(editor, force=True)
+        return "break"
+
+    def _completion_key_release(self, event):
+        editor = event.widget
+        if event.keysym in ("Shift_L", "Shift_R", "Control_L", "Control_R", "Alt_L", "Alt_R",
+                            "Left", "Right", "Up", "Down", "Home", "End", "Escape", "Return", "Tab"):
+            return None
+        if event.keysym == "period":
+            self.root.after_idle(lambda: self._show_completion(editor, force=True, member=True))
+            return None
+        if event.char and (event.char.isalnum() or event.char == "_"):
+            if self._completion_job:
+                self.root.after_cancel(self._completion_job)
+            self._completion_job = self.root.after(280, lambda: self._show_completion(editor))
+        elif event.keysym == "BackSpace":
+            self.root.after_idle(lambda: self._show_completion(editor))
+        else:
+            self._hide_completion()
+        return None
+
+    def _completion_key_press(self, event):
+        if not self._completion_popup or not self._completion_list:
+            return None
+        if event.keysym in ("Escape",):
+            self._hide_completion()
+            return "break"
+        if event.keysym in ("Return", "Tab"):
+            self._insert_completion()
+            return "break"
+        if event.keysym in ("Up", "Down"):
+            current = self._completion_list.curselection()
+            index = current[0] if current else 0
+            index += -1 if event.keysym == "Up" else 1
+            index = max(0, min(index, self._completion_list.size() - 1))
+            if self._completion_list.size():
+                self._completion_list.selection_clear(0, "end")
+                self._completion_list.selection_set(index)
+                self._completion_list.activate(index)
+            return "break"
+        return None
+
+    def _show_completion(self, editor, force=False, member=False):
+        self._completion_job = None
+        if not editor.winfo_exists():
+            return
+        data = self._editor_data(editor)
+        if not data or data["path"].suffix.lower() != ".swift":
+            self._hide_completion()
+            return
+        before = editor.get("insert linestart", "insert")
+        prefix = completion_prefix(before)
+        if not force and len(prefix) < 2:
+            self._hide_completion()
+            return
+        if not member:
+            member = before.rstrip().endswith(".")
+        items = completion_candidates(prefix, member_context=member, limit=25)
+        if not items:
+            self._hide_completion()
+            return
+        if self._completion_popup is None or not self._completion_popup.winfo_exists():
+            popup = tk.Toplevel(self.root)
+            popup.withdraw()
+            popup.overrideredirect(True)
+            popup.attributes("-topmost", True)
+            listing = tk.Listbox(popup, height=min(8, len(items)), width=32,
+                                font=("Consolas", 10), exportselection=False)
+            listing.pack(fill="both", expand=True)
+            listing.bind("<Double-Button-1>", lambda _e: self._insert_completion())
+            self._completion_popup, self._completion_list = popup, listing
+        listing = self._completion_list
+        listing.delete(0, "end")
+        for item in items:
+            listing.insert("end", item.label)
+        listing.selection_clear(0, "end")
+        listing.selection_set(0)
+        listing.activate(0)
+        self._completion_items = items
+        self._completion_editor = editor
+        bbox = editor.bbox("insert")
+        if bbox:
+            x, y, _width, height = bbox
+            self._completion_popup.geometry(f"+{editor.winfo_rootx()+x}+{editor.winfo_rooty()+y+height}")
+        self._completion_popup.deiconify()
+
+    def _insert_completion(self):
+        if not self._completion_editor or not self._completion_list:
+            return
+        selected = self._completion_list.curselection()
+        if not selected or selected[0] >= len(self._completion_items):
+            return
+        item = self._completion_items[selected[0]]
+        editor = self._completion_editor
+        before = editor.get("insert linestart", "insert")
+        prefix = completion_prefix(before)
+        if prefix:
+            editor.delete(f"insert-{len(prefix)}c", "insert")
+        editor.insert("insert", item.insert_text)
+        self._hide_completion()
+        self._editor_changed(type("EditorEvent", (), {"widget": editor})())
+        self._update_cursor_status()
+
+    def _hide_completion(self):
+        if self._completion_popup and self._completion_popup.winfo_exists():
+            self._completion_popup.withdraw()
+        self._completion_items = []
+        self._completion_editor = None
 
     def _scroll_pair(self, editor, gutter, *args):
         editor.yview(*args)
