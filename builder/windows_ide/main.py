@@ -608,6 +608,8 @@ class SwiftStudioApp:
             inputs = {"request_id": request_id, "project_path": project_path}
             if scheme:
                 inputs["scheme"] = scheme
+            self.last_workflow_run_id = None
+            self.last_workflow_run_url = None
             try:
                 run_details = self.github_client.dispatch(
                     self.github_repository,
