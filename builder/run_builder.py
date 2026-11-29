@@ -21,8 +21,8 @@ def inspect_project(project_root: pathlib.Path) -> dict:
     other_files: list[str] = []
 
     for current, dirs, files in os.walk(root):
-        dirs[:] = sorted(d for d in dirs if d.lower() not in SKIP_DIRS_LOWER and not d.startswith(".") and not (current_path / d).is_symlink())
         current_path = pathlib.Path(current)
+        dirs[:] = sorted(d for d in dirs if d.lower() not in SKIP_DIRS_LOWER and not d.startswith(".") and not (current_path / d).is_symlink())
         rel_current = current_path.relative_to(root)
         for name in sorted(files):
             path = current_path / name
