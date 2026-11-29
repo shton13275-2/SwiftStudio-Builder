@@ -83,3 +83,11 @@ builder/windows_ide/source_submission.py selects UTF-8 text files with a whiteli
 - Editor popup: Ctrl+Space, auto-filtered suggestions, keyboard navigation and insertion. A toolbar check searches for SourceKit-LSP.
 - SourceKit-LSP is **not yet started or connected**. Local fallback suggestions are not type-aware. Windows compatibility with the generated Xcode project and SwiftUI context must be validated before the language server integration is considered complete.
 - CI Run #462 verified test suite and Builder workflows; Windows executable Run #7 verified packaging/startup only. Real desktop interaction is not yet verified.
+
+
+## SourceKit-LSP feasibility gate (2026-11-29)
+
+- Swift.org's platform support page lists Windows support for Swift Package Manager and SourceKit-LSP. Toolchain installation is officially documented through WinGet. These platform facts do not imply that Windows SourceKit-LSP has complete iOS SDK/SwiftUI/Xcode project support.
+- `sourcekit_lsp_probe.py` is a standalone smoke probe that discovers the executable, launches it, performs JSON-RPC initialize, checks `completionProvider`, and requests shutdown.
+- A dedicated Windows Actions workflow installs the Swift Toolchain and runs the probe. Until that workflow passes, runtime support is unverified.
+- After handshake verification, the next proof should send didOpen/completion to a small Swift file; then implement an asynchronous client in the IDE. The fallback completion provider remains active if the LSP is missing or fails.
