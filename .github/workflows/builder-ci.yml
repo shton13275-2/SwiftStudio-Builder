@@ -57,7 +57,10 @@ jobs:
       - name: Package and validate Simulator app
         run: python3 builder/package_simulator_app.py
 
-      - name: Upload validated package and reports
+      - name: Verify real generic-device build and unsigned IPA packaging
+        run: python3 builder/verify_device_ipa_sample.py
+
+      - name: Upload validated Simulator package and reports
         uses: actions/upload-artifact@v4
         with:
           name: swiftstudio-builder-v0.5-package
@@ -72,6 +75,17 @@ jobs:
             builder/integration/sample-request.json
           if-no-files-found: error
 
+      - name: Upload verified unsigned device IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: swiftstudio-builder-device-ipa
+          path: |
+            build-output/ci-device-ipa/packages/*.ipa
+            build-output/ci-device-ipa/packages/*.manifest.json
+            build-output/ci-device-ipa/packages/*-validation-report.json
+            build-output/ci-device-ipa/xcodebuild-device.log
+          if-no-files-found: error
+
       - name: Add workflow summary
         if: always()
         run: |
@@ -80,6 +94,7 @@ jobs:
             echo ""
             echo "- Runner: macOS hosted runner"
             echo "- Sample pipeline: Swift compile + unsigned iOS Simulator build + package validation"
+            echo "- Device pipeline: real generic iOS-device build + unsigned IPA packaging and validation"
             echo "- Reusable request workflow: caller-project Simulator build and artifact upload"
-            echo "- Device signing, IPA export, and installation: not implemented"
+            echo "- Signing and installation: not performed"
           } >> "$GITHUB_STEP_SUMMARY"
