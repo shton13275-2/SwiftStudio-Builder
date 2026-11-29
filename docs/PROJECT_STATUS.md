@@ -116,9 +116,8 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Interactive Windows GUI/live GitHub token operations remain unverified. Progress/cancellation UI is still future work.
 
 
-## New planned feature: SwiftUI Mirror live preview
-- Design is recorded in [SWIFTUI_MIRROR_PREVIEW.md](SWIFTUI_MIRROR_PREVIEW.md) on feature branch `feature/swiftui-mirror-preview`.
-- Initial concept: safe local parsing of a supported SwiftUI subset into a data-only view tree and Windows-side preview rendering, automatically refreshed after edits.
-- This is an approximation, not Apple SwiftUI execution. Unsupported syntax should produce explicit diagnostics.
-- Remote Simulator rendering is separate validation and will not run for each keystroke.
-- No implementation or performance measurement is claimed yet.
+## SwiftUI Mirror live preview (feature branch)
+- Branch `feature/swiftui-mirror-preview` now contains parser, Tk renderer/window, toolbar integration, and 600 ms debounced editor refresh.
+- Parser and renderer-helper tests are included; Builder CI #590 passed on the branch after parser foundations. A fresh CI is required for the renderer and UI integration commits.
+- The local preview is an approximation, not Apple SwiftUI runtime. Swift code/actions are never executed. Current renderer is basic; ZStack layering, dynamic view expressions, and full modifier semantics are not implemented.
+- Interactive Windows GUI testing remains pending. Remote Simulator rendering is a separate validation mode and will not run on every edit.
