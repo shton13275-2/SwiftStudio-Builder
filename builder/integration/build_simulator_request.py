@@ -116,11 +116,22 @@ def build_simulator_request(request: dict[str, Any], workspace: pathlib.Path) ->
         return {"success": False, "diagnostics": ["Built app is missing Info.plist."], "artifacts": [{"path": log_path, "name": log_path.name}]}
     try:
         info = plistlib.loads(info_path.read_bytes())
-    except (OSError, plistlib.InvalidFileException):
+    except (OSError, plistlib.InvalidFileException, ValueError):
         return {"success": False, "diagnostics": ["Built app Info.plist could not be parsed."], "artifacts": [{"path": log_path, "name": log_path.name}]}
-    executable = app / str(info.get("CFBundleExecutable", ""))
-    if not info.get("CFBundleIdentifier") or not executable.is_file() or executable.stat().st_size == 0:
-        return {"success": False, "diagnostics": ["Built app validation failed: bundle ID or executable is missing/invalid."], "artifacts": [{"path": log_path, "name": log_path.name}]}
+    executable_name = info.get("CFBundleExecutable") if isinstance(info, dict) else None
+    bundle_identifier = info.get("CFBundleIdentifier") if isinstance(info, dict) else None
+    if (
+        not isinstance(bundle_identifier, str)
+        or not bundle_identifier.strip()
+        or not isinstance(executable_name, str)
+        or not executable_name
+        or pathlib.Path(executable_name).name != executable_name
+        or any(ch in executable_name for ch in ("/", chr(92)))
+    ):
+        return {"success": False, "diagnostics": ["Built app validation failed: bundle ID or executable name is invalid."], "artifacts": [{"path": log_path, "name": log_path.name}]}
+    executable = app / executable_name
+    if executable.is_symlink() or not executable.is_file() or executable.stat().st_size == 0:
+        return {"success": False, "diagnostics": ["Built app validation failed: executable is missing or invalid."], "artifacts": [{"path": log_path, "name": log_path.name}]}
 
     package_dir = output_root / "packages"
     package_report = package_simulator_app(workspace, app, package_dir)
