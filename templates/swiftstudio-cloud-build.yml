@@ -1,0 +1,31 @@
+name: SwiftStudio Cloud Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: Build request ID for reports and artifacts
+        required: true
+        type: string
+        default: manual-build
+      project_path:
+        description: Relative path to the folder containing the Xcode project/workspace (use . for repository root)
+        required: true
+        type: string
+        default: .
+      scheme:
+        description: Optional shared Xcode scheme (required when more than one scheme exists)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  simulator-build:
+    uses: shton13275-2/SwiftStudio-Builder/.github/workflows/builder-integration.yml@main
+    with:
+      request_id: ${{ inputs.request_id }}
+      target: simulator
+      project_path: ${{ inputs.project_path }}
+      scheme: ${{ inputs.scheme }}
