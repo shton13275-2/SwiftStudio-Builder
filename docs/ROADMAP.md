@@ -3,15 +3,18 @@
 ## v0.1 — Actions scaffold
 - [x] Repository created and direction agreed
 - [x] Initial README exists
-- [ ] macOS Actions workflow
-- [ ] Python Builder entry point
-- [ ] Configuration validation
-- [ ] Workflow summary/logging
+- [x] macOS Actions workflow
+- [x] Python Builder entry point
+- [x] Configuration validation
+- [x] Workflow summary/logging
 
 ## v0.2 — Swift project inspection
-- Detect Swift source and project manifests.
-- Identify supported project formats.
-- Report unsupported inputs clearly.
+- [x] Detect Swift source files and package manifests
+- [x] Detect Xcode project/workspace containers
+- [x] Report recognized project formats
+- [x] Export inspection report as JSON
+- [x] Add unit tests for detection
+- [ ] Confirm CI workflow succeeds on GitHub Actions
 
 ## v0.3 — Swift build experiments
 - Compile small Swift command-line samples on runner.
