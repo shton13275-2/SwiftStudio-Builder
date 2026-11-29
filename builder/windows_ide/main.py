@@ -471,7 +471,7 @@ class SwiftStudioApp:
         frame.pack(fill="both", expand=True)
         ttk.Label(
             frame,
-            text=f"Repository: {self.github_repository}\\nBranch: {self.github_branch}\\n"
+            text=f"Repository: {self.github_repository}\nBranch: {self.github_branch}\n"
                  f"Files: {len(files)}  |  Total: {total_bytes:,} bytes",
             justify="left",
         ).pack(anchor="w", pady=(0, 10))
@@ -504,7 +504,7 @@ class SwiftStudioApp:
                 return
             confirm = messagebox.askyesno(
                 "Confirm GitHub upload",
-                f"Upload and commit {len(files)} files to {self.github_repository} ({self.github_branch})?\\n\\n"
+                f"Upload and commit {len(files)} files to {self.github_repository} ({self.github_branch})?\n\n"
                 "This changes the remote branch. Continue?",
                 parent=preview,
             )
@@ -525,7 +525,7 @@ class SwiftStudioApp:
             self._log(f"Source committed to {self.github_repository}/{self.github_branch}: {commit_sha}")
             messagebox.showinfo(
                 "Source submitted",
-                f"Source files committed successfully.\\nCommit: {commit_sha}",
+                f"Source files committed successfully.\nCommit: {commit_sha}",
             )
         ttk.Button(buttons, text="Cancel", command=preview.destroy).pack(side="right", padx=(6, 0))
         ttk.Button(buttons, text="Review & Upload", command=submit).pack(side="right")
