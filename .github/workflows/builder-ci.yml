@@ -80,10 +80,10 @@ jobs:
         with:
           name: swiftstudio-builder-device-ipa
           path: |
-            build-output/ci-device-ipa/packages/*.ipa
-            build-output/ci-device-ipa/packages/*.manifest.json
-            build-output/ci-device-ipa/packages/*-validation-report.json
-            build-output/ci-device-ipa/xcodebuild-device.log
+            build-output/ci-device-ipa-sample/packages/*.ipa
+            build-output/ci-device-ipa-sample/packages/*.manifest.json
+            build-output/ci-device-ipa-sample/packages/*-validation-report.json
+            build-output/ci-device-ipa-sample/xcodebuild-device.log
           if-no-files-found: error
 
       - name: Add workflow summary
