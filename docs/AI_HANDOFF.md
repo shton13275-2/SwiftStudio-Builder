@@ -110,3 +110,13 @@ When continuing this repository:
 - Added `docs/IDE_ARCHITECTURE.md` as a draft describing the proposed Windows IDE workflow, UI layout, security boundaries, and first prototype scope. No Windows IDE UI is implemented yet.
 - The next meaningful validation needs a separate repository with a real Xcode project and appropriately scoped GitHub permissions. Do not create a repository, push user files, or use credentials without explicit authorization.
 - Current build artifact remains an unsigned iOS Simulator app ZIP, not a device-installable IPA.
+
+
+## Windows IDE prototype progress (2026-11-29)
+
+- Added a first Tkinter UI scaffold under `builder/windows_ide/`.
+- The prototype supports creating a local SwiftUI starter project, opening a project folder, showing a basic file tree, editing text, and saving the selected file.
+- Starter templates are isolated in `project_templates.py`; unit tests cover template output and project-name validation.
+- Cloud Build toolbar button is deliberately a placeholder; it does not upload files or call GitHub yet.
+- Run locally on Windows with Python/Tkinter: `python builder/windows_ide/main.py`.
+- This is an early prototype; syntax highlighting, robust file-tree navigation, secure credential storage, GitHub submission/dispatch, polling, and artifact download remain unimplemented.
