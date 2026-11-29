@@ -59,7 +59,7 @@ Do not treat these historical green runs as proof of the latest branch. The late
 3. Made generated-directory exclusions case-insensitive.
 4. Hardened cloud project-path validation and aligned the JSON schema.
 5. Excluded symlinks/generated folders from project tree and inspection; improved Xcode container discovery.
-6. Critical source submission/tree bug fixed: .xcodeproj and .xcworkspace folders are hidden-name exceptions and now appear in the tree and source submission. Other hidden content remains excluded.
+6. Added regression tests confirming normal named Xcode project/workspace containers (e.g. Demo.xcodeproj) are included in the project tree and source submission. An earlier claim that these names were hidden was incorrect because the folder names do not begin with a dot.
 7. Hardened result validation for malformed types, boolean-as-integer values, checksum format, and HTTP(S) artifact URLs.
 8. Workflow dispatch requests run details so the dialog can display the returned run ID and URL.
 9. Added/updated tests for the repairs.
