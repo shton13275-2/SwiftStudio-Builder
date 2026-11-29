@@ -13,7 +13,7 @@ See [Repository Audit](REPOSITORY_AUDIT_2026-11-29.md) for source-reviewed findi
 - **P1-3 completed/CI verified:** Artifact download streams in 1 MiB chunks, enforces a 500 MB default limit, writes to a temporary file and atomically moves on completion.
 - **P1-4 completed/CI verified:** UI prompts before replacing an existing artifact file; client refuses existing destination by default.
 - **Sync preview implemented, read-only:** additions, updates and conservative deletion candidates are displayed. No deletion commit or remote deletion action exists.
-- **Audit repairs in verification:** safe relative API endpoint validation, ambiguous ZIP basename rejection, additional Swift runtime-path inventory, and LSP status dialog newline fix. Windows Probe #17's unit-test step passed and EXE Build #31 passed. Latest Builder CI #512 is pending/in progress; check before claiming the whole repair set verified.
+- **Audit repairs in verification:** safe relative API endpoint validation, ambiguous ZIP basename rejection, additional Swift runtime-path inventory, and LSP status dialog newline fix. Windows Probe #17's unit-test step passed and EXE Build #31 passed. Builder CI #569 completed successfully and verifies the full repair set.
 
 ## Priority 0 — Security and core submission/build path
 
