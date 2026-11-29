@@ -64,7 +64,15 @@ class GitHubActionsClient:
             raise ValueError("Set a GitHub token before using the client.")
 
     def _request(self, method: str, endpoint: str, payload: dict[str, Any] | None = None) -> Any:
-        url = endpoint if endpoint.startswith("https://") else f"{API_ROOT}{endpoint}"
+        if (
+            not isinstance(endpoint, str)
+            or not endpoint.startswith("/")
+            or endpoint.startswith("//")
+            or "\\" in endpoint
+            or any(ord(ch) < 32 for ch in endpoint)
+        ):
+            raise ValueError("GitHub API endpoint must be a safe relative API path.")
+        url = f"{API_ROOT}{endpoint}"
         data = json.dumps(payload).encode("utf-8") if payload is not None else None
         request = urllib.request.Request(
             url,
