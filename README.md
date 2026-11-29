@@ -44,7 +44,7 @@ Current follow-up commits add structured handling for unexpected runner errors a
 
 ## Repository audit and current repair status (2026-11-29)
 
-A full source/test/docs review found and repaired the CI-breaking Tkinter dialog syntax, corrected a pagination test to model a full 100-item page, made generated-folder exclusions case-insensitive, and hardened project-path/schema validation. The audit also found that hidden `.xcodeproj` folders were being omitted from both the project tree and GitHub source submission; those project containers are now intentionally visible/eligible while other hidden files/directories remain excluded. Additional checks prune generated folders and symlinks from the tree/inspection, harden result validation, and request workflow-dispatch run details. CI for the newest repair set is still pending; the Windows runtime and live dispatch remain unverified.
+A full source/test/docs review found and repaired the CI-breaking Tkinter dialog syntax, corrected a pagination test to model a full 100-item page, made generated-folder exclusions case-insensitive, and hardened project-path/schema validation. The audit added regression tests confirming normal named Xcode project containers (for example, Demo.xcodeproj) are included in the project tree and source submission. A prior diagnosis that these folders were hidden was incorrect; their names do not begin with a dot. Additional checks prune generated folders and symlinks from the tree/inspection, harden result validation, and request workflow-dispatch run details. CI for the newest repair set is still pending; the Windows runtime and live dispatch remain unverified.
 ## Docs (read before changes)
 
 1. [AI_HANDOFF.md](docs/AI_HANDOFF.md) — project context and contributor instructions
