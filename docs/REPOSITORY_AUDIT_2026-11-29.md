@@ -119,3 +119,12 @@ The ZIP inspector rejects absolute POSIX paths, traversal, and backslashes, but 
 - Fix: reject drive-letter-prefixed paths, colon-containing components (including Windows ADS-like names), and malformed empty/dot components.
 - Regression tests: ZIP members `C:/outside.txt` and `folder/file:stream.txt` are rejected.
 - Commits: `3b5639c`, `00d9ede`, `d1b3751`, `6b0624a`.
+
+
+### AUD-12 — SourceKit-LSP client transport is not fully thread-safe
+
+**Status: open; P2, not integrated into the IDE.**
+
+The client protects the pending-request dictionary, but request ID increments and writes to the subprocess stdin stream are not serialized. Concurrent calls could race request IDs or interleave JSON-RPC frames. The module is groundwork only and is not currently called by the editor.
+
+**Recommended repair:** add request-ID and write locks; test concurrent request/notification framing and process shutdown before connecting it to Tkinter.
