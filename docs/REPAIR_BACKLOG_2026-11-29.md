@@ -1,63 +1,67 @@
 # Repair Backlog — Audit Follow-up (2026-11-29)
 
-This file records audit findings and repair evidence so work can be resumed without losing scope.
+See [Repository Audit](REPOSITORY_AUDIT_2026-11-29.md) for source-reviewed findings.
 
-## Current verification update (2026-11-29)
+## Current verification update
 
 - **P0-1 completed/verified:** Source selection includes eligible `.github/workflows/*.yml|yaml` files while excluding hidden files elsewhere and generated/credential paths. Tests cover inclusion/exclusion.
 - **P0-2 completed/verified:** Suspicious filenames such as `TokenManager.swift` are included with a review warning; known credential files are excluded. Tests cover this.
-- **P0-3 implemented/verified by code review and unit test:** Log/artifact downloads use an HTTPS-only redirect handler that strips Authorization on redirect. The unit test validates header stripping and rejection of HTTP redirects; live-network behavior remains unverified.
-- **P0-4 implementation + unit CI verified:** unsigned `device_ipa` request, Xcode device build, IPA packaging/validation, metadata and upload are implemented. CI run #392 passed; actual Xcode device build in a real caller repository remains unverified.
-- **P0-5 pending:** Windows GUI/runtime validation requires Windows access; not claimed.
-- **P1-3 completed/CI verified:** Artifact download streams in 1 MiB chunks, enforces a 500 MB default limit, writes to a temporary file and atomically moves on completion. Regression tests passed in CI run #394.
-- **P1-4 completed/CI verified:** UI prompts before replacing an existing artifact file; client refuses existing destination by default. Tests passed in CI run #394.
-- **CI evidence:** [Run #394 — Builder CI](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46247504961) completed successfully. Run #393 was canceled/superseded; do not treat it as a failure or success.
-
-## Verification status
-
-Audit findings have been reviewed against the current code, tests, and CI where stated above. Remaining runtime limitations are explicitly identified. Historical user-reported test counts are not used as evidence.
+- **P0-3 implemented/verified by code review and unit test:** Log/artifact downloads use an HTTPS-only redirect handler that strips Authorization on redirect. Live-network behavior remains unverified.
+- **P0-4 implemented/CI verified:** Unsigned `device_ipa` request, Xcode device build, IPA packaging/validation, metadata and upload are implemented. Actual caller-repository builds and device installation are unverified; unsigned IPA is not installable on a normal device.
+- **P0-5 pending:** Windows GUI/runtime validation requires a real Windows desktop session; the EXE CI smoke test only checks process liveness.
+- **P1-2 completed/CI verified:** Bounded binary asset submission and Base64 blob upload are implemented and tested (historical CI #428).
+- **P1-3 completed/CI verified:** Artifact download streams in 1 MiB chunks, enforces a 500 MB default limit, writes to a temporary file and atomically moves on completion.
+- **P1-4 completed/CI verified:** UI prompts before replacing an existing artifact file; client refuses existing destination by default.
+- **Sync preview implemented, read-only:** additions, updates and conservative deletion candidates are displayed. No deletion commit or remote deletion action exists.
+- **Audit repairs in verification:** safe relative API endpoint validation, ambiguous ZIP basename rejection, additional Swift runtime-path inventory, and LSP status dialog newline fix. Follow-up CI must be checked.
 
 ## Priority 0 — Security and core submission/build path
 
 - [x] **P0-1: Hidden workflow files in source submission.** Required workflow files are included safely while generated/secret paths remain excluded.
 - [x] **P0-2: Sensitive-looking filenames silently omitted.** False positives are handled through review warnings; known credential files remain excluded.
-- [x] **P0-3: Redirect/authentication handling during downloads.** HTTPS-only redirects and Authorization stripping; unit test covers behavior. Live-network tests remain pending.
-- [x] **P0-4: Unsigned device IPA target.** Request contract and workflow support generic iOS device builds with signing disabled, IPA packaging/path validation, checksum, metadata and upload. Real caller-project Xcode build remains unverified.
-- [ ] **P0-5: Windows runtime is unverified.** Run/record Windows validation for GUI, editor, credentials, source submission, dispatch, polling, logs, and artifacts when Windows runtime access is available.
+- [x] **P0-3: Redirect/authentication handling during downloads.** HTTPS-only redirects and Authorization stripping; unit test covers behavior.
+- [x] **P0-4: Unsigned device IPA target.** Request contract, generic device build, packaging, path validation, checksum, metadata and upload.
+- [ ] **P0-5: Windows runtime is unverified.** Validate GUI/editor, credentials, source submission, dispatch, polling, logs and artifacts in a real Windows desktop environment.
+- [x] **P0-6 (audit): GitHub API bearer token must never be sent to caller-provided arbitrary URLs.** Client now restricts API requests to safe relative paths; regression tests are committed. CI pending.
 
-## Priority 1 — Source synchronization and artifact handling
+## Priority 1 — Source synchronization and UI responsiveness
 
-- [ ] **P1-1: Deleted local files may remain remotely.** Design and implement safe deletion synchronization with an explicit preview and confirmation; avoid destructive changes without user review.
-- [ ] **P1-2: Binary assets are not submitted.** Audit reports images and other binary files are unsupported. Implement bounded binary support if safe and compatible with Git blob creation; add tests and clear size limits.
-- [x] **P1-3: Artifact download size and memory handling.** Streaming in 1 MiB chunks, 500 MB default cap, temporary file, atomic replacement; regression tests passed CI #394.
-- [x] **P1-4: Same-named artifact downloads can overwrite.** Client defaults to refusing existing destinations; UI explicitly asks before replacement; regression tests passed CI #394.
+- [ ] **P1-1: Deletion sync is not implemented.** Read-only preview is implemented. Add a separate deletion commit path only after preview, complete candidate review, explicit confirmation, and path protections; never auto-delete.
+- [x] **P1-2: Binary assets are submitted.** Bounded allowlisted binary assets are supported (1 MB per file / 10 MB total default) with tests and explicit preview labels.
+- [x] **P1-3: Artifact download size and memory handling.** Stream, size cap, temporary file, atomic replacement; regression tests.
+- [x] **P1-4: Same-named artifact downloads can overwrite.** Explicit overwrite confirmation and refusal by default.
+- [ ] **P1-5 (audit): GitHub network operations block Tkinter.** Move connect/submit/check/download calls to workers with progress and safe UI-thread updates. Sync Preview and Auto Track already demonstrate worker usage.
 
-## Priority 2 — Reproducibility, maintenance, and quality
+## Priority 2 — Reproducibility, reviewability, maintenance, and quality
 
-- [ ] **P2-1: Builder workflow references latest main.** Consider pinning reusable workflow/tool versions to a commit or release so caller builds are reproducible. Define an update process.
-- [ ] **P2-2: Runner is not pinned and timeout may be absent.** Review runner selection and set a reasonable job timeout; document trade-offs.
-- [ ] **P2-3: Large monolithic `main.py`.** Split UI and orchestration into maintainable modules gradually, preserving behavior with tests.
-- [ ] **P2-4: Build request execution duplicates logic.** Consolidate duplicated inspect/simulator request handling only after tests and contracts are reviewed.
-- [ ] **P2-5: Builder version string duplicated.** Define one source of truth for version and ensure metadata/docs use it.
-- [ ] **P2-6: UI paths have limited test coverage.** Add tests for UI helpers and orchestration; GUI smoke tests may require Windows.
-- [ ] **P2-7: Documentation inconsistencies.** Resolve discrepancies between README, ARCHITECTURE, PROJECT_STATUS, ROADMAP, and AI_HANDOFF about implemented status; remove duplicate handoff lines/numbering; repair literal escaped newlines; reconcile cited CI run IDs.
+- [ ] **P2-1: Builder workflow references latest main.** Pin reusable workflow/tool versions or define a release/update policy.
+- [ ] **P2-2: Runner and job timeout policy.** Review runner selection and add/document reasonable timeout values.
+- [ ] **P2-3: Large monolithic `main.py`.** Refactor gradually into UI and orchestration modules, preserving behavior with tests.
+- [ ] **P2-4: Build request execution duplicates logic.** Consolidate inspect/simulator/device request flow after contract review.
+- [ ] **P2-5: Builder version string duplicated.** Establish one version source.
+- [ ] **P2-6: UI paths have limited test coverage.** Add UI orchestration/helper tests; manual Windows GUI checks remain necessary.
+- [ ] **P2-7: Workflow-file review visibility.** `.github/workflows` is excluded from the project tree though included in source-submission review; expose it safely and add prominent workflow/executable-config warnings.
+- [ ] **P2-8: LSP client concurrency robustness.** Add write/request-ID synchronization and subprocess lifecycle tests before editor integration. Current LSP client is groundwork only.
+- [ ] **P2-9: Artifact ZIP manifest matching ambiguity.** Fixed by requiring a unique basename match; duplicate matches are unverified with warning. CI pending.
+- [x] **P2-10: Documentation entry point.** Added `docs/README.md`; status drift updates underway.
 
 ## Suggested implementation sequence
 
-1. Recheck branch/head, source, tests, and latest CI.
-2. Address source-submission usability and credential safety with regression tests.
-3. Implement/test unsigned device IPA, keeping Simulator target distinct.
-4. Complete Windows runtime validation when Windows access is available.
-5. Handle safe source synchronization and binary support.
-6. Address reproducibility, refactoring, tests, and documentation cleanup.
-7. Update this checklist after each item with commit/CI evidence; don't mark complete from code review alone.
+1. Verify latest audit-repair CI and EXE build.
+2. Continue SourceKit-LSP diagnosis with the complete runtime path inventory; keep local fallback.
+3. Address P1 UI responsiveness with worker-thread orchestration.
+4. Improve workflow-file review visibility.
+5. Add versioned/pinned reusable workflow strategy.
+6. Perform practical Windows GUI validation when available.
+7. Refactor UI and request runner incrementally after behavior is covered by tests.
+8. Keep docs updated with commits, CI URLs/conclusions, and runtime limitations.
 
 ## Out of scope
 
-- Signing, Apple Developer certificates, provisioning profiles, signed export, or device-installation enablement.
-- Replacing Apple Xcode/Swift tooling.
+- Signing, Apple Developer certificates, provisioning profiles, signed export, or enabling physical-device installation.
+- Replacing Apple's Xcode/Swift toolchain.
 - Claiming direct installability of an unsigned IPA.
 
-## Completion evidence format
+## Completion evidence
 
-For each item, record implementation commit, relevant tests/results, CI run URL/conclusion, and runtime verification status/limitations.
+For each repair, record the implementation commit, relevant tests/results, CI run URL/conclusion, and runtime verification status/limitations. Do not mark queued, cancelled, or superseded CI as passing.
