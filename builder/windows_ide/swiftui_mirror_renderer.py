@@ -103,7 +103,7 @@ class SwiftUIMirrorPreview:
                     self._render_node(frame, child, bg, fg)
             else:
                 for child in node.children:
-                    self._render_node(frame, child, bg, fg, orientation)
+                    self._render_node(frame, child, bg, fg)
             return frame
 
         label_text = node.text or ("Button" if node.kind == "Button" else "Image placeholder" if node.kind == "Image" else "")
@@ -123,9 +123,11 @@ class SwiftUIMirrorPreview:
         spacing = numeric_modifier(getattr(parent, "_mirror_spacing", 6), default=6, maximum=32)
         dimensions = frame_dimensions(node.modifiers.get("frame"))
         if "width" in dimensions:
-            widget.configure(width=max(1, round(dimensions["width"] / 7)))
+            width_value = dimensions["width"] if node.kind == "Spacer" else max(1, round(dimensions["width"] / 7))
+            widget.configure(width=width_value)
         if "height" in dimensions:
-            widget.configure(height=max(1, round(dimensions["height"] / 18)))
+            height_value = dimensions["height"] if node.kind == "Spacer" else max(1, round(dimensions["height"] / 18))
+            widget.configure(height=height_value)
         fill = "y" if pack_side == "left" else "x"
         widget.pack(side=pack_side, fill=fill, padx=(spacing // 2 + pad, spacing // 2 + pad), pady=(spacing // 2 + pad, spacing // 2 + pad))
         return widget
