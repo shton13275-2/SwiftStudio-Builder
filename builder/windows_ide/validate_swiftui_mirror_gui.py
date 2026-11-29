@@ -70,10 +70,9 @@ def run_smoke_test():
             raise AssertionError("ZStack should render both overlay layers.")
         if any(not w.place_info() for w in overlay_labels):
             raise AssertionError("ZStack children should use aligned place geometry, not sequential pack.")
-        centers = [(int(w.place_info().get("x", 0)) + w.winfo_reqwidth() / 2,
-                    int(w.place_info().get("y", 0)) + w.winfo_reqheight() / 2) for w in overlay_labels]
-        if abs(centers[0][0] - centers[1][0]) > 1 or abs(centers[0][1] - centers[1][1]) > 1:
-            raise AssertionError(f"ZStack top-leading layers should align together; got {centers}")
+        positions = [(w.place_info().get("x"), w.place_info().get("y")) for w in overlay_labels]
+        if positions[0] != positions[1]:
+            raise AssertionError(f"ZStack top-leading layers should align at the same origin; got {positions}")
         if any(w.place_info().get("x") != "0" or w.place_info().get("y") != "0" for w in overlay_labels):
             raise AssertionError(f"ZStack top-leading placement should start at origin: {[w.place_info() for w in overlay_labels]}")
         leading_text = next(w for w in _all_widgets(preview.content_frame)
