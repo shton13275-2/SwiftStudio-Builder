@@ -10,7 +10,7 @@ The intended future flow is: Windows IDE edits project → pushes source to GitH
 
 ## Current status
 
-**v0.2 project-inspection prototype; CI success confirmed.** Builder detects Swift source files and common project formats (Swift Package, Xcode project, and workspace), writes a JSON inspection report, and tests detection behavior. It does **not** yet compile apps, create IPA files, sign/provision apps, or validate installation.
+**v0.3 Swift compile experiment in progress.** Builder detects project formats and now includes a controlled Swift sample compile-and-smoke-run experiment on the macOS runner, with structured JSON reporting and unit tests. The latest compile-experiment CI result is pending. It does **not** yet build iOS apps or create/sign/install IPA files.
 
 Latest confirmed successful GitHub Actions run: [Run #14](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46220053045).
 
