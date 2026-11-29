@@ -33,7 +33,7 @@ class UnsignedDeviceIPATests(unittest.TestCase):
  def test_runner_unsigned_ipa_success(self):
   with tempfile.TemporaryDirectory() as tmp:
    root=pathlib.Path(tmp);(root/"project/Demo.xcodeproj").mkdir(parents=True);request={"request_id":"ipa-test","project_path":"project","target":"device_ipa"}
-   with patch("builder.integration.build_device_ipa_request.subprocess.run",side_effect=self.mock_xcode(["Demo"])):
+   with patch("builder.integration.build_simulator_request.subprocess.run",side_effect=self.mock_xcode(["Demo"])):
     result=build_device_ipa_request(request,root)
    self.assertTrue(result["success"],result["diagnostics"]);self.assertTrue(any(a["name"].endswith(".ipa") for a in result["artifacts"]))
  def test_runner_rejects_ambiguous_schemes(self):
