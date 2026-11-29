@@ -21,6 +21,21 @@ class ProjectTemplateTests(unittest.TestCase):
         methods = {node.name for node in app_class.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
         self.assertTrue({"save_all", "close_active_tab", "_confirm_all_dirty", "_on_window_close", "connect_github", "submit_project", "start_cloud_build", "toggle_cloud_tracking", "_start_cloud_tracking", "_stop_cloud_tracking", "_poll_cloud_build", "_handle_cloud_poll_result", "_show_build_diagnostics", "_view_job_logs", "_show_extracted_diagnostics"}.issubset(methods))
 
+    def test_cloud_build_dialog_offers_and_dispatches_targets(self):
+        path = Path(__file__).parents[1] / "windows_ide" / "main.py"
+        source = path.read_text(encoding="utf-8")
+        self.assertIn('values=("Device IPA (unsigned)", "iOS Simulator")', source)
+        self.assertIn('"Device IPA (unsigned)": "device_ipa"', source)
+        self.assertIn('"iOS Simulator": "simulator"', source)
+        self.assertIn('"target": target', source)
+
+    def test_artifact_metadata_inspection_is_connected_to_download_flow(self):
+        path = Path(__file__).parents[1] / "windows_ide" / "main.py"
+        source = path.read_text(encoding="utf-8")
+        self.assertIn("inspect_artifact_zip(Path(destination))", source)
+        for field in ("bundle_identifier", "build_target", "code_signing", "sha256", "checksum_verified"):
+            self.assertIn(f'metadata.get("{field}")', source)
+
     def test_line_numbers_follow_newline_count(self):
         self.assertEqual(line_number_text("first" + chr(10) + "second" + chr(10) + "third"), "1" + chr(10) + "2" + chr(10) + "3")
         self.assertEqual(line_number_text(""), "1")
