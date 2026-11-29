@@ -1,0 +1,54 @@
+name: Windows Executable Build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "builder/**"
+      - "requirements-build-windows.txt"
+      - ".github/workflows/windows-exe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-exe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install packaging dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements-build-windows.txt
+
+      - name: Build standalone executable
+        run: pyinstaller --noconfirm --clean --windowed --onefile --name SwiftStudio --paths . --hidden-import keyring.backends.Windows --collect-submodules keyring builder/windows_ide/launcher.py
+
+      - name: Smoke-test executable launch
+        shell: pwsh
+        run: |
+          $exe = Resolve-Path "dist/SwiftStudio.exe"
+          $process = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 8
+          if ($process.HasExited) {
+            throw "SwiftStudio.exe exited early with code $($process.ExitCode)"
+          }
+          Stop-Process -Id $process.Id -Force
+          Write-Host "GUI process stayed alive for 8 seconds. Startup smoke test passed."
+
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: SwiftStudio-Windows-Executable
+          path: dist/SwiftStudio.exe
+          if-no-files-found: error
