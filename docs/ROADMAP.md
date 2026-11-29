@@ -143,3 +143,15 @@ A milestone is complete only after implementation, tests, documentation, and CI/
 - [x] Add the verification script to Builder CI and upload its IPA/manifest/report/log artifact
 - [ ] Inspect completed CI run and fix any real Xcode or packaging failures
 - [ ] Confirm uploaded artifact contents from the Actions run
+
+
+## v0.9 verification completed — sample device IPA
+- [x] CI Run #400 successfully built, validated, and uploaded the unsigned device IPA sample and companion metadata/logs: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46249936336
+- [x] Confirm uploaded artifact `swiftstudio-builder-device-ipa` exists.
+- [ ] Caller-repository live build and Windows runtime validation.
+- [ ] IDE-specific artifact metadata display/filtering.
+
+## Cloud Build target selection (implementation)
+- [x] Add friendly UI choices for unsigned Device IPA and iOS Simulator.
+- [x] Pass selected target in workflow dispatch inputs.
+- [ ] Confirm latest UI change in CI.
