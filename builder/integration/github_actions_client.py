@@ -94,6 +94,27 @@ class GitHubActionsClient:
         )
         return commit["sha"]
 
+    def submit_and_dispatch(
+        self,
+        repository: str,
+        branch: str,
+        files: dict[str, str],
+        commit_message: str,
+        workflow: str,
+        request_id: str,
+        project_path: str = ".",
+        scheme: str = "",
+    ) -> str:
+        """Commit project files, then dispatch its cloud build. Returns the commit SHA."""
+        if not request_id.strip():
+            raise ValueError("request_id must not be empty.")
+        commit_sha = self.push_files(repository, branch, files, commit_message)
+        inputs = {"request_id": request_id, "project_path": project_path}
+        if scheme:
+            inputs["scheme"] = scheme
+        self.dispatch(repository, workflow, branch, inputs)
+        return commit_sha
+
     def dispatch(self, repository: str, workflow: str, ref: str, inputs: dict[str, str]) -> None:
         if not repository or "/" not in repository:
             raise ValueError("repository must be owner/name.")
