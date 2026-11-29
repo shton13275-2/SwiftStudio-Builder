@@ -25,6 +25,18 @@ class BuildRequestValidationTests(unittest.TestCase):
         request["scheme"] = " "
         self.assertTrue(any("scheme" in e for e in validate_request(request)))
 
+    def test_repository_root_project_path_is_valid(self):
+        request = self.valid()
+        request["project_path"] = "."
+        self.assertEqual(validate_request(request), [])
+
+    def test_rejects_dot_segments_inside_paths(self):
+        request = self.valid()
+        request["project_path"] = "./folder"
+        self.assertTrue(validate_request(request))
+        request["project_path"] = "folder/./project"
+        self.assertTrue(validate_request(request))
+
     def test_rejects_missing_fields(self):
         self.assertTrue(any("Missing fields" in e for e in validate_request({"schema_version": "1.0"})))
 
