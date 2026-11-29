@@ -57,7 +57,7 @@ def _find_container_directories(root: pathlib.Path, suffix: str) -> list[pathlib
             and not name.startswith(".")
             and name.lower() not in IGNORED_CONTAINER_PARENT_DIRS
         )
-        found.extend(current_path / name for name in dirs if name.endswith(suffix))
+        found.extend(current_path / name for name in dirs if name.endswith(suffix) and not (suffix == ".xcworkspace" and current_path.name.endswith(".xcodeproj")))
     return sorted(found)
 
 
