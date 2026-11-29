@@ -167,8 +167,7 @@ class SwiftUIMirrorPreview:
         window_id = canvas.create_window(0, 0, window=inner, anchor="nw")
         inner.bind("<Configure>", lambda _event: canvas.configure(scrollregion=canvas.bbox("all")))
         canvas.bind("<Configure>", lambda event: canvas.itemconfigure(
-            window_id, width=event.width if orientation == "vertical" else None,
-            height=event.height if orientation == "horizontal" else None))
+            window_id, **({"width": event.width} if orientation == "vertical" else {"height": event.height})))
         for child in node.children:
             self._render_node(inner, child, bg, fg)
         frame._mirror_scroll_canvas = canvas
