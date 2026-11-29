@@ -31,7 +31,7 @@ Implemented:
 - Reusable GitHub Actions workflow `.github/workflows/builder-integration.yml`, which checks out the caller project and Builder tools, validates the request, and uploads request/result JSON
 - CI invokes the reusable workflow with a sample request
 
-**Important scope:** The reusable workflow currently validates and reports the integration contract only. It does not compile the caller's project or produce an app artifact. **CI verified:** [Run #78](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46222661103) passed both the reusable contract-validation job and the full Builder experiment job. The reusable workflow now executes the `inspect` target, emits structured results, and uploads the inspection report. [Run #94](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46223108792) passed the full CI and reusable-workflow checks. The `simulator` request target is defined but is not yet executable through the request runner.
+**Current supported request target:** `inspect`. The reusable workflow validates the request, inspects the caller's project directory, creates structured result JSON with a SHA-256 for the inspection report, and uploads request/result/inspection JSON. [Run #94](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46223108792) completed successfully. The `simulator` target remains defined in the request schema but is not yet executable by the request runner.
 
 ## Docs (read before changes)
 
@@ -52,9 +52,9 @@ Implemented:
 - Trigger: push to `main` or manual dispatch
 - Runner: GitHub-hosted macOS
 - Checks: Python tests, integration request validation, reusable contract check, repository inspection, Swift compile/smoke run, unsigned Simulator build, app/package validation
-- Artifacts: verified Simulator ZIP, app bundle, reports; reusable workflow uploads its request/result JSON separately
+- Artifacts: verified Simulator ZIP, app bundle, reports; reusable workflow uploads request/result/inspection JSON
 - Job summary: reports run outcome
 
 ## Next milestone
 
-Verify the reusable workflow from CI and improve it toward an actual project build request pipeline. This remains groundwork for Windows IDE integration, separate from signing/IPA research.
+Implement the reusable `simulator` target for caller projects and verify the build artifact handoff. This remains groundwork for Windows IDE integration, separate from signing/IPA research.

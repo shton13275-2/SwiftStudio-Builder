@@ -38,17 +38,17 @@ Implemented:
 - Reusable workflow `.github/workflows/builder-integration.yml` for request validation/result JSON upload
 - Main CI invokes reusable workflow with a sample request
 
-The reusable workflow checks out both the caller project and Builder tools. It currently validates request-contract fields and emits a structured result with a success status for **contract validation only**; it does not build or inspect the caller's project yet. Latest verification passed: [Run #78](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46222661103). Its contract workflow validated the request and uploaded structured request/result JSON; project build/inspection is not yet part of that reusable workflow.
+The reusable workflow checks out both the caller project and Builder tools. It validates the request, executes the supported `inspect` target, emits structured result and inspection JSON, and uploads the files. [Run #94](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46223108792) passed the full CI pipeline and reusable inspection job. The `simulator` target is not executable through the request runner yet.
 
 ## 5. Implemented components
 
 - `.github/workflows/builder-ci.yml`: push/manual workflow, macOS runner, tests, contract check, inspection, Swift compile/smoke, unsigned Simulator build, package validation/upload, job summary.
-- `.github/workflows/builder-integration.yml`: callable workflow for contract validation and JSON result artifact.
+- `.github/workflows/builder-integration.yml`: callable workflow for request validation, project inspection, structured result generation, and JSON artifact upload.
 - `builder/run_builder.py`: inspect Swift files and common Swift/Xcode project inputs, JSON report, workspace safeguards.
 - `builder/compile_swift.py`: compile controlled sample and smoke-run; record toolchain, outputs and exit status.
 - `builder/build_ios_sample.py`: build committed SwiftUI sample for generic iOS Simulator without signing; validate app bundle.
 - `builder/package_simulator_app.py`: validate app bundle, ZIP, archive contents/path safety, manifest/checksum/report.
-- `builder/integration/`: versioned contracts, validator, structured result helper and sample.
+- `builder/integration/`: versioned contracts, validator, request execution, structured result validation/helper and sample.
 - `builder/tests/`: automated tests.
 
 ## 6. What is not implemented or verified

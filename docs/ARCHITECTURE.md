@@ -48,7 +48,7 @@ The validator rejects missing or unknown fields and invalid values. Tests cover 
 
 The result schema standardizes status, diagnostics, toolchain details, and artifact metadata. The common result helper and unit tests are implemented.
 
-The reusable workflow `.github/workflows/builder-integration.yml` is wired into CI. It checks out the calling project and Builder tools, validates the supplied request, creates a structured contract-validation result, and uploads request/result JSON. Its current scope is **contract validation only**; it does not yet inspect or compile the caller project, nor produce an app package. **CI evidence:** [Run #78](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46222661103) completed successfully, including the reusable request validation and structured JSON artifact upload. The reusable workflow still does not compile or inspect the caller's project.
+The reusable workflow `.github/workflows/builder-integration.yml` is wired into CI. It checks out the caller project and Builder tools, validates the request, executes the supported `inspect` target, generates a structured result with SHA-256 metadata, and uploads request/result/inspection JSON. [Run #94](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46223108792) completed successfully. The `simulator` target is defined but not executable through the request runner yet; caller-project compilation is future work.
 
 ## Pipeline stages
 

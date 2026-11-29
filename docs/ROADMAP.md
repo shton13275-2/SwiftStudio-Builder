@@ -49,7 +49,7 @@ See [AI_HANDOFF.md](AI_HANDOFF.md) for project rules and current context.
 - [x] Wire CI to call the reusable workflow with a sample request
 - [x] CI green for current request runner and inspection workflow (Run #94)
 - [ ] Implement reusable `simulator` target for caller project builds
-- [x] Verify request/result JSON artifact handoff in contract-validation workflow (Run #78)
+- [x] Verify request/result/inspection JSON artifact handoff for `inspect` (Run #94)
 
 ## Later — Windows SwiftStudio IDE
 - [ ] Create and edit Swift projects on Windows
