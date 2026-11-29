@@ -74,7 +74,7 @@ See AI_HANDOFF.md for project rules and current context.
 - [x] Confirmed cloud workflow-dispatch UI
 - [x] Request workflow-run details; show returned run ID and URL in the dialog
 - [ ] Live dispatch from a separate caller repository
-- [x] Show run progress through manual status check and automatic tracking (20-second polling; API call runs off UI thread)\n- [x] Show run details, job summaries, failed/cancelled/timed-out step names, and retrieve selected workflow job logs in the IDE
+- [x] Show run progress through manual status check and automatic tracking (20-second polling; API call runs off UI thread)\n- [x] Show run details, job summaries, failed/cancelled/timed-out step names, and retrieve selected workflow job logs and extract compiler diagnostics in the IDE
 - [x] Retrieve build artifacts from the IDE
 - [ ] Verify permissions and credential handling end-to-end
 

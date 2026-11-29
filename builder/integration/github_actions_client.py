@@ -21,6 +21,19 @@ class GitHubAPIError(RuntimeError):
     """Raised for GitHub API errors without exposing credentials."""
 
 
+def extract_diagnostics(log_text: str) -> list[str]:
+    """Extract Swift/Xcode error, warning, and note lines from a workflow log."""
+    if not isinstance(log_text, str):
+        raise TypeError("log_text must be a string.")
+    location_pattern = re.compile(r"\.swift:\d+(?::\d+)?:\s*(?:error|warning|note):", re.IGNORECASE)
+    generic_pattern = re.compile(r"(?:^|\s)(?:error|warning|note):", re.IGNORECASE)
+    found: list[str] = []
+    for line_number, line in enumerate(log_text.splitlines(), start=1):
+        if location_pattern.search(line) or generic_pattern.search(line):
+            found.append(f"Log line {line_number}: {line.strip()}")
+    return found
+
+
 class GitHubActionsClient:
     def __init__(self, token: str | None = None) -> None:
         self.token = token or os.environ.get("SWIFTSTUDIO_GITHUB_TOKEN")

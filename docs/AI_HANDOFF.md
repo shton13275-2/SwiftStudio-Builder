@@ -50,7 +50,7 @@ Do not treat these historical green runs as proof of the latest branch. The late
 - Cloud-build dialog for workflow filename, project path, optional scheme, request ID, and explicit dispatch confirmation.
 - Client requests workflow-run details and UI displays run ID/URL when response contains them.
 - Automatic run polling (20-second interval, requests off the UI thread, stop control) is implemented.
-- Manual Check Build displays run metadata, job status/conclusion, failed/cancelled/timed-out step names, and a job-log viewer that downloads selected job logs asynchronously (size-limited and token-redacted).
+- Manual Check Build displays run metadata, job status/conclusion, failed/cancelled/timed-out step names, and a job-log viewer that downloads selected job logs asynchronously (size-limited and token-redacted), with extraction of compiler error/warning/note lines.
 - Artifact listing and ZIP download are available from the Check Build flow; artifact ZIPs are saved without automatic extraction.
 - Windows desktop runtime and live token/dispatch have not been verified.
 - Windows desktop runtime and live token/dispatch have not been verified.
@@ -106,7 +106,7 @@ Do not treat these historical green runs as proof of the latest branch. The late
 
 1. Confirm the latest full CI run green; repair any failing tests or build stages.
 2. Re-audit source submission, project tree, and cloud path/dispatch behavior.
-3. Improve compiler-error extraction and readable diagnostics presentation; direct job-log viewing is now implemented.
+3. Improve diagnostics grouping and clickable source navigation; extracted compiler error/warning/note lines are now shown separately.
 4. Validate artifact download behavior on Windows; keep ZIPs unopened unless the user explicitly chooses extraction.
 5. Validate the actual Tkinter application on Windows when a Windows runtime is available.
 6. Test a separate caller repository live only after the user confirms a suitable repository/token; do not create unnecessary remote runs.

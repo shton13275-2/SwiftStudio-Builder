@@ -788,6 +788,25 @@ class SwiftStudioApp:
         ttk.Button(actions, text="View Selected Job Logs", command=lambda: self._view_job_logs(log_jobs)).pack(side="left")
         ttk.Button(actions, text="Close", command=window.destroy).pack(side="right")
 
+    def _show_extracted_diagnostics(self, log_text):
+        from builder.integration.github_actions_client import extract_diagnostics
+        diagnostics = extract_diagnostics(log_text)
+        window = tk.Toplevel(self.root)
+        window.title("Extracted Build Diagnostics")
+        window.geometry("760x420")
+        frame = ttk.Frame(window, padding=8)
+        frame.pack(fill="both", expand=True)
+        text_widget = tk.Text(frame, wrap="word", font=("Consolas", 10))
+        scroll = ttk.Scrollbar(frame, orient="vertical", command=text_widget.yview)
+        text_widget.configure(yscrollcommand=scroll.set)
+        text_widget.pack(side="left", fill="both", expand=True)
+        scroll.pack(side="right", fill="y")
+        if diagnostics:
+            text_widget.insert("1.0", "\n".join(diagnostics))
+        else:
+            text_widget.insert("1.0", "No error, warning, or note lines were detected in this log.")
+        text_widget.configure(state="disabled")
+
     def _view_job_logs(self, log_jobs):
         if not log_jobs:
             messagebox.showinfo("Job Logs", "No job IDs were returned for this run.")
@@ -822,6 +841,13 @@ class SwiftStudioApp:
             horizontal.pack(side="bottom", fill="x")
             log_text.insert("1.0", "Downloading logs…")
             log_text.configure(state="disabled")
+            controls = ttk.Frame(log_frame)
+            controls.pack(fill="x", pady=(6, 0))
+            ttk.Button(
+                controls,
+                text="Extract Diagnostics",
+                command=lambda: self._show_extracted_diagnostics(log_text.get("1.0", "end")),
+            ).pack(side="left")
             def worker():
                 try:
                     logs = self.github_client.fetch_job_logs(self.github_repository, int(chosen["id"]))

@@ -70,6 +70,27 @@ class GitHubActionsClientTests(unittest.TestCase):
         with self.assertRaises(GitHubAPIError):
             self.client.list_jobs("owner/repo", 5)
 
+    def test_extract_diagnostics_finds_swift_error_warning_and_notes(self):
+        from builder.integration.github_actions_client import extract_diagnostics
+        log = "\n".join([
+            "CompileSwift normal arm64",
+            "/tmp/App.swift:12:8: error: cannot find type 'Foo'",
+            "/tmp/App.swift:13:2: warning: unused variable",
+            "note: see declaration above",
+            "Build succeeded",
+        ])
+        result = extract_diagnostics(log)
+        self.assertEqual(len(result), 3)
+        self.assertIn("error: cannot find type", result[0])
+        self.assertIn("warning: unused variable", result[1])
+        self.assertIn("note: see declaration", result[2])
+
+    def test_extract_diagnostics_ignores_non_diagnostic_lines_and_validates_input(self):
+        from builder.integration.github_actions_client import extract_diagnostics
+        self.assertEqual(extract_diagnostics("compile succeeded\nno issues"), [])
+        with self.assertRaises(TypeError):
+            extract_diagnostics(None)
+
     @patch("urllib.request.urlopen")
     def test_fetch_job_logs_returns_text_and_redacts_token(self, urlopen):
         from unittest.mock import MagicMock
