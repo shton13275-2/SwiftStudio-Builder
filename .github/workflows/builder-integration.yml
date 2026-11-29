@@ -24,20 +24,22 @@ permissions:
   contents: read
 
 jobs:
-  validate-contract:
+  build-request:
     runs-on: macos-latest
     steps:
       - name: Checkout caller project
         uses: actions/checkout@v4
         with:
-          path: project-workspace\n          persist-credentials: false
+          path: project-workspace
+          persist-credentials: false
 
       - name: Checkout Builder tools
         uses: actions/checkout@v4
         with:
           repository: shton13275-2/SwiftStudio-Builder
           ref: main
-          path: builder-tools\n          persist-credentials: false
+          path: builder-tools
+          persist-credentials: false
 
       - name: Create request payload
         env:
@@ -58,30 +60,31 @@ jobs:
               request["scheme"] = os.environ["SCHEME"]
           with open("project-workspace/build-request.json", "w", encoding="utf-8") as f:
               json.dump(request, f, indent=2)
-              f.write("\n")
+              f.write("\\n")
           PY
 
       - name: Validate request
         working-directory: project-workspace
         run: python3 ../builder-tools/builder/integration/validate_build_request.py build-request.json
 
-      - name: Execute supported request target
+      - name: Execute Builder request
         working-directory: project-workspace
         run: |
-          python3 ../builder-tools/builder/integration/execute_build_request.py build-request.json \
-            --workspace . \
-            --result build-result.json \
+          python3 ../builder-tools/builder/integration/execute_build_request.py build-request.json \\
+            --workspace . \\
+            --result build-result.json \\
             --inspection project-inspection.json
 
-      - name: Upload simulator build result
+      - name: Upload request, result, and build outputs
         uses: actions/upload-artifact@v4
         with:
-          name: builder-simulator-build-${{ inputs.request_id }}
+          name: swiftstudio-builder-request-${{ inputs.request_id }}
           path: |
             project-workspace/build-request.json
             project-workspace/build-result.json
-            project-workspace/build-output/ci-sample/packages/*.zip
-            project-workspace/build-output/ci-sample/packages/*.manifest.json
-            project-workspace/build-output/ci-sample/packages/package-validation-report.json
-            project-workspace/build-output/ci-sample/xcodebuild.log
+            project-workspace/project-inspection.json
+            project-workspace/build-output/${{ inputs.request_id }}/packages/*.zip
+            project-workspace/build-output/${{ inputs.request_id }}/packages/*.manifest.json
+            project-workspace/build-output/${{ inputs.request_id }}/packages/package-validation-report.json
+            project-workspace/build-output/${{ inputs.request_id }}/xcodebuild.log
           if-no-files-found: error
