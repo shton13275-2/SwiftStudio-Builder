@@ -1,0 +1,6 @@
+{
+  "schema_version": "1.0",
+  "request_id": "ci-sample-001",
+  "target": "inspect",
+  "project_path": "builder/samples"
+}
