@@ -84,25 +84,61 @@ def _run_diagnostic(command, cwd, timeout=30):
         return {"error": str(exc)}
 
 
-def _resource_paths(swiftc):
-    diagnostics = {}
-    for label, args in (
-        ("targetInfo", ["-print-target-info"]),
-        ("resourceDir", ["-print-resource-dir"]),
-    ):
-        diagnostics[label] = _run_diagnostic([str(swiftc), *args], cwd=swiftc.parent)
+def _parse_target_info(stdout):
+    try:
+        info = json.loads(stdout)
+    except (TypeError, json.JSONDecodeError):
+        return {}
+    paths = info.get("paths", {})
+    if not isinstance(paths, dict):
+        return {}
+    return {
+        key: value for key, value in paths.items()
+        if key in ("runtimeResourcePath", "runtimeLibraryPaths", "runtimeLibraryImportPaths")
+    }
+
+
+def _inspect_resource_tree(resource_path, import_paths):
     candidates = []
-    for result in (diagnostics.get("resourceDir", {}), diagnostics.get("targetInfo", {})):
-        for raw in (result.get("stdout", ""),):
-            p = raw.strip()
-            if p and Path(p).exists():
-                candidates.append(Path(p))
-    paths = []
-    for base in candidates:
-        for rel in ("lib", "lib/swift", "lib/swift/windows", "include"):
+    if resource_path:
+        candidates.append(Path(resource_path))
+    if isinstance(import_paths, list):
+        candidates.extend(Path(p) for p in import_paths if isinstance(p, str) and p)
+    bases = list(dict.fromkeys(candidates))
+    checks = []
+    inventory = []
+    for base in bases:
+        checks.append({"path": str(base), "exists": base.exists(), "isDirectory": base.is_dir()})
+        for rel in ("windows", "windows/x86_64", "windows/x86_64/Swift.swiftmodule", "windows/Swift.swiftmodule"):
             target = base / rel
-            paths.append({"path": str(target), "exists": target.exists()})
-    diagnostics["checkedResourcePaths"] = paths
+            checks.append({"path": str(target), "exists": target.exists(), "isDirectory": target.is_dir()})
+        if base.is_dir():
+            try:
+                for item in base.rglob("*"):
+                    if item.is_file() and (
+                        item.suffix.lower() in (".swiftmodule", ".swiftdoc", ".swiftinterface")
+                        or item.name.lower() in ("swift.dll", "swiftcore.dll")
+                    ):
+                        inventory.append(str(item))
+                        if len(inventory) >= 100:
+                            break
+            except OSError as exc:
+                inventory.append("inventory error: " + str(exc))
+    return {"checkedPaths": checks, "moduleFileInventory": inventory, "inventoryTruncated": len(inventory) >= 100}
+
+
+def _resource_paths(swiftc):
+    diagnostics = {
+        "targetInfo": _run_diagnostic([str(swiftc), "-print-target-info"], cwd=swiftc.parent),
+        "resourceDir": _run_diagnostic([str(swiftc), "-print-resource-dir"], cwd=swiftc.parent),
+    }
+    target_info = diagnostics["targetInfo"]
+    parsed_paths = _parse_target_info(target_info.get("stdout", "")) if target_info.get("exitCode") == 0 else {}
+    diagnostics["parsedTargetInfoPaths"] = parsed_paths
+    diagnostics["resourceTreeInspection"] = _inspect_resource_tree(
+        parsed_paths.get("runtimeResourcePath"),
+        parsed_paths.get("runtimeLibraryImportPaths"),
+    )
     return diagnostics
 
 
