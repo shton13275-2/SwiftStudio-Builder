@@ -44,7 +44,7 @@ def _is_deletion_candidate(path: str) -> bool:
 
 def _git_blob_sha(content: str | bytes) -> str:
     raw = content.encode("utf-8") if isinstance(content, str) else content
-    return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\\0" + raw).hexdigest()
+    return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
 
 
 def build_sync_preview(local_files: dict[str, str | bytes], remote_files: dict[str, str], local_existing_paths: set[str] | None = None) -> dict[str, list[str]]:
