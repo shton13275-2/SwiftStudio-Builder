@@ -116,6 +116,6 @@ The endpoint restriction, duplicate-artifact handling, runtime-path probe covera
 
 The ZIP inspector rejects absolute POSIX paths, traversal, and backslashes, but `C:/outside.txt` is not considered absolute by `PurePosixPath` on Windows-style path semantics. The inspector does not extract files, but rejecting such entries improves archive safety and avoids presenting malformed/unsafe ZIP paths as acceptable.
 
-- Fix: reject drive-letter-prefixed paths and malformed empty/dot components.
-- Regression test: a ZIP containing `C:/outside.txt` is rejected.
+- Fix: reject drive-letter-prefixed paths, colon-containing components (including Windows ADS-like names), and malformed empty/dot components.
+- Regression tests: ZIP members `C:/outside.txt` and `folder/file:stream.txt` are rejected.
 - Commits: `3b5639c`, `00d9ede`.
