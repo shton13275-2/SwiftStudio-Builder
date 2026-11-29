@@ -150,7 +150,7 @@ class GitHubActionsClient:
             or any(part in {"", ".", ".."} for part in project_path.split("/"))
         ):
             raise ValueError("project_path must be a safe workspace-relative POSIX path.")
-        if scheme and (not isinstance(scheme, str) or not scheme.strip() or len(scheme) > 120 or any(ch in scheme for ch in "\\r\\n")):
+        if scheme not in (None, "") and (not isinstance(scheme, str) or not scheme.strip() or len(scheme) > 120 or any(ch in scheme for ch in "\\r\\n")):
             raise ValueError("scheme must be a single-line string up to 120 characters.")
         if not isinstance(workflow, str) or not workflow.strip() or "/" in workflow or "\\" in workflow or workflow in {".", ".."}:
             raise ValueError("workflow must be a workflow filename.")
