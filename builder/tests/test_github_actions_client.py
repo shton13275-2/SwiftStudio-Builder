@@ -22,6 +22,24 @@ class GitHubActionsClientTests(unittest.TestCase):
             {"ref": "main", "inputs": {"request_id": "req-01", "project_path": ".", "scheme": "Demo"}},
         )
 
+    @patch.object(GitHubActionsClient, "_request", return_value={"login": "sample-user"})
+    def test_get_authenticated_user(self, request):
+        result = self.client.get_authenticated_user()
+        self.assertEqual(result["login"], "sample-user")
+        request.assert_called_once_with("GET", "/user")
+
+    @patch.object(GitHubActionsClient, "_request", return_value={"full_name": "owner/repo"})
+    def test_get_repository(self, request):
+        result = self.client.get_repository("owner/repo")
+        self.assertEqual(result["full_name"], "owner/repo")
+        request.assert_called_once_with("GET", "/repos/owner/repo")
+
+    def test_repository_path_rejects_invalid_names(self):
+        for repository in ("owner", "owner/repo/extra", "../repo", "owner/.."):
+            with self.subTest(repository=repository):
+                with self.assertRaises(ValueError):
+                    self.client.get_repository(repository)
+
     @patch.object(GitHubActionsClient, "_request", return_value={"status": "completed"})
     def test_get_run(self, request):
         self.assertEqual(self.client.get_run("owner/repo", 123)["status"], "completed")
