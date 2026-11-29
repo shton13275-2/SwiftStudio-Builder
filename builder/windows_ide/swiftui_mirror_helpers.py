@@ -17,3 +17,47 @@ def static_color(raw, default):
     if value.startswith("#") and len(value) in (4, 7):
         return value
     return default
+
+import re
+
+_FONT_SIZES = {
+    "largeTitle": 25, "title": 22, "title2": 20, "title3": 18,
+    "headline": 15, "body": 13, "callout": 13, "subheadline": 12,
+    "footnote": 11, "caption": 10, "caption2": 9,
+}
+
+
+def font_spec(raw, default_size=12):
+    """Map common static SwiftUI font presets into approximate Tk font values."""
+    value = str(raw or "")
+    size = default_size
+    bold = False
+    for name, preset_size in _FONT_SIZES.items():
+        if f".{name}" in value:
+            size = preset_size
+            bold = name in ("title", "title2", "title3", "headline", "largeTitle")
+            break
+    match = re.search(r"size\\s*:\\s*(\\d+(?:\\.\\d+)?)", value)
+    if match:
+        size = max(8, min(48, round(float(match.group(1)))))
+    if ".bold" in value or ".semibold" in value or ".heavy" in value:
+        bold = True
+    return size, bold
+
+
+def frame_dimensions(raw):
+    """Extract explicit numeric width/height from a static .frame modifier."""
+    value = str(raw or "")
+    result = {}
+    for key in ("width", "height"):
+        match = re.search(rf"\\b{key}\\s*:\\s*(\\d+(?:\\.\\d+)?)", value)
+        if match:
+            result[key] = max(1, min(500, round(float(match.group(1)))))
+    return result
+
+
+def numeric_modifier(raw, default=0, minimum=0, maximum=48):
+    match = re.search(r"(-?\\d+(?:\\.\\d+)?)", str(raw or ""))
+    if not match:
+        return default
+    return max(minimum, min(maximum, round(float(match.group(1)))))
