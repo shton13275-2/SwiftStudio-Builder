@@ -1,5 +1,5 @@
 import unittest
-from project_templates import create_project_files, sanitize_project_name
+from builder.windows_ide.project_templates import create_project_files, sanitize_project_name
 
 class ProjectTemplateTests(unittest.TestCase):
     def test_generates_swiftui_files(self):
