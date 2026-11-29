@@ -40,6 +40,13 @@ class SimulatorRequestBuildTests(unittest.TestCase):
             (root / "Demo.xcworkspace").mkdir()
             self.assertEqual(discover_container(root)[0], "workspace")
 
+    def test_ignores_containers_in_generated_folders_case_insensitively(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "DerivedData" / "Products" / "Demo.xcodeproj").mkdir(parents=True)
+            (root / "build" / "Cache.xcworkspace").mkdir(parents=True)
+            self.assertIsNone(discover_container(root))
+
     def test_fails_when_multiple_project_containers_are_ambiguous(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
