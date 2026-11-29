@@ -164,5 +164,5 @@ When continuing this repository:
 - Added `builder/windows_ide/credential_store.py`; it uses Python keyring only when the active backend is Windows Credential Manager and rejects other platforms/backends.
 - Added `requirements-windows.txt` for the optional keyring dependency.
 - Added tests for repository validation and credential-store backend restrictions.
-- This connection prototype does not yet push source files or dispatch workflows. A real Windows desktop/token test remains pending.
+- This connection prototype does not yet push source files or dispatch workflows. A real Windows desktop/token test remains pending. Added `builder/windows_ide/source_submission.py` to safely enumerate eligible UTF-8 project files (whitelist, excludes hidden/generated folders, likely-secret filenames, symlinks, binary/NUL content, and files above configured size/count/total limits). Automated tests are in `builder/tests/test_source_submission.py`; the selector is not yet wired into the UI or upload flow.
 - Do not request or paste the user's token into chat. The token should be created by the user in GitHub and entered only in the local masked UI field.
