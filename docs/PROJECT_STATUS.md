@@ -118,8 +118,8 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 
 ## SwiftUI Mirror live preview (feature branch)
 - Branch `feature/swiftui-mirror-preview` now contains parser, Tk renderer/window, toolbar integration, and 600 ms debounced editor refresh.
-- Parser and pure renderer-helper tests pass in Builder CI #624: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46320967335.
-- Windows GUI smoke test passed in Windows EXE Build #69, including nested stacks, text, disabled Button, theme toggle, and refresh: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46320967328.
-- Windows EXE #69 also passed packaging, 8-second process-liveness smoke, and artifact upload.
-- Mirror now approximates static semantic fonts, system font size, frame width/height, stack spacing, basic named colors, and Color.clear fallback. ZStack overlap, dynamic/custom views, and full modifier semantics remain unsupported.
+- Parser tests including new LazyVStack/LazyHStack, Form/Group, ScrollView-axis, text-alignment, and line-limit parsing passed in Builder CI #635 (full workflow still running at handoff).
+- Windows GUI smoke test previously passed in Windows EXE Build #69 and #70; current Windows EXE #76 is validating the expanded container implementation.
+- Mirror supports approximations for VStack/HStack/ZStack, Lazy stacks, ScrollView (axis-aware layout only; not actual scrolling), Form, Group, static semantic fonts/system size, frame width/height, stack spacing, basic named colors, Color.clear fallback, and multiline text alignment.
+- ZStack overlap, ScrollView scrolling, true SwiftUI text line truncation, dynamic/custom views, and full modifier semantics remain unsupported.
 - Preview is approximate, not Apple SwiftUI runtime. No Swift code/actions/closures are executed. Remote Simulator validation remains separate and is not run on every edit.
