@@ -86,3 +86,13 @@ A milestone is complete only after implementation, tests, documentation, and rel
 - [Repository Audit](REPOSITORY_AUDIT_2026-11-29.md)
 - [Repair Backlog](REPAIR_BACKLOG_2026-11-29.md)
 - [Documentation index](README.md)
+
+
+## SwiftUI live preview (planned)
+- [ ] M0 design/spec: [SwiftUI Mirror design](SWIFTUI_MIRROR_PREVIEW.md) — committed on feature branch.
+- [ ] M1 parser/model for safe supported SwiftUI subset with diagnostics and tests.
+- [ ] M2 standalone local mirror renderer and rendering tests.
+- [ ] M3 integrate editor debounce and preview pane; target 500–700 ms debounce, not a measured end-to-end latency promise.
+- [ ] M4 expand subset and source mapping.
+- [ ] M5 optional Apple Simulator validation; remote workflow is not triggered on every edit.
+- Scope caveat: local Mirror is approximate, does not execute Swift code, and cannot faithfully represent arbitrary SwiftUI. Apple-runtime validation remains separate.
