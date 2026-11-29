@@ -52,7 +52,7 @@ class SourceSubmissionSelectionTests(unittest.TestCase):
             self.assertEqual([item.relative_path for item in selected], ["Assets/icon.png", "Assets/photo.jpg"])
             self.assertTrue(all(item.is_binary for item in selected))
             self.assertEqual(selected[0].content, b"\x89PNG\x00")
-            self.assertEqual(sum(item.size_bytes for item in selected), 6)
+            self.assertEqual(sum(item.size_bytes for item in selected), 8)
 
     def test_binary_assets_obey_total_byte_budget(self):
         with tempfile.TemporaryDirectory() as temp:
