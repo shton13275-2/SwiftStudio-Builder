@@ -51,7 +51,7 @@ python builder/windows_ide/main.py
 
 - Real Windows desktop interaction is not yet validated. EXE CI is an eight-second process-liveness smoke test.
 - Live GitHub token/source commit/dispatch and separate caller-repository build have not been verified.
-- Some network actions are synchronous and can block the Tk UI; worker-thread conversion is a pending audit repair.
+- GitHub network operations and artifact download/inspection are worker-based; detailed progress and cancellation UI remain pending.
 - `.github/workflows` files are included in submission preview but hidden in the project tree; review-visibility improvement is pending.
 - Source must be committed to the selected branch before dispatch; dispatch does not upload local edits.
 - Syntax highlighting is regex-based, not a Swift parser.
