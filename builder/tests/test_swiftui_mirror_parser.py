@@ -77,6 +77,28 @@ class SwiftUIMirrorParserTests(unittest.TestCase):
         ''')
         self.assertEqual([n.text for n in result.root.children], ["Sibling"])
 
+    def test_lazy_stacks_form_group_and_scrollview_parse(self):
+        result = parse_swiftui_preview("""
+        var body: some View {
+            Form {
+                Group { LazyVStack(spacing: 8) {
+                    Text("One")
+                    LazyHStack { Text("Two") }
+                } }
+                ScrollView(.horizontal) { HStack { Text("Card") } }
+            }
+        }
+        """)
+        self.assertEqual(result.root.kind, "Form")
+        group = result.root.children[0]
+        lazy_v = group.children[0]
+        self.assertEqual(lazy_v.kind, "LazyVStack")
+        self.assertEqual(lazy_v.modifiers.get("spacing"), "8")
+        scroll = result.root.children[1]
+        self.assertEqual(scroll.kind, "ScrollView")
+        self.assertEqual(scroll.modifiers.get("orientation"), "horizontal")
+        self.assertEqual(scroll.children[0].kind, "HStack")
+
     def test_missing_body_is_diagnostic(self):
         result = parse_swiftui_preview('struct EmptyView {}')
         self.assertIsNone(result.root)
