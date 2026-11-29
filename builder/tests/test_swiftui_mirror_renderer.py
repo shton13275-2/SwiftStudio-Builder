@@ -1,9 +1,21 @@
 import unittest
 
 from builder.windows_ide.swiftui_mirror_helpers import static_color, font_spec, frame_dimensions, numeric_modifier
+from builder.windows_ide.swiftui_mirror_renderer import _alignment_anchor
 
 
 class SwiftUIMirrorRendererHelperTests(unittest.TestCase):
+    def test_alignment_anchor_conversion(self):
+        self.assertEqual(_alignment_anchor(".leading"), "w")
+        self.assertEqual(_alignment_anchor(".trailing"), "e")
+        self.assertEqual(_alignment_anchor(".top"), "n")
+        self.assertEqual(_alignment_anchor(".bottom"), "s")
+        self.assertEqual(_alignment_anchor(".topLeading"), "nw")
+        self.assertEqual(_alignment_anchor(".topTrailing"), "ne")
+        self.assertEqual(_alignment_anchor(".bottomLeading"), "sw")
+        self.assertEqual(_alignment_anchor(".bottomTrailing"), "se")
+        self.assertEqual(_alignment_anchor(".center"), "center")
+
     def test_basic_named_color_mapping(self):
         self.assertEqual(static_color("Color.blue", "#000000"), "#3977D5")
         self.assertEqual(static_color("Color.red", "#000000"), "#D94B4B")
