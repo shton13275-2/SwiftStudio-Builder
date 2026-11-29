@@ -111,6 +111,49 @@ class _Parser:
             self.diagnostics.append(PreviewDiagnostic("Unclosed argument list."))
         return value
 
+    def parse_button_arguments(self, tokens):
+        button_text = ""
+        label_node = None
+        index = 0
+        paren_depth = 0
+        brace_depth = 0
+        while index < len(tokens):
+            token = tokens[index]
+            if paren_depth == 0 and brace_depth == 0 and token[0] == "string" and not button_text:
+                button_text = _unquote(token[1])
+            if (paren_depth == 0 and brace_depth == 0 and token[1] == "label"
+                    and index + 2 < len(tokens) and tokens[index + 1][1] == ":"
+                    and tokens[index + 2][1] == "{"):
+                depth = 1
+                end = index + 3
+                label_tokens = []
+                while end < len(tokens) and depth:
+                    current = tokens[end]
+                    if current[1] == "{":
+                        depth += 1
+                    elif current[1] == "}":
+                        depth -= 1
+                    if depth:
+                        label_tokens.append(current)
+                    end += 1
+                label_parser = _Parser(label_tokens)
+                label_node = label_parser.parse_node()
+                self.diagnostics.extend(label_parser.diagnostics)
+                if not label_node:
+                    self.diagnostics.append(PreviewDiagnostic("Button label argument has no supported static view."))
+                index = end
+                continue
+            if token[1] == "(":
+                paren_depth += 1
+            elif token[1] == ")":
+                paren_depth = max(0, paren_depth - 1)
+            elif token[1] == "{":
+                brace_depth += 1
+            elif token[1] == "}":
+                brace_depth = max(0, brace_depth - 1)
+            index += 1
+        return button_text, label_node
+
     def parse_static_label(self):
         if self.peek("label"):
             self.take("label")
@@ -144,6 +187,7 @@ class _Parser:
         children = []
         container_modifiers = {}
         has_button_arguments = False
+        button_argument_label = None
         if self.peek("("):
             if name in SUPPORTED_CONTAINERS:
                 args = self.skip_group("(", ")")
@@ -157,7 +201,10 @@ class _Parser:
             else:
                 if name == "Button":
                     has_button_arguments = True
-                text = self.string_arg()
+                    button_args = self.skip_group("(", ")")
+                    text, button_argument_label = self.parse_button_arguments(button_args)
+                else:
+                    text = self.string_arg()
         if name in SUPPORTED_CONTAINERS:
             if self.peek("{"):
                 self.take("{")
@@ -179,6 +226,10 @@ class _Parser:
                 self.diagnostics.append(PreviewDiagnostic(f"{name} requires a child block."))
         elif name == "Button":
             # Actions are skipped; only static label syntax is parsed.
+            if button_argument_label:
+                children.append(button_argument_label)
+                if not text:
+                    text = button_argument_label.text or "Button"
             if text:
                 if self.peek("{"):
                     self.skip_group("{", "}")
@@ -186,8 +237,6 @@ class _Parser:
                     label_node = self.parse_static_label()
                     if label_node:
                         children.append(label_node)
-                        if not text:
-                            text = label_node.text
             elif has_button_arguments:
                 label_node = self.parse_static_label()
                 if label_node:
