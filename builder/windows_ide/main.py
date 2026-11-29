@@ -559,6 +559,8 @@ class SwiftStudioApp:
 
         def finish_verification(result):
             verification_inflight["value"] = False
+            if not dialog.winfo_exists():
+                return
             connect_button.configure(state="normal")
             client, canonical_name, branches, default_branch, token, error = result
             if error:
