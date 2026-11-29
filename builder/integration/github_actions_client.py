@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -13,6 +14,7 @@ from typing import Any
 
 API_ROOT = "https://api.github.com"
 USER_AGENT = "SwiftStudio-Builder"
+REQUEST_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 
 
 class GitHubAPIError(RuntimeError):
@@ -136,8 +138,24 @@ class GitHubActionsClient:
         scheme: str = "",
     ) -> str:
         """Commit project files, then dispatch its cloud build. Returns the commit SHA."""
-        if not request_id.strip():
-            raise ValueError("request_id must not be empty.")
+        if not isinstance(request_id, str) or not REQUEST_ID_PATTERN.fullmatch(request_id):
+            raise ValueError("request_id must be 1-64 safe characters.")
+        if not isinstance(project_path, str) or not project_path.strip():
+            raise ValueError("project_path must be a non-empty relative path.")
+        if project_path != "." and (
+            len(project_path) > 240
+            or project_path.startswith("/")
+            or "\\" in project_path
+            or ":" in project_path
+            or any(part in {"", ".", ".."} for part in project_path.split("/"))
+        ):
+            raise ValueError("project_path must be a safe workspace-relative POSIX path.")
+        if scheme and (not isinstance(scheme, str) or not scheme.strip() or len(scheme) > 120 or any(ch in scheme for ch in "\\r\\n")):
+            raise ValueError("scheme must be a single-line string up to 120 characters.")
+        if not isinstance(workflow, str) or not workflow.strip() or "/" in workflow or "\\" in workflow or workflow in {".", ".."}:
+            raise ValueError("workflow must be a workflow filename.")
+        if not isinstance(branch, str) or not branch.strip():
+            raise ValueError("branch must not be empty.")
         commit_sha = self.push_files(repository, branch, files, commit_message)
         inputs = {"request_id": request_id, "project_path": project_path}
         if scheme:
