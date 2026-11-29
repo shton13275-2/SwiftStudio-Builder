@@ -676,12 +676,12 @@ class SwiftStudioApp:
             if isinstance(item, dict) and item.get("id") and item.get("name") and not item.get("expired")
         ]
         details = (
-            f"Run ID: {run_id}\\nStatus: {status}\\nConclusion: {conclusion}\\n"
-            f"Branch: {run.get('head_branch', 'unknown')}\\nCommit: {str(run.get('head_sha', ''))[:12]}\\n"
+            f"Run ID: {run_id}\nStatus: {status}\nConclusion: {conclusion}\n"
+            f"Branch: {run.get('head_branch', 'unknown')}\nCommit: {str(run.get('head_sha', ''))[:12]}\n"
             f"Artifacts available: {len(valid_artifacts)}"
         )
         if url:
-            details += f"\\nRun URL: {url}"
+            details += f"\nRun URL: {url}"
         messagebox.showinfo("Cloud Build Status", details)
         self._log(f"Cloud run {run_id}: status={status}, conclusion={conclusion}, artifacts={len(valid_artifacts)}")
         if not valid_artifacts:
@@ -690,7 +690,7 @@ class SwiftStudioApp:
         artifact_names = [str(item["name"]) for item in valid_artifacts]
         selected = simpledialog.askstring(
             "Download Build Artifact",
-            "Artifact name (leave blank to skip):\\n" + "\\n".join(artifact_names),
+            "Artifact name (leave blank to skip):\n" + "\n".join(artifact_names),
             parent=self.root,
         )
         if not selected:
@@ -714,7 +714,7 @@ class SwiftStudioApp:
             messagebox.showerror("Artifact Download Failed", str(exc))
             self._log(f"Artifact download failed for run {run_id}: {exc}")
             return
-        messagebox.showinfo("Artifact Downloaded", f"Saved artifact ZIP to:\\n{destination}")
+        messagebox.showinfo("Artifact Downloaded", f"Saved artifact ZIP to:\n{destination}")
         self._log(f"Downloaded artifact {chosen['name']} from run {run_id}.")
 
     def _log(self, text):
