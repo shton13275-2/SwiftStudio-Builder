@@ -10,7 +10,7 @@ The intended future flow is: Windows IDE edits project → pushes source to GitH
 
 ## Current status
 
-**v0.3 Swift compile experiment completed and CI verified.** Builder detects project formats and compiles plus smoke-runs a controlled Swift sample on the macOS runner. It captures compiler/runtime diagnostics and validation in JSON; unit tests and CI succeeded in [Run #22](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46220542555). It does **not** yet build iOS apps or create/sign/install IPA files.
+**v0.4 iOS Simulator build prototype implemented; CI validation pending.** Builder now includes a minimal SwiftUI sample Xcode project and a script to build it for the generic iOS Simulator destination with signing disabled. The script captures Xcode/SDK info, build logs, and checks the generated app bundle. A real-run CI result is pending. It does **not** yet build iOS apps or create/sign/install IPA files.
 
 Latest confirmed successful GitHub Actions run: [Run #14](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46220053045).
 
