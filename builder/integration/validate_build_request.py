@@ -37,7 +37,7 @@ def validate_request(data: object) -> list[str]:
     elif len(path) > 240 or "\\" in path or path.startswith("/") or re.match(r"^[A-Za-z]:", path):
         errors.append("project_path must be a workspace-relative POSIX path (max 240 characters).")
     else:
-        parts = PurePosixPath(path).parts
+        parts = path.split("/")
         if any(part in {"", ".", ".."} for part in parts):
             errors.append("project_path must not contain '.', or '..' path segments.")
     return errors
