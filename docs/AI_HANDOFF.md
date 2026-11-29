@@ -144,3 +144,13 @@ When continuing this repository:
 - Added pure helper tests for line-number text and token detection, plus main-module syntax compilation.
 - This remains an early editor, not a full IDE: no multi-file tabs, language server, completion, diagnostics, or debugger. Regex highlighting is approximate.
 - Windows UI runtime has not yet been tested on a Windows machine. Cloud Build remains a placeholder button in the UI.
+
+
+## Latest Windows editor milestone — multi-file tabs and nested tree
+
+- Replaced the single editor pane with a tabbed editor; opening a second file creates another tab and selecting an already-open file activates its existing tab.
+- Project explorer now displays nested folders and files instead of a flat list. Hidden paths are skipped.
+- Editor keeps per-tab line-number gutters and approximate Swift highlighting.
+- Save applies to the active tab.
+- Added a pure helper for nested tree listing; it can be tested on CI without importing Tkinter.
+- Remaining editor UX: tab closing, unsaved-change indicator/confirmation, duplicate basename disambiguation, and Windows runtime testing.
