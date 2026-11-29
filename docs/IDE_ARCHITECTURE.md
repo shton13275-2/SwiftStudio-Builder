@@ -41,7 +41,7 @@ The Windows EXE workflow's smoke test only verifies that the process remains ali
 ## Known UI and integration limitations
 
 - Connect GitHub, source commit, and cloud-build dispatch remain synchronous and may block Tkinter. Check Build run/job/artifact listing now runs in a worker; artifact download and ZIP inspection also run in a worker, with UI results returned via `root.after`. Remaining synchronous paths are still a P1 item.
-- Workflow files under `.github/workflows` are included in submission preview but hidden by the project-tree helper. Expose a restricted workflow view and prominent review warning.
+- `.github/workflows` is now exposed as a restricted tree view containing direct `.yml`/`.yaml` files only. Submission review labels these as `WORKFLOW CONFIG` and adds a warning that they control GitHub Actions execution. Other hidden directories remain excluded.
 - Real Windows GUI behavior and live token/source/dispatch interactions remain unverified.
 - A separate caller repository dispatch has not been performed with a real token.
 - Auto Track runs its polling request in a worker; Sync Preview runs remote tree work in a worker.
