@@ -79,6 +79,7 @@ class SourceSubmissionSelectionTests(unittest.TestCase):
                 [item.relative_path for item in selected],
                 [".github/workflows/build.yaml", ".github/workflows/build.yml"],
             )
+            self.assertTrue(all("Workflow configuration" in item.review_warning for item in selected))
 
     def test_suspicious_filename_is_included_with_review_warning(self):
         with tempfile.TemporaryDirectory() as temp:
