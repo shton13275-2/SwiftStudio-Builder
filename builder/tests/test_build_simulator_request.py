@@ -9,6 +9,30 @@ from builder.integration.build_simulator_request import build_simulator_request,
 
 
 class SimulatorRequestBuildTests(unittest.TestCase):
+    def make_project(self, workspace):
+        project_root = workspace / "project"
+        project_root.mkdir()
+        (project_root / "Demo.xcodeproj").mkdir()
+        return project_root
+
+    def fake_xcode_run(self, schemes):
+        def fake_run(command, capture_output, text, check):
+            if "-list" in command:
+                listing = {"project": {"schemes": schemes}}
+                return type("Completed", (), {"returncode": 0, "stdout": json.dumps(listing), "stderr": ""})()
+            if "-derivedDataPath" in command:
+                derived_data = Path(command[command.index("-derivedDataPath") + 1])
+                app = derived_data / "Build" / "Products" / "Debug-iphonesimulator" / "Demo.app"
+                app.mkdir(parents=True, exist_ok=True)
+                (app / "Demo").write_bytes(b"fake executable")
+                (app / "Info.plist").write_bytes(plistlib.dumps({
+                    "CFBundleIdentifier": "org.example.demo",
+                    "CFBundleExecutable": "Demo",
+                }))
+                return type("Completed", (), {"returncode": 0, "stdout": "Build succeeded", "stderr": ""})()
+            return type("Completed", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+        return fake_run
+
     def test_prefers_single_workspace(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -23,31 +47,18 @@ class SimulatorRequestBuildTests(unittest.TestCase):
             (root / "Two.xcodeproj").mkdir()
             self.assertIsNone(discover_container(root))
 
+    def test_symlinked_project_container_is_not_selected(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as outside:
+            root = Path(tmp)
+            (root / "External.xcodeproj").symlink_to(Path(outside), target_is_directory=True)
+            self.assertIsNone(discover_container(root))
+
     def test_builds_and_packages_single_scheme_project(self):
         with tempfile.TemporaryDirectory() as tmp:
             workspace = Path(tmp)
-            project_root = workspace / "project"
-            project_root.mkdir()
-            (project_root / "Demo.xcodeproj").mkdir()
-            app = workspace / "build-output" / "req-1" / "DerivedData" / "Build" / "Products" / "Debug-iphonesimulator" / "Demo.app"
-            app.mkdir(parents=True)
-            (app / "Demo").write_bytes(b"fake executable")
-            (app / "Info.plist").write_bytes(plistlib.dumps({
-                "CFBundleIdentifier": "org.example.demo",
-                "CFBundleExecutable": "Demo",
-            }))
-
-            def fake_run(command, capture_output, text, check):
-                if "-list" in command:
-                    return type("Completed", (), {
-                        "returncode": 0,
-                        "stdout": json.dumps({"project": {"schemes": ["Demo"]}}),
-                        "stderr": "",
-                    })()
-                return type("Completed", (), {"returncode": 0, "stdout": "Build succeeded", "stderr": ""})()
-
+            self.make_project(workspace)
             request = {"request_id": "req-1", "project_path": "project", "target": "simulator"}
-            with patch("builder.integration.build_simulator_request.subprocess.run", side_effect=fake_run):
+            with patch("builder.integration.build_simulator_request.subprocess.run", side_effect=self.fake_xcode_run(["Demo"])):
                 result = build_simulator_request(request, workspace)
             self.assertTrue(result["success"], result.get("diagnostics"))
             self.assertEqual(result["scheme"], "Demo")
@@ -56,21 +67,22 @@ class SimulatorRequestBuildTests(unittest.TestCase):
     def test_requires_scheme_when_multiple_schemes_exist(self):
         with tempfile.TemporaryDirectory() as tmp:
             workspace = Path(tmp)
-            project_root = workspace / "project"
-            project_root.mkdir()
-            (project_root / "Demo.xcodeproj").mkdir()
-
-            def fake_run(command, capture_output, text, check):
-                return type("Completed", (), {
-                    "returncode": 0,
-                    "stdout": json.dumps({"project": {"schemes": ["Demo", "Tests"]}}),
-                    "stderr": "",
-                })()
-
-            with patch("builder.integration.build_simulator_request.subprocess.run", side_effect=fake_run):
-                result = build_simulator_request({"request_id": "req-2", "project_path": "project"}, workspace)
+            self.make_project(workspace)
+            request = {"request_id": "req-2", "project_path": "project", "target": "simulator"}
+            with patch("builder.integration.build_simulator_request.subprocess.run", side_effect=self.fake_xcode_run(["Demo", "Tests"])):
+                result = build_simulator_request(request, workspace)
             self.assertFalse(result["success"])
             self.assertIn("Multiple schemes", result["diagnostics"][0])
+
+    def test_explicit_scheme_selects_requested_scheme(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = Path(tmp)
+            self.make_project(workspace)
+            request = {"request_id": "req-3", "project_path": "project", "target": "simulator", "scheme": "Tests"}
+            with patch("builder.integration.build_simulator_request.subprocess.run", side_effect=self.fake_xcode_run(["Demo", "Tests"])):
+                result = build_simulator_request(request, workspace)
+            self.assertTrue(result["success"], result.get("diagnostics"))
+            self.assertEqual(result["scheme"], "Tests")
 
 
 if __name__ == "__main__":
