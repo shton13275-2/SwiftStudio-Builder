@@ -94,7 +94,7 @@ See [AI_HANDOFF.md](AI_HANDOFF.md) for project rules and current context.
 - [x] Add GitHub repository connection dialog and repository-access verification
 - [x] Store tokens only through the verified Windows Credential Manager backend
 - [ ] Validate the connection flow on an actual Windows desktop
-- [ ] Submit project source and trigger cloud build
+- [x] Implement safe text-source file selection module with size/file limits and exclusions (upload wiring still pending)\n- [ ] Submit project source and trigger cloud build
 - [ ] Show cloud build progress, diagnostics, and results
 - [ ] Retrieve artifacts
 
