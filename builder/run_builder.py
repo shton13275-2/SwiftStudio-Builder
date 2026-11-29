@@ -62,8 +62,8 @@ def inspect_project(project_root: pathlib.Path) -> dict:
         "counts": {
             "swift_files": len(swift_files),
             "package_manifests": len(package_manifests),
-            "xcode_projects": len(xcode_projects),
-            "xcode_workspaces": len(xcode_workspaces),
+            "xcode_projects": len(set(xcode_projects)),
+            "xcode_workspaces": len(set(xcode_workspaces)),
         },
         "swift_files": swift_files,
         "package_manifests": package_manifests,
