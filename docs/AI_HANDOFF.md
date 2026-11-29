@@ -88,7 +88,7 @@ See [docs/README.md](README.md) for the documentation index.
 
 ### Additional audit repair: ZIP member paths
 
-Artifact ZIP inspection now rejects Windows drive-prefixed member paths and malformed components; regression test added. CI verification is pending. Finding AUD-11 is documented in the audit/backlog.
+Artifact ZIP inspection rejects Windows drive-prefixed member paths and malformed components; AUD-11 is CI-verified by Builder CI #569.
 
 
 ### ZIP member path validation expanded
