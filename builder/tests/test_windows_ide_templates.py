@@ -1,8 +1,13 @@
 import unittest
+from pathlib import Path
 from builder.windows_ide.project_templates import create_project_files, sanitize_project_name
 
 
 class ProjectTemplateTests(unittest.TestCase):
+    def test_windows_ui_module_has_valid_python_syntax(self):
+        path = Path(__file__).parents[1] / "windows_ide" / "main.py"
+        compile(path.read_text(encoding="utf-8"), str(path), "exec")
+
     def test_generates_swiftui_xcode_project(self):
         files = create_project_files("DemoApp")
         self.assertIn("Sources/DemoAppApp.swift", files)
