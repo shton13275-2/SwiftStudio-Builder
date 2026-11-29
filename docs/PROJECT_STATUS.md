@@ -118,6 +118,6 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 
 ## SwiftUI Mirror live preview (feature branch)
 - Branch `feature/swiftui-mirror-preview` now contains parser, Tk renderer/window, toolbar integration, and 600 ms debounced editor refresh.
-- Parser and renderer-helper tests are included; Builder CI #590 passed on the branch after parser foundations. A fresh CI is required for the renderer and UI integration commits.
+- Parser and pure renderer-helper tests are included. Renderer helpers were separated from Tkinter after macOS Python 3.15 CI lacked `_tkinter`; the latest branch CI is checking the fix.
 - The local preview is an approximation, not Apple SwiftUI runtime. Swift code/actions are never executed. Current renderer is basic; ZStack layering, dynamic view expressions, and full modifier semantics are not implemented.
 - Interactive Windows GUI testing remains pending. Remote Simulator rendering is a separate validation mode and will not run on every edit.
