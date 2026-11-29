@@ -48,7 +48,7 @@ def project_tree_entries(root_path):
         dirs[:] = sorted(
             name for name in dirs
             if not (current_path / name).is_symlink()
-            and (name in {".xcodeproj", ".xcworkspace"} or not name.startswith("."))
+            and not name.startswith(".")
             and name.lower() not in TREE_IGNORED_DIRS
         )
         for name in dirs:
