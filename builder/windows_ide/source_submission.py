@@ -104,7 +104,7 @@ def collect_submission_files(
                 content = candidate.read_text(encoding="utf-8")
             except (OSError, UnicodeError):
                 continue
-            if "\\x00" in content:
+            if "\x00" in content:
                 continue
             if len(selected) >= max_files:
                 return selected
