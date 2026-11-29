@@ -14,6 +14,21 @@ except ImportError:
     from swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier
 
 
+def _alignment_anchor(alignment, default="center"):
+    value = str(alignment or "").lower()
+    horizontal = "w" if "leading" in value else "e" if "trailing" in value else ""
+    vertical = "n" if "top" in value else "s" if "bottom" in value else ""
+    if value in (".leading", ".trailing", ".center"):
+        return {" .leading": "w", ".leading": "w", ".trailing": "e", ".center": "center"}.get(value, default)
+    if horizontal and vertical:
+        return vertical + horizontal
+    if horizontal:
+        return horizontal
+    if vertical:
+        return vertical
+    return default
+
+
 class SwiftUIMirrorPreview:
     """Window displaying a safe parse-and-render approximation; no Swift execution."""
 
@@ -110,9 +125,30 @@ class SwiftUIMirrorPreview:
                 height = max((size[1] for size in sizes), default=1)
                 frame.configure(width=width, height=height)
                 frame.pack_propagate(False)
+                anchor = _alignment_anchor(node.modifiers.get("alignment"), "center")
                 for widget, (child_width, child_height) in zip(layer_widgets, sizes):
-                    widget.place(x=(width-child_width)//2, y=(height-child_height)//2)
+                    if anchor in ("nw", "n", "ne"):
+                        y = 0
+                    elif anchor in ("sw", "s", "se"):
+                        y = height-child_height
+                    else:
+                        y = (height-child_height)//2
+                    if anchor in ("nw", "w", "sw"):
+                        x = 0
+                    elif anchor in ("ne", "e", "se"):
+                        x = width-child_width
+                    else:
+                        x = (width-child_width)//2
+                    widget.place(x=x, y=y)
             else:
+                alignment = node.modifiers.get("alignment")
+                if orientation == "vertical":
+                    pack_anchor = _alignment_anchor(alignment, "center")
+                    pack_anchor = pack_anchor if pack_anchor in ("w", "center", "e") else "center"
+                else:
+                    pack_anchor = _alignment_anchor(alignment, "center")
+                    pack_anchor = pack_anchor if pack_anchor in ("n", "center", "s") else "center"
+                frame._mirror_anchor = pack_anchor
                 for child in node.children:
                     self._render_node(frame, child, bg, fg)
             if pack_widget:
@@ -124,6 +160,7 @@ class SwiftUIMirrorPreview:
         background = _static_color(node.modifiers.get("background"), bg)
         font_size, bold = font_spec(node.modifiers.get("font"))
         font_style = "bold" if bold else "normal"
+        frame_alignment = _alignment_anchor(node.modifiers.get("frameAlignment"), "center")
         if node.kind == "Button":
             widget = tk.Button(parent, text=label_text, relief="groove", background=background, foreground=foreground, font=("Segoe UI", font_size, font_style), state="disabled")
         elif node.kind == "Spacer":
@@ -132,9 +169,10 @@ class SwiftUIMirrorPreview:
         else:
             alignment = str(node.modifiers.get("multilineTextAlignment", ".leading"))
             justify = "center" if ".center" in alignment else "right" if ".trailing" in alignment else "left"
-            widget = tk.Label(parent, text=label_text, background=background, foreground=foreground, font=("Segoe UI", font_size, font_style), anchor="w", justify=justify, wraplength=300)
+            widget = tk.Label(parent, text=label_text, background=background, foreground=foreground, font=("Segoe UI", font_size, font_style), anchor=frame_alignment if "frame" in node.modifiers else "w", justify=justify, wraplength=300)
         pad = numeric_modifier(node.modifiers.get("padding"), default=4, maximum=24)
         pack_side = "left" if getattr(parent, "_mirror_orientation", "vertical") == "horizontal" else "top"
+        pack_anchor = getattr(parent, "_mirror_anchor", "center")
         spacing = numeric_modifier(getattr(parent, "_mirror_spacing", 6), default=6, maximum=32)
         dimensions = frame_dimensions(node.modifiers.get("frame"))
         if "width" in dimensions:
@@ -145,7 +183,7 @@ class SwiftUIMirrorPreview:
             widget.configure(height=height_value)
         fill = "y" if pack_side == "left" else "x"
         if pack_widget:
-            widget.pack(side=pack_side, fill=fill, padx=(spacing // 2 + pad, spacing // 2 + pad), pady=(spacing // 2 + pad, spacing // 2 + pad))
+            widget.pack(side=pack_side, fill=fill, anchor=pack_anchor, padx=(spacing // 2 + pad, spacing // 2 + pad), pady=(spacing // 2 + pad, spacing // 2 + pad))
         return widget
 
     def _render_scroll_view(self, parent, node, bg, fg, pack_widget=True):
