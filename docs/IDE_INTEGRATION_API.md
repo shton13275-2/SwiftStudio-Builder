@@ -1,6 +1,6 @@
 # SwiftStudio IDE — GitHub Integration API Contract (draft)
 
-This document defines the GitHub REST API flow for the future Windows SwiftStudio IDE. The Python client implements branch listing, source commit, dispatch, run-status, artifact-list, and artifact-download operations with mocked unit tests. The Windows connection dialog verifies repository access and loads branches for selection. The source-submit UI previews filtered files, destination, count/size, commit message, and requires explicit confirmation before committing. Workflow dispatch is wired through a build dialog with explicit confirmation. Run-status polling, diagnostics, and artifact download UI remain unwired.
+This document defines the GitHub REST API flow for the future Windows SwiftStudio IDE. The Python client implements branch listing, source commit, dispatch (including requesting returned run details), run-status, artifact-list, and artifact-download operations with mocked unit tests. The Windows connection dialog verifies repository access and loads branches for selection. The source-submit UI previews filtered files, destination, count/size, commit message, and requires explicit confirmation before committing. Workflow dispatch is wired through a build dialog with explicit confirmation. The client requests and displays the returned run ID and URL when GitHub provides run details. Run-status polling, diagnostics, and artifact download UI remain unwired.
 
 ## 1. Prepare a caller repository
 
@@ -34,13 +34,14 @@ Request body example:
     "request_id": "swiftstudio-001",
     "project_path": ".",
     "scheme": "MyApp"
-  }
+  },
+  "return_run_details": true
 }
 ```
 
 Omit `scheme` when the caller project has only one shared scheme. Use the branch or tag that contains the caller workflow for `ref`.
 
-A successful dispatch returns HTTP 200 and includes `workflow_run_id`, `run_url`, and `html_url`. The IDE should save the returned run ID as the durable identifier for tracking the build.
+With `return_run_details: true`, GitHub documents a successful response as HTTP 200 with `workflow_run_id`, `run_url`, and `html_url`. Without that option, the endpoint returns HTTP 204 with no response body. The current client requests run details and the Windows dialog displays the returned run ID and URL when present. The IDE still needs a run-status screen and polling implementation. See the [official workflow dispatch endpoint documentation](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event).
 
 ## 4. Track run status
 
