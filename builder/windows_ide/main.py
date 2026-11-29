@@ -1134,7 +1134,7 @@ class SwiftStudioApp:
                 client.download_artifact(repository, artifact_id, destination, allow_overwrite=overwrite)
                 metadata_result = inspect_artifact_zip(Path(destination))
                 result = (metadata_result, None)
-            except (GitHubAPIError, ValueError, OSError, Exception) as exc:
+            except Exception as exc:
                 result = (None, str(exc))
             try:
                 self.root.after(0, lambda: self._handle_artifact_download_result(
