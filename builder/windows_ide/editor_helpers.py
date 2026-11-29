@@ -30,10 +30,12 @@ def find_swift_tokens(content: str):
 def project_tree_entries(root_path):
     """List visible files and directories as relative paths, parent-first."""
     root = Path(root_path)
+    if not root.is_dir():
+        raise ValueError("Project root must be an existing directory.")
     entries = []
     for item in root.rglob("*"):
         relative = item.relative_to(root)
-        if any(part.startswith(".") for part in relative.parts):
+        if any(part.startswith(".") for part in relative.parts) or item.is_symlink():
             continue
         entries.append((relative.as_posix(), item.name, item, item.is_dir()))
     return sorted(entries, key=lambda entry: (len(Path(entry[0]).parts), str(Path(entry[0]).parent).lower(), not entry[3], entry[1].lower()))
