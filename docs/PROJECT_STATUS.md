@@ -98,3 +98,8 @@ The latest Builder CI for these edits is queued/pending or may be superseded by 
 - [Roadmap](ROADMAP.md)
 - [Repository Audit](REPOSITORY_AUDIT_2026-11-29.md)
 - [Repair Backlog](REPAIR_BACKLOG_2026-11-29.md)
+
+
+## Additional audit repair — ZIP path validation
+
+Artifact ZIP inspection now also rejects Windows drive-prefixed member paths and malformed components (AUD-11). Regression test committed; latest Builder CI verification is pending. See the audit and backlog.
