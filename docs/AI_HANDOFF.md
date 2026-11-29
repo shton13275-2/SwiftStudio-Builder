@@ -26,28 +26,29 @@ Verified Actions:
 - [Run #37 — iOS Simulator build and app bundle validation](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46220695328)
 - [Run #46 — v0.5 package validation and artifact upload](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46220821562)
 
-Run #46 completed successfully. The job showed all workflow steps successful, including tests, inspection, Swift compile/smoke run, Simulator build, package validation, and artifact upload. Uploaded artifact: `swiftstudio-builder-v0.5-package` (33,768 bytes; it was available at verification). It contains a verified unsigned Simulator app package and reports, including manifest/checksum.
+Run #46 completed successfully. All job steps succeeded, including tests, inspection, Swift compile/smoke run, Simulator build, package validation, and artifact upload. Uploaded artifact: `swiftstudio-builder-v0.5-package` (33,768 bytes at verification). It is a verified unsigned Simulator app package with reports/manifest/checksum, not a device IPA.
 
-## 4. v0.6 work in progress
+## 4. v0.6 current state (in progress)
 
 Implemented:
-- `builder/integration/build_request.schema.json`: versioned build request contract
-- `builder/integration/build_result.schema.json`: versioned result contract
-- `builder/integration/validate_build_request.py`: strict input validator, only inspect/simulator targets, workspace-relative paths
-- `builder/integration/sample-request.json`: sample contract input
-- `builder/tests/test_build_request.py`: validator tests
-- CI step runs the request validator
+- `builder/integration/build_request.schema.json` and `build_result.schema.json`
+- Strict request validator, sample request, and validator tests
+- CI validator step
+- Structured result helper and unit tests
+- Reusable workflow `.github/workflows/builder-integration.yml` for request validation/result JSON upload
+- Main CI invokes reusable workflow with a sample request
 
-CI validation of these changes is pending. Next work: inspect CI result and fix failures, implement shared result reporting, then develop/test a reusable workflow interface with safe inputs and minimal permissions.
+The reusable workflow checks out both the caller project and Builder tools. It currently validates request-contract fields and emits a structured result with a success status for **contract validation only**; it does not build or inspect the caller's project yet. Latest CI verification is pending.
 
 ## 5. Implemented components
 
-- `.github/workflows/builder-ci.yml`: push/manual workflow, macOS runner, tests, request validation, inspection, Swift compile/smoke, unsigned Simulator build, package validation/upload, job summary.
+- `.github/workflows/builder-ci.yml`: push/manual workflow, macOS runner, tests, contract check, inspection, Swift compile/smoke, unsigned Simulator build, package validation/upload, job summary.
+- `.github/workflows/builder-integration.yml`: callable workflow for contract validation and JSON result artifact.
 - `builder/run_builder.py`: inspect Swift files and common Swift/Xcode project inputs, JSON report, workspace safeguards.
 - `builder/compile_swift.py`: compile controlled sample and smoke-run; record toolchain, outputs and exit status.
 - `builder/build_ios_sample.py`: build committed SwiftUI sample for generic iOS Simulator without signing; validate app bundle.
 - `builder/package_simulator_app.py`: validate app bundle, ZIP, archive contents/path safety, manifest/checksum/report.
-- `builder/integration/`: versioned contracts and request validator.
+- `builder/integration/`: versioned contracts, validator, structured result helper and sample.
 - `builder/tests/`: automated tests.
 
 ## 6. What is not implemented or verified
@@ -55,8 +56,7 @@ CI validation of these changes is pending. Next work: inspect CI result and fix 
 - Windows SwiftStudio IDE UI/editor
 - IDE-to-GitHub source submission workflow
 - IDE-triggered build and result retrieval
-- Reusable Builder workflow interface
-- Common result-reporting implementation
+- Reusable workflow project inspection/build (currently contract validation only)
 - IPA export
 - device signing/provisioning
 - physical iPhone installation validation
