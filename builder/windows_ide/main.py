@@ -31,6 +31,8 @@ class SwiftStudioApp:
         self.github_client = None
         self.github_repository = None
         self.github_branch = None
+        self.last_workflow_run_id = None
+        self.last_workflow_run_url = None
         self._build_ui()
 
     def _build_ui(self):
@@ -607,12 +609,15 @@ class SwiftStudioApp:
             if scheme:
                 inputs["scheme"] = scheme
             try:
-                self.github_client.dispatch(
+                run_details = self.github_client.dispatch(
                     self.github_repository,
                     workflow,
                     self.github_branch,
                     inputs,
                 )
+                if isinstance(run_details, dict):
+                    self.last_workflow_run_id = run_details.get("workflow_run_id")
+                    self.last_workflow_run_url = run_details.get("html_url")
             except (GitHubAPIError, ValueError, KeyError) as exc:
                 messagebox.showerror("Cloud build dispatch failed", str(exc))
                 self._log(f"Cloud build dispatch failed: {exc}")
@@ -621,10 +626,13 @@ class SwiftStudioApp:
                 f"Cloud build dispatched: {self.github_repository}/{self.github_branch} "
                 f"workflow={workflow} request={request_id}"
             )
-            messagebox.showinfo(
-                "Cloud build started",
-                "The workflow dispatch request was accepted. Run status tracking and artifact retrieval are not yet available in the UI.",
-            )
+            details_message = "The workflow dispatch request was accepted."
+            if self.last_workflow_run_id:
+                details_message += f"\nRun ID: {self.last_workflow_run_id}"
+            if self.last_workflow_run_url:
+                details_message += f"\nRun URL: {self.last_workflow_run_url}"
+            details_message += "\n\nLive status tracking and artifact retrieval are not yet available in the UI."
+            messagebox.showinfo("Cloud build started", details_message)
 
         ttk.Button(buttons, text="Cancel", command=dialog.destroy).pack(side="right", padx=(6, 0))
         ttk.Button(buttons, text="Start Build", command=start_build).pack(side="right")
