@@ -51,12 +51,24 @@ class GitHubActionsClientTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.client.list_artifacts("owner/repo", invalid)
                 with self.assertRaises(ValueError):
+                    self.client.list_jobs("owner/repo", invalid)
+                with self.assertRaises(ValueError):
                     self.client.download_artifact("owner/repo", invalid, "artifact.zip")
 
     @patch.object(GitHubActionsClient, "_request", return_value={"status": "completed"})
     def test_get_run(self, request):
         self.assertEqual(self.client.get_run("owner/repo", 123)["status"], "completed")
         request.assert_called_once_with("GET", "/repos/owner/repo/actions/runs/123")
+
+    @patch.object(GitHubActionsClient, "_request", return_value={"jobs": [{"name": "build"}]})
+    def test_list_jobs(self, request):
+        self.assertEqual(self.client.list_jobs("owner/repo", 5)["jobs"], [{"name": "build"}])
+        request.assert_called_once_with("GET", "/repos/owner/repo/actions/runs/5/jobs")
+
+    @patch.object(GitHubActionsClient, "_request", return_value={"jobs": "invalid"})
+    def test_list_jobs_rejects_unexpected_response(self, request):
+        with self.assertRaises(GitHubAPIError):
+            self.client.list_jobs("owner/repo", 5)
 
     @patch.object(GitHubActionsClient, "_request", return_value={"artifacts": []})
     def test_list_artifacts(self, request):

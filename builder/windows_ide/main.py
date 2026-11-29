@@ -729,6 +729,57 @@ class SwiftStudioApp:
             return
         self._cloud_poll_job = self.root.after(self._cloud_poll_interval_ms, self._poll_cloud_build)
 
+    def _show_build_diagnostics(self, run_id, run, jobs, artifact_count):
+        window = tk.Toplevel(self.root)
+        window.title(f"Build Diagnostics — Run {run_id}")
+        window.transient(self.root)
+        window.geometry("720x480")
+        frame = ttk.Frame(window, padding=10)
+        frame.pack(fill="both", expand=True)
+        details = [
+            f"Run ID: {run_id}",
+            f"Status: {run.get('status', 'unknown')}",
+            f"Conclusion: {run.get('conclusion') or 'not finished'}",
+            f"Branch: {run.get('head_branch') or 'unknown'}",
+            f"Commit: {str(run.get('head_sha') or '')[:12] or 'unknown'}",
+            f"Artifacts available: {artifact_count}",
+        ]
+        run_url = run.get("html_url")
+        if isinstance(run_url, str) and run_url:
+            details.append(f"Run URL: {run_url}")
+        details.extend(["", "JOBS AND STEPS", ""])
+        for job in jobs if isinstance(jobs, list) else []:
+            if not isinstance(job, dict):
+                continue
+            job_name = str(job.get("name") or "Unnamed job")
+            job_status = str(job.get("status") or "unknown")
+            job_conclusion = str(job.get("conclusion") or "pending")
+            details.append(f"[{job_conclusion}] {job_name} — {job_status}")
+            steps = job.get("steps", [])
+            if isinstance(steps, list):
+                failed_steps = [
+                    step for step in steps
+                    if isinstance(step, dict) and step.get("conclusion") in {"failure", "cancelled", "timed_out"}
+                ]
+                for step in failed_steps:
+                    details.append(
+                        f"  ! Step {step.get('number', '?')}: {step.get('name') or 'Unnamed step'} "
+                        f"({step.get('conclusion') or 'unknown'})"
+                    )
+                if not failed_steps and job_conclusion == "success":
+                    details.append("  All reported steps succeeded.")
+            details.append("")
+        if not jobs:
+            details.append("No job details were returned for this run.")
+        text_widget = tk.Text(frame, wrap="word", font=("Consolas", 10))
+        scroll = ttk.Scrollbar(frame, orient="vertical", command=text_widget.yview)
+        text_widget.configure(yscrollcommand=scroll.set)
+        text_widget.pack(side="left", fill="both", expand=True)
+        scroll.pack(side="right", fill="y")
+        text_widget.insert("1.0", "\\n".join(details))
+        text_widget.configure(state="disabled")
+        ttk.Button(window, text="Close", command=window.destroy).pack(anchor="e", padx=10, pady=(0, 10))
+
     def check_cloud_build(self):
         if not self.github_client or not self.github_repository:
             messagebox.showinfo("Cloud Build Status", "Connect GitHub and select a repository first.")
@@ -749,6 +800,7 @@ class SwiftStudioApp:
         run_id = int(run_id_text)
         try:
             run = self.github_client.get_run(self.github_repository, run_id)
+            jobs_response = self.github_client.list_jobs(self.github_repository, run_id)
             artifacts_response = self.github_client.list_artifacts(self.github_repository, run_id)
         except (GitHubAPIError, ValueError, KeyError) as exc:
             messagebox.showerror("Cloud Build Status", str(exc))
@@ -757,21 +809,14 @@ class SwiftStudioApp:
 
         status = str(run.get("status", "unknown"))
         conclusion = str(run.get("conclusion") or "not finished")
-        url = run.get("html_url") or ""
         artifacts = artifacts_response.get("artifacts", []) if isinstance(artifacts_response, dict) else []
         valid_artifacts = [
             item for item in artifacts
             if isinstance(item, dict) and item.get("id") and item.get("name") and not item.get("expired")
         ]
-        details = (
-            f"Run ID: {run_id}\nStatus: {status}\nConclusion: {conclusion}\n"
-            f"Branch: {run.get('head_branch', 'unknown')}\nCommit: {str(run.get('head_sha', ''))[:12]}\n"
-            f"Artifacts available: {len(valid_artifacts)}"
-        )
-        if url:
-            details += f"\nRun URL: {url}"
-        messagebox.showinfo("Cloud Build Status", details)
-        self._log(f"Cloud run {run_id}: status={status}, conclusion={conclusion}, artifacts={len(valid_artifacts)}")
+        jobs = jobs_response.get("jobs", []) if isinstance(jobs_response, dict) else []
+        self._show_build_diagnostics(run_id, run, jobs, len(valid_artifacts))
+        self._log(f"Cloud run {run_id}: status={status}, conclusion={conclusion}, jobs={len(jobs)}, artifacts={len(valid_artifacts)}")
         if not valid_artifacts:
             return
 

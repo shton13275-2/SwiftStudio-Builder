@@ -207,6 +207,15 @@ class GitHubActionsClient:
         repository_path = self._repository_path(repository)
         return self._request("GET", f"/repos/{repository_path}/actions/runs/{run_id}")
 
+    def list_jobs(self, repository: str, run_id: int) -> dict[str, Any]:
+        """Return job and step summaries for a workflow run."""
+        run_id = self._positive_id(run_id, "run_id")
+        repository_path = self._repository_path(repository)
+        result = self._request("GET", f"/repos/{repository_path}/actions/runs/{run_id}/jobs")
+        if not isinstance(result, dict) or not isinstance(result.get("jobs"), list):
+            raise GitHubAPIError("GitHub returned an unexpected workflow-jobs response.")
+        return result
+
     def list_artifacts(self, repository: str, run_id: int) -> dict[str, Any]:
         run_id = self._positive_id(run_id, "run_id")
         repository_path = self._repository_path(repository)

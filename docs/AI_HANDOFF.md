@@ -49,7 +49,10 @@ Do not treat these historical green runs as proof of the latest branch. The late
 - Source selection preview and explicit commit confirmation.
 - Cloud-build dialog for workflow filename, project path, optional scheme, request ID, and explicit dispatch confirmation.
 - Client requests workflow-run details and UI displays run ID/URL when response contains them.
-- Run polling, diagnostics UI, artifact listing/download UI remain unimplemented.
+- Automatic run polling (20-second interval, requests off the UI thread, stop control) is implemented.
+- Manual Check Build displays a diagnostics window with run metadata, job status/conclusion, and failed/cancelled/timed-out step names.
+- Artifact listing and ZIP download are available from the Check Build flow; artifact ZIPs are saved without automatic extraction.
+- Windows desktop runtime and live token/dispatch have not been verified.
 - Windows desktop runtime and live token/dispatch have not been verified.
 
 ## Audit repairs made on 2026-11-29
@@ -103,8 +106,8 @@ Do not treat these historical green runs as proof of the latest branch. The late
 
 1. Confirm the latest full CI run green; repair any failing tests or build stages.
 2. Re-audit source submission, project tree, and cloud path/dispatch behavior.
-3. Add a run-status refresh/list UI using the returned run ID.
-4. Add artifact listing/download with safe destination selection and no automatic extraction.
+3. Improve diagnostics with direct job-log retrieval and readable compiler diagnostics; current UI reports failed step names, not log contents.
+4. Validate artifact download behavior on Windows; keep ZIPs unopened unless the user explicitly chooses extraction.
 5. Validate the actual Tkinter application on Windows when a Windows runtime is available.
 6. Test a separate caller repository live only after the user confirms a suitable repository/token; do not create unnecessary remote runs.
 7. Continue IPA/signing research separately; do not imply a Simulator package is installable on a physical device.
