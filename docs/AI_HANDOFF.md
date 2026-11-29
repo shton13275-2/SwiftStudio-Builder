@@ -127,3 +127,10 @@ Do not treat these historical green runs as proof of the latest branch. The late
 - Added `builder/verify_device_ipa_sample.py` to perform a real generic iOS-device Xcode build for the bundled `HelloIOS` sample on macOS CI and verify IPA ZIP integrity, required Payload entries, safe paths, signing-disabled metadata, bundle ID, and manifest SHA-256 consistency.
 - Builder CI now runs this script and uploads the resulting unsigned IPA, manifest, validation report, and device build log as `swiftstudio-builder-device-ipa`.
 - This workflow change is committed, but its first completed Actions run must be inspected before calling the stage verified. The actual build remains unsigned and is not installable on ordinary devices.
+
+
+## Verified device IPA and next UI change (2026-11-29)
+- Run #400 completed successfully with device build, IPA validation, and artifact upload: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46249936336
+- Artifact `swiftstudio-builder-device-ipa` is confirmed present.
+- Cloud Build target selection is now implemented: Device IPA (unsigned) or iOS Simulator. The UI change is not yet CI-verified.
+- Follow next: validate UI target dispatch in CI, then add artifact metadata display (IPA name, bundle ID, file size, SHA-256) without enabling signing.
