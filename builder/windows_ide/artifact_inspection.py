@@ -16,9 +16,9 @@ MAX_TOTAL_UNCOMPRESSED_BYTES = 2 * 1024 * 1024 * 1024
 def _safe_member(name: str) -> bool:
     if not isinstance(name, str) or not name or "\\" in name or name.startswith("/"):
         return False
-    if re.match(r"^[A-Za-z]:", name):
-        return False
     raw_parts = name.split("/")
+    if re.match(r"^[A-Za-z]:", name) or any(":" in part for part in raw_parts):
+        return False
     if any(part in {"", ".", ".."} for part in raw_parts[:-1]):
         return False
     if raw_parts[-1] in {"", ".", ".."} and not name.endswith("/"):
