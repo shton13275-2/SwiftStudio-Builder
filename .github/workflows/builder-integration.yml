@@ -72,5 +72,6 @@ jobs:
           name: builder-contract-result-${{ inputs.request_id }}
           path: |
             project-workspace/build-request.json
-            project-workspace/build-result.json\n            project-workspace/project-inspection.json
+            project-workspace/build-result.json
+            project-workspace/project-inspection.json
           if-no-files-found: error
