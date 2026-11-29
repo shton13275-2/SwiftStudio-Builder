@@ -382,7 +382,8 @@ class SwiftStudioApp:
         branch_var = tk.StringVar(value="main")
         branch_entry = ttk.Combobox(frame, textvariable=branch_var, width=40, state="readonly", values=("main",))
         branch_entry.grid(row=3, column=0, sticky="ew", pady=(0, 10))
-\n        ttk.Label(frame, text="Fine-grained Personal Access Token").grid(row=4, column=0, sticky="w", pady=(0, 4))
+
+        ttk.Label(frame, text="Fine-grained Personal Access Token").grid(row=4, column=0, sticky="w", pady=(0, 4))
         token_var = tk.StringVar()
         token_entry = ttk.Entry(frame, textvariable=token_var, width=42, show="*")
         token_entry.grid(row=5, column=0, sticky="ew", pady=(0, 6))
