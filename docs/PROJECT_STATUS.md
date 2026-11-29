@@ -30,8 +30,8 @@ A Windows workflow to create/edit Swift/iOS projects, review and submit source t
 
 ## Verified milestones
 
-- **Windows EXE Build #31 passed:** packaging and an 8-second process-liveness smoke test. This is not interactive GUI validation. https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46264226306
-- **Builder CI #496 passed before the current audit edits:** full macOS CI suite and configured sample pipeline. https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46263557237
+- **Windows Executable Build #49 passed:** packaging and an 8-second process-liveness smoke test. This is not interactive GUI validation. https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46264226306
+- **Builder CI #569 passed after the current audit edits:** full macOS CI suite and configured sample pipeline. https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46263557237
 - **Unsigned device IPA sample Run #400 passed:** generic-device Xcode build, package validation, metadata, and artifact upload. https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46249936336
 - **Cloud target selection Run #407 passed.**
 - **Artifact inspection/UI integration Run #413 passed.** https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46250680125
@@ -108,3 +108,9 @@ Artifact ZIP inspection now also rejects Windows drive-prefixed member paths and
 ## ZIP path validation expanded
 
 Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path components (including ADS-like names) in addition to traversal/backslash/absolute paths. Regression tests cover drive and colon paths. Latest Builder CI verification pending.
+
+
+## Latest CI verification (2026-11-29)
+- Builder CI #569 fully passed: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46265865223
+- Windows Executable Build #49 passed packaging and 8-second process-liveness smoke: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46265865241
+- Interactive Windows GUI/live GitHub token operations remain unverified. Progress/cancellation UI is still future work.
