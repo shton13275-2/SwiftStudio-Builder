@@ -394,39 +394,52 @@ class SwiftStudioApp:
         buttons = ttk.Frame(frame)
         buttons.grid(row=7, column=0, sticky="e")
 
+        verified = {}
+
         def connect():
-            repository = repository_var.get().strip()
-            token = token_var.get().strip()
-            try:
-                if not token:
-                    token = load_github_token()
-                if not token:
-                    raise ValueError("Enter a token or store one in Windows Credential Manager first.")
-                client = GitHubActionsClient(token=token)
-                repository_info = client.get_repository(repository)
-                canonical_name = repository_info.get("full_name")
-                branches = client.list_branches(canonical_name or repository)
-                default_branch = repository_info.get("default_branch")
-                if not branches:
-                    raise GitHubAPIError("No accessible branches were found in this repository.")
-                branch_entry.configure(values=branches)
-                branch_var.set(default_branch if default_branch in branches else branches[0])
-                if not canonical_name:
-                    raise GitHubAPIError("GitHub did not return a repository name.")
-                # Store only after GitHub has verified access to the selected repository.
-                store_github_token(token)
-            except (ValueError, RuntimeError, GitHubAPIError) as exc:
-                messagebox.showerror("GitHub connection failed", str(exc), parent=dialog)
+            if not verified.get("client"):
+                repository = repository_var.get().strip()
+                token = token_var.get().strip()
+                try:
+                    if not token:
+                        token = load_github_token()
+                    if not token:
+                        raise ValueError("Enter a token or store one in Windows Credential Manager first.")
+                    client = GitHubActionsClient(token=token)
+                    repository_info = client.get_repository(repository)
+                    canonical_name = repository_info.get("full_name")
+                    if not canonical_name:
+                        raise GitHubAPIError("GitHub did not return a repository name.")
+                    branches = client.list_branches(canonical_name)
+                    if not branches:
+                        raise GitHubAPIError("No accessible branches were found in this repository.")
+                except (ValueError, RuntimeError, GitHubAPIError) as exc:
+                    messagebox.showerror("GitHub connection failed", str(exc), parent=dialog)
+                    return
+                branch_entry.configure(values=branches, state="readonly")
+                branch_var.set(repository_info.get("default_branch") if repository_info.get("default_branch") in branches else branches[0])
+                verified.update(client=client, repository=canonical_name, token=token)
+                repository_entry.configure(state="disabled")
+                token_entry.configure(state="disabled")
+                connect_button.configure(text="Confirm Connection")
+                self._log(f"Repository verified. Choose a branch to connect: {canonical_name}")
                 return
-            self.github_client = client
-            self.github_repository = canonical_name
+
+            try:
+                store_github_token(verified["token"])
+            except (RuntimeError, ValueError) as exc:
+                messagebox.showerror("Credential storage failed", str(exc), parent=dialog)
+                return
+            self.github_client = verified["client"]
+            self.github_repository = verified["repository"]
             self.github_branch = branch_var.get()
-            self.status_var.set(f"GitHub connected: {canonical_name} ({self.github_branch})")
-            self._log(f"Connected to GitHub repository: {canonical_name} / branch {self.github_branch}")
+            self.status_var.set(f"GitHub connected: {self.github_repository} ({self.github_branch})")
+            self._log(f"Connected to GitHub repository: {self.github_repository} / branch {self.github_branch}")
             dialog.destroy()
 
         ttk.Button(buttons, text="Cancel", command=dialog.destroy).pack(side="right", padx=(6, 0))
-        ttk.Button(buttons, text="Connect", command=connect).pack(side="right")
+        connect_button = ttk.Button(buttons, text="Verify Repository", command=connect)
+        connect_button.pack(side="right")
         repository_entry.focus_set()
         dialog.bind("<Return>", lambda _event: connect())
 
