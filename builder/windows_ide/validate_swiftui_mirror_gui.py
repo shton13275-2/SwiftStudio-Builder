@@ -18,6 +18,9 @@ struct MirrorSmokeView: View {
                 Text("Right").foregroundStyle(Color.blue)
             }
             Button("Disabled action") { shouldNeverRun() }
+            ScrollView(.horizontal) {
+                HStack { Text("Scrollable card").frame(width: 180) }
+            }
             ZStack {
                 Text("Overlay background").frame(width: 180, height: 100).background(Color.blue)
                 Text("Overlay foreground").frame(width: 100, height: 40)
@@ -42,10 +45,16 @@ def run_smoke_test():
         root.update()
         texts = [w.cget("text") for w in _all_widgets(preview.content_frame)
                  if isinstance(w, (tk.Label, tk.Button))]
-        expected = {"Mirror smoke", "Left", "Right", "Disabled action"}
+        expected = {"Mirror smoke", "Left", "Right", "Disabled action", "Scrollable card"}
         missing = expected - set(texts)
         if missing:
             raise AssertionError(f"Preview widgets missing expected text: {sorted(missing)}")
+        scroll_frames = [w for w in _all_widgets(preview.content_frame) if hasattr(w, "_mirror_scroll_canvas")]
+        if not scroll_frames:
+            raise AssertionError("ScrollView should create a scrollable canvas.")
+        scroll_frame = scroll_frames[0]
+        if scroll_frame._mirror_scrollbar.cget("orient") != "horizontal":
+            raise AssertionError("Horizontal ScrollView should use a horizontal scrollbar.")
         overlay_labels = [w for w in _all_widgets(preview.content_frame)
                          if isinstance(w, tk.Label) and w.cget("text") in ("Overlay background", "Overlay foreground")]
         if len(overlay_labels) != 2:
@@ -66,7 +75,7 @@ def run_smoke_test():
             raise AssertionError("Dark theme toggle did not change state.")
         preview.schedule_refresh(0)
         root.update()
-        print("SwiftUI Mirror GUI smoke passed: nested stacks, static text, disabled Button, ZStack overlap, theme toggle, refresh.")
+        print("SwiftUI Mirror GUI smoke passed: nested stacks, static text, disabled Button, ZStack overlay, ScrollView scrollbar, theme toggle, refresh.")
         preview.close()
         root.update()
     finally:
