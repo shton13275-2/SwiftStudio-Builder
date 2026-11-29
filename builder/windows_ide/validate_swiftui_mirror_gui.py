@@ -18,6 +18,10 @@ struct MirrorSmokeView: View {
                 Text("Right").foregroundStyle(Color.blue)
             }
             Button("Disabled action") { shouldNeverRun() }
+            ZStack {
+                Text("Overlay background").frame(width: 180, height: 100).background(Color.blue)
+                Text("Overlay foreground").frame(width: 100, height: 40)
+            }
         }
     }
 }
@@ -42,6 +46,16 @@ def run_smoke_test():
         missing = expected - set(texts)
         if missing:
             raise AssertionError(f"Preview widgets missing expected text: {sorted(missing)}")
+        overlay_labels = [w for w in _all_widgets(preview.content_frame)
+                         if isinstance(w, tk.Label) and w.cget("text") in ("Overlay background", "Overlay foreground")]
+        if len(overlay_labels) != 2:
+            raise AssertionError("ZStack should render both overlay layers.")
+        if any(not w.place_info() for w in overlay_labels):
+            raise AssertionError("ZStack children should use centered place geometry, not sequential pack.")
+        centers = [(int(w.place_info().get("x", 0)) + w.winfo_reqwidth() / 2,
+                    int(w.place_info().get("y", 0)) + w.winfo_reqheight() / 2) for w in overlay_labels]
+        if abs(centers[0][0] - centers[1][0]) > 1 or abs(centers[0][1] - centers[1][1]) > 1:
+            raise AssertionError(f"ZStack layers should be centered together; got {centers}")
         button = next(w for w in _all_widgets(preview.content_frame)
                      if isinstance(w, tk.Button) and w.cget("text") == "Disabled action")
         if button.cget("state") != "disabled":
@@ -52,7 +66,7 @@ def run_smoke_test():
             raise AssertionError("Dark theme toggle did not change state.")
         preview.schedule_refresh(0)
         root.update()
-        print("SwiftUI Mirror GUI smoke passed: nested stacks, static text, disabled Button, theme toggle, refresh.")
+        print("SwiftUI Mirror GUI smoke passed: nested stacks, static text, disabled Button, ZStack overlap, theme toggle, refresh.")
         preview.close()
         root.update()
     finally:
