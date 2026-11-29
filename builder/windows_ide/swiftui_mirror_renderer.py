@@ -172,6 +172,7 @@ class SwiftUIMirrorPreview:
             self._render_node(inner, child, bg, fg)
         frame._mirror_scroll_canvas = canvas
         frame._mirror_scrollbar = scrollbar
+        frame._mirror_scroll_orientation = orientation
         if pack_widget:
             frame.pack(fill="both", expand=True, padx=2, pady=2)
         return frame
