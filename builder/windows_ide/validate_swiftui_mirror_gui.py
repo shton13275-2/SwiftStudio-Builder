@@ -17,7 +17,7 @@ struct MirrorSmokeView: View {
                 Text("Left").frame(width: 80)
                 Text("Right").foregroundStyle(Color.blue)
             }
-            Button("Disabled action") { shouldNeverRun() }
+            Button(action: { shouldNeverRun() }) { Text("Disabled action") }
             ScrollView(.horizontal) {
                 HStack { Text("Scrollable card").frame(width: 500) }
             }
