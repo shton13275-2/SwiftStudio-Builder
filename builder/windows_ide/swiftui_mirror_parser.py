@@ -40,7 +40,7 @@ _TOKEN_RE = re.compile(
 SUPPORTED_CONTAINERS = {"VStack", "HStack", "ZStack", "LazyVStack", "LazyHStack", "ScrollView", "Form", "Group"}
 SUPPORTED_LEAF = {"Text", "Button", "Spacer", "Image"}
 SUPPORTED_MODIFIERS = {"padding", "frame", "background", "foregroundStyle",
-                       "foregroundColor", "font", "cornerRadius", "opacity"}
+                       "foregroundColor", "font", "cornerRadius", "opacity", "multilineTextAlignment", "lineLimit"}
 
 
 def _lex(source: str):
