@@ -126,8 +126,16 @@ class _Parser:
             return None
         text = ""
         children = []
+        container_modifiers = {}
         if self.peek("("):
-            text = self.string_arg()
+            if name in SUPPORTED_CONTAINERS:
+                args = self.skip_group("(", ")")
+                raw_args = "".join(token[1] for token in args)
+                spacing = re.search(r"spacing\\s*:\\s*(\\d+(?:\\.\\d+)?)", raw_args)
+                if spacing:
+                    container_modifiers["spacing"] = spacing.group(1)
+            else:
+                text = self.string_arg()
         if name in SUPPORTED_CONTAINERS:
             if self.peek("{"):
                 self.take("{")
@@ -153,8 +161,9 @@ class _Parser:
                 self.skip_group("{", "}")
         elif name == "Image":
             text = text or "Image"
-        node = PreviewNode(name, text, children, source_start=start_token[2],
-                          source_end=self.tokens[max(0, self.i - 1)][3] if self.i else start_token[3])
+        node = PreviewNode(name, text, children, modifiers=container_modifiers,
+                           source_start=start_token[2],
+                           source_end=self.tokens[max(0, self.i - 1)][3] if self.i else start_token[3])
         while self.peek("."):
             dot = self.take(".")
             modifier = self.take()
