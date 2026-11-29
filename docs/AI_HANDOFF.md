@@ -38,7 +38,9 @@ Implemented:
 - Reusable workflow `.github/workflows/builder-integration.yml` for request validation/result JSON upload
 - Main CI invokes reusable workflow with a sample request
 
-The reusable workflow checks out both the caller project and Builder tools. It validates the request, executes the supported `inspect` target, emits structured result and inspection JSON, and uploads the files. [Run #94](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46223108792) passed the full CI pipeline and reusable inspection job. The `simulator` target is not executable through the request runner yet.\n\nNext milestone (v0.7): implement scheme discovery/selection and unsigned caller-project Simulator builds, then package/validate outputs and verify artifact handoff in CI.
+The reusable workflow checks out both the caller project and Builder tools. It validates the request, executes the supported `inspect` target, emits structured result and inspection JSON, and uploads the files. [Run #94](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46223108792) passed the full CI pipeline and reusable inspection job. The `simulator` target is not executable through the request runner yet.
+
+Next milestone (v0.7): implement scheme discovery/selection and unsigned caller-project Simulator builds, then package/validate outputs and verify artifact handoff in CI.
 
 ## 5. Implemented components
 

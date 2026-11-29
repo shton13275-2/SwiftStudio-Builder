@@ -49,7 +49,16 @@ See [AI_HANDOFF.md](AI_HANDOFF.md) for project rules and current context.
 - [x] Wire CI to call the reusable workflow with a sample request
 - [x] CI green for current request runner and inspection workflow (Run #94)
 
-- [x] Verify request/result/inspection JSON artifact handoff for `inspect` (Run #94)\n- [x] CI success for v0.6 integration interface (Run #94)\n\n## v0.7 — Caller-project Simulator builds (planned)\n- [ ] Execute `simulator` target through reusable workflow\n- [ ] Detect Xcode project/workspace and select scheme\n- [ ] Build caller project for iOS Simulator without signing\n- [ ] Validate app bundle and package outputs\n- [ ] Generate manifest/checksum and structured result\n- [ ] Upload build artifacts and verify end-to-end in CI
+- [x] Verify request/result/inspection JSON artifact handoff for `inspect` (Run #94)
+- [x] CI success for v0.6 integration interface (Run #94)
+
+## v0.7 — Caller-project Simulator builds (planned)
+- [ ] Execute `simulator` target through reusable workflow
+- [ ] Detect Xcode project/workspace and select scheme
+- [ ] Build caller project for iOS Simulator without signing
+- [ ] Validate app bundle and package outputs
+- [ ] Generate manifest/checksum and structured result
+- [ ] Upload build artifacts and verify end-to-end in CI
 
 ## Later — Windows SwiftStudio IDE
 - [ ] Create and edit Swift projects on Windows
