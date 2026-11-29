@@ -54,6 +54,25 @@ class ArtifactInspectionTests(unittest.TestCase):
             self.assertEqual(result["metadata"], [])
             self.assertIn("unsafe member paths", result["warnings"][0])
 
+    def test_duplicate_artifact_basenames_are_not_verified_ambiguously(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            payload = b"expected bytes"
+            digest = hashlib.sha256(payload).hexdigest()
+            manifest = {
+                "artifact": "DemoApp.ipa",
+                "sha256": digest,
+                "artifact_size_bytes": len(payload),
+            }
+            archive_path = root / "duplicate.zip"
+            with zipfile.ZipFile(archive_path, "w") as archive:
+                archive.writestr("one/DemoApp.ipa", payload)
+                archive.writestr("two/DemoApp.ipa", b"different bytes")
+                archive.writestr("one/DemoApp.ipa.manifest.json", json.dumps(manifest))
+            result = inspect_artifact_zip(archive_path)
+            self.assertIsNone(result["metadata"][0]["checksum_verified"])
+            self.assertTrue(any("ambiguous" in warning.lower() for warning in result["warnings"]))
+
     def test_no_manifest_returns_clear_warning(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "plain.zip"
