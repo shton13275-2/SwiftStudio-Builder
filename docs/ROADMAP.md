@@ -106,7 +106,7 @@ See AI_HANDOFF.md for project rules and current context.
 - [x] Make generated-folder exclusions case-insensitive
 - [x] Harden project-path validation and align JSON schema
 - [x] Exclude symlinks and generated directories from project tree/inspection/container discovery
-- [x] Include .xcodeproj and .xcworkspace contents in project tree and source submission (previously hidden and omitted)
+- [x] Add regression coverage confirming normal named Xcode project/workspace containers appear in tree and source submission (corrected earlier false hidden-folder diagnosis)
 - [x] Harden result validation for malformed types, hashes, and URLs
 - [x] Request workflow-dispatch run details so the UI can show run ID/URL
 - [ ] CI green for the complete latest repair set (pending)
