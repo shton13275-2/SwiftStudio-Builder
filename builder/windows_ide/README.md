@@ -72,7 +72,7 @@ python builder/windows_ide/main.py
 ## SwiftUI Mirror preview (feature branch)
 
 - Toolbar opens a local approximation window for the active Swift tab. Editor changes refresh after a 600 ms debounce; switching tabs also refreshes.
-- Supported subset: Text, VStack/HStack/ZStack (centered approximate overlay), LazyVStack/LazyHStack, ScrollView (axis-aware Canvas and scrollbars), Form, Group, disabled Buttons with static text/label closures, Spacer, Image placeholder, common static modifiers, basic fonts/frame/spacing/colors, multiline text alignment and lineLimit parsing (no truncation).
+- Supported subset: Text, VStack/HStack alignment, ZStack approximate aligned overlays, LazyVStack/LazyHStack, ScrollView (axis-aware Canvas and scrollbars), Form, Group, disabled Buttons with static text/label closures, Spacer, Image placeholder, common static modifiers, basic fonts/frame dimensions and explicit frame alignment/spacing/colors, multiline text alignment and lineLimit parsing (no truncation).
 - No Swift code or actions are executed. Dynamic/custom SwiftUI constructs are unsupported and diagnosed.
-- Windows smoke script `validate_swiftui_mirror_gui.py` runs in the Windows EXE workflow. It checks widget construction, nested stack text/button rendering, disabled actions, centered ZStack overlay geometry, ScrollView overflow and scrollbar range, theme toggle and refresh. Builder CI #656 and Windows EXE #87 passed; static Button label-closure GUI smoke passed in #94.
+- Windows smoke script `validate_swiftui_mirror_gui.py` runs in the Windows EXE workflow. It checks widget construction, nested stack text/button rendering, disabled actions, VStack leading, HStack bottom, ZStack top-leading geometry, frame trailing alignment, ScrollView overflow and scrollbar range, theme toggle and refresh. Windows EXE #109 and Builder CI #678 passed.
 - CI evidence: Builder CI #624 and Windows EXE Build #69; links in `docs/PROJECT_STATUS.md`.

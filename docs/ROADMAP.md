@@ -93,7 +93,7 @@ A milestone is complete only after implementation, tests, documentation, and rel
 - [x] M1 parser/model for supported static SwiftUI subset with diagnostics and tests.
 - [x] M2 standalone Tk renderer and renderer-helper tests.
 - [x] M3 IDE toolbar entry, preview window, 600 ms editor-change debounce, and light/dark toggle.
-- [x] M4 initial expansion: common semantic/system fonts, static frame width/height, VStack/HStack spacing, basic named colors, Color.clear fallback, Lazy stacks, Form/Group, axis-aware scrollable ScrollView, centered ZStack overlay, static Button label closures, text alignment parsing. Initial implementations are complete; SwiftUI-accurate sizing/truncation and source mapping remain future work.
+- [x] M4 expansion: common semantic/system fonts, static frame width/height and explicit frame alignment, VStack/HStack alignment and spacing, ZStack alignment overlays, basic named colors, Color.clear fallback, Lazy stacks, Form/Group, axis-aware scrollable ScrollView, static Button label closures, text alignment parsing. SwiftUI-accurate sizing/truncation and source mapping remain future work.
 - [ ] M5 optional Apple Simulator validation; remote workflow is not triggered on every edit.
-- Windows GUI smoke validation passed in #87, including centered ZStack geometry and ScrollView overflow/range; this is automated widget smoke coverage, not manual GUI usability testing.
+- Windows GUI smoke #109 passed alignment checks (VStack leading, HStack bottom, ZStack top-leading and frame trailing), ScrollView overflow/range, theme toggle and refresh. This is automated widget smoke coverage, not manual GUI usability testing.
 - Scope caveat: local Mirror is approximate, does not execute Swift code, and cannot faithfully represent arbitrary SwiftUI. Apple-runtime validation remains separate.
