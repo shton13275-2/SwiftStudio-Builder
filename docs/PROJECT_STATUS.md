@@ -63,7 +63,7 @@ Builder CI #536's unit-test step passed; generated-template build, Swift sample 
 
 1. Verify the latest Builder CI for audit repairs.
 2. Continue SourceKit-LSP diagnosis; retain static completion fallback until actual nonempty completions succeed.
-3. Move synchronous network actions to workers with progress and safe UI updates.
+3. Move remaining synchronous Connect/Submit/Dispatch network actions to workers with progress and safe UI updates. Check Build status/listing and artifact download/inspection are now asynchronous.
 4. Expose/review workflow files safely in the IDE tree; add prominent workflow configuration warnings.
 5. Pin reusable workflow/tool versions or define a versioned release/update policy.
 6. Validate interactive Windows runtime when available.
