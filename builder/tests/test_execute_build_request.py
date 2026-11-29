@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from builder.integration.execute_build_request import execute_request
 from builder.integration.result_report import validate_result
