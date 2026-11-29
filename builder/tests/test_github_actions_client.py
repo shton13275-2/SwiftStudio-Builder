@@ -80,6 +80,12 @@ class GitHubActionsClientTests(unittest.TestCase):
                     self.client.push_files("owner/repo", "main", files, "Commit")
         request.assert_not_called()
 
+    @patch.object(GitHubActionsClient, "_request")
+    def test_push_files_rejects_conflicting_paths_before_network(self, request):
+        with self.assertRaises(ValueError):
+            self.client.push_files("owner/repo", "main", {"Sources": "file", "Sources/App.swift": "code"}, "Commit")
+        request.assert_not_called()
+
     def test_push_files_rejects_traversal(self):
         with self.assertRaises(ValueError):
             self.client.push_files("owner/repo", "main", {"../escape.swift": "bad"}, "Commit")
