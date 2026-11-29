@@ -15,7 +15,17 @@ class BuildRequestValidationTests(unittest.TestCase):
     def test_valid_request(self):
         self.assertEqual(validate_request(self.valid()), [])
 
-    def test_optional_scheme_is_valid(self):\n        request = self.valid()\n        request[\"scheme\"] = \"HelloIOS\"\n        self.assertEqual(validate_request(request), [])\n\n    def test_rejects_empty_scheme(self):\n        request = self.valid()\n        request[\"scheme\"] = \" \"\n        self.assertTrue(any(\"scheme\" in e for e in validate_request(request)))\n\n    def test_rejects_missing_fields(self):
+    def test_optional_scheme_is_valid(self):
+        request = self.valid()
+        request["scheme"] = "HelloIOS"
+        self.assertEqual(validate_request(request), [])
+
+    def test_rejects_empty_scheme(self):
+        request = self.valid()
+        request["scheme"] = " "
+        self.assertTrue(any("scheme" in e for e in validate_request(request)))
+
+    def test_rejects_missing_fields(self):
         self.assertTrue(any("Missing fields" in e for e in validate_request({"schema_version": "1.0"})))
 
     def test_rejects_unknown_fields(self):
