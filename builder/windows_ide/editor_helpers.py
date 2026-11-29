@@ -57,6 +57,8 @@ def project_tree_entries(root_path):
                 or (allow_workflows_child and name == "workflows")
             )
         )
+        if relative_current == Path(".github") / "workflows":
+            dirs[:] = []
         for name in dirs:
             item = current_path / name
             relative = relative_current / name
