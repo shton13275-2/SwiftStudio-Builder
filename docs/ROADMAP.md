@@ -41,7 +41,7 @@ Read [PROJECT_STATUS.md](PROJECT_STATUS.md) and [AI_HANDOFF.md](AI_HANDOFF.md) f
 - [x] Static fallback completion popup.
 - [ ] Validate interactive GUI and GitHub operations on a real Windows desktop.
 - [ ] Move remaining synchronous Connect GitHub, source commit, and dispatch operations to workers; add progress/cancellation. Check Build and artifact download/inspection are now asynchronous.
-- [ ] Expose `.github/workflows` in the project tree and add clear workflow review warnings.
+- [x] Restricted `.github/workflows` tree visibility and prominent workflow-config warnings in submission review (CI pending).
 - [ ] Gradually refactor large `main.py` into maintainable modules.
 
 ## v0.9 — Unsigned generic-device IPA (completed for bundled sample; caller projects pending)
