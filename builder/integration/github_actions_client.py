@@ -213,6 +213,7 @@ class GitHubActionsClient:
         return self._request("GET", f"/repos/{repository_path}/actions/runs/{run_id}/artifacts")
 
     def download_artifact(self, repository: str, artifact_id: int, destination: str) -> None:
+        artifact_id = self._positive_id(artifact_id, "artifact_id")
         repository_path = self._repository_path(repository)
         url = f"{API_ROOT}/repos/{repository_path}/actions/artifacts/{int(artifact_id)}/zip"
         request = urllib.request.Request(
