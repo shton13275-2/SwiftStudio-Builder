@@ -56,6 +56,15 @@ class ExecuteBuildRequestTests(unittest.TestCase):
             self.assertEqual(result["artifacts"][0]["size_bytes"], 8)
             self.assertEqual(validate_result(result), [])
 
+    def test_simulator_runner_exception_returns_structured_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = Path(tmp)
+            with patch("builder.integration.execute_build_request.build_simulator_request", side_effect=RuntimeError("test error")):
+                result = execute_request(self.make_request(target="simulator"), workspace, workspace / "inspection.json")
+            self.assertEqual(result["status"], "failure")
+            self.assertIn("RuntimeError", result["diagnostics"][0]["message"])
+            self.assertEqual(validate_result(result), [])
+
     def test_rejects_project_path_symlink_escape(self):
         with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as outside:
             workspace = Path(tmp)
