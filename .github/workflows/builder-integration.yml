@@ -70,9 +70,9 @@ jobs:
       - name: Execute Builder request
         working-directory: project-workspace
         run: |
-          python3 ../builder-tools/builder/integration/execute_build_request.py build-request.json \\
-            --workspace . \\
-            --result build-result.json \\
+          python3 ../builder-tools/builder/integration/execute_build_request.py build-request.json \
+            --workspace . \
+            --result build-result.json \
             --inspection project-inspection.json
 
       - name: Upload request, result, and build outputs
