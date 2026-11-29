@@ -19,7 +19,7 @@ class ProjectTemplateTests(unittest.TestCase):
         tree = ast.parse(path.read_text(encoding="utf-8"))
         app_class = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "SwiftStudioApp")
         methods = {node.name for node in app_class.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
-        self.assertTrue({"save_all", "close_active_tab", "_confirm_all_dirty", "_on_window_close", "connect_github"}.issubset(methods))
+        self.assertTrue({"save_all", "close_active_tab", "_confirm_all_dirty", "_on_window_close", "connect_github", "submit_project", "start_cloud_build"}.issubset(methods))
 
     def test_line_numbers_follow_newline_count(self):
         self.assertEqual(line_number_text("first" + chr(10) + "second" + chr(10) + "third"), "1" + chr(10) + "2" + chr(10) + "3")
