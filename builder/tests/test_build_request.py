@@ -1,4 +1,7 @@
+import json
+import re
 import unittest
+from pathlib import Path
 
 from builder.integration.validate_build_request import validate_request
 
@@ -11,6 +14,17 @@ class BuildRequestValidationTests(unittest.TestCase):
             "target": "inspect",
             "project_path": "builder/samples",
         }
+
+    def test_schema_project_path_pattern_matches_validator_rules(self):
+        schema_path = Path(__file__).parents[1] / "integration" / "build_request.schema.json"
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        pattern = re.compile(schema["properties"]["project_path"]["pattern"])
+        for valid in (".", "App", "folder/App"):
+            with self.subTest(valid=valid):
+                self.assertRegex(valid, pattern)
+        for invalid in ("./App", "folder/./App", "../App", "folder//App", "folder/", "C:/App", "folder\\\\App", "/App"):
+            with self.subTest(invalid=invalid):
+                self.assertNotRegex(invalid, pattern)
 
     def test_valid_request(self):
         self.assertEqual(validate_request(self.valid()), [])
