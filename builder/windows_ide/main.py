@@ -1,5 +1,6 @@
 """Early Windows UI prototype for SwiftStudio (Tkinter)."""
 from pathlib import Path
+import uuid
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
@@ -532,11 +533,95 @@ class SwiftStudioApp:
         message_entry.focus_set()
 
     def build_placeholder(self):
-        messagebox.showinfo(
-            "Cloud build not connected",
-            "The cloud-build API is implemented in the Builder library, but this UI prototype is not connected to it yet."
-        )
-        self._log("Build requested from UI prototype: cloud integration is not wired yet.")
+        if not self.project_dir:
+            messagebox.showinfo("Cloud Build", "Open a project first.")
+            return
+        if not self.github_client or not self.github_repository or not self.github_branch:
+            messagebox.showinfo("Cloud Build", "Connect GitHub and select a repository and branch first.")
+            return
+
+        dialog = tk.Toplevel(self.root)
+        dialog.title("Prepare Cloud Build")
+        dialog.transient(self.root)
+        dialog.grab_set()
+        dialog.geometry("480x280")
+        frame = ttk.Frame(dialog, padding=12)
+        frame.pack(fill="both", expand=True)
+
+        request_id = f"swiftstudio-{uuid.uuid4().hex[:12]}"
+        project_path_var = tk.StringVar(value=".")
+        scheme_var = tk.StringVar(value="")
+        workflow_var = tk.StringVar(value="swiftstudio-cloud-build.yml")
+
+        ttk.Label(frame, text=f"Repository: {self.github_repository}").pack(anchor="w")
+        ttk.Label(frame, text=f"Branch: {self.github_branch}").pack(anchor="w", pady=(0, 8))
+        ttk.Label(frame, text="Workflow filename:").pack(anchor="w")
+        ttk.Entry(frame, textvariable=workflow_var).pack(fill="x", pady=(2, 6))
+        ttk.Label(frame, text="Project path in repository (usually .):").pack(anchor="w")
+        ttk.Entry(frame, textvariable=project_path_var).pack(fill="x", pady=(2, 6))
+        ttk.Label(frame, text="Scheme (optional; required if multiple shared schemes):").pack(anchor="w")
+        ttk.Entry(frame, textvariable=scheme_var).pack(fill="x", pady=(2, 6))
+        ttk.Label(frame, text=f"Request ID: {request_id}").pack(anchor="w", pady=(2, 8))
+
+        buttons = ttk.Frame(frame)
+        buttons.pack(anchor="e")
+        def start_build():
+            workflow = workflow_var.get().strip()
+            project_path = project_path_var.get().strip()
+            scheme = scheme_var.get().strip()
+            if not workflow or "/" in workflow or workflow in {".", ".."}:
+                messagebox.showerror("Invalid workflow", "Enter a workflow filename (not a path).", parent=dialog)
+                return
+            path_parts = project_path.replace("\\", "/").split("/")
+            if (
+                not project_path
+                or project_path.startswith("/")
+                or any(part in {"..", ""} for part in path_parts if project_path != ".")
+            ):
+                messagebox.showerror(
+                    "Invalid project path",
+                    "Use a repository-relative path such as . or MyApp. Parent traversal is not allowed.",
+                    parent=dialog,
+                )
+                return
+            if any(ch in scheme for ch in "\\r\\n"):
+                messagebox.showerror("Invalid scheme", "Scheme must be a single line.", parent=dialog)
+                return
+            confirmation = (
+                f"Start a GitHub Actions build?\\n\\nRepository: {self.github_repository}\\n"
+                f"Branch: {self.github_branch}\\nWorkflow: {workflow}\\n"
+                f"Project path: {project_path}\\nScheme: {scheme or '(auto)'}\\n"
+                f"Request ID: {request_id}\\n\\n"
+                "This starts a remote workflow and consumes GitHub Actions usage. Continue?"
+            )
+            if not messagebox.askyesno("Confirm Cloud Build", confirmation, parent=dialog):
+                return
+            dialog.destroy()
+            inputs = {"request_id": request_id, "project_path": project_path}
+            if scheme:
+                inputs["scheme"] = scheme
+            try:
+                self.github_client.dispatch(
+                    self.github_repository,
+                    workflow,
+                    self.github_branch,
+                    inputs,
+                )
+            except (GitHubAPIError, ValueError, KeyError) as exc:
+                messagebox.showerror("Cloud build dispatch failed", str(exc))
+                self._log(f"Cloud build dispatch failed: {exc}")
+                return
+            self._log(
+                f"Cloud build dispatched: {self.github_repository}/{self.github_branch} "
+                f"workflow={workflow} request={request_id}"
+            )
+            messagebox.showinfo(
+                "Cloud build started",
+                "The workflow dispatch request was accepted. Run status tracking and artifact retrieval are not yet available in the UI.",
+            )
+
+        ttk.Button(buttons, text="Cancel", command=dialog.destroy).pack(side="right", padx=(6, 0))
+        ttk.Button(buttons, text="Start Build", command=start_build).pack(side="right")
 
     def _log(self, text):
         self.output.configure(state="normal")
