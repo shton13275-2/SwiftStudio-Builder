@@ -93,20 +93,23 @@ For a token that only dispatches and retrieves results (no source push), Actions
 
 ## 7. Python client (implemented)
 
-Module: `builder/integration/github_actions_client.py`. It reads the token from `SWIFTSTUDIO_GITHUB_TOKEN` or accepts a token at initialization. It provides `push_files()` (commits multiple UTF-8 project files to an existing branch in one Git commit), `dispatch()`, `get_run()`, `list_artifacts()`, and `download_artifact()`. API errors are intentionally reported without echoing credentials. Unit tests cover dispatch payload, run lookup, artifact listing, multi-file commits, unsafe paths, token requirement, and invalid inputs.
+Module: `builder/integration/github_actions_client.py`. It reads the token from `SWIFTSTUDIO_GITHUB_TOKEN` or accepts a token at initialization. It provides `push_files()` (commits multiple UTF-8 project files to an existing branch in one Git commit), `submit_and_dispatch()` (commit source files and trigger the workflow in sequence), `dispatch()`, `get_run()`, `list_artifacts()`, and `download_artifact()`. API errors are intentionally reported without echoing credentials. Unit tests cover dispatch payload, run lookup, artifact listing, multi-file commits, submit-and-dispatch orchestration, unsafe paths, token requirement, and invalid inputs.
 
 
-Example (dispatch only):
+Example (combined source submission + build trigger):
 
 ```python
 from builder.integration.github_actions_client import GitHubActionsClient
 
 client = GitHubActionsClient()
-client.dispatch(
+client.submit_and_dispatch(
     repository="owner/repo",
+    branch="main",
+    files={"App.swift": "import SwiftUI\\n..."},
+    commit_message="SwiftStudio: submit project",
     workflow="swiftstudio-cloud-build.yml",
-    ref="main",
-    inputs={"request_id": "build-001", "project_path": "."},
+    request_id="build-001",
+    project_path=".",
 )
 ```
 
