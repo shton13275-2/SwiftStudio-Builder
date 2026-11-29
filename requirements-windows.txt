@@ -1,0 +1,2 @@
+# Optional dependency for storing GitHub tokens in Windows Credential Manager.
+keyring>=24.0
