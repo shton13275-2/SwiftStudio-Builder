@@ -8,7 +8,6 @@ import hashlib
 import json
 import pathlib
 import sys
-import zipfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 
