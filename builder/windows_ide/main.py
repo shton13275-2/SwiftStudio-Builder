@@ -645,6 +645,8 @@ class SwiftStudioApp:
             tags = []
             if item.is_binary:
                 tags.append("BINARY")
+            if item.relative_path.startswith(".github/workflows/") and Path(item.relative_path).suffix.lower() in {".yml", ".yaml"}:
+                tags.append("WORKFLOW CONFIG")
             if item.review_warning:
                 tags.append("REVIEW WARNING")
             suffix = f"  [{', '.join(tags)}]" if tags else ""
