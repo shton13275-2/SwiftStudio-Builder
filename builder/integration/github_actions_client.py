@@ -96,6 +96,32 @@ class GitHubActionsClient:
             raise ValueError("Repository must use owner/name format.")
         return "/".join(urllib.parse.quote(part, safe="") for part in parts)
 
+    def list_repository_tree(self, repository: str, branch: str) -> dict[str, str]:
+        """Return repository blob paths and SHAs; fail closed if GitHub truncates the tree."""
+        if not isinstance(branch, str) or not branch.strip() or any(ord(ch) < 32 for ch in branch):
+            raise ValueError("branch must be a non-empty single-line string.")
+        repository_path = self._repository_path(repository)
+        encoded_branch = urllib.parse.quote(branch, safe="")
+        ref_data = self._request("GET", f"/repos/{repository_path}/git/ref/heads/{encoded_branch}")
+        commit_sha = ref_data.get("object", {}).get("sha")
+        if not isinstance(commit_sha, str) or not commit_sha:
+            raise GitHubAPIError("GitHub returned an invalid branch reference.")
+        commit_data = self._request("GET", f"/repos/{repository_path}/git/commits/{commit_sha}")
+        tree_sha = commit_data.get("tree", {}).get("sha")
+        if not isinstance(tree_sha, str) or not tree_sha:
+            raise GitHubAPIError("GitHub returned an invalid commit tree.")
+        tree_data = self._request("GET", f"/repos/{repository_path}/git/trees/{tree_sha}?recursive=1")
+        if not isinstance(tree_data, dict) or not isinstance(tree_data.get("tree"), list):
+            raise GitHubAPIError("GitHub returned an unexpected repository tree.")
+        if tree_data.get("truncated"):
+            raise GitHubAPIError("Repository tree is too large to safely preview; no sync was performed.")
+        return {
+            item["path"]: item["sha"]
+            for item in tree_data["tree"]
+            if isinstance(item, dict) and item.get("type") == "blob"
+            and isinstance(item.get("path"), str) and isinstance(item.get("sha"), str)
+        }
+
     def get_repository(self, repository: str) -> dict[str, Any]:
         """Verify that the token can read the selected repository."""
         path = self._repository_path(repository)
