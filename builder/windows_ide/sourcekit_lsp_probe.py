@@ -37,11 +37,11 @@ class LSPMessageReader:
     def read_message(self, timeout: float) -> dict:
         deadline = time.monotonic() + timeout
         while True:
-            header_end = self._buffer.find(b"\\r\\n\\r\\n")
+            header_end = self._buffer.find(b"\r\n\r\n")
             if header_end >= 0:
                 header = bytes(self._buffer[:header_end])
                 length = None
-                for line in header.split(b"\\r\\n"):
+                for line in header.split(b"\r\n"):
                     if line.lower().startswith(b"content-length:"):
                         length = int(line.split(b":", 1)[1].strip())
                         break
@@ -66,7 +66,7 @@ class LSPMessageReader:
 
 def send_message(stream, message: dict):
     body = json.dumps(message, ensure_ascii=False).encode("utf-8")
-    stream.write(f"Content-Length: {len(body)}\\r\\n\\r\\n".encode("ascii") + body)
+    stream.write(f"Content-Length: {len(body)}\r\n\r\n".encode("ascii") + body)
     stream.flush()
 
 
