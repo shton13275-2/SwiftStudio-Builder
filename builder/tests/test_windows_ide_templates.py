@@ -1,6 +1,8 @@
 import unittest
 from pathlib import Path
-from builder.windows_ide.project_templates import create_project_files, sanitize_project_name\nfrom builder.windows_ide.main import line_number_text, find_swift_tokens
+
+from builder.windows_ide.project_templates import create_project_files, sanitize_project_name
+from builder.windows_ide.main import line_number_text, find_swift_tokens
 
 
 class ProjectTemplateTests(unittest.TestCase):
@@ -9,11 +11,11 @@ class ProjectTemplateTests(unittest.TestCase):
         compile(path.read_text(encoding="utf-8"), str(path), "exec")
 
     def test_line_numbers_follow_newline_count(self):
-        self.assertEqual(line_number_text("first\\nsecond\\nthird"), "1\\n2\\n3")
+        self.assertEqual(line_number_text("first\nsecond\nthird"), "1\n2\n3")
         self.assertEqual(line_number_text(""), "1")
 
     def test_swift_highlighting_detects_basic_tokens(self):
-        tokens = find_swift_tokens('let title: String = "Hi"\\n// comment')
+        tokens = find_swift_tokens('let title: String = "Hi"\n// comment')
         kinds = [kind for kind, _start, _end in tokens]
         self.assertIn("keyword", kinds)
         self.assertIn("type", kinds)
@@ -29,7 +31,7 @@ class ProjectTemplateTests(unittest.TestCase):
         self.assertIn("@main", files["Sources/DemoAppApp.swift"])
         self.assertIn("struct ContentView: View", files["Sources/ContentView.swift"])
         self.assertIn("PBXNativeTarget", files["DemoApp.xcodeproj/project.pbxproj"])
-        self.assertIn("BlueprintName=\"DemoApp\"", files["DemoApp.xcodeproj/xcshareddata/xcschemes/DemoApp.xcscheme"])
+        self.assertIn("BlueprintName=\\"DemoApp\\"", files["DemoApp.xcodeproj/xcshareddata/xcschemes/DemoApp.xcscheme"])
 
     def test_sanitizes_name(self):
         self.assertEqual(sanitize_project_name("My App!"), "MyApp")
