@@ -8,7 +8,7 @@ import re
 import sys
 
 REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
-ALLOWED_KEYS = {"schema_version", "request_id", "target", "project_path", "scheme"}
+ALLOWED_KEYS = {"schema_version", "request_id", "target", "project_path", "scheme"}\nREQUIRED_KEYS = {"schema_version", "request_id", "target", "project_path"}
 ALLOWED_TARGETS = {"inspect", "simulator"}
 
 
@@ -17,7 +17,7 @@ def validate_request(data: object) -> list[str]:
     if not isinstance(data, dict):
         return ["Request must be a JSON object."]
     extra = sorted(set(data) - ALLOWED_KEYS)
-    missing = sorted(ALLOWED_KEYS - set(data))
+    missing = sorted(REQUIRED_KEYS - set(data))
     if extra:
         errors.append(f"Unknown fields: {', '.join(extra)}")
     if missing:
