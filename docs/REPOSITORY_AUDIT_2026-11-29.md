@@ -38,9 +38,9 @@ The Windows probe parsed `runtimeLibraryPaths` from `swiftc -print-target-info`,
 
 ### AUD-04 — Some network operations block the Tkinter UI
 
-**Status: open; priority P1.**
+**Status: partially fixed; priority P1 remains open.**
 
-Repository verification/branch listing in GitHub Connect, source commits in Submit Source, build-status/job/artifact listing in Check Build, and artifact download/inspection run synchronously in UI callbacks. Slow network or a large upload/download can freeze the window. The Sync Preview and Auto Track paths already use background threads, providing a pattern to reuse.
+Repository verification/branch listing in GitHub Connect and source commits in Submit Source remain synchronous. Check Build status/job/artifact listing and artifact download/ZIP inspection have been moved to background workers, with results marshalled back to Tk via `root.after`. Connect/submit/dispatch remain synchronous; no progress/cancellation UI exists yet. Slow operations on the remaining synchronous paths can still freeze the window. Sync Preview and Auto Track already use workers.
 
 **Recommended repair:** move network and long artifact inspection operations to workers; marshal UI updates to Tk via `root.after`; add progress, cancel/timeout, and stale-window guards. Preserve explicit confirmation dialogs for remote changes.
 
