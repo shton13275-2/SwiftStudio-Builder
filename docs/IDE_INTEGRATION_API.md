@@ -1,6 +1,6 @@
 # SwiftStudio IDE — GitHub Integration API Contract (draft)
 
-This document defines the GitHub REST API flow for the future Windows SwiftStudio IDE. The Python client implements branch listing, source commit, dispatch, run-status, artifact-list, and artifact-download operations with mocked unit tests. The Windows connection dialog now loads repository branches and lets the user select a branch; source submission and build dispatch remain unwired in the UI.
+This document defines the GitHub REST API flow for the future Windows SwiftStudio IDE. The Python client implements branch listing, source commit, dispatch, run-status, artifact-list, and artifact-download operations with mocked unit tests. The Windows connection dialog verifies repository access and loads branches for selection. The source-submit UI previews filtered files, destination, count/size, commit message, and requires explicit confirmation before committing. Workflow dispatch and build status/artifact UI remain unwired.
 
 ## 1. Prepare a caller repository
 
@@ -123,7 +123,7 @@ The token must be supplied securely by the caller. This module does not provide 
 - [Download an artifact](https://docs.github.com/en/rest/actions/artifacts#download-an-artifact)
 - [Create or update repository contents](https://docs.github.com/en/rest/repos/contents#create-or-update-file-contents)
 
-Status: reusable workflow and caller template are implemented; the Python API helper is implemented with unit tests. A real separate caller-repository dispatch has not yet been performed, and Windows IDE integration remains unimplemented.
+Status: reusable workflow and caller template are implemented; the Python API helper is implemented with unit tests. Windows UI source submission is wired, but has not been tested on a real Windows desktop or against a live token. A separate caller-repository dispatch has not been performed; dispatch UI and status/artifact retrieval remain pending.
 
 
 ## 9. Windows IDE GitHub connection (implemented prototype)
