@@ -1,0 +1,68 @@
+import unittest
+
+from builder.windows_ide.swiftui_mirror_parser import parse_swiftui_preview
+
+
+class SwiftUIMirrorParserTests(unittest.TestCase):
+    def test_nested_basic_views_and_button_action_is_not_executed(self):
+        source = '''
+        struct ContentView: View {
+            var body: some View {
+                VStack {
+                    Text("Hello")
+                    Button("Tap") { dangerousAction() }
+                    HStack { Text("A"); Text("B") }
+                }
+            }
+        }
+        '''
+        result = parse_swiftui_preview(source)
+        self.assertIsNotNone(result.root)
+        self.assertEqual(result.root.kind, "VStack")
+        self.assertEqual([node.kind for node in result.root.children],
+                         ["Text", "Button", "HStack"])
+        self.assertEqual(result.root.children[0].text, "Hello")
+        self.assertEqual(result.root.children[1].text, "Tap")
+        self.assertEqual(len(result.root.children[2].children), 2)
+
+    def test_static_modifiers_are_recorded(self):
+        result = parse_swiftui_preview('''
+        var body: some View {
+            Text("Preview").padding(12).foregroundStyle(Color.blue).font(.title)
+        }
+        ''')
+        self.assertEqual(result.root.kind, "Text")
+        self.assertEqual(result.root.text, "Preview")
+        self.assertIn("padding", result.root.modifiers)
+        self.assertIn("foregroundStyle", result.root.modifiers)
+        self.assertIn("font", result.root.modifiers)
+
+    def test_string_with_delimiter_and_comment(self):
+        result = parse_swiftui_preview('''
+        var body: some View {
+            VStack { Text("A } \\"quote\\"") // brace in comment }
+                Spacer()
+            }
+        }
+        ''')
+        self.assertEqual(result.root.kind, "VStack")
+        self.assertEqual(result.root.children[0].kind, "Text")
+        self.assertIn('quote', result.root.children[0].text)
+
+    def test_unsupported_view_reports_warning_without_execution(self):
+        result = parse_swiftui_preview('''
+        var body: some View {
+            VStack { CustomView() }
+        }
+        ''')
+        self.assertEqual(result.root.kind, "VStack")
+        self.assertTrue(any("Unsupported SwiftUI node" in d.message for d in result.diagnostics))
+
+    def test_missing_body_is_diagnostic(self):
+        result = parse_swiftui_preview('struct EmptyView {}')
+        self.assertIsNone(result.root)
+        self.assertTrue(result.diagnostics)
+
+
+if __name__ == "__main__":
+    unittest.main()
