@@ -45,6 +45,11 @@ class BuildRequestValidationTests(unittest.TestCase):
         request["extra"] = "bad"
         self.assertTrue(any("Unknown fields" in e for e in validate_request(request)))
 
+    def test_rejects_unhashable_target_without_crashing(self):
+        request = self.valid()
+        request["target"] = ["simulator"]
+        self.assertTrue(any("target" in e for e in validate_request(request)))
+
     def test_rejects_unsupported_target(self):
         request = self.valid()
         request["target"] = "ipa"
