@@ -102,6 +102,24 @@ class GitHubActionsClientTests(unittest.TestCase):
             {"request_id": "build-007", "project_path": ".", "scheme": "App"},
         )
 
+    @patch.object(GitHubActionsClient, "push_files")
+    def test_submit_and_dispatch_rejects_unsafe_path_before_commit(self, push_files):
+        with self.assertRaises(ValueError):
+            self.client.submit_and_dispatch(
+                "owner/repo", "main", {"App.swift": "x"}, "commit",
+                "build.yml", "build-001", project_path="../outside"
+            )
+        push_files.assert_not_called()
+
+    @patch.object(GitHubActionsClient, "push_files")
+    def test_submit_and_dispatch_rejects_invalid_scheme_before_commit(self, push_files):
+        with self.assertRaises(ValueError):
+            self.client.submit_and_dispatch(
+                "owner/repo", "main", {"App.swift": "x"}, "commit",
+                "build.yml", "build-001", scheme="Bad\\nScheme"
+            )
+        push_files.assert_not_called()
+
     def test_submit_and_dispatch_requires_request_id(self):
         with self.assertRaises(ValueError):
             self.client.submit_and_dispatch("owner/repo", "main", {"App.swift": "x"}, "commit", "build.yml", " ")
