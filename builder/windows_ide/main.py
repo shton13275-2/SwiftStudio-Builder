@@ -3,7 +3,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
-from project_templates import write_project
+from project_templates import sanitize_project_name, write_project
 
 class SwiftStudioApp:
     def __init__(self, root):
@@ -45,10 +45,10 @@ class SwiftStudioApp:
         name = simpledialog.askstring("New Swift Project", "Project name:")
         if not name:
             return
-        folder = filedialog.askdirectory(title="Choose location for the project")
+        try:\n            safe_name = sanitize_project_name(name)\n        except ValueError as exc:\n            messagebox.showerror("Invalid project name", str(exc))\n            return\n        folder = filedialog.askdirectory(title="Choose location for the project")
         if not folder:
             return
-        destination = Path(folder) / name
+        destination = Path(folder) / safe_name
         if destination.exists():
             messagebox.showerror("Project exists", "That folder already exists. Choose another name or location.")
             return
