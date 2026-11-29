@@ -105,6 +105,34 @@ class SwiftUIMirrorParserTests(unittest.TestCase):
         self.assertEqual(result.root.text, "Named label")
         self.assertEqual(result.root.children[0].text, "Named label")
 
+    def test_stack_alignment_argument_is_parsed(self):
+        result = parse_swiftui_preview("""
+        var body: some View {
+            VStack(alignment: .leading) {
+                Text("Left")
+            }
+        }
+        """)
+        self.assertEqual(result.root.modifiers.get("alignment"), ".leading")
+
+    def test_zstack_alignment_argument_is_parsed(self):
+        result = parse_swiftui_preview("""
+        var body: some View {
+            ZStack(alignment: .topTrailing) {
+                Text("Badge")
+            }
+        }
+        """)
+        self.assertEqual(result.root.modifiers.get("alignment"), ".topTrailing")
+
+    def test_frame_alignment_modifier_is_parsed(self):
+        result = parse_swiftui_preview("""
+        var body: some View {
+            Text("Aligned").frame(width: 200, alignment: .trailing)
+        }
+        """)
+        self.assertEqual(result.root.modifiers.get("frameAlignment"), ".trailing")
+
     def test_text_alignment_modifier_is_captured(self):
         result = parse_swiftui_preview("""
         var body: some View {
