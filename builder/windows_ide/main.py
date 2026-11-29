@@ -574,14 +574,14 @@ class SwiftStudioApp:
         project_path_var = tk.StringVar(value=".")
         scheme_var = tk.StringVar(value="")
         workflow_var = tk.StringVar(value="swiftstudio-cloud-build.yml")
-        target_var = tk.StringVar(value="device_ipa")
+        target_var = tk.StringVar(value="Device IPA (unsigned)")
 
         ttk.Label(frame, text=f"Repository: {self.github_repository}").pack(anchor="w")
         ttk.Label(frame, text=f"Branch: {self.github_branch}").pack(anchor="w", pady=(0, 8))
         ttk.Label(frame, text="Workflow filename:").pack(anchor="w")
         ttk.Entry(frame, textvariable=workflow_var).pack(fill="x", pady=(2, 6))
         ttk.Label(frame, text="Build target:").pack(anchor="w")
-        ttk.Combobox(frame, textvariable=target_var, state="readonly", values=("device_ipa", "simulator")).pack(fill="x", pady=(2, 6))
+        ttk.Combobox(frame, textvariable=target_var, state="readonly", values=("Device IPA (unsigned)", "iOS Simulator")).pack(fill="x", pady=(2, 6))
         ttk.Label(frame, text="Device IPA is unsigned and cannot be installed directly on a normal iPhone/iPad.").pack(anchor="w", pady=(0, 6))
         ttk.Label(frame, text="Project path in repository (usually .):").pack(anchor="w")
         ttk.Entry(frame, textvariable=project_path_var).pack(fill="x", pady=(2, 6))
@@ -596,7 +596,7 @@ class SwiftStudioApp:
             workflow = workflow_var.get().strip()
             project_path = project_path_var.get().strip()
             scheme = scheme_var.get().strip()
-            target = target_var.get().strip()
+            target = {"Device IPA (unsigned)": "device_ipa", "iOS Simulator": "simulator"}.get(target_var.get().strip())
             if target not in {"simulator", "device_ipa"}:
                 messagebox.showerror("Invalid build target", "Choose Simulator or Device IPA.", parent=dialog)
                 return
