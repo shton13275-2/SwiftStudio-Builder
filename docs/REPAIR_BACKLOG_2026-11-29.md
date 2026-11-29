@@ -30,7 +30,7 @@ See [Repository Audit](REPOSITORY_AUDIT_2026-11-29.md) for source-reviewed findi
 - [x] **P1-2: Binary assets are submitted.** Bounded allowlisted binary assets are supported (1 MB per file / 10 MB total default) with tests and explicit preview labels.
 - [x] **P1-3: Artifact download size and memory handling.** Stream, size cap, temporary file, atomic replacement; regression tests.
 - [x] **P1-4: Same-named artifact downloads can overwrite.** Explicit overwrite confirmation and refusal by default.
-- [ ] **P1-5 (audit): GitHub network operations block Tkinter.** Move connect/submit/check/download calls to workers with progress and safe UI-thread updates. Sync Preview and Auto Track already demonstrate worker usage.
+- [ ] **P1-5 (audit): GitHub network operations block Tkinter.** Connect/submit/dispatch/status/artifact/download/inspection are worker-based. Remaining: detailed progress, cancellation and stale-callback safeguards.
 
 ## Priority 2 — Reproducibility, reviewability, maintenance, and quality
 
