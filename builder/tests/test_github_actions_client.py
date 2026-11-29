@@ -11,15 +11,16 @@ class GitHubActionsClientTests(unittest.TestCase):
     def setUp(self):
         self.client = GitHubActionsClient(token="unit-test-token")
 
-    @patch.object(GitHubActionsClient, "_request")
-    def test_dispatch_payload(self, request):
-        self.client.dispatch("owner/repo", "swiftstudio-cloud-build.yml", "main", {
+    @patch.object(GitHubActionsClient, "_request", return_value={"workflow_run_id": 987, "html_url": "https://github.com/owner/repo/actions/runs/987"})
+    def test_dispatch_payload_and_run_details(self, request):
+        result = self.client.dispatch("owner/repo", "swiftstudio-cloud-build.yml", "main", {
             "request_id": "req-01", "project_path": ".", "scheme": "Demo"
         })
+        self.assertEqual(result["workflow_run_id"], 987)
         request.assert_called_once_with(
             "POST",
             "/repos/owner/repo/actions/workflows/swiftstudio-cloud-build.yml/dispatches",
-            {"ref": "main", "inputs": {"request_id": "req-01", "project_path": ".", "scheme": "Demo"}},
+            {"ref": "main", "inputs": {"request_id": "req-01", "project_path": ".", "scheme": "Demo"}, "return_run_details": True},
         )
 
     @patch.object(GitHubActionsClient, "_request", side_effect=[[{"name": f"branch-{i}"} for i in range(100)], [{"name": "feature"}]])
