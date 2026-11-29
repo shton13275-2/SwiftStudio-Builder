@@ -597,6 +597,7 @@ class SwiftStudioApp:
                 f"Branch: {self.github_branch}\nWorkflow: {workflow}\n"
                 f"Project path: {project_path}\nScheme: {scheme or '(auto)'}\n"
                 f"Request ID: {request_id}\n\n"
+                "The source files must already be committed to this branch; this button does not upload local edits.\n\n"
                 "This starts a remote workflow and consumes GitHub Actions usage. Continue?"
             )
             if not messagebox.askyesno("Confirm Cloud Build", confirmation, parent=dialog):
