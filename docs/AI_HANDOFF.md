@@ -51,9 +51,9 @@ Latest follow-up commits add structured exception handling and artifact upload e
 - `templates/swiftstudio-cloud-build.yml` is a caller-repository workflow-dispatch template with request ID, project path, and optional scheme inputs. It calls the reusable Simulator workflow.
 - Request validation accepts `project_path: "."` for the repository root.
 - Static tests validate template call/input presence and root-path request validation.
-- Separate caller-repository dispatch has not yet been verified. Windows IDE source submission, API dispatch, run status/log retrieval, and artifact download remain future work. The Windows GitHub connection dialog now retrieves and presents repository branches and stores the selected branch in session state; the actual Tkinter runtime is not yet tested on Windows.
+- Separate caller-repository dispatch has not yet been verified. The Windows IDE now includes source-file preview and confirmed upload/commit. API dispatch, run status/log retrieval, and artifact download remain future work. The Windows GitHub connection dialog now retrieves and presents repository branches and stores the selected branch in session state; the actual Tkinter runtime is not yet tested on Windows.
 
-Next: wire explicit-confirmation source upload to the selected repository/branch, then dispatch and retrieve run results. Branch-list API helper and connection-dialog branch selector are implemented, but Windows runtime testing is pending.
+Next: add workflow dispatch confirmation, dispatch from the Windows IDE, poll run status, show diagnostics, and download artifacts. The source-submit UI now previews the selected file list, destination branch, count and total size; upload requires an explicit confirmation. The branch chooser is available after repository verification. Windows runtime testing is pending.
 ## 5. Implemented components
 
 - `.github/workflows/builder-ci.yml`: push/manual workflow, macOS runner, tests, contract check, inspection, Swift compile/smoke, unsigned Simulator build, package validation/upload, job summary.
