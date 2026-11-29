@@ -57,3 +57,9 @@ builder/windows_ide/source_submission.py selects UTF-8 text files with a whiteli
 - Xcode build scripts and dependencies may execute code; do not add secrets to the build workflow.
 - Live caller-repository dispatch and actual Windows runtime are unverified.
 - Simulator ZIP is unsigned and not installable on physical iPhone/iPad.
+
+
+## Current build targets and verification
+- CI Run #400 successfully builds and uploads the sample unsigned device IPA, manifest, validation report, and device log: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46249936336
+- Cloud build dialog now has explicit choices: Device IPA (unsigned) and iOS Simulator. This implementation's CI confirmation is pending.
+- The UI's actual Windows runtime and dispatch to a separate caller repository remain unverified.
