@@ -46,9 +46,9 @@ Repository verification/branch listing in GitHub Connect and source commits in S
 
 ### AUD-05 — Workflow files are submitted, but the project tree hides them
 
-**Status: open; priority P2.**
+**Status: fixed in source; CI verification pending.**
 
-Submission selection deliberately includes eligible `.github/workflows/*.yml|yaml` files and displays them in the submission review list. The project tree helper hides all hidden directories, so users cannot open/review workflow files through the IDE's tree before submission. Workflow changes can alter GitHub Actions behavior.
+Submission selection includes eligible `.github/workflows/*.yml|yaml` files. The project tree now exposes only the `.github/workflows` directory and its direct YAML files; other hidden directories/files remain excluded. Submission review marks these entries `WORKFLOW CONFIG` and displays a warning that they control Actions execution. Workflow changes can alter GitHub Actions behavior.
 
 **Recommended repair:** expose a restricted view of `.github/workflows` in the tree and label workflow files as executable CI configuration in submission review; retain explicit review and confirmation.
 
