@@ -17,7 +17,7 @@ Provide an automatically updating, fast Windows-side approximation of SwiftUI la
 - Device canvas initially targets iPhone-like portrait proportions, with scale-to-fit and light/dark toggle planned.
 
 ## Rendering approach
-Keep the parser/model separate from UI. Initial normalized nodes are data-only (kind, text/label, children, modifiers, source span, warnings). Tk renderer maps nodes to widgets. Layout approximations are documented: SwiftUI spacing, font metrics, dynamic type, safe-area, navigation, state, animations, and platform controls may differ.
+Keep the parser/model separate from UI. Initial normalized nodes are data-only (kind, text/label, children, modifiers, source span, warnings). Tk renderer maps nodes to widgets. Pure helper tests must not import Tkinter because the macOS CI Python environment may not ship `_tkinter`. Layout approximations are documented: SwiftUI spacing, font metrics, dynamic type, safe-area, navigation, state, animations, and platform controls may differ.
 
 ## Milestones
 - [x] M0 design/spec (this document).
