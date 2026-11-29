@@ -33,6 +33,16 @@ class ProjectTemplateTests(unittest.TestCase):
         self.assertIn("string", kinds)
         self.assertIn("comment", kinds)
 
+    def test_project_tree_helper_prunes_generated_folders(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "DerivedData" / "Generated").mkdir(parents=True)
+            (root / "DerivedData" / "Generated" / "Fake.swift").write_text("generated", encoding="utf-8")
+            (root / "build" / "Cache").mkdir(parents=True)
+            (root / "build" / "Cache" / "Other.swift").write_text("generated", encoding="utf-8")
+            paths = [entry[0] for entry in project_tree_entries(root)]
+            self.assertEqual(paths, [])
+
     def test_project_tree_helper_skips_symlinks(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
