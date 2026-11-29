@@ -53,7 +53,7 @@ Current follow-up commits add structured handling for unexpected runner errors a
 - `.github/workflows/builder-ci.yml` — Builder CI pipeline
 - `.github/workflows/builder-integration.yml` — reusable request/build workflow
 - `builder/` — Builder scripts, configuration, samples and tests
-- `builder/integration/` — request/result contracts, validators, inspect runner, and Simulator build runner
+- `builder/integration/` — request/result contracts, validators, inspect runner, and Simulator build runner\n- `templates/swiftstudio-cloud-build.yml` — caller-repository workflow-dispatch template
 - `docs/` — project handoff, architecture and roadmap
 
 ## Current workflow
