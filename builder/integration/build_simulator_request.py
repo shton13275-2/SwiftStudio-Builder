@@ -25,9 +25,28 @@ def run(command: list[str]) -> dict[str, Any]:
         return {"command": command, "exit_code": 127, "stdout": "", "stderr": str(exc)}
 
 
+IGNORED_CONTAINER_PARENT_DIRS = {
+    ".git", ".swiftpm", "__pycache__", "build", "build-output", "deriveddata",
+    "pods", "carthage", "node_modules", ".venv", "venv",
+}
+
+
+def _is_discoverable_container(path: pathlib.Path, root: pathlib.Path) -> bool:
+    if not path.is_dir() or path.is_symlink():
+        return False
+    try:
+        parent_parts = path.relative_to(root).parts[:-1]
+    except ValueError:
+        return False
+    if any(part.startswith(".") or part.lower() in IGNORED_CONTAINER_PARENT_DIRS for part in parent_parts):
+        return False
+    return True
+
+
 def discover_container(project_root: pathlib.Path) -> tuple[str, pathlib.Path] | None:
-    workspaces = sorted(p for p in project_root.rglob("*.xcworkspace") if p.is_dir() and not p.is_symlink() and not any(part in {"build-output", "DerivedData"} for part in p.parts))
-    projects = sorted(p for p in project_root.rglob("*.xcodeproj") if p.is_dir() and not p.is_symlink() and not any(part in {"build-output", "DerivedData"} for part in p.parts))
+    root = project_root.resolve()
+    workspaces = sorted(p for p in root.rglob("*.xcworkspace") if _is_discoverable_container(p, root))
+    projects = sorted(p for p in root.rglob("*.xcodeproj") if _is_discoverable_container(p, root))
     if len(workspaces) == 1:
         return "workspace", workspaces[0]
     if len(workspaces) > 1:
