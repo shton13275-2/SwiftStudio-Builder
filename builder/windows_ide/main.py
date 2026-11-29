@@ -11,12 +11,14 @@ try:
     from .credential_store import load_github_token, store_github_token
     from .source_submission import collect_submission_files
     from ..integration.github_actions_client import GitHubActionsClient, GitHubAPIError
+    from .artifact_inspection import inspect_artifact_zip
 except ImportError:  # Running this file directly from the repository root
     from project_templates import sanitize_project_name, write_project
     from editor_helpers import SWIFT_PATTERNS, line_number_text, find_swift_tokens, project_tree_entries
     from credential_store import load_github_token, store_github_token
     from source_submission import collect_submission_files
     from builder.integration.github_actions_client import GitHubActionsClient, GitHubAPIError
+    from builder.windows_ide.artifact_inspection import inspect_artifact_zip
 
 
 class SwiftStudioApp:
@@ -960,7 +962,25 @@ class SwiftStudioApp:
             messagebox.showerror("Artifact Download Failed", str(exc))
             self._log(f"Artifact download failed for run {run_id}: {exc}")
             return
-        messagebox.showinfo("Artifact Downloaded", f"Saved artifact ZIP to:\n{destination}")
+        metadata_result = inspect_artifact_zip(Path(destination))
+        details = [f"Artifact: {chosen['name']}", f"Saved ZIP: {destination}", ""]
+        for metadata in metadata_result.get("metadata", []):
+            details.extend([
+                f"App: {metadata.get('artifact') or 'unknown'}",
+                f"Bundle ID: {metadata.get('bundle_identifier') or 'unknown'}",
+                f"Target: {metadata.get('build_target') or 'unknown'}",
+                f"Signing: {metadata.get('code_signing') or 'unknown'}",
+                f"App artifact size: {metadata.get('artifact_size_bytes') if metadata.get('artifact_size_bytes') is not None else 'unknown'} bytes",
+                f"SHA-256: {metadata.get('sha256') or 'unknown'}",
+                f"Checksum/size verified: {metadata.get('checksum_verified') if metadata.get('checksum_verified') is not None else 'not checked'}",
+                f"Installable on physical devices: {metadata.get('installable_on_physical_devices') if metadata.get('installable_on_physical_devices') is not None else 'unknown'}",
+                "",
+            ])
+        if metadata_result.get("warnings"):
+            details.extend(["Inspection warnings:"] + metadata_result["warnings"])
+        if not metadata_result.get("metadata") and not metadata_result.get("warnings"):
+            details.append("No app metadata was available in the downloaded artifact.")
+        messagebox.showinfo("Artifact Downloaded", "\\n".join(details))
         self._log(f"Downloaded artifact {chosen['name']} from run {run_id}.")
 
     def _log(self, text):
