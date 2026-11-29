@@ -21,7 +21,14 @@ Future flow: Windows IDE edits project → pushes source to GitHub → macOS wor
 
 This output is an **unsigned Simulator app package**, not a device-installable IPA. Device signing, provisioning, IPA export/install validation are not implemented. The Windows GUI is still a prototype and interactive Windows testing is pending. A standalone `SwiftStudio.exe` has been built and startup-smoke-tested on a Windows GitHub Actions runner (Run #1). Download it from the [Windows Executable Build run](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46255774476) under Artifacts. The executable is approximately 14 MB; the artifact is temporary and expires on 2027-02-27.
 
-## Windows standalone executable (first verified build)\n\n- Workflow: `.github/workflows/windows-exe.yml`\n- Packaging: PyInstaller one-file, windowed GUI\n- Windows runner startup smoke test: passed (process stayed alive for 8 seconds)\n- Artifact: `SwiftStudio-Windows-Executable` (`SwiftStudio.exe`)\n- [Run #1 — Windows executable build succeeded](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46255774476)\n- This is a basic launch test only; interactive GUI behavior and GitHub operations remain unverified on a real Windows desktop.\n\n## v0.6 completed — Reusable integration interface
+## Windows standalone executable (first verified build)
+
+- Workflow: `.github/workflows/windows-exe.yml`
+- Packaging: PyInstaller one-file, windowed GUI
+- Windows runner startup smoke test: passed (process stayed alive for 8 seconds)
+- Artifact: `SwiftStudio-Windows-Executable` (`SwiftStudio.exe`)
+- [Run #1 — Windows executable build succeeded](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46255774476)
+- This is a basic launch test only; interactive GUI behavior and GitHub operations remain unverified on a real Windows desktop.\n\n## v0.6 completed — Reusable integration interface
 
 Implemented versioned build request/result JSON contracts, input/output validation, structured reporting, and a callable GitHub Actions workflow. The request path is workspace-relative and rejects traversal/absolute paths. The optional `scheme` field supports choosing an Xcode scheme when a project exposes multiple schemes.
 
