@@ -41,7 +41,7 @@ class SubmissionFile:
 
 def _is_ignored(relative: Path) -> bool:
     parts = relative.parts
-    if any(part.startswith(".") for part in parts):
+    if any(part.startswith(".") for part in parts[:-1]):
         return True
     if any(part.lower() in IGNORED_DIRS for part in parts[:-1]):
         return True
@@ -86,7 +86,7 @@ def collect_submission_files(project_root: str | Path, *, max_file_bytes: int = 
         except (OSError, UnicodeError):
             continue
         # Guard against text files with embedded NULs (commonly binary data).
-        if "\\x00" in content:
+        if "\x00" in content:
             continue
         if len(selected) >= max_files or total + size > max_total_bytes:
             break
