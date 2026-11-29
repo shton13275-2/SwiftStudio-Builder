@@ -27,21 +27,46 @@ def find_swift_tokens(content: str):
     return sorted(matches, key=lambda item: item[1])
 
 
+TREE_IGNORED_DIRS = {
+    ".git", ".hg", ".svn", ".idea", ".vscode", "__pycache__", ".swiftpm",
+    "build", "dist", "deriveddata", "node_modules", "pods", "carthage",
+    ".venv", "venv",
+}
+
+
 def project_tree_entries(root_path):
-    """List visible files and directories as relative paths, parent-first."""
+    """List visible project files parent-first, pruning generated folders and symlinks."""
+    import os
+
     root = Path(root_path)
     if not root.is_dir():
         raise ValueError("Project root must be an existing directory.")
     entries = []
-    for item in root.rglob("*"):
-        relative = item.relative_to(root)
-        hidden_parts = [
-            part for index, part in enumerate(relative.parts)
-            if part.startswith(".")
-            and part not in {".xcodeproj", ".xcworkspace"}
-            and not (part == ".gitignore" and index == len(relative.parts) - 1)
-        ]
-        if hidden_parts or item.is_symlink():
-            continue
-        entries.append((relative.as_posix(), item.name, item, item.is_dir()))
-    return sorted(entries, key=lambda entry: (len(Path(entry[0]).parts), str(Path(entry[0]).parent).lower(), not entry[3], entry[1].lower()))
+    for current, dirs, files in os.walk(root, followlinks=False):
+        current_path = Path(current)
+        relative_current = current_path.relative_to(root)
+        dirs[:] = sorted(
+            name for name in dirs
+            if not (current_path / name).is_symlink()
+            and (name in {".xcodeproj", ".xcworkspace"} or not name.startswith("."))
+            and name.lower() not in TREE_IGNORED_DIRS
+        )
+        for name in dirs:
+            item = current_path / name
+            relative = relative_current / name
+            entries.append((relative.as_posix(), name, item, True))
+        for name in sorted(files, key=str.lower):
+            item = current_path / name
+            if item.is_symlink() or (name.startswith(".") and name != ".gitignore"):
+                continue
+            relative = relative_current / name
+            entries.append((relative.as_posix(), name, item, False))
+    return sorted(
+        entries,
+        key=lambda entry: (
+            len(Path(entry[0]).parts),
+            str(Path(entry[0]).parent).lower(),
+            not entry[3],
+            entry[1].lower(),
+        ),
+    )
