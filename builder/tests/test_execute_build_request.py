@@ -35,6 +35,24 @@ class ExecuteBuildRequestTests(unittest.TestCase):
             self.assertIn("Could not uniquely detect", result["diagnostics"][0]["message"])
             self.assertEqual(validate_result(result), [])
 
+    def test_simulator_request_converts_build_artifacts_to_result_metadata(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = Path(tmp)
+            artifact = workspace / "sample.zip"
+            artifact.write_bytes(b"artifact")
+            request = self.make_request(target="simulator")
+            with patch("builder.integration.execute_build_request.build_simulator_request", return_value={
+                "success": True,
+                "diagnostics": ["Build succeeded."],
+                "toolchain": {"swift_version": "Swift 6", "xcode_version": "Xcode 26", "sdk": "iOS Simulator"},
+                "artifacts": [{"path": artifact, "name": artifact.name}],
+            }):
+                result = execute_request(request, workspace, workspace / "inspection.json")
+            self.assertEqual(result["status"], "success")
+            self.assertEqual(result["toolchain"]["xcode_version"], "Xcode 26")
+            self.assertEqual(result["artifacts"][0]["size_bytes"], 8)
+            self.assertEqual(validate_result(result), [])
+
     def test_rejects_project_path_symlink_escape(self):
         with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as outside:
             workspace = Path(tmp)
