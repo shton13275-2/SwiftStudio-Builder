@@ -14,7 +14,7 @@ jobs:
     uses: ./.github/workflows/builder-integration.yml
     with:
       request_id: ci-sample
-      target: simulator
+      target: inspect
       project_path: builder/samples/ios/HelloIOS
 
   inspection-tests:
