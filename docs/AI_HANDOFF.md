@@ -66,7 +66,7 @@ The long-term aspiration includes producing IPA files. An IPA being generated do
 
 ## 6. Current implementation (verified repository state)
 
-Current stage: **v0.4 unsigned iOS Simulator build prototype completed; CI success verified**.
+Current stage: **v0.5 Simulator app packaging/validation implemented; CI confirmation pending**.
 
 Repository currently includes:
 - `.github/workflows/builder-ci.yml`: CI workflow triggered by pushes to `main` and manual dispatch; uses a GitHub-hosted macOS runner; checks tool versions, runs unit tests, inspects the repository, compiles and smoke-runs a controlled Swift sample, uploads JSON reports and the sample executable, and writes a job summary.
