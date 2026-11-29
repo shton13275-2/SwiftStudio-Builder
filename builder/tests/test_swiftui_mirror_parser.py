@@ -77,6 +77,15 @@ class SwiftUIMirrorParserTests(unittest.TestCase):
         ''')
         self.assertEqual([n.text for n in result.root.children], ["Sibling"])
 
+    def test_text_alignment_modifier_is_captured(self):
+        result = parse_swiftui_preview("""
+        var body: some View {
+            Text("Aligned").multilineTextAlignment(.center).lineLimit(3)
+        }
+        """)
+        self.assertEqual(result.root.modifiers.get("multilineTextAlignment"), ".center")
+        self.assertEqual(result.root.modifiers.get("lineLimit"), "3")
+
     def test_lazy_stacks_form_group_and_scrollview_parse(self):
         result = parse_swiftui_preview("""
         var body: some View {
