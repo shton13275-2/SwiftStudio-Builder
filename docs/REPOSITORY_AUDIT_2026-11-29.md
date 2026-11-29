@@ -118,4 +118,4 @@ The ZIP inspector rejects absolute POSIX paths, traversal, and backslashes, but 
 
 - Fix: reject drive-letter-prefixed paths, colon-containing components (including Windows ADS-like names), and malformed empty/dot components.
 - Regression tests: ZIP members `C:/outside.txt` and `folder/file:stream.txt` are rejected.
-- Commits: `3b5639c`, `00d9ede`.
+- Commits: `3b5639c`, `00d9ede`, `d1b3751`, `6b0624a`.
