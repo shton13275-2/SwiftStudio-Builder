@@ -1,89 +1,72 @@
 # SwiftStudio Builder Architecture
 
-## Goal and product boundary
+## Goal and boundary
 
-Builder is the cloud build engine for the planned Windows SwiftStudio IDE. The future IDE will edit/create Swift projects locally on Windows and use GitHub to submit the project to Builder, which runs Apple toolchain operations on a GitHub-hosted macOS runner.
+Builder is the cloud build engine for the planned Windows SwiftStudio IDE. Windows IDE will create/edit Swift projects and submit them to GitHub; Builder uses GitHub-hosted macOS runners and Apple's native Swift/Xcode tools.
 
-Builder is not a replacement for Xcode, Apple's SDKs, Swift compiler, or signing infrastructure. Use the Apple toolchain on a macOS runner instead of trying to reimplement it.
+Builder is not a replacement for Xcode, Swift compiler, Apple SDKs, or signing infrastructure.
 
-## Intended end-to-end flow (future)
+## Intended future flow
 
 ```
 Windows SwiftStudio IDE
-  -> project/source files
-  -> commit/push to GitHub repository
-  -> workflow trigger / reusable Builder workflow
-  -> macOS runner + Xcode/Swift tools
-  -> build + tests + diagnostics
+  -> project files/repository
+  -> workflow trigger or reusable workflow
+  -> macOS runner + Apple toolchain
+  -> build, tests, diagnostics
   -> output validation
-  -> packaging + artifact upload
-  -> status/log/artifact metadata for IDE
+  -> packaging and artifact upload
+  -> status/log/artifact metadata back to IDE
 ```
 
-## Current implementation — v0.2 inspection + v0.3 compile + v0.4 iOS Simulator prototype
+## Implemented and CI-verified through v0.5
 
-- Scan workspace for Swift source files and common project containers.
-- Detect Swift Package manifest (`Package.swift`), Xcode project (`.xcodeproj`), and Xcode workspace (`.xcworkspace`).
-- Emit a machine-readable JSON inspection report.
-- Validate configured project/output paths stay inside the workspace.
-- Unit tests run in GitHub Actions.
-- CI run #14 confirmed success.
+- Workspace inspection: Swift files, Package.swift, Xcode project/workspace detection, JSON report, workspace path checks.
+- Swift compiler experiment: compile a controlled sample and smoke-run it; capture tool version, output, exit codes, and report.
+- iOS Simulator prototype: minimal SwiftUI Xcode sample built for generic iOS Simulator without signing; app bundle checks.
+- Packaging: validate app bundle and ZIP contents, reject unsafe paths, generate manifest and SHA-256, upload package and reports.
 
-This is inspection only: no Swift compilation, iOS build, IPA export, signing, provisioning, or installation validation.
+Evidence:
+- [Run #22 — Swift compile/smoke run](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46220542555)
+- [Run #37 — Simulator app build](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46220695328)
+- [Run #46 — package validation/upload](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46220821562)
 
-## Pipeline stages (planned)
+The verified v0.5 package is an unsigned iOS Simulator app package. It is not a device IPA and does not prove device installation.
 
-1. **Input/config validation:** validate request schema, workspace, supported project type, and paths.
-2. **Inspection:** discover project files and format; provide clear warnings/errors.
-3. **Build:** invoke the relevant Apple tools (initially a minimal Swift compile; later defined iOS project build).
-4. **Test:** run supported tests and record results.
-5. **Diagnostics:** capture stdout/stderr, exit codes, relevant tool versions, and structured errors.
-6. **Output validation:** verify the expected output exists and its structure/metadata is valid.
-7. **Packaging:** package only verified outputs.
-8. **Artifact upload:** upload outputs and metadata, with a clear retention/retrieval strategy.
-9. **IDE integration:** expose workflow status, logs, and artifact references through a defined interface.
+## Pipeline stages
 
-Stages should remain separate so failures are understandable and can be tested independently.
+1. Validate configuration and paths.
+2. Inspect project input.
+3. Build using Apple's native tools on macOS.
+4. Run supported tests.
+5. Collect diagnostics and toolchain metadata.
+6. Validate outputs.
+7. Package validated outputs.
+8. Upload artifacts and reports.
+9. Future IDE integration: expose build request, status, logs, and artifact metadata.
 
-## Configuration and workspace safety
+## v0.6 integration design focus
+
+Define a versioned build request/result format and reusable workflow interface. Request inputs should be constrained and validated; outputs should consistently report queued/running/success/failure, diagnostics, toolchain metadata, validation, and artifact information. Keep permissions least-privilege and avoid leaking secrets. Validate integration with a controlled sample before using external project input.
+
+## Safety and reproducibility
 
 - Treat project input as untrusted.
-- Validate workspace-relative paths; reject paths escaping the workspace.
-- Do not expose secrets in command lines, logs, reports, or artifacts.
-- Use least-privilege workflow permissions.
+- Validate workspace-relative paths and reject paths outside workspace.
+- Use least-privilege permissions.
+- Never expose secrets in logs or artifacts.
 - Avoid running untrusted code in privileged contexts.
-- Document exactly what files are uploaded as artifacts.
-
-## Toolchain and environment
-
-- GitHub-hosted macOS runner is the current intended Apple-toolchain environment.
-- Record/inspect tool versions rather than assume a particular version is always installed.
-- Pin runner/tool versions when reproducibility requires it, and document maintenance trade-offs.
-- Runner availability and limits are external and should be verified when relevant.
+- Record toolchain versions.
+- Validate outputs before labeling them usable.
 
 ## IPA/signing distinction
 
-Generating an archive or IPA is not by itself proof that an app is signed, provisioned, compatible, or installable. Research and implement signing/export requirements as a separate milestone. Validate the exact artifact and state the validation scope accurately.
-
-## Future IDE integration
-
-The interface should eventually define:
-- Build request parameters and project source reference
-- Supported input/project type and target
-- Workflow/build ID
-- Status (queued/running/success/failure/cancelled)
-- Logs and diagnostics
-- Toolchain/build metadata
-- Artifact list and retrieval links
-- Validation status and warnings
-
-Do not build an API prematurely. Start with reproducible runner experiments, then design the interface based on real outputs.
+An archive or IPA file alone is not proof that it is signed, provisioned, compatible, or installable. Research signing/export requirements separately; report validation scope accurately.
 
 ## Engineering rules
 
-- Documentation-first and incremental implementation.
-- Add tests with behavior changes.
-- Run CI and inspect failures before marking tasks done.
-- Update roadmap/docs in same milestone.
-- Prefer small, reviewable commits.
-- Report confirmed facts and unresolved items.
+- Documentation-first, incremental work.
+- Tests for behavior changes.
+- Inspect CI results and logs before marking milestones complete.
+- Update docs and roadmap alongside changes.
+- Keep changes small and report confirmed results only.
