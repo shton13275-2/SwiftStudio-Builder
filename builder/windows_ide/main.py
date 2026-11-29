@@ -980,7 +980,7 @@ class SwiftStudioApp:
             details.extend(["Inspection warnings:"] + metadata_result["warnings"])
         if not metadata_result.get("metadata") and not metadata_result.get("warnings"):
             details.append("No app metadata was available in the downloaded artifact.")
-        messagebox.showinfo("Artifact Downloaded", "\\n".join(details))
+        messagebox.showinfo("Artifact Downloaded", "\n".join(details))
         self._log(f"Downloaded artifact {chosen['name']} from run {run_id}.")
 
     def _log(self, text):
