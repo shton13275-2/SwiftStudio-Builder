@@ -95,7 +95,9 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the current goal, progress, accep
 - [x] Safe source selection with size/file limits, secret-name filtering, and generated-folder exclusions
 - [x] Source preview and explicit remote-commit confirmation
 - [x] Cloud build dialog with workflow, project path, optional scheme, and explicit dispatch confirmation
-- [x] Package standalone one-file/windowed `SwiftStudio.exe` with PyInstaller\n- [x] Windows Actions build and 8-second startup smoke test passed (Run #1)\n- [ ] Run and visually validate Tkinter app interactively on Windows
+- [x] Package standalone one-file/windowed `SwiftStudio.exe` with PyInstaller
+- [x] Windows Actions build and 8-second startup smoke test passed (Run #1)
+- [ ] Run and visually validate Tkinter app interactively on Windows
 - [ ] Validate GitHub connection and token storage on Windows
 - [x] Show cloud build status with automatic polling and stop control\n- [x] Show diagnostics and detailed results, including selected workflow job logs
 - [x] Retrieve artifacts
