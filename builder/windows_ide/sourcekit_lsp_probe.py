@@ -135,9 +135,13 @@ def _resource_paths(swiftc):
     target_info = diagnostics["targetInfo"]
     parsed_paths = _parse_target_info(target_info.get("stdout", "")) if target_info.get("exitCode") == 0 else {}
     diagnostics["parsedTargetInfoPaths"] = parsed_paths
+    import_paths = list(parsed_paths.get("runtimeLibraryImportPaths") or [])
+    runtime_paths = parsed_paths.get("runtimeLibraryPaths")
+    if isinstance(runtime_paths, list):
+        import_paths.extend(runtime_paths)
     diagnostics["resourceTreeInspection"] = _inspect_resource_tree(
         parsed_paths.get("runtimeResourcePath"),
-        parsed_paths.get("runtimeLibraryImportPaths"),
+        import_paths,
     )
     return diagnostics
 
