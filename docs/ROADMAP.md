@@ -70,7 +70,7 @@ See [AI_HANDOFF.md](AI_HANDOFF.md) for project rules and current context.
 - [ ] Dispatch template from a separate caller repository (live test remains pending)
 - [x] Implement Python GitHub API client for multi-file commits, dispatch, run status, and artifact APIs
 - [x] Add submit_and_dispatch orchestration and mocked unit tests
-- [x] Add GitHub repository/branch selection to the connection dialog (branch list retrieved via API)\n- [ ] Connect source submission and workflow dispatch to the Windows IDE
+- [x] Add GitHub repository/branch selection to the connection dialog (branch list retrieved via API)\n- [x] Connect source submission preview and confirmed GitHub source commit to the Windows IDE (workflow dispatch remains pending)
 - [ ] Show run progress, diagnostics, and build results in the IDE
 - [ ] Retrieve build artifacts from the IDE
 - [ ] Verify permissions and credential handling end-to-end
@@ -94,7 +94,8 @@ See [AI_HANDOFF.md](AI_HANDOFF.md) for project rules and current context.
 - [x] Add GitHub repository connection dialog and repository-access verification
 - [x] Store tokens only through the verified Windows Credential Manager backend
 - [ ] Validate the connection flow on an actual Windows desktop
-- [x] Implement safe text-source file selection module with size/file limits and exclusions (upload wiring still pending)\n- [ ] Submit project source and trigger cloud build
+- [x] Implement safe text-source file selection module with size/file limits and exclusions
+- [x] Add source submission preview, destination/file-count/size display, commit message, and explicit upload confirmation\n- [x] Submit project source with explicit confirmation (dispatch and cloud build still pending)
 - [ ] Show cloud build progress, diagnostics, and results
 - [ ] Retrieve artifacts
 
