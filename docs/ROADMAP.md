@@ -108,6 +108,12 @@ See AI_HANDOFF.md for project rules and current context.
 - [x] Exclude symlinks and generated directories from project tree/inspection/container discovery
 - [x] Add regression coverage confirming normal named Xcode project/workspace containers appear in tree and source submission (corrected earlier false hidden-folder diagnosis)
 - [x] Harden result validation for malformed types, hashes, and URLs
+- [x] Validate app-bundle executable names and plist metadata before packaging
+- [x] Normalize underscores in generated bundle identifiers
+- [x] Validate source-commit paths/content/limits before creating Git blobs
+- [x] Skip over files that exceed remaining source-submission byte budget
+- [x] Reject invalid build paths/schemes before source commit
+- [x] Add same-ref CI concurrency to cancel superseded runs
 - [x] Request workflow-dispatch run details so the UI can show run ID/URL
 - [ ] CI green for the complete latest repair set (pending)
 - [ ] Live Windows runtime test
