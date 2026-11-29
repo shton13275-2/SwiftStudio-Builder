@@ -35,12 +35,12 @@ The user is a beginner and prefers direct repo edits and complete outcomes over 
 
 ## Verification and current blockers
 
-- Windows EXE Build #31 passed the eight-second process-liveness smoke test. This is not interactive GUI validation: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46264226306
-- Builder CI #496 passed before current audit edits: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46263557237
+- Windows Executable Build #49 passed the eight-second process-liveness smoke test. This is not interactive GUI validation: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46265865241
+- Builder CI #569 passed after current audit edits: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46263557237
 - Unsigned device IPA sample CI #400 passed: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46249936336
 - Artifact metadata UI tests Run #413 passed: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46250680125
 - SourceKit-LSP Probe #17 installed/discovered tools and passed probe unit tests, but actual Swift typecheck/completion failed with standard-library loading. The inventory found runtime DLLs but no `Swift.swiftmodule` in the checked import paths: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46264226283
-- Builder CI #536's unit-test step and generated-template build, Swift sample compile, and request-contract validation passed; the full run was cancelled/superseded during later Simulator/reusable-build stages. Windows EXE Build #36 passed. Latest docs-only Builder CI #537 is pending. Full audit set does not yet have a completed green Builder CI.
+- Builder CI #569 fully passed the configured test/build/package stages, including reusable caller Simulator build. Windows Executable Build #49 passed packaging and an 8-second process smoke test. Interactive GUI and live GitHub operations remain unverified.
 
 ## Audit and open issues
 
@@ -56,7 +56,7 @@ Audit fixes committed:
 Open priorities:
 1. Verify the latest audit Builder CI.
 2. Continue SourceKit-LSP diagnosis; keep static fallback until actual nonempty completions succeed.
-3. Move remaining synchronous Connect/Submit/Dispatch GitHub network operations to workers with progress and UI-thread callbacks. Check Build status and artifact download/inspection are now worker-based.
+3. GitHub Connect verification/branch listing, source commit, dispatch, run/artifact checks, and download/inspection are now worker-based. Detailed progress/cancellation UI remains outstanding.
 4. Workflow review visibility implemented: restricted `.github/workflows` tree view and `WORKFLOW CONFIG` warnings in source review; verify CI.
 5. Pin reusable workflow/tool versions or establish a versioned release policy.
 6. Validate interactive Windows runtime when available.
@@ -94,3 +94,9 @@ Artifact ZIP inspection now rejects Windows drive-prefixed member paths and malf
 ### ZIP member path validation expanded
 
 The artifact inspector now rejects Windows drive prefixes and colon-containing components (including ADS-like names), as well as traversal and malformed components. Regression tests cover direct drive paths and nested colon names; CI pending.
+
+
+## Latest verification (2026-11-29)
+- Builder CI #569: successful full configured CI https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46265865223
+- Windows EXE Build #49: packaging and 8-second process-liveness smoke passed https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46265865241
+- Interactive GUI/live token operations still unverified; worker tasks do not yet have detailed progress or cancellation UI.
