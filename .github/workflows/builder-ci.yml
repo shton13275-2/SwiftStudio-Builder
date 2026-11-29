@@ -9,6 +9,14 @@ permissions:
   contents: read
 
 jobs:
+  integration-contract:
+    name: Reusable integration contract check
+    uses: ./.github/workflows/builder-integration.yml
+    with:
+      request_id: ci-sample
+      target: simulator
+      project_path: builder/samples/ios/HelloIOS
+
   inspection-tests:
     name: Run Builder experiments
     runs-on: macos-latest
