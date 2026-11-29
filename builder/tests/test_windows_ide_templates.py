@@ -1,12 +1,24 @@
 import unittest
 from pathlib import Path
-from builder.windows_ide.project_templates import create_project_files, sanitize_project_name
+from builder.windows_ide.project_templates import create_project_files, sanitize_project_name\nfrom builder.windows_ide.main import line_number_text, find_swift_tokens
 
 
 class ProjectTemplateTests(unittest.TestCase):
     def test_windows_ui_module_has_valid_python_syntax(self):
         path = Path(__file__).parents[1] / "windows_ide" / "main.py"
         compile(path.read_text(encoding="utf-8"), str(path), "exec")
+
+    def test_line_numbers_follow_newline_count(self):
+        self.assertEqual(line_number_text("first\\nsecond\\nthird"), "1\\n2\\n3")
+        self.assertEqual(line_number_text(""), "1")
+
+    def test_swift_highlighting_detects_basic_tokens(self):
+        tokens = find_swift_tokens('let title: String = "Hi"\\n// comment')
+        kinds = [kind for kind, _start, _end in tokens]
+        self.assertIn("keyword", kinds)
+        self.assertIn("type", kinds)
+        self.assertIn("string", kinds)
+        self.assertIn("comment", kinds)
 
     def test_generates_swiftui_xcode_project(self):
         files = create_project_files("DemoApp")
