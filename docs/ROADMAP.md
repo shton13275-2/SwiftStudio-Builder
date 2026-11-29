@@ -41,7 +41,7 @@ Read [PROJECT_STATUS.md](PROJECT_STATUS.md) and [AI_HANDOFF.md](AI_HANDOFF.md) f
 - [x] Static fallback completion popup.
 - [ ] Validate interactive GUI and GitHub operations on a real Windows desktop.
 - [ ] GitHub Connect verification/branch listing, source commit, dispatch, Check Build status/job/artifact listing, and artifact download/inspection are now worker-based. Detailed progress and cancellation UI remain future work.
-- [x] Restricted `.github/workflows` tree visibility and prominent workflow-config warnings in submission review (CI pending).
+- [x] Restricted `.github/workflows` tree visibility and prominent workflow-config warnings in submission review (CI verified in #569).
 - [ ] Gradually refactor large `main.py` into maintainable modules.
 
 ## v0.9 — Unsigned generic-device IPA (completed for bundled sample; caller projects pending)
