@@ -230,7 +230,16 @@ def run_probe():
             "completionLabelsSample": [x.get("label") for x in completion_items if isinstance(x, dict) and x.get("label")][:10],
             "sourcekitLspStderrTail": stderr_tail,
         }
-        print(json.dumps(report, indent=2))
+        report_text = json.dumps(report, indent=2)
+        report_path = Path.cwd() / "sourcekit-lsp-diagnostics.json"
+        report_path.write_text(report_text, encoding="utf-8")
+        summary_path = __import__("os").environ.get("GITHUB_STEP_SUMMARY")
+        if summary_path:
+            with open(summary_path, "a", encoding="utf-8") as summary:
+                summary.write("\\n## SourceKit-LSP Windows diagnostics\\n\\n")
+                summary.write("Report file: `sourcekit-lsp-diagnostics.json`\\n\\n")
+                summary.write("```json\\n" + report_text + "\\n```\\n")
+        print(report_text)
         if typecheck.get("exitCode") != 0 or completion_status != "success":
             raise RuntimeError("Swift standard library and/or SourceKit-LSP completion diagnostic failed; see report above")
         return report
