@@ -27,6 +27,7 @@ class SwiftStudioApp:
         self.root.protocol("WM_DELETE_WINDOW", self._on_window_close)
         self.github_client = None
         self.github_repository = None
+        self.github_branch = None
         self._build_ui()
 
     def _build_ui(self):
@@ -373,18 +374,22 @@ class SwiftStudioApp:
         repository_entry = ttk.Entry(frame, textvariable=repository_var, width=42)
         repository_entry.grid(row=1, column=0, sticky="ew", pady=(0, 10))
 
-        ttk.Label(frame, text="Fine-grained Personal Access Token").grid(row=2, column=0, sticky="w", pady=(0, 4))
+        ttk.Label(frame, text="Branch").grid(row=2, column=0, sticky="w", pady=(0, 4))
+        branch_var = tk.StringVar(value="main")
+        branch_entry = ttk.Combobox(frame, textvariable=branch_var, width=40, state="readonly", values=("main",))
+        branch_entry.grid(row=3, column=0, sticky="ew", pady=(0, 10))
+\n        ttk.Label(frame, text="Fine-grained Personal Access Token").grid(row=4, column=0, sticky="w", pady=(0, 4))
         token_var = tk.StringVar()
         token_entry = ttk.Entry(frame, textvariable=token_var, width=42, show="*")
-        token_entry.grid(row=3, column=0, sticky="ew", pady=(0, 6))
+        token_entry.grid(row=5, column=0, sticky="ew", pady=(0, 6))
         ttk.Label(
             frame,
             text="Leave the token blank to use one already stored in Windows Credential Manager.",
             wraplength=330,
-        ).grid(row=4, column=0, sticky="w", pady=(0, 12))
+        ).grid(row=6, column=0, sticky="w", pady=(0, 12))
 
         buttons = ttk.Frame(frame)
-        buttons.grid(row=5, column=0, sticky="e")
+        buttons.grid(row=7, column=0, sticky="e")
 
         def connect():
             repository = repository_var.get().strip()
@@ -397,6 +402,12 @@ class SwiftStudioApp:
                 client = GitHubActionsClient(token=token)
                 repository_info = client.get_repository(repository)
                 canonical_name = repository_info.get("full_name")
+                branches = client.list_branches(canonical_name or repository)
+                default_branch = repository_info.get("default_branch")
+                if not branches:
+                    raise GitHubAPIError("No accessible branches were found in this repository.")
+                branch_entry.configure(values=branches)
+                branch_var.set(default_branch if default_branch in branches else branches[0])
                 if not canonical_name:
                     raise GitHubAPIError("GitHub did not return a repository name.")
                 # Store only after GitHub has verified access to the selected repository.
@@ -406,8 +417,9 @@ class SwiftStudioApp:
                 return
             self.github_client = client
             self.github_repository = canonical_name
-            self.status_var.set(f"GitHub connected: {canonical_name}")
-            self._log(f"Connected to GitHub repository: {canonical_name}")
+            self.github_branch = branch_var.get()
+            self.status_var.set(f"GitHub connected: {canonical_name} ({self.github_branch})")
+            self._log(f"Connected to GitHub repository: {canonical_name} / branch {self.github_branch}")
             dialog.destroy()
 
         ttk.Button(buttons, text="Cancel", command=dialog.destroy).pack(side="right", padx=(6, 0))
