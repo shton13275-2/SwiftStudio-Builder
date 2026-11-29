@@ -20,12 +20,12 @@ Provide an automatically updating, fast Windows-side approximation of SwiftUI la
 Keep the parser/model separate from UI. Initial normalized nodes are data-only (kind, text/label, children, modifiers, source span, warnings). Tk renderer maps nodes to widgets. Layout approximations are documented: SwiftUI spacing, font metrics, dynamic type, safe-area, navigation, state, animations, and platform controls may differ.
 
 ## Milestones
-- M0 design/spec (this document).
-- M1 parser/model + unit tests for supported subset and failure cases.
-- M2 standalone preview renderer (testable renderer helpers, UI smoke where possible).
-- M3 integrate editor change debounce, preview pane, refresh toggle/status.
-- M4 improve supported subset/modifiers and source-to-preview selection.
-- M5 optional remote Apple Simulator validation flow; do not use Actions on every keystroke.
+- [x] M0 design/spec (this document).
+- [x] M1 parser/model + unit tests for supported subset and failure cases (initial subset).
+- [x] M2 standalone Tk renderer + helper tests (interactive widget behavior still needs Windows validation).
+- [x] M3 editor toolbar integration and 600 ms debounced auto-refresh, preview status and theme toggle.
+- [ ] M4 improve supported subset/modifiers and source-to-preview selection.
+- [ ] M5 optional remote Apple Simulator validation flow; do not use Actions on every keystroke.
 
 ## Acceptance criteria for M1/M2
 - Pure parser tests cover nesting, strings containing delimiters, comments, modifiers, malformed input and unsupported syntax.
