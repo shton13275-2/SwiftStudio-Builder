@@ -93,6 +93,7 @@ A milestone is complete only after implementation, tests, documentation, and rel
 - [x] M1 parser/model for supported static SwiftUI subset with diagnostics and tests.
 - [x] M2 standalone Tk renderer and renderer-helper tests.
 - [x] M3 IDE toolbar entry, preview window, 600 ms editor-change debounce, and light/dark toggle.
-- [ ] M4 expand supported syntax/modifiers and source mapping.
+- [x] M4 initial expansion: common semantic/system fonts, static frame width/height, VStack/HStack spacing, basic named colors and Color.clear fallback. Source mapping and broader syntax remain future work.
 - [ ] M5 optional Apple Simulator validation; remote workflow is not triggered on every edit.
-- Scope caveat: local Mirror is approximate, does not execute Swift code, and cannot faithfully represent arbitrary SwiftUI. Apple-runtime validation remains separate. Interactive Windows validation remains pending.
+- Windows GUI smoke validation was added to the EXE workflow and passed in #69; this is automated widget smoke coverage, not manual GUI usability testing.
+- Scope caveat: local Mirror is approximate, does not execute Swift code, and cannot faithfully represent arbitrary SwiftUI. Apple-runtime validation remains separate.
