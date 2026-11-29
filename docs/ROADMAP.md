@@ -93,7 +93,14 @@ See [AI_HANDOFF.md](AI_HANDOFF.md) for project rules and current context.
 - [x] Create starter SwiftUI project locally
 - [x] Basic project file tree and text editor
 - [x] Save selected source file
-- [x] Verify Windows IDE main module syntax in unit tests\n- [x] Generate a minimal Xcode project and shared scheme from the template\n- [x] Add macOS CI xcodebuild validation for the generated template\n- [x] Confirm generated project xcodebuild step succeeded (Run #188)\n- [x] Add editor line numbers and vertical-scroll synchronization\n- [x] Add basic regex-based Swift syntax highlighting\n- [x] Show cursor line and column\n- [ ] Add multi-file tabs and safer file handling
+- [x] Verify Windows IDE main module syntax in unit tests
+- [x] Generate a minimal Xcode project and shared scheme from the template
+- [x] Add macOS CI xcodebuild validation for the generated template
+- [x] Confirm generated project xcodebuild step succeeded (Run #188)
+- [x] Add editor line numbers and vertical-scroll synchronization
+- [x] Add basic regex-based Swift syntax highlighting
+- [x] Show cursor line and column
+- [ ] Add multi-file tabs and safer file handling
 - [ ] Connect GitHub authentication securely
 - [ ] Submit source and trigger cloud build
 - [ ] Show progress, diagnostics, and build results
