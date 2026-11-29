@@ -129,3 +129,10 @@ When continuing this repository:
 - Added unit assertions for the project and scheme structure.
 - Generated starter project xcodebuild validation succeeded in Run #188 (the overall run was still completing other jobs when checked). Do not claim Windows desktop runtime testing has been completed; the UI has not been validated on Windows.
 - Simulator output remains unsigned and is not a device-installable IPA.
+
+
+## Latest correction — Windows IDE Python syntax
+
+- Fixed an invalid escaped-newline block in the New Project dialog's project-name validation.
+- Added a unit test that compiles the Windows IDE main module source to catch syntax errors without launching a graphical window.
+- The test and generated-template Xcode build steps passed in the latest observed CI run (#194); remaining workflow jobs were still running when checked.
