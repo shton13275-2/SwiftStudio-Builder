@@ -56,7 +56,7 @@ Audit fixes committed:
 Open priorities:
 1. Verify the latest audit Builder CI.
 2. Continue SourceKit-LSP diagnosis; keep static fallback until actual nonempty completions succeed.
-3. Move synchronous GitHub network operations to workers with progress and UI-thread callbacks.
+3. Move remaining synchronous Connect/Submit/Dispatch GitHub network operations to workers with progress and UI-thread callbacks. Check Build status and artifact download/inspection are now worker-based.
 4. Expose/review `.github/workflows` files safely in project tree and highlight workflow configuration in submission review.
 5. Pin reusable workflow/tool versions or establish a versioned release policy.
 6. Validate interactive Windows runtime when available.
