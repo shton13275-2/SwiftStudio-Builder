@@ -1,3 +1,4 @@
+import ast
 import unittest
 import tempfile
 from pathlib import Path
@@ -9,7 +10,16 @@ from builder.windows_ide.editor_helpers import line_number_text, find_swift_toke
 class ProjectTemplateTests(unittest.TestCase):
     def test_windows_ui_module_has_valid_python_syntax(self):
         path = Path(__file__).parents[1] / "windows_ide" / "main.py"
-        compile(path.read_text(encoding="utf-8"), str(path), "exec")
+        source = path.read_text(encoding="utf-8")
+        tree = ast.parse(source, filename=str(path))
+        compile(tree, str(path), "exec")
+
+    def test_editor_has_save_all_close_and_dirty_confirmation_actions(self):
+        path = Path(__file__).parents[1] / "windows_ide" / "main.py"
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        app_class = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "SwiftStudioApp")
+        methods = {node.name for node in app_class.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
+        self.assertTrue({"save_all", "close_active_tab", "_confirm_all_dirty", "_on_window_close"}.issubset(methods))
 
     def test_line_numbers_follow_newline_count(self):
         self.assertEqual(line_number_text("first" + chr(10) + "second" + chr(10) + "third"), "1" + chr(10) + "2" + chr(10) + "3")
