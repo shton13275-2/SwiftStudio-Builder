@@ -14,6 +14,9 @@ class SwiftUIMirrorRendererHelperTests(unittest.TestCase):
     def test_hex_color_is_preserved(self):
         self.assertEqual(static_color("#123456", "fallback"), "#123456")
 
+    def test_clear_color_uses_valid_theme_fallback(self):
+        self.assertEqual(static_color("Color.clear", "#FAFAFA"), "#FAFAFA")
+
     def test_semantic_fonts_and_custom_system_size(self):
         self.assertEqual(font_spec(".title2"), (20, True))
         self.assertEqual(font_spec(".body"), (13, False))
