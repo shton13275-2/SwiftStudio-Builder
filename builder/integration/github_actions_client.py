@@ -88,7 +88,7 @@ class GitHubActionsClient:
         import base64
 
         repository_path = self._repository_path(repository)
-        if not isinstance(branch, str) or not branch.strip() or not isinstance(message, str) or not message.strip() or not isinstance(files, dict) or not files:
+        if not isinstance(branch, str) or not branch.strip() or any(ord(ch) < 32 for ch in branch) or not isinstance(message, str) or not message.strip() or not isinstance(files, dict) or not files:
             raise ValueError("branch, commit message, and files must not be empty.")
         if len(files) > 1000:
             raise ValueError("Source submission exceeds the 1,000-file limit.")
