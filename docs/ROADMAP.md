@@ -70,7 +70,7 @@ See [AI_HANDOFF.md](AI_HANDOFF.md) for project rules and current context.
 - [ ] Dispatch template from a separate caller repository (live test remains pending)
 - [x] Implement Python GitHub API client for multi-file commits, dispatch, run status, and artifact APIs
 - [x] Add submit_and_dispatch orchestration and mocked unit tests
-- [ ] Connect source submission and workflow dispatch to the Windows IDE
+- [x] Add GitHub repository/branch selection to the connection dialog (branch list retrieved via API)\n- [ ] Connect source submission and workflow dispatch to the Windows IDE
 - [ ] Show run progress, diagnostics, and build results in the IDE
 - [ ] Retrieve build artifacts from the IDE
 - [ ] Verify permissions and credential handling end-to-end
