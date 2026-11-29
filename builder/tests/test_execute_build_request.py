@@ -28,11 +28,11 @@ class ExecuteBuildRequestTests(unittest.TestCase):
             report = json.loads((workspace / "inspection.json").read_text(encoding="utf-8"))
             self.assertEqual(report["counts"]["swift_files"], 1)
 
-    def test_simulator_target_not_executable_yet(self):
+    def test_simulator_target_reports_missing_xcode_container(self):
         with tempfile.TemporaryDirectory() as tmp:
             result = execute_request(self.make_request(target="simulator"), Path(tmp), Path(tmp) / "inspection.json")
             self.assertEqual(result["status"], "failure")
-            self.assertIn("not yet executable", result["diagnostics"][0]["message"])
+            self.assertIn("Could not uniquely detect", result["diagnostics"][0]["message"])
             self.assertEqual(validate_result(result), [])
 
     def test_rejects_project_path_symlink_escape(self):
