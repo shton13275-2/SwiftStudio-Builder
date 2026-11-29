@@ -1,0 +1,102 @@
+# SwiftStudio IDE — GitHub Integration API Contract (draft)
+
+This document defines the GitHub REST API flow planned for the Windows SwiftStudio IDE. It is a design contract, not implemented client code.
+
+## 1. Prepare a caller repository
+
+Copy `templates/swiftstudio-cloud-build.yml` into the caller repository at:
+
+```
+.github/workflows/swiftstudio-cloud-build.yml
+```
+
+Commit the workflow to the branch that the IDE will dispatch. The template exposes:
+- `request_id`: identifier used in result files and artifact name
+- `project_path`: relative directory containing an Xcode project/workspace; `.` means repository root
+- `scheme`: optional; required only when multiple shared schemes are discovered
+
+The caller workflow invokes the public reusable Builder workflow at `main`.
+
+## 2. Dispatch a build
+
+Endpoint:
+
+```
+POST /repos/{owner}/{repo}/actions/workflows/swiftstudio-cloud-build.yml/dispatches
+```
+
+Request body example:
+
+```json
+{
+  "ref": "main",
+  "inputs": {
+    "request_id": "swiftstudio-001",
+    "project_path": ".",
+    "scheme": "MyApp"
+  }
+}
+```
+
+Omit `scheme` when the caller project has only one shared scheme. Use the branch or tag that contains the caller workflow for `ref`.
+
+A successful dispatch returns HTTP 200 and includes `workflow_run_id`, `run_url`, and `html_url`. The IDE should save the returned run ID as the durable identifier for tracking the build.
+
+## 3. Track run status
+
+Endpoint:
+
+```
+GET /repos/{owner}/{repo}/actions/runs/{run_id}
+```
+
+Read the returned `status` and `conclusion` fields. Poll with a moderate interval and stop when the run is completed. Keep the run URL available for opening GitHub's detailed logs.
+
+## 4. Retrieve artifacts
+
+List artifacts for the run:
+
+```
+GET /repos/{owner}/{repo}/actions/runs/{run_id}/artifacts
+```
+
+Find the artifact named `swiftstudio-builder-request-{request_id}`. Check that it is not expired and retain its artifact ID.
+
+Download the archive:
+
+```
+GET /repos/{owner}/{repo}/actions/artifacts/{artifact_id}/zip
+```
+
+The response redirects to the download location. The IDE should download the ZIP, validate its contents, then read `build-result.json`. The expected files include the request/result JSON, Simulator app ZIP, manifest, package-validation report, and build log when those files were produced.
+
+## 5. Minimal permissions
+
+Use a fine-grained token scoped to the specific caller repository. Planned permission needs:
+
+| Operation | Repository permission |
+| --- | --- |
+| Push source/project files | Contents: write |
+| Dispatch workflow | Actions: write |
+| Read run status/logs | Actions: read |
+| List/download artifacts | Actions: read |
+
+For a token that only dispatches and retrieves results (no source push), Actions: write is needed to dispatch and Actions: read is sufficient for run/artifact reads. Avoid broader repository permissions.
+
+## 6. Credential handling
+
+- Never embed access tokens in source code, repository files, build requests, logs, or screenshots.
+- Do not write a token into the project repository.
+- The future Windows IDE must use an OS-secure credential store and avoid showing the token in plain text.
+- Do not send credentials into the macOS build workflow. The reusable workflow checks out both repositories with credential persistence disabled and uses read-only repository permissions.
+- Caller source is untrusted input. Build scripts may execute during Xcode builds; the workflow must not receive secrets or write permissions.
+
+## 7. API references
+
+- [Create a workflow dispatch event](https://docs.github.com/en/rest/actions/workflows# Create-a-workflow-dispatch-event)
+- [Get a workflow run](https://docs.github.com/en/rest/actions/workflow-runs#get-a-workflow-run)
+- [List workflow run artifacts](https://docs.github.com/en/rest/actions/artifacts#list-workflow-run-artifacts)
+- [Download an artifact](https://docs.github.com/en/rest/actions/artifacts#download-an-artifact)
+- [Create or update repository contents](https://docs.github.com/en/rest/repos/contents#create-or-update-file-contents)
+
+Status: workflow template and reusable build are implemented; separate caller-repository dispatch and Windows IDE API client are not yet implemented or verified.
