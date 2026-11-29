@@ -187,3 +187,10 @@ Do not treat these historical green runs as proof of the latest branch. Latest v
 - Added `builder/windows_ide/sourcekit_lsp_client.py`: JSON-RPC framing, subprocess reader thread, initialize/initialized handshake, open/change document notifications, completion response normalization, and shutdown/termination cleanup. The synchronous API is intentionally designed to be called from GUI worker threads; Tk calls must remain on the UI thread.
 - Added `builder/tests/test_sourcekit_lsp_client.py` for framing, Unicode byte length, response parsing, response-shape normalization, and document version rules.
 - These commits are not yet CI-verified. Do not connect to Tkinter until Builder CI confirms the client tests and probe #9 has actual completion evidence. Next: inspect Windows probe #9, then implement asynchronous editor integration using a worker thread and retain local fallback on timeout/error.
+
+
+## SourceKit-LSP completion blocker (2026-11-29)
+
+- Windows Probe #9 verified Swift 6.4.3 and SourceKit-LSP installation, executable discovery, and initialize capability negotiation, but failed on the actual completion request: `Loading the standard library failed` (LSP -32001). This is a real blocker; no successful completion response has been confirmed.
+- The probe script was updated to typecheck a Swift sample using the installed `swiftc` before starting LSP and capture stderr to aid diagnosis. CI result for this diagnostic revision is pending.
+- Do not integrate LSP completion into Tkinter yet. Keep the local fallback active. Investigate whether Windows Swift standard library typechecking works and use the preserved SourceKit-LSP diagnostics to isolate the failure before proceeding.
