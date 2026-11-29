@@ -835,38 +835,51 @@ class SwiftStudioApp:
             inputs = {"request_id": request_id, "project_path": project_path, "target": target}
             if scheme:
                 inputs["scheme"] = scheme
+            client, repository, branch = self.github_client, self.github_repository, self.github_branch
             self.last_workflow_run_id = None
             self.last_workflow_run_url = None
-            try:
-                run_details = self.github_client.dispatch(
-                    self.github_repository,
-                    workflow,
-                    self.github_branch,
-                    inputs,
-                )
-                if isinstance(run_details, dict):
-                    self.last_workflow_run_id = run_details.get("workflow_run_id")
-                    self.last_workflow_run_url = run_details.get("html_url")
-            except (GitHubAPIError, ValueError, KeyError) as exc:
-                messagebox.showerror("Cloud build dispatch failed", str(exc))
-                self._log(f"Cloud build dispatch failed: {exc}")
-                return
-            self._log(
-                f"Cloud build dispatched: {self.github_repository}/{self.github_branch} "
-                f"workflow={workflow} request={request_id}"
-            )
-            details_message = "The workflow dispatch request was accepted."
-            if self.last_workflow_run_id:
-                details_message += f"\nRun ID: {self.last_workflow_run_id}"
-            if self.last_workflow_run_url:
-                details_message += f"\nRun URL: {self.last_workflow_run_url}"
-            details_message += "\n\nUse Check Build to inspect status and download artifacts. Auto Track can follow this run automatically."
-            messagebox.showinfo("Cloud build started", details_message)
-            if self.last_workflow_run_id:
-                self._start_cloud_tracking(int(self.last_workflow_run_id))
+            self.status_var.set("Dispatching cloud build…")
+            self._log(f"Dispatching cloud build in background: {repository}/{branch} workflow={workflow}")
+
+            def worker():
+                try:
+                    run_details = client.dispatch(repository, workflow, branch, inputs)
+                    result = (run_details, None)
+                except (GitHubAPIError, ValueError, KeyError) as exc:
+                    result = (None, str(exc))
+                try:
+                    self.root.after(0, lambda: self._handle_cloud_dispatch_result(repository, branch, workflow, request_id, result))
+                except tk.TclError:
+                    return
+
+            threading.Thread(target=worker, daemon=True).start()
 
         ttk.Button(buttons, text="Cancel", command=dialog.destroy).pack(side="right", padx=(6, 0))
         ttk.Button(buttons, text="Start Build", command=start_build).pack(side="right")
+
+    def _handle_cloud_dispatch_result(self, repository, branch, workflow, request_id, result):
+        run_details, error = result
+        if error:
+            self.status_var.set("Cloud build dispatch failed")
+            messagebox.showerror("Cloud build dispatch failed", error)
+            self._log(f"Cloud build dispatch failed: {error}")
+            return
+        if isinstance(run_details, dict):
+            self.last_workflow_run_id = run_details.get("workflow_run_id")
+            self.last_workflow_run_url = run_details.get("html_url")
+        self.status_var.set("Cloud build dispatch accepted")
+        self._log(
+            f"Cloud build dispatched: {repository}/{branch} workflow={workflow} request={request_id}"
+        )
+        details_message = "The workflow dispatch request was accepted."
+        if self.last_workflow_run_id:
+            details_message += f"\nRun ID: {self.last_workflow_run_id}"
+        if self.last_workflow_run_url:
+            details_message += f"\nRun URL: {self.last_workflow_run_url}"
+        details_message += "\n\nUse Check Build to inspect status and download artifacts. Auto Track can follow this run automatically."
+        messagebox.showinfo("Cloud build started", details_message)
+        if self.last_workflow_run_id:
+            self._start_cloud_tracking(int(self.last_workflow_run_id))
 
     def toggle_cloud_tracking(self):
         if self._cloud_poll_run_id is not None:
