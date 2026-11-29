@@ -71,10 +71,9 @@ Next: add workflow dispatch confirmation, dispatch from the Windows IDE, poll ru
 `builder/integration/github_actions_client.py` now includes multi-file source commit, `submit_and_dispatch()` orchestration, workflow dispatch, run lookup, artifact listing, and artifact download. Unit tests mock API calls; they validate payloads and ordering but do not prove live API permissions or a separate-repository dispatch.
 
 Still not implemented or verified:
-- Windows SwiftStudio IDE UI/editor
-- Live source submission from the Windows IDE
+- Actual Windows desktop runtime test for the Tkinter UI and GitHub connection/upload flow
 - Live dispatch from a separate caller repository and end-to-end status/artifact retrieval
-- Secure Windows token storage and UI authentication
+- Windows token storage/authentication validated on the user's machine
 - IPA export
 - device signing/provisioning
 - physical iPhone installation validation
@@ -164,5 +163,5 @@ When continuing this repository:
 - Added `builder/windows_ide/credential_store.py`; it uses Python keyring only when the active backend is Windows Credential Manager and rejects other platforms/backends.
 - Added `requirements-windows.txt` for the optional keyring dependency.
 - Added tests for repository validation and credential-store backend restrictions.
-- This connection prototype does not yet push source files or dispatch workflows. A real Windows desktop/token test remains pending. Added `builder/windows_ide/source_submission.py` to safely enumerate eligible UTF-8 project files (whitelist, excludes hidden/generated folders, likely-secret filenames, symlinks, binary/NUL content, and files above configured size/count/total limits). Automated tests are in `builder/tests/test_source_submission.py`; the selector is not yet wired into the UI or upload flow.
+- Source submission is wired to the Windows UI: Save All runs, a preview lists selected paths and destination branch plus count/size, the user sets a commit message, and an explicit confirmation is required before GitHub commit. Preview warns that remote paths may be overwritten and automatic secret filtering is not perfect. The UI branch chooser loads branches after repository verification. Actual Windows runtime/token testing is still pending. The helper filters likely secrets, hidden/generated folders, symlinks, binaries and oversized files; tests are in `builder/tests/test_source_submission.py`.
 - Do not request or paste the user's token into chat. The token should be created by the user in GitHub and entered only in the local masked UI field.
