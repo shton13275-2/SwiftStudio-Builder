@@ -544,7 +544,7 @@ class SwiftStudioApp:
         dialog.title("Prepare Cloud Build")
         dialog.transient(self.root)
         dialog.grab_set()
-        dialog.geometry("480x280")
+        dialog.geometry("480x340")
         frame = ttk.Frame(dialog, padding=12)
         frame.pack(fill="both", expand=True)
 
@@ -576,6 +576,7 @@ class SwiftStudioApp:
             if (
                 not project_path
                 or project_path.startswith("/")
+                or ":" in project_path
                 or any(part in {"..", ""} for part in path_parts if project_path != ".")
             ):
                 messagebox.showerror(
@@ -584,14 +585,14 @@ class SwiftStudioApp:
                     parent=dialog,
                 )
                 return
-            if any(ch in scheme for ch in "\\r\\n"):
+            if any(ch in scheme for ch in "\r\n"):
                 messagebox.showerror("Invalid scheme", "Scheme must be a single line.", parent=dialog)
                 return
             confirmation = (
-                f"Start a GitHub Actions build?\\n\\nRepository: {self.github_repository}\\n"
-                f"Branch: {self.github_branch}\\nWorkflow: {workflow}\\n"
-                f"Project path: {project_path}\\nScheme: {scheme or '(auto)'}\\n"
-                f"Request ID: {request_id}\\n\\n"
+                f"Start a GitHub Actions build?\n\nRepository: {self.github_repository}\n"
+                f"Branch: {self.github_branch}\nWorkflow: {workflow}\n"
+                f"Project path: {project_path}\nScheme: {scheme or '(auto)'}\n"
+                f"Request ID: {request_id}\n\n"
                 "This starts a remote workflow and consumes GitHub Actions usage. Continue?"
             )
             if not messagebox.askyesno("Confirm Cloud Build", confirmation, parent=dialog):
