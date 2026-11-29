@@ -84,7 +84,14 @@ Do not treat these historical green runs as proof of the latest branch. The late
 - related builder/tests files
 - README.md and docs/ROADMAP.md, plus docs/IDE_INTEGRATION_API.md
 
-## Latest CI state (2026-11-29)
+## CI state and current unsigned-IPA work (2026-11-29)
+
+- Unsigned device IPA pipeline was added in commits after Run #384. Includes request target, runner, packaging/validation, metadata/checksum, tests, and artifact upload.
+- Runs #385–#389 were superseded/cancelled or failed while fixing the implementation/test issues. Run #390 is queued as of the last check; do not treat it as green until inspected.
+- Current head commit: `f8facfb7a74ebcec9e8f2f802017056e776f56ee` (mock target fix; subsequent docs/workflow improvements may advance it).
+- Actual generic-device Xcode build on a caller project and artifact retrieval remain unverified.
+
+## Historical CI state (2026-11-29)
 
 - Run #366 at commit `9e0257c197a1e57d135fed754aeb2f281abd0671` completed with **success**.
 - Verified steps include unit tests, generated Windows IDE template build with Xcode, integration request validation, repository inspection, Swift sample compile/smoke run, unsigned iOS Simulator build, package validation, and artifact/report upload.

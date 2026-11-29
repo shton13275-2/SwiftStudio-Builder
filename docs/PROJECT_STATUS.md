@@ -56,7 +56,7 @@ Implemented in code (runtime validation may still be outstanding):
 - Build status tracking with automatic polling and stop control
 - Build/run diagnostics, selected-job log retrieval, and extraction of compiler error/warning/note lines
 - Artifact listing and ZIP download
-- Builder workflows for inspection, Swift compile experiment, unsigned Simulator build, unsigned device IPA packaging target, validation, manifest/checksum, and upload
+- Builder workflows for inspection, Swift compile experiment, unsigned Simulator build, and new unsigned device IPA build/package target (CI verification pending)
 - Reusable workflow for caller-project Simulator builds
 
 ## Not yet verified or not yet implemented
@@ -65,19 +65,19 @@ Implemented in code (runtime validation may still be outstanding):
 - Live GitHub token storage, permissions, and dispatch end-to-end on Windows
 - Full live dispatch from a separate caller repository and artifact retrieval through the IDE
 - Diagnostic parsing into structured source file/line/column fields and source navigation
-- Generic iOS-device build target with signing disabled
-- Device-build app validation and IPA packaging
-- IPA artifact filtering, download, and metadata display
-- End-to-end unsigned IPA build test from an actual caller repository
+- Device IPA target code is committed; latest CI verification is pending/failing and fixes are being applied
+- Hosted generic iOS-device build and packaging end-to-end validation
+- IDE IPA-specific artifact filtering/download and metadata display
+- Live unsigned IPA build test from an actual caller repository
 
 Do not confuse code implementation with runtime verification. A CI run verifies only the stages it actually executes.
 
 ## Deferred audit repairs\n\nTrack findings, priorities, and verification status in [REPAIR_BACKLOG_2026-11-29.md](REPAIR_BACKLOG_2026-11-29.md). Items in that backlog are audit-reported and pending source verification.\n\n## Roadmap and next work
 
-### 1. Verify current CI and repair failures
-- Check the latest Actions runs and commit SHA.
-- Inspect failing steps and logs if any.
-- Fix issues and rerun CI; do not claim success until the run is complete and green.
+### 1. Verify the new unsigned device IPA pipeline in CI
+- Run CI for the new target, package validator, and regression tests.
+- Inspect failing steps and logs; fix and rerun until green.
+- Then test an actual caller project on hosted macOS and confirm the IPA/report artifacts.
 
 ### 2. Finish compiler diagnostics
 - Parse diagnostic records into severity, file path, line, optional column, and message.
@@ -96,7 +96,7 @@ Do not confuse code implementation with runtime verification. A CI run verifies 
 - Confirm artifact contents and IDE retrieval.
 - Fix issues and document validation evidence.
 
-### 5. Implement unsigned device IPA output
+### 5. Complete unsigned device IPA output
 - Add a versioned request target for device build (unsigned only).
 - Build for generic iOS device with signing disabled.
 - Validate the built app bundle and metadata.

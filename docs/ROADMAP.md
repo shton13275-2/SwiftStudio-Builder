@@ -118,16 +118,18 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the current goal, progress, accep
 - [x] CI green for the latest repair set (Run #375)
 - [ ] Live Windows runtime test
 
-## Audit follow-up backlog\n\nSee [REPAIR_BACKLOG_2026-11-29.md](REPAIR_BACKLOG_2026-11-29.md) for the prioritized issues to verify and repair, including submission/security, source sync, artifact handling, reproducibility, and documentation cleanup. Do not mark audit items complete without evidence.\n\n## Next — Unsigned device IPA output (no signing support planned)
-- [ ] Add iOS-device build target to the versioned request contract (unsigned only)
-- [ ] Build caller projects for generic iOS device with code signing disabled
-- [ ] Validate the device-built .app bundle and metadata
-- [ ] Package the app into the standard Payload/<App>.app structure and create .ipa
-- [ ] Validate IPA ZIP contents and path safety
-- [ ] Produce manifest and SHA-256 checksum for the IPA
-- [ ] Upload IPA and reports as GitHub Actions artifacts
-- [ ] Add IDE artifact filtering/download and IPA metadata display
-- [ ] Live end-to-end test from a separate caller repository
+## Audit follow-up backlog\n\nSee [REPAIR_BACKLOG_2026-11-29.md](REPAIR_BACKLOG_2026-11-29.md) for the prioritized issues to verify and repair, including submission/security, source sync, artifact handling, reproducibility, and documentation cleanup. Do not mark audit items complete without evidence.\n\n## v0.9 — Unsigned device IPA pipeline (implementation started; CI verification pending)
+- [x] Add `device_ipa` target to request schema and validator
+- [x] Add generic iOS-device `xcodebuild` runner with code signing disabled
+- [x] Validate `.app` metadata and executable
+- [x] Package into `Payload/<App>.app` and create `.ipa`
+- [x] Validate ZIP integrity, required entries, and path safety
+- [x] Create manifest and SHA-256
+- [x] Add IPA and device-build log to artifact upload patterns
+- [ ] Confirm CI tests pass
+- [ ] Confirm IPA validation report is uploaded
+- [ ] Live end-to-end build in a separate caller repository
+- [ ] IDE IPA artifact filtering/download and metadata display
 
 Signing, certificates, provisioning profiles, and signed IPA export are explicitly out of scope.
 
