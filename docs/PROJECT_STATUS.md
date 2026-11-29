@@ -107,7 +107,7 @@ Artifact ZIP inspection rejects drive-prefixed paths, colon-containing component
 
 ## ZIP path validation expanded
 
-Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path components (including ADS-like names) in addition to traversal/backslash/absolute paths. Regression tests cover drive and colon paths. Latest Builder CI verification pending.
+Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path components (including ADS-like names), as well as traversal/backslash/absolute paths. Regression tests are verified in Builder CI #569.
 
 
 ## Latest CI verification (2026-11-29)
