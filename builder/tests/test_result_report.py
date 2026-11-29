@@ -27,6 +27,21 @@ class ResultReportTests(unittest.TestCase):
         )
         self.assertTrue(validate_result(result))
 
+    def test_validation_rejects_unhashable_status_and_level(self):
+        result = create_result("req", "success", "0.6.0")
+        result["status"] = ["success"]
+        self.assertTrue(validate_result(result))
+        result = create_result("req", "success", "0.6.0", diagnostics=[{"level": ["info"], "message": "test"}])
+        self.assertTrue(validate_result(result))
+
+    def test_rejects_non_hex_sha_and_boolean_size(self):
+        result = create_result("req", "success", "0.6.0", artifacts=[
+            {"name": "a.zip", "size_bytes": True, "sha256": "z" * 64, "download_url": None}
+        ])
+        errors = validate_result(result)
+        self.assertTrue(any("size_bytes" in error for error in errors))
+        self.assertTrue(any("sha256" in error for error in errors))
+
     def test_rejects_invalid_status(self):
         with self.assertRaises(ValueError):
             create_result("req-01", "unknown", "0.6.0")
