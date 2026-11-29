@@ -175,3 +175,13 @@ A dedicated CI script now builds the bundled HelloIOS sample for generic iOS Dev
 - The fallback is intentionally not type-aware and is not a substitute for SourceKit-LSP.
 - CI Run #462 succeeded (unit tests and full Builder jobs); Windows Executable Run #7 succeeded (packaging and startup smoke test). These do not verify interactive popup use on a physical Windows desktop.
 - Next: SourceKit-LSP compatibility/connection feasibility for Windows and generated Xcode project SwiftUI files; implement LSP transport and completion requests only after verifying protocol/toolchain behavior.
+
+
+## SourceKit-LSP Windows feasibility probe (2026-11-29)
+
+- Swift.org currently documents Swift Toolchain installation on Windows via WinGet (`Swift.Toolchain`) and lists SourceKit-LSP as supported on Windows. This establishes platform/tool availability, not proof that the IDE's Xcode/iOS project context is fully supported.
+- Added `builder/windows_ide/sourcekit_lsp_probe.py`: a subprocess probe that performs the LSP JSON-RPC initialize handshake, checks the advertised completionProvider, then shuts down cleanly.
+- Added a Windows Actions workflow `.github/workflows/sourcekit-lsp-windows.yml` that installs the official Swift Toolchain package and runs the probe. The workflow is the next evidence gate; do not claim Windows LSP runtime success until it completes green.
+- Added a unit test for JSON-RPC Content-Length framing. The main CI and Windows executable build also need to confirm these new Python files don't regress.
+- Probe tests toolchain/server startup and LSP initialization only. It does not yet test a completion request, Xcode project support, SwiftUI SDK completion, or editor integration.
+- Next: inspect the Windows probe workflow; if green, extend it to open a sample Swift source and request completions before implementing an asynchronous editor LSP client.
