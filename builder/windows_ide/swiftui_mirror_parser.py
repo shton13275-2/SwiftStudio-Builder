@@ -195,6 +195,9 @@ class _Parser:
                 spacing = re.search(r"spacing\s*:\s*(\d+(?:\.\d+)?)", raw_args)
                 if spacing:
                     container_modifiers["spacing"] = spacing.group(1)
+                alignment = re.search(r"alignment\\s*:\\s*(\\.[A-Za-z]+)", raw_args)
+                if alignment:
+                    container_modifiers["alignment"] = alignment.group(1)
                 if name == "ScrollView":
                     axis = "horizontal" if "horizontal" in raw_args and "vertical" not in raw_args else "vertical"
                     container_modifiers["orientation"] = axis
@@ -276,6 +279,10 @@ class _Parser:
                     value = _unquote(literal)
                 elif raw:
                     value = raw
+                if mod_name == "frame" and raw:
+                    alignment = re.search(r"alignment\\s*:\\s*(\\.[A-Za-z]+)", raw)
+                    if alignment:
+                        node.modifiers["frameAlignment"] = alignment.group(1)
             node.modifiers[mod_name] = value if value is not None else True
             node.source_end = self.tokens[max(0, self.i - 1)][3]
         return node
