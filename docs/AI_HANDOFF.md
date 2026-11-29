@@ -108,5 +108,7 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Parser/model: `builder/windows_ide/swiftui_mirror_parser.py`; tests in `builder/tests/test_swiftui_mirror_parser.py`.
 - Tk renderer/window: `builder/windows_ide/swiftui_mirror_renderer.py`. Pure helpers live in `swiftui_mirror_helpers.py` so macOS unit tests do not require Tkinter; tests in `builder/tests/test_swiftui_mirror_renderer.py`.
 - Toolbar button `SwiftUI Mirror` opens preview for active Swift tab. Refresh is debounced at 600 ms; switching tabs updates the preview; light/dark toggle exists.
-- Safety: no Swift source/actions/closures are executed. Unsupported expressions are diagnosed and skipped as a unit. ZStack is not true overlapping composition; dynamic/custom views and most SwiftUI semantics are not supported.
-- Fresh CI required to verify parser/renderer/integration commits. Interactive Windows GUI validation remains pending.
+- Supported approximations include semantic/static font sizing, explicit frame width/height, VStack/HStack spacing, basic named foreground/background colors. ZStack is represented sequentially, not overlapped.
+- Windows GUI smoke script: `builder/windows_ide/validate_swiftui_mirror_gui.py`, run by `windows-exe.yml`. It passed in Windows EXE Build #69. This verifies widget construction, nested stack/text/button rendering, theme toggle, refresh; it is not manual GUI interaction.
+- Builder CI #624 passed: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46320967335. Windows EXE #69 passed: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46320967328.
+- Safety: no Swift source/actions/closures are executed. Unsupported expressions are diagnosed and skipped as a unit. Dynamic/custom views and many SwiftUI semantics remain unsupported.
