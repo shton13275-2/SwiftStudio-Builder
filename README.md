@@ -71,3 +71,14 @@ Added `templates/swiftstudio-cloud-build.yml`, a workflow-dispatch template that
 
 
 Added `docs/IDE_INTEGRATION_API.md` and `builder/integration/github_actions_client.py`. The Python helper now supports committing multiple UTF-8 project files, triggering the caller workflow, reading run status and artifact metadata, downloading artifacts, and a `submit_and_dispatch()` convenience method. Unit tests use mocked GitHub API calls; they do not perform real repository writes or dispatch. A real dispatch from a separate caller repository remains unverified. The Windows IDE UI and secure token storage are not implemented. Device signing and IPA export remain separate research.
+
+
+## Windows IDE prototype
+
+An early local UI prototype is available (Python/Tkinter):
+
+```powershell
+python builder/windows_ide/main.py
+```
+
+It can create starter Swift source files locally, open a folder, browse files, edit, and save. The project template currently contains Swift source and README only; it does not yet create a complete Xcode project, so it is not cloud-build-ready by itself. GitHub integration is not connected to this UI yet. See [IDE architecture](docs/IDE_ARCHITECTURE.md) and [prototype README](builder/windows_ide/README.md).
