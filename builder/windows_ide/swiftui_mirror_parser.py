@@ -158,7 +158,7 @@ class _Parser:
         if self.peek("label"):
             self.take("label")
             self.take(":")
-        if not self.take("{"):
+        if not self.peek("{"):
             return None
         label_tokens = self.skip_group("{", "}")
         label_parser = _Parser(label_tokens)
