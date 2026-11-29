@@ -121,3 +121,8 @@ Builder CI now includes `builder/verify_device_ipa_sample.py`, which runs a real
 - A **Check Swift LSP** button checks whether SourceKit-LSP is discoverable on the Windows machine. This is detection only: the language server is not yet connected to editor completion.
 - SourceKit-LSP completion for this project's generated Xcode project/SwiftUI source remains unverified. The local fallback is not type-aware.
 - CI Run #462 passed Builder tests and workflows; Windows executable Run #7 passed build/startup smoke check: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46257472251 and https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46257472250.
+
+
+## SourceKit-LSP Windows feasibility check
+
+Swift.org lists Windows support for SourceKit-LSP and documents Swift Toolchain installation via WinGet. This is a toolchain support statement, not yet a verified guarantee for SwiftUI/iOS Xcode project completion in SwiftStudio. A dedicated Windows Actions workflow now installs the toolchain and performs a JSON-RPC initialize probe, checking that the server advertises completion. Its result must be confirmed before the project claims Windows LSP runtime support. The probe does not yet request completion items or connect SourceKit-LSP to the editor.
