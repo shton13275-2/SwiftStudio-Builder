@@ -2,33 +2,42 @@
 
 A GitHub Actions-based cloud build engine for the planned SwiftStudio Windows IDE.
 
-## Status
+## Vision
 
-**v0.2 project-inspection prototype.** Builder scans the workspace for Swift source files, Swift Package manifests, Xcode project containers, and Xcode workspace containers. It writes a JSON inspection report and has unit tests. If the Builder repository itself has no Swift project inputs, the inspection completes with a warning and a report (this keeps Builder CI self-testable). It does not yet compile iOS apps or produce IPA files.
+SwiftStudio is planned as a Windows-based IDE for creating Swift/iOS apps. Because Apple's build tools and SDKs require an Apple-supported environment, the project uses GitHub-hosted macOS runners for cloud builds rather than attempting to recreate Xcode or Apple's toolchain on Windows.
 
-## Planned IDE-to-build flow
+The intended future flow is: Windows IDE edits project → pushes source to GitHub → workflow runs Builder on macOS → build/test/validation → artifacts uploaded → IDE receives status, logs, and artifact information.
 
-1. Create and edit an app project in the future SwiftStudio IDE.
-2. IDE pushes project sources to the app's GitHub repository.
-3. A push triggers the repository workflow / reusable Builder workflow.
-4. Builder runs on GitHub-hosted macOS with Xcode.
-5. Build status, logs, and artifacts are returned to the IDE.
+## Current status
+
+**v0.2 project-inspection prototype; CI success confirmed.** Builder detects Swift source files and common project formats (Swift Package, Xcode project, and workspace), writes a JSON inspection report, and tests detection behavior. It does **not** yet compile apps, create IPA files, sign/provision apps, or validate installation.
+
+Latest confirmed successful GitHub Actions run: [Run #14](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46220053045).
+
+## Documentation (read in this order when starting work)
+
+1. **[AI_HANDOFF.md](docs/AI_HANDOFF.md)** — project vision, user constraints, current status, engineering rules, AI handoff procedure, and immediate task.
+2. [ARCHITECTURE.md](docs/ARCHITECTURE.md) — system architecture, stages, boundaries, and safety.
+3. [ROADMAP.md](docs/ROADMAP.md) — milestone checklist and current progress.
 
 ## Repository layout
 
 - `.github/workflows/builder-ci.yml` — CI workflow and inspection artifact upload
 - `builder/config.json` — Builder configuration
 - `builder/run_builder.py` — project inspection entry point
-- `builder/tests/` — unit tests for project detection
-- `docs/ARCHITECTURE.md` — design overview
-- `docs/ROADMAP.md` — planned milestones
+- `builder/tests/` — tests
+- `docs/AI_HANDOFF.md` — comprehensive context and working instructions for AI contributors
+- `docs/ARCHITECTURE.md` — architecture and technical principles
+- `docs/ROADMAP.md` — milestone checklist
 
-## Current workflow
+## Current CI
 
 - Trigger: push to `main`, or manual run (`workflow_dispatch`)
-- Runner: `macos-latest`
-- Checks: Python, Swift, Xcode versions; unit tests; project inspection
-- Artifact: `swiftstudio-project-inspection` containing JSON report
-- Summary: writes a job summary
+- Runner: GitHub-hosted macOS
+- Checks: toolchain information, unit tests, project inspection
+- Artifact: JSON inspection report
+- Summary: GitHub Actions job summary
 
-The next milestone is compiling a small Swift sample on the runner. iOS compilation, IPA generation, and installability validation remain future work.
+## Next milestone
+
+**v0.3:** compile a small Swift sample on the macOS runner, capture diagnostics, and validate CI. Swift compilation, iOS compilation, IPA export, signing, provisioning, and installation are separate milestones and must not be described as already available.
