@@ -25,7 +25,7 @@ IGNORED_NAMES = {
     ".env.development", ".env.production", ".env.test",
 }
 SECRET_NAME_PATTERNS = (
-    re.compile(r"(^|[._-])(secret|secrets|credential|credentials|token|password|passwd|private.?key)([._-]|$)", re.I),
+    re.compile(r"(secret|credential|token|password|passwd|private.?key)", re.I),
 )
 MAX_FILE_BYTES = 1_000_000
 MAX_TOTAL_BYTES = 10_000_000
