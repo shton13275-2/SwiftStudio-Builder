@@ -165,3 +165,11 @@ When continuing this repository:
 - Added tests for repository validation and credential-store backend restrictions.
 - Source submission is wired to the Windows UI: Save All runs, a preview lists selected paths and destination branch plus count/size, the user sets a commit message, and an explicit confirmation is required before GitHub commit. Preview warns that remote paths may be overwritten and automatic secret filtering is not perfect. The UI branch chooser loads branches after repository verification. Actual Windows runtime/token testing is still pending. The helper filters likely secrets, hidden/generated folders, symlinks, binaries and oversized files; tests are in `builder/tests/test_source_submission.py`.
 - Do not request or paste the user's token into chat. The token should be created by the user in GitHub and entered only in the local masked UI field.
+
+
+## Latest UI cloud-dispatch addition (2026-11-29)
+
+- The Cloud Build toolbar opens a preparation dialog when a project and GitHub repository/branch are connected.
+- It collects workflow filename, repository-relative project path, optional scheme, and a generated request ID. It validates path traversal and requires explicit confirmation before dispatching `workflow_dispatch`.
+- The selected branch must already contain the workflow file (default filename `swiftstudio-cloud-build.yml`); copy the caller template to `.github/workflows/` and commit it before dispatching.
+- Dispatch acceptance is shown, but the UI does not yet identify/poll the resulting run or retrieve artifacts. Real dispatch and Windows GUI runtime have not been tested. The latest commit's combined status endpoint returned no statuses, so CI is not confirmed for this change.
