@@ -19,7 +19,7 @@ Future flow: Windows IDE edits project → pushes source to GitHub → macOS wor
 - [Run #37 — iOS Simulator build verified](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46220695328)
 - [Run #22 — Swift compile and smoke-run verified](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46220542555)
 
-This output is an **unsigned Simulator app package**, not a device-installable IPA. Device signing, provisioning, IPA export/install validation, and the Windows IDE are not implemented.
+This output is an **unsigned Simulator app package**, not a device-installable IPA. Device signing, provisioning, IPA export/install validation are not implemented. The Windows IDE exists as an early Tkinter prototype; it has not been tested on an actual Windows desktop.
 
 ## v0.6 completed — Reusable integration interface
 
@@ -40,11 +40,11 @@ The reusable workflow now supports the `simulator` target:
 
 **CI verification:** [Run #135](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46224285553) passed both the Builder test/prototype job and the reusable caller-project Simulator build. The uploaded request artifact was 31,217 bytes; the app ZIP recorded by the result was 21,487 bytes. This is an unsigned Simulator package, not an IPA.
 
-Current follow-up commits add structured handling for unexpected runner errors and artifact upload on failure; their CI verification is pending at the time of this documentation update.
+The reusable workflow has structured handling for unexpected runner errors and artifact upload on failure. Historical run #135 verifies the caller build; the newest repository-audit repair set is still awaiting a complete CI result.
 
 ## Repository audit and current repair status (2026-11-29)
 
-A full source/test/docs review found and repaired the CI-breaking Tkinter dialog syntax, corrected a pagination test to model a full 100-item page, made generated-folder exclusions case-insensitive, and hardened project-path/schema validation. The audit added regression tests confirming normal named Xcode project containers (for example, Demo.xcodeproj) are included in the project tree and source submission. A prior diagnosis that these folders were hidden was incorrect; their names do not begin with a dot. Additional checks prune generated folders and symlinks from the tree/inspection, harden result validation, and request workflow-dispatch run details. CI for the newest repair set is still pending; the Windows runtime and live dispatch remain unverified.
+A full source/test/docs review found and repaired the CI-breaking Tkinter dialog syntax, corrected a pagination test to model a full 100-item page, made generated-folder exclusions case-insensitive, and hardened project-path/schema validation. The audit added regression tests confirming normal named Xcode project containers (for example, Demo.xcodeproj) are included in the project tree and source submission. A prior diagnosis that these folders were hidden was incorrect; their names do not begin with a dot. Additional checks prune generated folders and symlinks from the tree/inspection, harden result validation and app-bundle metadata, normalize generated bundle identifiers, validate source commits before creating blobs, skip files exceeding the remaining submission byte budget, and request workflow-dispatch run details. Superseded same-ref CI runs are now cancelled to avoid queueing redundant full builds. CI for the newest repair set is still pending; the Windows runtime and live dispatch remain unverified.
 ## Docs (read before changes)
 
 1. [AI_HANDOFF.md](docs/AI_HANDOFF.md) — project context and contributor instructions
