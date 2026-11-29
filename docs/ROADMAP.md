@@ -155,3 +155,18 @@ A milestone is complete only after implementation, tests, documentation, and CI/
 - [x] Add friendly UI choices for unsigned Device IPA and iOS Simulator.
 - [x] Pass selected target in workflow dispatch inputs.
 - [ ] Confirm latest UI change in CI.
+
+
+## v0.9 — verified unsigned device IPA and IDE metadata (2026-11-29)
+- [x] Run #400 confirms device build, IPA validation, and upload: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46249936336
+- [x] Cloud Build UI target selection for unsigned Device IPA and iOS Simulator (Run #407).
+- [x] Inspect downloaded artifact ZIP without extracting; show manifest metadata and verify inner artifact checksum and size when present (Run #413).
+- [x] Tests for safe ZIP inspection, checksum mismatch, no manifest, UI target dispatch, and metadata display integration.
+- [ ] Live caller repository and actual Windows runtime tests.
+
+## Next implementation priorities
+1. Safe source synchronization for locally deleted files: preview exact remote deletions and require explicit confirmation.
+2. Bounded binary file submission (images and app resources) with per-file/total size limits and preview.
+3. Improve artifact metadata UI into a dedicated readable details window if needed.
+4. Split the large Tkinter main.py into modules incrementally with tests.
+5. Windows runtime testing when access is available.
