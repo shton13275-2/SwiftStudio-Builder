@@ -28,7 +28,9 @@ The v0.5 stage specifically produces an **unsigned Simulator app package**. A se
 - Windows runner startup smoke test: passed (process stayed alive for 8 seconds)
 - Artifact: `SwiftStudio-Windows-Executable` (`SwiftStudio.exe`)
 - [Run #1 — Windows executable build succeeded](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46255774476)
-- This is a basic launch test only; interactive GUI behavior and GitHub operations remain unverified on a real Windows desktop.\n\n## v0.6 completed — Reusable integration interface
+- This is a basic launch test only; interactive GUI behavior and GitHub operations remain unverified on a real Windows desktop.
+
+## v0.6 completed — Reusable integration interface
 
 Implemented versioned build request/result JSON contracts, input/output validation, structured reporting, and a callable GitHub Actions workflow. The request path is workspace-relative and rejects traversal/absolute paths. The optional `scheme` field supports choosing an Xcode scheme when a project exposes multiple schemes.
 
