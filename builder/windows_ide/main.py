@@ -488,7 +488,7 @@ class SwiftStudioApp:
                  f"Files: {len(files)}  |  Total: {total_bytes:,} bytes",
             justify="left",
         ).pack(anchor="w", pady=(0, 10))
-        ttk.Label(frame, text="Files selected (excluded files are not shown):").pack(anchor="w")
+        ttk.Label(frame, text="Selected files (filtered files are not listed):").pack(anchor="w")
         listing_frame = ttk.Frame(frame)
         listing_frame.pack(fill="both", expand=True, pady=(4, 10))
         listing = tk.Listbox(listing_frame, selectmode="none", font=("Consolas", 9))
@@ -497,7 +497,15 @@ class SwiftStudioApp:
         listing.pack(side="left", fill="both", expand=True)
         listing_scroll.pack(side="right", fill="y")
         for item in files:
-            listing.insert("end", f"{item.relative_path}  ({item.size_bytes:,} bytes)")
+            suffix = "  [REVIEW WARNING]" if item.review_warning else ""
+            listing.insert("end", f"{item.relative_path}  ({item.size_bytes:,} bytes){suffix}")
+        review_warnings = [item.relative_path for item in files if item.review_warning]
+        if review_warnings:
+            ttk.Label(
+                frame,
+                text="Review filename warnings: " + ", ".join(review_warnings),
+                foreground="#b06000", wraplength=630,
+            ).pack(anchor="w", pady=(0, 6))
         message_var = tk.StringVar(value="SwiftStudio source submission")
         ttk.Label(frame, text="Commit message:").pack(anchor="w")
         message_entry = ttk.Entry(frame, textvariable=message_var)

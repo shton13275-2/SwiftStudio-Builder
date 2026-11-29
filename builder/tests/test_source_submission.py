@@ -33,13 +33,38 @@ class SourceSubmissionSelectionTests(unittest.TestCase):
             root = Path(temp)
             (root / ".hidden.swift").write_text("hidden", encoding="utf-8")
             (root / ".env").write_text("SECRET=value", encoding="utf-8")
-            (root / "AuthToken.swift").write_text("token", encoding="utf-8")
+            (root / "credentials.json").write_text("credential data", encoding="utf-8")
             (root / "DerivedData").mkdir()
             (root / "DerivedData" / "Generated.swift").write_text("generated", encoding="utf-8")
             (root / "image.png").write_bytes(b"not text")
             (root / "bad.swift").write_bytes(b"\xff\xfe")
             result = collect_submission_files(root)
             self.assertEqual(result, [])
+
+    def test_includes_github_workflow_files_but_excludes_other_hidden_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            workflows = root / ".github" / "workflows"
+            workflows.mkdir(parents=True)
+            (workflows / "build.yml").write_text("name: Build", encoding="utf-8")
+            (workflows / "build.yaml").write_text("name: Build", encoding="utf-8")
+            (workflows / "hidden.yml").write_text("hidden", encoding="utf-8")
+            hidden = root / ".other"
+            hidden.mkdir()
+            (hidden / "file.swift").write_text("excluded", encoding="utf-8")
+            selected = collect_submission_files(root)
+            self.assertEqual(
+                [item.relative_path for item in selected],
+                [".github/workflows/build.yaml", ".github/workflows/build.yml"],
+            )
+
+    def test_suspicious_filename_is_included_with_review_warning(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "TokenManager.swift").write_text("struct TokenManager {}", encoding="utf-8")
+            selected = collect_submission_files(root)
+            self.assertEqual(len(selected), 1)
+            self.assertIn("Review filename", selected[0].review_warning)
 
     def test_ignores_nul_binary_and_oversized_files(self):
         with tempfile.TemporaryDirectory() as temp:

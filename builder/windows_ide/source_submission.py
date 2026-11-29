@@ -26,9 +26,13 @@ IGNORED_NAMES = {
     ".ds_store", "thumbs.db", "desktop.ini", ".env", ".env.local",
     ".env.development", ".env.production", ".env.test",
 }
-SECRET_NAME_PATTERNS = (
+REVIEW_NAME_PATTERNS = (
     re.compile(r"(secret|credential|token|password|passwd|private.?key)", re.I),
 )
+HIGH_RISK_NAMES = {
+    "credentials.json", "credentials.yaml", "credentials.yml", "id_rsa",
+    "id_ed25519", "id_ecdsa", "authorized_keys",
+}
 MAX_FILE_BYTES = 1_000_000
 MAX_TOTAL_BYTES = 10_000_000
 MAX_FILES = 1000
@@ -39,19 +43,27 @@ class SubmissionFile:
     relative_path: str
     content: str
     size_bytes: int
+    review_warning: str = ""
 
 
 def _is_ignored(relative: Path) -> bool:
     parts = relative.parts
+    is_workflow_file = (
+        len(parts) >= 3
+        and parts[0] == ".github"
+        and parts[1] == "workflows"
+        and relative.suffix.lower() in {".yml", ".yaml"}
+        and not any(part.startswith(".") for part in parts[2:])
+    )
     if any(part.startswith(".") and not (part == ".gitignore" and index == len(parts) - 1)
-           for index, part in enumerate(parts)):
+           for index, part in enumerate(parts)) and not is_workflow_file:
         return True
     if any(part.lower() in IGNORED_DIRS_LOWER for part in parts[:-1]):
         return True
     name = relative.name.lower()
     if name in IGNORED_NAMES:
         return True
-    if any(pattern.search(relative.name) for pattern in SECRET_NAME_PATTERNS):
+    if name in HIGH_RISK_NAMES:
         return True
     if relative.suffix.lower() not in ALLOWED_TEXT_SUFFIXES and name != ".gitignore":
         return True
@@ -67,8 +79,10 @@ def collect_submission_files(
 ) -> list[SubmissionFile]:
     """Collect safe, UTF-8 text files in stable order and prune excluded directories.
 
-    Hidden files/directories, known generated folders, likely-secret names,
-    binary/non-whitelisted files, symlinks and oversized files are skipped.
+    Hidden files/directories (except safe workflow definitions and root .gitignore),
+    known generated folders, known high-risk credential files, binary/non-whitelisted
+    files, symlinks and oversized files are skipped. Suspicious filename matches are
+    included with a review warning rather than silently excluded.
     Files that exceed the remaining total-byte budget are skipped without stopping
     collection, so later smaller eligible files can still be included.
     """
@@ -86,7 +100,7 @@ def collect_submission_files(
         dirs[:] = sorted(
             name for name in dirs
             if not (current_path / name).is_symlink()
-            and not name.startswith(".")
+            and (not name.startswith(".") or (relative_dir == Path(".") and name == ".github"))
             and name.lower() not in IGNORED_DIRS_LOWER
         )
         for name in sorted(names, key=str.casefold):
@@ -110,6 +124,7 @@ def collect_submission_files(
                 return selected
             if total + size > max_total_bytes:
                 continue
-            selected.append(SubmissionFile(relative.as_posix(), content, size))
+            warning = "Review filename: it may indicate sensitive content." if any(pattern.search(name) for pattern in REVIEW_NAME_PATTERNS) else ""
+            selected.append(SubmissionFile(relative.as_posix(), content, size, warning))
             total += size
     return selected
