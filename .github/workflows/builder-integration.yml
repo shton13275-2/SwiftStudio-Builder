@@ -23,8 +23,17 @@ jobs:
   validate-contract:
     runs-on: macos-latest
     steps:
-      - name: Checkout caller repository
+      - name: Checkout caller project
         uses: actions/checkout@v4
+        with:
+          path: project-workspace
+
+      - name: Checkout Builder tools
+        uses: actions/checkout@v4
+        with:
+          repository: shton13275-2/SwiftStudio-Builder
+          ref: main
+          path: builder-tools
 
       - name: Create request payload
         env:
@@ -40,20 +49,23 @@ jobs:
               "target": os.environ["TARGET"],
               "project_path": os.environ["PROJECT_PATH"],
           }
-          with open("build-request.json", "w", encoding="utf-8") as f:
+          with open("project-workspace/build-request.json", "w", encoding="utf-8") as f:
               json.dump(request, f, indent=2)
               f.write("\\n")
           PY
 
       - name: Validate request
-        run: python3 builder/integration/validate_build_request.py build-request.json
+        working-directory: project-workspace
+        run: python3 ../builder-tools/builder/integration/validate_build_request.py build-request.json
 
       - name: Create structured contract-validation result
+        working-directory: project-workspace
         env:
           REQUEST_ID: ${{ inputs.request_id }}
         run: |
           python3 - <<'PY'
-          import json, os, pathlib
+          import json, os, pathlib, sys
+          sys.path.insert(0, "../builder-tools")
           from builder.integration.result_report import create_result, write_result
           result = create_result(
               request_id=os.environ["REQUEST_ID"],
@@ -75,6 +87,6 @@ jobs:
         with:
           name: builder-contract-result-${{ inputs.request_id }}
           path: |
-            build-request.json
-            build-result.json
+            project-workspace/build-request.json
+            project-workspace/build-result.json
           if-no-files-found: error
