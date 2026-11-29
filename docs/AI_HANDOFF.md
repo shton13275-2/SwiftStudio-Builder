@@ -120,3 +120,12 @@ When continuing this repository:
 - Cloud Build toolbar button is deliberately a placeholder; it does not upload files or call GitHub yet.
 - Run locally on Windows with Python/Tkinter: `python builder/windows_ide/main.py`.
 - This is an early prototype; syntax highlighting, robust file-tree navigation, secure credential storage, GitHub submission/dispatch, polling, and artifact download remain unimplemented.
+
+
+## Latest progress — buildable project template
+
+- Project generation now creates two SwiftUI source files, a minimal Xcode project file, and a shared scheme.
+- Added the Windows IDE template validation script; CI runs it on macOS and compiles the generated starter with Xcode for iOS Simulator, with code signing disabled.
+- Added unit assertions for the project and scheme structure.
+- Generated starter project build validation is now part of Builder CI. Do not claim Windows desktop runtime testing has been completed; the UI has not been validated on Windows.
+- Simulator output remains unsigned and is not a device-installable IPA.
