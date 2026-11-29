@@ -209,3 +209,12 @@ A dedicated CI script now builds the bundled HelloIOS sample for generic iOS Dev
 - Windows Probe #9 successfully installed Swift 6.4.3, located Swift and SourceKit-LSP, passed framing tests, and initialized LSP with completion capability. The actual completion request failed with `Loading the standard library failed` (LSP error -32001). This is confirmed; do not mark real completions as working.
 - The probe is being extended to typecheck a sample with the bundled `swiftc` before LSP requests and preserve SourceKit-LSP stderr diagnostics. This diagnostic update is committed; verification is pending.
 - SourceKit-LSP transport client is groundwork only. UI integration is paused until standard-library completion behavior is resolved.
+
+
+## Full repository audit update — 2026-11-29
+
+- Audited the repository tree (72 tracked file entries) and reviewed documentation, Windows IDE modules, GitHub client, build/packaging paths, workflows and tests. Findings and follow-up priorities: [REPOSITORY_AUDIT_2026-11-29.md](REPOSITORY_AUDIT_2026-11-29.md).
+- Confirmed fixes committed: GitHub API client rejects arbitrary absolute endpoints; artifact checksum verification requires a unique ZIP basename; LSP diagnostics now inspect all runtime-library paths reported by `swiftc -print-target-info`; the LSP detection dialog's line breaks are corrected.
+- Follow-up CI for these audit changes is pending; don't claim them CI-verified yet.
+- Remaining priority findings: synchronous network calls can block Tkinter; workflow files are hidden from the project tree despite being included in source review; Windows EXE CI is process-liveness smoke-only; SourceKit-LSP completion is not integrated and remains blocked by standard-library loading.
+- Added `docs/README.md` as the documentation entry point and refreshed the repair backlog.
