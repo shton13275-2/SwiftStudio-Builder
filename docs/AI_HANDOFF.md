@@ -62,6 +62,9 @@ Do not treat these historical green runs as proof of the latest branch. The late
 6. Added regression tests confirming normal named Xcode project/workspace containers (e.g. Demo.xcodeproj) are included in the project tree and source submission. An earlier claim that these names were hidden was incorrect because the folder names do not begin with a dot.
 7. Hardened result validation for malformed types, boolean-as-integer values, checksum format, and HTTP(S) artifact URLs.
 8. Workflow dispatch requests run details so the dialog can display the returned run ID and URL.
+9. Source-commit client now prevalidates paths/content and limits (up to 1,000 files, 1 MB/file, 10 MB total) before creating blobs; source selection skips files that exceed remaining total budget instead of stopping the scan.
+10. Generated bundle identifiers replace underscores with hyphens; Simulator app packaging validates Info.plist type and executable path.
+11. Builder CI has same-ref concurrency configured to cancel superseded runs, reducing duplicate queued macOS builds.
 9. Added/updated tests for the repairs.
 
 ## Files changed/reviewed during audit
