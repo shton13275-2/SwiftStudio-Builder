@@ -47,6 +47,15 @@ class SimulatorRequestBuildTests(unittest.TestCase):
             (root / "build" / "Cache.xcworkspace").mkdir(parents=True)
             self.assertIsNone(discover_container(root))
 
+    def test_ignores_internal_project_workspace(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            project = root / "Demo.xcodeproj"
+            (project / "project.xcworkspace").mkdir(parents=True)
+            detected = discover_container(root)
+            self.assertEqual(detected[0], "project")
+            self.assertEqual(detected[1], project)
+
     def test_fails_when_multiple_project_containers_are_ambiguous(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
