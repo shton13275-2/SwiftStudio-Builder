@@ -127,5 +127,5 @@ When continuing this repository:
 - Project generation now creates two SwiftUI source files, a minimal Xcode project file, and a shared scheme.
 - Added the Windows IDE template validation script; CI runs it on macOS and compiles the generated starter with Xcode for iOS Simulator, with code signing disabled.
 - Added unit assertions for the project and scheme structure.
-- Generated starter project build validation is now part of Builder CI. Do not claim Windows desktop runtime testing has been completed; the UI has not been validated on Windows.
+- Generated starter project xcodebuild validation succeeded in Run #188 (the overall run was still completing other jobs when checked). Do not claim Windows desktop runtime testing has been completed; the UI has not been validated on Windows.
 - Simulator output remains unsigned and is not a device-installable IPA.
