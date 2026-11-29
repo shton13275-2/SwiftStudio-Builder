@@ -87,6 +87,15 @@ class SwiftUIMirrorParserTests(unittest.TestCase):
         self.assertEqual(result.root.text, "Closure label")
         self.assertEqual(result.root.children[0].kind, "Text")
 
+    def test_button_label_closure_inside_arguments_is_parsed(self):
+        result = parse_swiftui_preview("""
+        var body: some View {
+            Button(action: { action() }, label: { Text("Argument label") })
+        }
+        """)
+        self.assertEqual(result.root.text, "Argument label")
+        self.assertEqual(result.root.children[0].text, "Argument label")
+
     def test_button_named_label_closure_is_parsed(self):
         result = parse_swiftui_preview("""
         var body: some View {
