@@ -26,7 +26,7 @@ class SyncPreviewTests(unittest.TestCase):
         existing = {"App.swift", "Keep.swift", "Changed.swift", "Assets/filtered.png"}
         preview = build_sync_preview(local, remote, existing)
         self.assertEqual(preview["additions"], [])
-        self.assertEqual(preview["updates"], ["Changed.swift", "App.swift"])
+        self.assertEqual(preview["updates"], ["App.swift", "Changed.swift"])
         self.assertEqual(preview["deletions"], ["Removed.swift"])
 
     def test_new_binary_asset_is_detected_and_excluded_local_files_protected(self):
