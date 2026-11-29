@@ -144,3 +144,10 @@ A dedicated CI script now builds the bundled HelloIOS sample for generic iOS Dev
 - Artifact `swiftstudio-builder-device-ipa` is uploaded with IPA, manifest, validation report, and device build log.
 - Cloud Build UI target selection (Device IPA unsigned / iOS Simulator) is implemented; latest UI commits need CI confirmation.
 - Real caller-project builds and Windows GUI runtime remain unverified.
+
+
+## Latest CI-verified IDE progress (2026-11-29)
+- Run #407 verified Cloud Build target selection (unsigned Device IPA or iOS Simulator).
+- Run #413 verified artifact ZIP inspection, manifest display, checksum/size validation, UI integration, and full CI: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46250680125
+- Artifact metadata now includes app filename, Bundle ID, target, signing state, size, SHA-256, checksum/size verification, and physical-device installability metadata when available.
+- Next priority: safe deleted-file sync preview/confirmation and bounded binary source support; Windows GUI validation remains unverified.
