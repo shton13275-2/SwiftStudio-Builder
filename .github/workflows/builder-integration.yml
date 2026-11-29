@@ -80,7 +80,6 @@ jobs:
           path: |
             project-workspace/build-request.json
             project-workspace/build-result.json
-            project-workspace/project-inspection.json
             project-workspace/build-output/ci-sample/packages/*.zip
             project-workspace/build-output/ci-sample/packages/*.manifest.json
             project-workspace/build-output/ci-sample/packages/package-validation-report.json
