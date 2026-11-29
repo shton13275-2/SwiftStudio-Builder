@@ -147,14 +147,14 @@ class SwiftUIMirrorPreview:
         font_style = "bold" if bold else "normal"
         frame_alignment = _alignment_anchor(node.modifiers.get("frameAlignment"), "center")
         if node.kind == "Button":
-            widget = tk.Button(parent, text=label_text, relief="groove", background=background, foreground=foreground, font=("Segoe UI", font_size, font_style), state="disabled", anchor=frame_alignment if "frame" in node.modifiers else getattr(parent, "_mirror_anchor", "center"))
+            widget = tk.Button(parent, text=label_text, relief="groove", background=background, foreground=foreground, font=("Segoe UI", font_size, font_style), state="disabled", anchor=frame_alignment if "frameAlignment" in node.modifiers else getattr(parent, "_mirror_anchor", "center"))
         elif node.kind == "Spacer":
             orientation = getattr(parent, "_mirror_orientation", "vertical")
             widget = tk.Frame(parent, background=bg, width=18 if orientation == "horizontal" else 2, height=2 if orientation == "horizontal" else 8)
         else:
             alignment = str(node.modifiers.get("multilineTextAlignment", ".leading"))
             justify = "center" if ".center" in alignment else "right" if ".trailing" in alignment else "left"
-            widget = tk.Label(parent, text=label_text, background=background, foreground=foreground, font=("Segoe UI", font_size, font_style), anchor=frame_alignment if "frame" in node.modifiers else getattr(parent, "_mirror_anchor", "w"), justify=justify, wraplength=300)
+            widget = tk.Label(parent, text=label_text, background=background, foreground=foreground, font=("Segoe UI", font_size, font_style), anchor=frame_alignment if "frameAlignment" in node.modifiers else getattr(parent, "_mirror_anchor", "w"), justify=justify, wraplength=300)
         pad = numeric_modifier(node.modifiers.get("padding"), default=4, maximum=24)
         pack_side = "left" if getattr(parent, "_mirror_orientation", "vertical") == "horizontal" else "top"
         pack_anchor = getattr(parent, "_mirror_anchor", "center")
