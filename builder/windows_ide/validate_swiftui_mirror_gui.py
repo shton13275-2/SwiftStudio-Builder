@@ -53,7 +53,7 @@ def run_smoke_test():
         if not scroll_frames:
             raise AssertionError("ScrollView should create a scrollable canvas.")
         scroll_frame = scroll_frames[0]
-        if scroll_frame._mirror_scrollbar.cget("orient") != "horizontal":
+        if str(scroll_frame._mirror_scrollbar.cget("orient")) != "horizontal":
             raise AssertionError(f"Horizontal ScrollView should use a horizontal scrollbar; got {scroll_frame._mirror_scrollbar.cget('orient')!r}, node orientation={getattr(scroll_frame, '_mirror_scroll_orientation', 'not stored')!r}.")
         overlay_labels = [w for w in _all_widgets(preview.content_frame)
                          if isinstance(w, tk.Label) and w.cget("text") in ("Overlay background", "Overlay foreground")]
