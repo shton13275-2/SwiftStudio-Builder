@@ -155,6 +155,7 @@ class GitHubActionsClient:
         encoded_branch = urllib.parse.quote(branch, safe="")
         entries = []
         for path, text_content in validated_files:
+            raw_content = text_content.encode("utf-8") if isinstance(text_content, str) else text_content
             blob = self._request(
                 "POST",
                 f"/repos/{repository_path}/git/blobs",
