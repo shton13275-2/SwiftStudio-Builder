@@ -50,8 +50,7 @@ def package_simulator_app(workspace: pathlib.Path, app_path: pathlib.Path, outpu
         or not isinstance(executable_name, str)
         or not executable_name
         or pathlib.Path(executable_name).name != executable_name
-        or "/" in executable_name
-        or "\\\\" in executable_name
+        or any(ch in executable_name for ch in ("/", chr(92)))
     ):
         raise ValueError("App bundle validation failed: bundle ID or executable name is invalid.")
     executable = app_path / executable_name
