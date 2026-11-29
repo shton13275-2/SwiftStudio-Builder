@@ -281,6 +281,20 @@ class GitHubActionsClientTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.client.submit_and_dispatch("owner/repo", "main", {"App.swift": "x"}, "commit", "build.yml", " ")
 
+    def test_request_rejects_absolute_or_unsafe_endpoints_before_network(self):
+        with patch("builder.integration.github_actions_client.urllib.request.urlopen") as open_url:
+            for endpoint in (
+                "https://attacker.example/collect",
+                "//attacker.example/collect",
+                "/\\\\attacker.example/collect",
+                "/repos/owner/repo\\\\actions",
+                "/repos/owner/repo\\nactions",
+            ):
+                with self.subTest(endpoint=endpoint):
+                    with self.assertRaises(ValueError):
+                        self.client._request("GET", endpoint)
+            open_url.assert_not_called()
+
     def test_requires_token(self):
         with patch.dict(os.environ, {}, clear=True):
             with self.assertRaises(ValueError):
