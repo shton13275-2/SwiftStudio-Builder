@@ -60,10 +60,12 @@ jobs:
           if (-not $lsp) {
             throw "SourceKit-LSP executable was not located under the Swift installation roots"
           }
-          & $swift.Source --version
-          Write-Host "Swift executable: $($swift.Source)"
-          Write-Host "SourceKit-LSP executable: $($lsp.Source)"
-          $toolBin = Split-Path -Parent $lsp.Source
+          $swiftPath = if ($swift -is [System.Management.Automation.CommandInfo]) { $swift.Source } else { $swift.FullName }
+          $lspPath = if ($lsp -is [System.Management.Automation.CommandInfo]) { $lsp.Source } else { $lsp.FullName }
+          & $swiftPath --version
+          Write-Host "Swift executable: $swiftPath"
+          Write-Host "SourceKit-LSP executable: $lspPath"
+          $toolBin = Split-Path -Parent $lspPath
           Add-Content -Path $env:GITHUB_PATH -Value $toolBin
 
       - name: Run probe unit tests
