@@ -15,6 +15,7 @@ from builder.integration.result_report import create_result, write_result, valid
 from builder.integration.validate_build_request import validate_request
 from builder.run_builder import inspect_project
 from builder.integration.build_simulator_request import build_simulator_request
+from builder.integration.build_device_ipa_request import build_device_ipa_request
 
 BUILDER_VERSION = "0.7.0"
 
@@ -32,9 +33,11 @@ def execute_request(request: object, workspace: pathlib.Path, inspection_output:
     assert isinstance(request, dict)
     request_id = request["request_id"]
     workspace_root = workspace.resolve()
-    if request["target"] == "simulator":
+    if request["target"] in {"simulator", "device_ipa"}:
+        runner = build_simulator_request if request["target"] == "simulator" else build_device_ipa_request
+        target_label = "Simulator" if request["target"] == "simulator" else "Device IPA"
         try:
-            build = build_simulator_request(request, workspace_root)
+            build = runner(request, workspace_root)
         except Exception as exc:
             build = {
                 "success": False,
@@ -63,9 +66,9 @@ def execute_request(request: object, workspace: pathlib.Path, inspection_output:
         return create_result(
             request_id=request_id,
             status="success" if build.get("success") else "failure",
-            builder_version="0.7.0",
+            builder_version=BUILDER_VERSION,
             diagnostics=[{"level": "info" if build.get("success") else "error", "message": message} for message in build.get("diagnostics", [])],
-            toolchain={"runner_os": "macOS", "swift_version": build.get("toolchain", {}).get("swift_version"), "xcode_version": build.get("toolchain", {}).get("xcode_version"), "sdk": build.get("toolchain", {}).get("sdk", "iOS Simulator")},
+            toolchain={"runner_os": "macOS", "swift_version": build.get("toolchain", {}).get("swift_version"), "xcode_version": build.get("toolchain", {}).get("xcode_version"), "sdk": build.get("toolchain", {}).get("sdk", "iOS Simulator" if request["target"] == "simulator" else "iOS Device")},
             artifacts=artifact_records,
         )
 
