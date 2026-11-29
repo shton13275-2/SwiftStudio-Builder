@@ -15,7 +15,7 @@ jobs:
     with:
       request_id: ci-sample
       target: simulator
-      project_path: builder/samples/ios/HelloIOS/ios/HelloIOS
+      project_path: builder/samples/ios/HelloIOS
 
   inspection-tests:
     name: Run Builder experiments
