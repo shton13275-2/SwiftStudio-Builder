@@ -191,3 +191,9 @@ A dedicated CI script now builds the bundled HelloIOS sample for generic iOS Dev
 - Windows Probe Run #7 failed in the PowerShell tool-discovery step after WinGet installation succeeded. The root cause was using the `.Source` property for a file object returned by recursive `Get-ChildItem`; file objects expose `.FullName`.
 - Updated the workflow to normalize both discovered tool paths (CommandInfo uses `.Source`, file objects use `.FullName`) before invoking Swift or adding the LSP directory to PATH.
 - Follow-up Windows Probe Run #8 and Builder CI Run #480 are queued/in progress at the time of this update. Runtime verification remains pending.
+
+
+### SourceKit-LSP Windows runtime checkpoint (2026-11-29)
+- SourceKit-LSP Windows Probe Run #8 passed all steps on Windows Actions: Swift Toolchain 6.4.3 installed, Swift and SourceKit-LSP executables located, framing unit test passed, LSP initialize advertised completionProvider, and shutdown succeeded. This verifies server startup and initialization on the CI Windows runner only.
+- Extended the probe to open a temporary Swift document containing the prefix `pri`, issue `textDocument/completion`, and require a nonempty response. Probe Run #9, Builder CI #483, and Windows EXE Run #17 are pending at this checkpoint.
+- Actual editor integration, project-specific SwiftUI/Xcode context, and interactive GUI remain unverified.
