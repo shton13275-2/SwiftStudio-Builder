@@ -58,29 +58,13 @@ jobs:
         working-directory: project-workspace
         run: python3 ../builder-tools/builder/integration/validate_build_request.py build-request.json
 
-      - name: Create structured contract-validation result
+      - name: Execute supported request target
         working-directory: project-workspace
-        env:
-          REQUEST_ID: ${{ inputs.request_id }}
         run: |
-          python3 - <<'PY'
-          import json, os, pathlib, sys
-          sys.path.insert(0, "../builder-tools")
-          from builder.integration.result_report import create_result, write_result
-          result = create_result(
-              request_id=os.environ["REQUEST_ID"],
-              status="success",
-              builder_version="0.6.0-contract",
-              diagnostics=[{
-                  "severity": "info",
-                  "message": "Request contract validated. This workflow does not execute a project build."
-              }],
-              toolchain={"runner_os": os.environ.get("RUNNER_OS", "unknown")},
-              artifacts=[],
-          )
-          write_result(result, pathlib.Path("build-result.json"))
-          print(json.dumps(result, indent=2))
-          PY
+          python3 ../builder-tools/builder/integration/execute_build_request.py build-request.json \
+            --workspace . \
+            --result build-result.json \
+            --inspection project-inspection.json
 
       - name: Upload contract result
         uses: actions/upload-artifact@v4
@@ -88,5 +72,5 @@ jobs:
           name: builder-contract-result-${{ inputs.request_id }}
           path: |
             project-workspace/build-request.json
-            project-workspace/build-result.json
+            project-workspace/build-result.json\n            project-workspace/project-inspection.json
           if-no-files-found: error
