@@ -3,7 +3,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from builder.windows_ide.project_templates import write_project
+from project_templates import write_project
 
 
 def main() -> int:
