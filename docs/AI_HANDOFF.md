@@ -66,17 +66,17 @@ The long-term aspiration includes producing IPA files. An IPA being generated do
 
 ## 6. Current implementation (verified repository state)
 
-Current stage: **v0.3 Swift compile experiment implemented; CI validation pending**.
+Current stage: **v0.3 Swift compile experiment completed; CI success verified**.
 
 Repository currently includes:
 - `.github/workflows/builder-ci.yml`: CI workflow triggered by pushes to `main` and manual dispatch; uses a GitHub-hosted macOS runner; checks tool versions, runs unit tests, inspects the repository, compiles and smoke-runs a controlled Swift sample, uploads JSON reports and the sample executable, and writes a job summary.
 - `builder/config.json`: Builder configuration; current mode is inspection.
-- `builder/run_builder.py`: scans workspace for Swift source files and common project inputs; recognizes Swift Package manifest (`Package.swift`), Xcode project (`.xcodeproj`), and Xcode workspace (`.xcworkspace`); creates JSON inspection output; guards configured paths so project/output paths stay within workspace.\n- `builder/compile_swift.py`: compiles a committed, controlled sample using `swiftc`, smoke-runs the executable, and records compiler version, compile/run stdout/stderr, exit codes, and output validation in JSON.\n- `builder/samples/hello.swift`: deterministic compile-test sample.\n- `builder/tests/test_compile_swift.py`: tests compile-report behavior with mocked subprocess and checks workspace output-path guard.
+- `builder/run_builder.py`: scans workspace for Swift source files and common project inputs; recognizes Swift Package manifest (`Package.swift`), Xcode project (`.xcodeproj`), and Xcode workspace (`.xcworkspace`); creates JSON inspection output; guards configured paths so project/output paths stay within workspace.\n- `builder/compile_swift.py`: compiles a committed, controlled sample using `swiftc`, smoke-runs the executable, and records compiler version, compile/run stdout/stderr, exit codes, and output validation in JSON.\n- `builder/samples/hello.swift`: deterministic compile-test sample.\n- `builder/tests/test_compile_swift.py`: tests compile-report behavior with mocked subprocess and checks workspace output-path guard.\n- CI Run #22 verified the real macOS compile and smoke run successfully: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46220542555. Artifact uploaded: inspection JSON, compile JSON, and executable.
 - `builder/tests/test_inspection.py`: tests for inspection/detection.
 - `.gitignore`: excludes generated build output and Python cache files.
 - `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`: architecture and staged plan.
 
-**Not yet confirmed:** v0.3 real runner compile experiment is pending CI. iOS app compilation, IPA export, signing, provisioning, installation, reusable workflow/API integration, Windows IDE, and IDE build-result integration remain future work.
+**Confirmed:** v0.3 sample compilation and smoke run passed on macOS runner (CI Run #22). iOS app compilation, IPA export, signing, provisioning, installation, reusable workflow/API integration, Windows IDE, and IDE build-result integration remain future work.
 
 ## 7. Latest verified CI
 
