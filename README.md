@@ -4,40 +4,43 @@ A GitHub Actions-based cloud build engine for the planned SwiftStudio Windows ID
 
 ## Vision
 
-SwiftStudio is planned as a Windows-based IDE for creating Swift/iOS apps. Because Apple's build tools and SDKs require an Apple-supported environment, the project uses GitHub-hosted macOS runners for cloud builds rather than attempting to recreate Xcode or Apple's toolchain on Windows.
+SwiftStudio is planned as a Windows-based IDE for creating Swift/iOS apps. Apple's build tools and SDKs run on macOS, so this project uses GitHub-hosted macOS runners rather than recreating Xcode or Apple's toolchain on Windows.
 
-The intended future flow is: Windows IDE edits project → pushes source to GitHub → workflow runs Builder on macOS → build/test/validation → artifacts uploaded → IDE receives status, logs, and artifact information.
+Future flow: Windows IDE edits project → pushes source to GitHub → macOS workflow builds/tests → validates and uploads artifacts → IDE receives status, logs, and artifact information.
 
-## Current status
+## Verified status
 
-**v0.5 package-validation prototype implemented; CI validation pending.** The unsigned iOS Simulator sample app is built, validated, zipped, and accompanied by a manifest containing its SHA-256 checksum and metadata. The ZIP contents and paths are checked before artifact upload. CI confirmation is pending. It does **not** yet build iOS apps or create/sign/install IPA files.
+**v0.5 completed and verified in GitHub Actions.** The pipeline runs tests, inspects the repository, compiles and smoke-runs a Swift sample, builds a minimal unsigned iOS Simulator sample, validates its app bundle, packages it as a ZIP with a manifest/checksum, and uploads the package and reports.
 
-Latest confirmed successful GitHub Actions run: [Run #14](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46220053045).
+- [Run #46 — v0.5 successful](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46220821562)
+- Uploaded artifact: `swiftstudio-builder-v0.5-package`
+- Package size: 33,768 bytes (about 33 KB)
+- The package includes verification metadata and SHA-256.
+- [Run #37 — iOS Simulator build verified](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46220695328)
+- [Run #22 — Swift compile and smoke-run verified](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46220542555)
 
-## Documentation (read in this order when starting work)
+This output is an **unsigned Simulator app package**, not a device-installable IPA. Device signing, provisioning, IPA export/install validation, reusable workflow integration, and the Windows IDE are not implemented yet.
 
-1. **[AI_HANDOFF.md](docs/AI_HANDOFF.md)** — project vision, user constraints, current status, engineering rules, AI handoff procedure, and immediate task.
-2. [ARCHITECTURE.md](docs/ARCHITECTURE.md) — system architecture, stages, boundaries, and safety.
-3. [ROADMAP.md](docs/ROADMAP.md) — milestone checklist and current progress.
+## Docs (read before changes)
+
+1. [AI_HANDOFF.md](docs/AI_HANDOFF.md) — project context and contributor instructions
+2. [ARCHITECTURE.md](docs/ARCHITECTURE.md) — architecture and technical boundaries
+3. [ROADMAP.md](docs/ROADMAP.md) — milestone checklist
 
 ## Repository layout
 
-- `.github/workflows/builder-ci.yml` — CI workflow and inspection artifact upload
-- `builder/config.json` — Builder configuration
-- `builder/run_builder.py` — project inspection entry point
-- `builder/tests/` — tests
-- `docs/AI_HANDOFF.md` — comprehensive context and working instructions for AI contributors
-- `docs/ARCHITECTURE.md` — architecture and technical principles
-- `docs/ROADMAP.md` — milestone checklist
+- `.github/workflows/builder-ci.yml` — CI pipeline
+- `builder/` — Builder scripts, configuration, samples and tests
+- `docs/` — project handoff, architecture and roadmap
 
-## Current CI
+## Current workflow
 
-- Trigger: push to `main`, or manual run (`workflow_dispatch`)
+- Trigger: push to `main` or manual dispatch
 - Runner: GitHub-hosted macOS
-- Checks: toolchain information, unit tests, project inspection
-- Artifact: JSON inspection report
-- Summary: GitHub Actions job summary
+- Checks: Python tests, repository inspection, Swift compile/smoke run, unsigned Simulator build, app/package validation
+- Artifacts: verified Simulator ZIP, app bundle, and reports (per workflow upload configuration)
+- Job summary: reports run outcome
 
 ## Next milestone
 
-**v0.3:** compile a small Swift sample on the macOS runner, capture diagnostics, and validate CI. Swift compilation, iOS compilation, IPA export, signing, provisioning, and installation are separate milestones and must not be described as already available.
+**v0.6 — reusable Builder integration interface:** define a stable build request/result format and reusable workflow entry point, with clear status/log/artifact metadata. This is groundwork for a future Windows IDE to submit projects and retrieve build results. Keep it separate from signing/IPA research.
