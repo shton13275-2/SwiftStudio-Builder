@@ -145,16 +145,18 @@ class GitHubActionsClient:
         self.dispatch(repository, workflow, branch, inputs)
         return commit_sha
 
-    def dispatch(self, repository: str, workflow: str, ref: str, inputs: dict[str, str]) -> None:
+    def dispatch(self, repository: str, workflow: str, ref: str, inputs: dict[str, str]) -> dict[str, Any] | None:
         repository_path = self._repository_path(repository)
-        if not workflow or "/" in workflow or workflow in {".", ".."}:
+        if not isinstance(workflow, str) or not workflow.strip() or "/" in workflow or "\\\\" in workflow or workflow in {".", ".."}:
             raise ValueError("workflow must be a workflow filename.")
-        if not ref.strip():
+        if not isinstance(ref, str) or not ref.strip():
             raise ValueError("ref must not be empty.")
-        self._request(
+        if not isinstance(inputs, dict) or any(not isinstance(key, str) or not isinstance(value, str) for key, value in inputs.items()):
+            raise ValueError("workflow inputs must be a dictionary of string keys and values.")
+        return self._request(
             "POST",
             f"/repos/{repository_path}/actions/workflows/{urllib.parse.quote(workflow, safe='')}/dispatches",
-            {"ref": ref, "inputs": inputs},
+            {"ref": ref, "inputs": inputs, "return_run_details": True},
         )
 
     def get_run(self, repository: str, run_id: int) -> dict[str, Any]:
