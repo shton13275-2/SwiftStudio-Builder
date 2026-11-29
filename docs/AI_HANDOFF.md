@@ -93,7 +93,7 @@ Artifact ZIP inspection rejects Windows drive-prefixed member paths and malforme
 
 ### ZIP member path validation expanded
 
-The artifact inspector now rejects Windows drive prefixes and colon-containing components (including ADS-like names), as well as traversal and malformed components. Regression tests cover direct drive paths and nested colon names; CI pending.
+The artifact inspector rejects drive prefixes and colon-containing path components (including ADS-like names), traversal and malformed components; regression tests passed in Builder CI #569.
 
 
 ## Latest verification (2026-11-29)
