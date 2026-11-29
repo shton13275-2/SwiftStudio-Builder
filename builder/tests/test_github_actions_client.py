@@ -72,6 +72,14 @@ class GitHubActionsClientTests(unittest.TestCase):
             {"sha": "new-commit", "force": False},
         ))
 
+    @patch.object(GitHubActionsClient, "_request")
+    def test_push_files_rejects_git_paths_and_non_text_before_network(self, request):
+        for files in ({" .git/config": "x"}, {".git/config": "x"}, {"App.swift": 123}):
+            with self.subTest(files=files):
+                with self.assertRaises(ValueError):
+                    self.client.push_files("owner/repo", "main", files, "Commit")
+        request.assert_not_called()
+
     def test_push_files_rejects_traversal(self):
         with self.assertRaises(ValueError):
             self.client.push_files("owner/repo", "main", {"../escape.swift": "bad"}, "Commit")
