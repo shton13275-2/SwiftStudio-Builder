@@ -136,3 +136,11 @@ When continuing this repository:
 - Fixed an invalid escaped-newline block in the New Project dialog's project-name validation.
 - Added a unit test that compiles the Windows IDE main module source to catch syntax errors without launching a graphical window.
 - The test and generated-template Xcode build steps passed in the latest observed CI run (#194); remaining workflow jobs were still running when checked.
+
+
+## Latest Windows editor milestone
+
+- Enhanced Tkinter editor with a line-number gutter, synchronized vertical scrolling, horizontal scrollbar, basic regex-based Swift highlighting (keywords/common types/numbers/strings/comments), and cursor line/column indicator.
+- Added pure helper tests for line-number text and token detection, plus main-module syntax compilation.
+- This remains an early editor, not a full IDE: no multi-file tabs, language server, completion, diagnostics, or debugger. Regex highlighting is approximate.
+- Windows UI runtime has not yet been tested on a Windows machine. Cloud Build remains a placeholder button in the UI.
