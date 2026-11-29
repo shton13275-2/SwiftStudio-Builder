@@ -92,8 +92,10 @@ def collect_submission_files(project_root: str | Path, *, max_file_bytes: int = 
         # Guard against text files with embedded NULs (commonly binary data).
         if "\x00" in content:
             continue
-        if len(selected) >= max_files or total + size > max_total_bytes:
+        if len(selected) >= max_files:
             break
+        if total + size > max_total_bytes:
+            continue
         selected.append(SubmissionFile(relative.as_posix(), content, size))
         total += size
     return selected
