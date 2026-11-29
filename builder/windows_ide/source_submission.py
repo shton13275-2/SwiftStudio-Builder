@@ -14,7 +14,12 @@ ALLOWED_TEXT_SUFFIXES = {
     ".xml", ".json", ".yaml", ".yml", ".md", ".txt", ".xcconfig",
     ".strings", ".stringsdict", ".entitlements", ".storyboard", ".xib",
     ".metal", ".h", ".m", ".mm", ".c", ".cc", ".cpp", ".hpp",
-    ".sh", ".py", ".toml", ".gitignore",
+    ".sh", ".py", ".toml", ".gitignore", ".svg",
+}
+ALLOWED_BINARY_SUFFIXES = {
+    ".png", ".jpg", ".jpeg", ".gif", ".webp", ".heic", ".tif", ".tiff",
+    ".pdf", ".ico", ".icns", ".mp3", ".wav", ".m4a", ".mp4", ".mov",
+    ".ttf", ".otf",
 }
 IGNORED_DIRS = {
     ".git", ".hg", ".svn", ".idea", ".vscode", "__pycache__",
@@ -41,9 +46,10 @@ MAX_FILES = 1000
 @dataclass(frozen=True)
 class SubmissionFile:
     relative_path: str
-    content: str
+    content: str | bytes
     size_bytes: int
     review_warning: str = ""
+    is_binary: bool = False
 
 
 def _is_ignored(relative: Path) -> bool:
@@ -65,7 +71,8 @@ def _is_ignored(relative: Path) -> bool:
         return True
     if name in HIGH_RISK_NAMES:
         return True
-    if relative.suffix.lower() not in ALLOWED_TEXT_SUFFIXES and name != ".gitignore":
+    suffix = relative.suffix.lower()
+    if suffix not in ALLOWED_TEXT_SUFFIXES and suffix not in ALLOWED_BINARY_SUFFIXES and name != ".gitignore":
         return True
     return False
 
@@ -114,17 +121,20 @@ def collect_submission_files(
                 continue
             if size > max_file_bytes:
                 continue
+            suffix = relative.suffix.lower()
+            is_binary = suffix in ALLOWED_BINARY_SUFFIXES
             try:
-                content = candidate.read_text(encoding="utf-8")
+                raw = candidate.read_bytes()
+                content = raw if is_binary else raw.decode("utf-8")
             except (OSError, UnicodeError):
                 continue
-            if "\x00" in content:
+            if not is_binary and "\x00" in content:
                 continue
             if len(selected) >= max_files:
                 return selected
             if total + size > max_total_bytes:
                 continue
             warning = "Review filename: it may indicate sensitive content." if any(pattern.search(name) for pattern in REVIEW_NAME_PATTERNS) else ""
-            selected.append(SubmissionFile(relative.as_posix(), content, size, warning))
+            selected.append(SubmissionFile(relative.as_posix(), content, size, warning, is_binary))
             total += size
     return selected
