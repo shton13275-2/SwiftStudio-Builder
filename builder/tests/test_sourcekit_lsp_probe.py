@@ -21,6 +21,37 @@ class SourceKitLSPProbeTests(unittest.TestCase):
         self.assertEqual(declared, len(body))
         self.assertIn(b'"method": "initialize"', body)
 
+    def test_target_info_paths_are_parsed_from_json(self):
+        from builder.windows_ide.sourcekit_lsp_probe import _parse_target_info
+
+        data = {
+            "paths": {
+                "runtimeResourcePath": "C:/Swift/usr/lib/swift",
+                "runtimeLibraryImportPaths": ["C:/Swift/usr/lib/swift/windows"],
+                "runtimeLibraryPaths": ["C:/Swift/usr/bin"],
+                "unrelated": "ignored",
+            }
+        }
+        result = _parse_target_info(__import__("json").dumps(data))
+        self.assertEqual(result["runtimeResourcePath"], data["paths"]["runtimeResourcePath"])
+        self.assertEqual(result["runtimeLibraryImportPaths"], data["paths"]["runtimeLibraryImportPaths"])
+        self.assertNotIn("unrelated", result)
+
+    def test_resource_tree_inventory_checks_actual_paths(self):
+        import tempfile
+        from pathlib import Path
+        from builder.windows_ide.sourcekit_lsp_probe import _inspect_resource_tree
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp) / "swift"
+            module_dir = base / "windows" / "x86_64"
+            module_dir.mkdir(parents=True)
+            (module_dir / "Swift.swiftmodule").mkdir()
+            (module_dir / "Swift.swiftmodule" / "x86_64.swiftmodule").write_text("module", encoding="utf-8")
+            report = _inspect_resource_tree(str(base), [str(module_dir)])
+            self.assertTrue(any(item["exists"] for item in report["checkedPaths"]))
+            self.assertTrue(any("x86_64.swiftmodule" in item for item in report["moduleFileInventory"]))
+
 
 if __name__ == "__main__":
     unittest.main()
