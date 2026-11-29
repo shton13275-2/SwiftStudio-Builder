@@ -48,7 +48,7 @@ Committed audit repairs:
 - Corrected escaped newline text in the LSP detection dialog.
 - Added documentation index, refreshed README, architecture, integration API, roadmap, handoff and repair backlog.
 
-Builder CI #536's unit-test step passed; generated-template build, Swift sample compile, and request-contract validation also passed. The full CI run was cancelled/superseded during later Simulator/reusable-build steps. Windows EXE Build #36 passed. Latest documentation-only Builder CI #537 is pending. Do not claim the full audit set has a completed green Builder CI.
+Builder CI #569 completed successfully, including all configured tests and build/package paths. Windows Executable Build #49 passed packaging and process-liveness smoke. Interactive GUI/live GitHub actions remain unverified.
 
 ## Not yet verified
 
