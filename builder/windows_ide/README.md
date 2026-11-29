@@ -29,3 +29,4 @@ python builder/windows_ide/main.py
 - iOS device signing or IPA export.
 
 This is a prototype; project files are created locally and no GitHub upload is performed.
+\n\nThe generated project template is validated in macOS CI with xcodebuild for the iOS Simulator. This does not yet verify the Tkinter application on Windows.\n
