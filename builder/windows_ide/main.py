@@ -491,7 +491,7 @@ class SwiftStudioApp:
         message_entry.pack(fill="x", pady=(3, 8))
         ttk.Label(
             frame,
-            text="Review every file before continuing. Automatic filtering is not a guarantee that secrets are absent.",
+            text="Review every file before continuing. Automatic filtering is not a guarantee that secrets are absent. Existing files at these paths in the remote repository may be overwritten.",
             wraplength=630,
         ).pack(anchor="w", pady=(0, 8))
 
