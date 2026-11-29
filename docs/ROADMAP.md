@@ -38,13 +38,16 @@ See [AI_HANDOFF.md](AI_HANDOFF.md) for project rules and current context.
 - [x] Upload package and reports
 - [x] CI success confirmed (Run #46)
 
-## v0.6 — Reusable Builder integration interface (next)
-- [ ] Define build request/result schema
-- [ ] Design reusable workflow interface for external app repositories
-- [ ] Specify minimum permissions and safe input constraints
-- [ ] Return machine-readable status, diagnostics, toolchain details, and artifact metadata
-- [ ] Add tests for schema/validation
-- [ ] Verify integration in GitHub Actions end-to-end
+## v0.6 — Reusable Builder integration interface (in progress)
+- [x] Define versioned build request/result schemas
+- [x] Define request fields and supported target values
+- [x] Implement input validation and workspace-relative path safeguards
+- [x] Add sample request and validator tests
+- [x] Add contract validation step to CI
+- [ ] CI green for current integration-contract changes
+- [ ] Implement common result generation/reporting
+- [ ] Design reusable workflow interface for external repositories
+- [ ] Verify reusable workflow integration end-to-end
 
 ## Later — Windows SwiftStudio IDE
 - [ ] Create and edit Swift projects on Windows
