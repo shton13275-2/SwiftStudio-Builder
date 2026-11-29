@@ -35,7 +35,13 @@ def project_tree_entries(root_path):
     entries = []
     for item in root.rglob("*"):
         relative = item.relative_to(root)
-        if any(part.startswith(".") for part in relative.parts) or item.is_symlink():
+        hidden_parts = [
+            part for index, part in enumerate(relative.parts)
+            if part.startswith(".")
+            and part not in {".xcodeproj", ".xcworkspace"}
+            and not (part == ".gitignore" and index == len(relative.parts) - 1)
+        ]
+        if hidden_parts or item.is_symlink():
             continue
         entries.append((relative.as_posix(), item.name, item, item.is_dir()))
     return sorted(entries, key=lambda entry: (len(Path(entry[0]).parts), str(Path(entry[0]).parent).lower(), not entry[3], entry[1].lower()))
