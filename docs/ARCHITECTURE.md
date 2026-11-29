@@ -20,7 +20,7 @@ Windows SwiftStudio IDE
   -> status/log/artifact metadata for IDE
 ```
 
-## Current implementation — v0.2 inspection + v0.3 compile experiment
+## Current implementation — v0.2 inspection + v0.3 compile + v0.4 iOS Simulator prototype
 
 - Scan workspace for Swift source files and common project containers.
 - Detect Swift Package manifest (`Package.swift`), Xcode project (`.xcodeproj`), and Xcode workspace (`.xcworkspace`).
