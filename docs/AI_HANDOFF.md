@@ -154,3 +154,10 @@ When continuing this repository:
 - Save applies to the active tab.
 - Added a pure helper for nested tree listing; it can be tested on CI without importing Tkinter.
 - Remaining editor UX: tab closing, unsaved-change indicator/confirmation, duplicate basename disambiguation, and Windows runtime testing.
+
+
+## CI evidence for multi-file editor milestone
+
+- Run #217 completed successfully. The Builder experiment job passed unit tests (including editor helper/tree tests), generated Xcode template build, Swift sample compile/smoke run, Simulator build/package, and artifact upload.
+- The reusable caller-project Simulator build job also completed successfully in Run #217.
+- This CI validates code/tests and the cloud Builder workflow, not the Tkinter GUI's visual runtime on Windows.
