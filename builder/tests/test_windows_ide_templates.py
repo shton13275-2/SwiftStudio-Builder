@@ -51,6 +51,18 @@ class ProjectTemplateTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 project_tree_entries(Path(temp) / "missing")
 
+    def test_project_tree_helper_shows_xcode_project_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            project = root / "Demo.xcodeproj"
+            (project / "xcshareddata" / "xcschemes").mkdir(parents=True)
+            (project / "project.pbxproj").write_text("project", encoding="utf-8")
+            (project / "xcshareddata" / "xcschemes" / "Demo.xcscheme").write_text("scheme", encoding="utf-8")
+            paths = [entry[0] for entry in project_tree_entries(root)]
+            self.assertIn("Demo.xcodeproj", paths)
+            self.assertIn("Demo.xcodeproj/project.pbxproj", paths)
+            self.assertIn("Demo.xcodeproj/xcshareddata/xcschemes/Demo.xcscheme", paths)
+
     def test_project_tree_helper_lists_nested_directories_and_files(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
