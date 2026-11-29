@@ -90,7 +90,7 @@ class SwiftUIMirrorPreview:
         messages = [d.message for d in parsed.diagnostics]
         self.diagnostics.set("Warnings: " + "; ".join(messages[:4]) if messages else "No parser warnings for supported syntax.")
 
-    def _render_node(self, parent, node: PreviewNode, bg, fg):
+    def _render_node(self, parent, node: PreviewNode, bg, fg, pack_widget=True):
         if node.kind in ("VStack", "HStack", "ZStack", "LazyVStack", "LazyHStack", "ScrollView", "Form", "Group"):
             if node.kind in ("HStack", "LazyHStack"):
                 orientation = "horizontal"
@@ -101,14 +101,22 @@ class SwiftUIMirrorPreview:
             frame = tk.Frame(parent, background=bg)
             frame._mirror_orientation = orientation
             frame._mirror_spacing = numeric_modifier(node.modifiers.get("spacing"), default=6, maximum=32)
-            frame.pack(fill="both", expand=node.kind != "HStack", padx=2, pady=2)
             if node.kind == "ZStack":
-                # Layering is represented as a vertical sequence, not true overlap.
-                for child in node.children:
-                    self._render_node(frame, child, bg, fg)
+                frame.update_idletasks()
+                layer_widgets = [self._render_node(frame, child, bg, fg, pack_widget=False) for child in node.children]
+                frame.update_idletasks()
+                sizes = [(max(1, widget.winfo_reqwidth()), max(1, widget.winfo_reqheight())) for widget in layer_widgets]
+                width = max((size[0] for size in sizes), default=1)
+                height = max((size[1] for size in sizes), default=1)
+                frame.configure(width=width, height=height)
+                frame.pack_propagate(False)
+                for widget, (child_width, child_height) in zip(layer_widgets, sizes):
+                    widget.place(x=(width-child_width)//2, y=(height-child_height)//2)
             else:
                 for child in node.children:
                     self._render_node(frame, child, bg, fg)
+            if pack_widget:
+                frame.pack(fill="both", expand=node.kind not in ("HStack", "LazyHStack"), padx=2, pady=2)
             return frame
 
         label_text = node.text or ("Button" if node.kind == "Button" else "Image placeholder" if node.kind == "Image" else "")
@@ -136,7 +144,8 @@ class SwiftUIMirrorPreview:
             height_value = dimensions["height"] if node.kind == "Spacer" else max(1, round(dimensions["height"] / 18))
             widget.configure(height=height_value)
         fill = "y" if pack_side == "left" else "x"
-        widget.pack(side=pack_side, fill=fill, padx=(spacing // 2 + pad, spacing // 2 + pad), pady=(spacing // 2 + pad, spacing // 2 + pad))
+        if pack_widget:
+            widget.pack(side=pack_side, fill=fill, padx=(spacing // 2 + pad, spacing // 2 + pad), pady=(spacing // 2 + pad, spacing // 2 + pad))
         return widget
 
     def close(self):
