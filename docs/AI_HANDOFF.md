@@ -84,3 +84,8 @@ Open priorities:
 ## Documentation index
 
 See [docs/README.md](README.md) for the documentation index.
+
+
+### Additional audit repair: ZIP member paths
+
+Artifact ZIP inspection now rejects Windows drive-prefixed member paths and malformed components; regression test added. CI verification is pending. Finding AUD-11 is documented in the audit/backlog.
