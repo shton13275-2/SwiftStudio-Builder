@@ -10,6 +10,6 @@ Start here in this order:
 6. [Roadmap](ROADMAP.md) — milestones and planned work.
 7. [Windows EXE Build](WINDOWS_EXE_BUILD.md) — packaging and smoke-test limits.
 8. [Repair Backlog](REPAIR_BACKLOG_2026-11-29.md) — known repairs and evidence.
-9. [Repository Audit (2026-11-29](REPOSITORY_AUDIT_2026-11-29.md) — independent source review findings and follow-up.
+9. [Repository Audit (2026-11-29)](REPOSITORY_AUDIT_2026-11-29.md) — independent source review findings and follow-up.
 
 Before changing code, read Project Status and AI Handoff, then the relevant modules and tests. Keep documentation synchronized with verified CI evidence; a queued run is not a pass.
