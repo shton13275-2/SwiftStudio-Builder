@@ -32,6 +32,28 @@ class GitHubActionsClientTests(unittest.TestCase):
         self.assertEqual(request.call_args_list[0].args, ("GET", "/repos/owner/repo/branches?per_page=100&page=1"))
         self.assertEqual(request.call_args_list[1].args, ("GET", "/repos/owner/repo/branches?per_page=100&page=2"))
 
+    @patch.object(GitHubActionsClient, "_request")
+    def test_list_repository_tree_returns_blob_paths(self, request):
+        request.side_effect = [
+            {"object": {"sha": "commit-sha"}},
+            {"tree": {"sha": "tree-sha"}},
+            {"tree": [{"type": "blob", "path": "App.swift", "sha": "blob-a"}, {"type": "tree", "path": "Sources"}], "truncated": False},
+        ]
+        result = self.client.list_repository_tree("owner/repo", "main")
+        self.assertEqual(result, {"App.swift": "blob-a"})
+        self.assertEqual(request.call_count, 3)
+        self.assertEqual(request.call_args_list[2].args[1], "/repos/owner/repo/git/trees/tree-sha?recursive=1")
+
+    @patch.object(GitHubActionsClient, "_request")
+    def test_list_repository_tree_fails_closed_when_truncated(self, request):
+        request.side_effect = [
+            {"object": {"sha": "commit-sha"}},
+            {"tree": {"sha": "tree-sha"}},
+            {"tree": [], "truncated": True},
+        ]
+        with self.assertRaises(GitHubAPIError):
+            self.client.list_repository_tree("owner/repo", "main")
+
     @patch.object(GitHubActionsClient, "_request", return_value={"full_name": "owner/repo"})
     def test_get_repository(self, request):
         result = self.client.get_repository("owner/repo")
