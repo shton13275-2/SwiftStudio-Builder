@@ -26,7 +26,7 @@ class ProjectInspectionTests(unittest.TestCase):
             (root / "Demo.xcodeproj").mkdir()
             (root / "Demo.xcodeproj" / "project.pbxproj").write_text("// project", encoding="utf-8")
             result = inspect_project(root)
-            self.assertIn("Xcode Project", result["project_types"])
+            self.assertIn("Xcode Project", result["project_types"])\n            self.assertEqual(result["counts"]["xcode_projects"], 1)\n            self.assertEqual(result["xcode_projects"], ["Demo.xcodeproj"])
 
     def test_empty_folder_is_not_supported(self):
         with tempfile.TemporaryDirectory() as tmp:
