@@ -70,7 +70,7 @@ See [AI_HANDOFF.md](AI_HANDOFF.md) for project rules and current context.
 - [x] Add static template tests
 - [x] Verify external reusable workflow reference and root project path in CI (Run #146)
 - [x] Document dispatch/status/artifact API contract (`docs/IDE_INTEGRATION_API.md`)
-- [ ] Dispatch template from a separate caller repository
+- [ ] Dispatch template from a separate caller repository (live test remains pending; current CI verifies the reusable workflow using an internal sample caller)
 - [x] Implement reusable Python GitHub API client: multi-file source commits, workflow dispatch, run-status/artifact listing/download
 - [x] Add `submit_and_dispatch()` orchestration method and mocked unit tests
 - [ ] Implement source submission from Windows IDE to GitHub
@@ -81,6 +81,12 @@ See [AI_HANDOFF.md](AI_HANDOFF.md) for project rules and current context.
 - [x] Implement artifact list/download API helpers
 - [ ] Retrieve artifact metadata and download package from IDE
 - [ ] Verify permissions and credential handling end-to-end
+- [x] Draft Windows IDE architecture and workflow (`docs/IDE_ARCHITECTURE.md`)
+
+## Next — External caller validation
+- [ ] Run the caller workflow from a separate repository containing a real Xcode project
+- [ ] Verify request submission, workflow run ID/status, artifact listing, and artifact download end-to-end
+- [ ] Confirm minimal repository permissions and safe token handling for a real integration
 
 ## Later — Windows SwiftStudio IDE
 - [ ] Create and edit Swift projects on Windows
