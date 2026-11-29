@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: builder-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   reusable-simulator-build:
     name: Reusable Builder simulator build check
