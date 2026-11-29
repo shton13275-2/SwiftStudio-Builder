@@ -2,62 +2,58 @@
 
 ## Purpose
 
-SwiftStudio is a Windows-first IDE for creating and editing Swift/iOS projects without a Mac. It uses this repository as the cloud build backend: source files are submitted to GitHub, a caller workflow triggers the reusable macOS Simulator build, and the IDE retrieves status and artifacts.
+SwiftStudio is a Windows-first IDE prototype for editing Swift/iOS projects without a local Mac. GitHub Actions macOS runners provide Apple's Xcode and iOS Simulator toolchain. The Windows app submits source to GitHub and dispatches a caller workflow that invokes the reusable Builder.
 
-The current Tkinter prototype and starter project generator are implemented. Generated project files include Swift sources, a minimal .xcodeproj, and a shared scheme. CI validates the generated template using xcodebuild on macOS; the Windows UI runtime remains untested on Windows.
+The current build product is an unsigned iOS Simulator app package, not a physical-device IPA.
 
-## User workflow
+## Current prototype implementation
 
-1. Create a new SwiftUI project from a built-in template.
-2. Edit Swift source and project configuration in the IDE.
-3. Connect a GitHub repository and verify access.
-4. Submit the project files as a commit.
-5. Dispatch the caller workflow with a unique request ID.
-6. Show build status, logs, and diagnostics; allow opening the run on GitHub.
-7. When complete, list artifacts and download the Simulator app ZIP and reports.
-8. Clearly label the output as an unsigned Simulator build, not an installable iPhone IPA.
+- Python/Tkinter application.
+- Create starter SwiftUI project (Swift source, .xcodeproj, shared scheme, README).
+- Open project folder, browse nested files, multiple editor tabs, save/save-all, unsaved-change prompts.
+- Line numbers, synchronized scrolling, simple Swift token highlighting, cursor position.
+- GitHub repository access verification and branch chooser.
+- Token stored only through verified Windows Credential Manager backend.
+- Source file selection/preview, path list, file count/size, commit message and explicit upload confirmation.
+- Confirmed cloud-build dispatch UI (workflow filename, relative project path, optional scheme, request ID).
+- Requests run details from GitHub and shows run ID/URL when returned.
 
-## Proposed Windows technology
+The Windows runtime has not been tested on an actual Windows desktop. The UI source-submit and dispatch paths have not been tested with a live token or caller repository.
 
-- Python for the initial application and integration layer, matching the currently implemented API client.
-- Tkinter for a first lightweight UI prototype.
-- Python keyring is used as the interface to Windows Credential Manager; the app explicitly rejects non-Windows or unverified backends.
-- Keep GitHub API operations in `builder/integration/github_actions_client.py`; UI code should call it instead of duplicating API logic.
+## User workflow supported in code
 
-## Initial UI layout
+1. Create or open a Swift project folder.
+2. Edit/save project source.
+3. Connect to a GitHub repository and select a branch.
+4. Review eligible files and explicitly confirm the source commit.
+5. Confirm cloud workflow dispatch. The source must already be committed to the selected branch and the workflow file must already exist there.
+6. The dialog displays run ID and URL if GitHub's response provides them.
 
-- Menu/toolbar: New Project, Open Project, Save, Connect GitHub, Build.
-- Left pane: project file tree.
-- Center pane: code editor tabs.
-- Bottom pane: build output and diagnostics.
-- Status area: current GitHub repository, request ID, run status, and artifact actions.
-- Build states: Not submitted, Submitted, Queued, In progress, Succeeded, Failed, Cancelled.
+## Planned workflow, not yet implemented in UI
 
-## Integration boundaries
+7. Refresh/poll the selected run and show queued/in-progress/completed state.
+8. Show diagnostics, failure information, and link to GitHub logs.
+9. List artifacts and allow the user to choose a download destination.
+10. Validate downloaded archive/metadata; do not automatically extract into the project directory.
 
-- The token entry is masked and token values are never added to logs or project files.
-- The initial connection verifies access to a selected repository using the repository API.
-- Tokens are stored only through a verified Windows Credential Manager keyring backend, and only after the repository access check succeeds.
-- No token is sent to the macOS build workflow.
-- Fine-grained tokens should be restricted to the intended caller repository. Initial repository verification needs metadata read access; source commits and workflow dispatch will require additional permissions before those actions are enabled.
-- Request IDs should be unique per build and retained alongside the run ID.
-- Build polling should be rate-conscious and stop after completion.
-- Artifact downloads should validate archive paths and metadata before extracting; avoid automatic extraction into the project directory.
-- Treat project build scripts and dependencies as untrusted. Cloud workflows must not receive secrets.
-- Errors should be actionable and redact credentials.
+## Technology choices
 
-## Source submission safety (preview and explicit-confirmation UI implemented)\n\n`builder/windows_ide/source_submission.py` selects UTF-8 files from a project using a text-extension allowlist. It skips hidden directories, known generated/cache directories, likely-secret filenames, symlinks, NUL-containing/binary or invalid UTF-8 files, and oversized files. Default caps are 1 MB per file, 10 MB total, and 1,000 files. Selection alone never performs network writes. The UI shows selected paths, destination branch, file count, total bytes, and commit message; the user must explicitly confirm the remote commit.\n\n## Scope for first prototype
+- Python for initial IDE/integration layer.
+- Tkinter for a small first prototype.
+- GitHub API client in builder/integration/github_actions_client.py.
+- Windows Credential Manager through keyring; the module refuses unverified/non-Windows backends.
+- macOS Xcode builds happen in GitHub Actions; no Apple toolchain is recreated locally.
 
-- Project create/open and file tree.
-- Basic Swift text editor with save.
-- GitHub repository access verification and Windows Credential Manager storage.
-- Submit files, dispatch build, poll status, show diagnostics.
-- Artifact listing and download.
-- No code signing, provisioning, or IPA export in the first prototype.
+## Source submission safeguards
 
-## Known prerequisites and limitations
+builder/windows_ide/source_submission.py selects UTF-8 text files with a whitelist and conservative filters. It skips hidden files/directories except Xcode project/workspace containers, likely-secret filename patterns, known generated folders, symlinks, NUL-containing/binary or invalid UTF-8 files, and oversized files. Defaults: 1 MB per file, 10 MB total, and 1,000 files. Filtering is not a guarantee secrets are absent; preview and explicit confirmation are required before a remote commit. The remote branch may contain files at these paths that are overwritten.
 
-- The external caller-repository workflow has not yet been live-tested.
-- The current Builder output is an unsigned iOS Simulator app package; it is not a device-installable IPA.
-- The GitHub connection dialog supports branch selection after repository verification; source upload now has a preview and confirmation step. A live Windows test with a user-created fine-grained token has not been performed. Workflow dispatch is still not wired to the UI.
-- A real external-repository test requires a suitable Xcode project, a repository the user controls, and appropriately scoped GitHub permissions.
+## Cloud build prerequisites and limitations
+
+- Caller repository must contain the workflow template copied to .github/workflows/swiftstudio-cloud-build.yml (or the filename entered in the UI).
+- Caller source must already be committed to the selected branch before dispatch.
+- Fine-grained token must have the required repository permissions for the operations used. Source commit requires Contents: write; workflow dispatch requires Actions: write; status/artifact reads require Actions: read.
+- The workflow does not receive the user's token. Checkout credentials are not persisted.
+- Xcode build scripts and dependencies may execute code; do not add secrets to the build workflow.
+- Live caller-repository dispatch and actual Windows runtime are unverified.
+- Simulator ZIP is unsigned and not installable on physical iPhone/iPad.
