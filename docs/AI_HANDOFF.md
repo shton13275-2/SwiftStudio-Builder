@@ -155,3 +155,14 @@ When continuing this repository:
 - Replacing a project cancels pending highlight callbacks and destroys old tab frames.
 - Added AST-based CI checks for editor syntax and the presence of save/close/dirty-confirmation actions.
 - Latest CI should be checked before claiming this milestone is validated. CI does not run the Tkinter UI on a Windows desktop; actual Windows visual/runtime testing remains pending.
+
+
+## Latest progress — GitHub connection prototype
+
+- Added a **Connect GitHub** dialog to the Windows Tkinter UI. It accepts a repository in `owner/name` format and a masked fine-grained personal access token.
+- The UI verifies repository access through `GET /repos/{owner}/{repo}` before accepting the connection.
+- Added `builder/windows_ide/credential_store.py`; it uses Python keyring only when the active backend is Windows Credential Manager and rejects other platforms/backends.
+- Added `requirements-windows.txt` for the optional keyring dependency.
+- Added tests for repository validation and credential-store backend restrictions.
+- This connection prototype does not yet push source files or dispatch workflows. A real Windows desktop/token test remains pending.
+- Do not request or paste the user's token into chat. The token should be created by the user in GitHub and entered only in the local masked UI field.
