@@ -26,50 +26,59 @@ Verified Actions:
 - [Run #37 — iOS Simulator build and app bundle validation](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46220695328)
 - [Run #46 — v0.5 package validation and artifact upload](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46220821562)
 
-Run #46 completed successfully. The latest job showed all nine workflow steps successful, including tests, inspection, Swift compile/smoke run, Simulator build, package validation, and artifact upload. Uploaded artifact: `swiftstudio-builder-v0.5-package` (33,768 bytes; not expired at time of verification). It contains a verified unsigned Simulator app package and reports, including manifest/checksum.
+Run #46 completed successfully. The job showed all workflow steps successful, including tests, inspection, Swift compile/smoke run, Simulator build, package validation, and artifact upload. Uploaded artifact: `swiftstudio-builder-v0.5-package` (33,768 bytes; it was available at verification). It contains a verified unsigned Simulator app package and reports, including manifest/checksum.
 
-## 4. Implemented components
+## 4. v0.6 work in progress
 
-- `.github/workflows/builder-ci.yml`: push to main/manual dispatch, macOS runner, tests, inspection, controlled Swift compile/smoke run, unsigned iOS Simulator build, package validation and artifact upload, job summary.
-- `builder/run_builder.py`: inspect Swift files and common Swift/Xcode project inputs, JSON report, workspace path safeguards.
-- `builder/compile_swift.py`: compile controlled Swift sample and smoke-run; record toolchain, outputs and exit status.
-- `builder/build_ios_sample.py`: build the committed minimal SwiftUI Xcode sample for generic iOS Simulator without signing; validate app bundle and report.
-- `builder/package_simulator_app.py`: validate app bundle, ZIP it, verify archive contents/path safety, create manifest/checksum/report.
-- `builder/samples/`: controlled Swift and iOS samples.
-- `builder/tests/`: automated tests for inspection, compile reporting, simulator build/reporting, packaging behavior.
+Implemented:
+- `builder/integration/build_request.schema.json`: versioned build request contract
+- `builder/integration/build_result.schema.json`: versioned result contract
+- `builder/integration/validate_build_request.py`: strict input validator, only inspect/simulator targets, workspace-relative paths
+- `builder/integration/sample-request.json`: sample contract input
+- `builder/tests/test_build_request.py`: validator tests
+- CI step runs the request validator
 
-## 5. What is not implemented or verified
+CI validation of these changes is pending. Next work: inspect CI result and fix failures, implement shared result reporting, then develop/test a reusable workflow interface with safe inputs and minimal permissions.
+
+## 5. Implemented components
+
+- `.github/workflows/builder-ci.yml`: push/manual workflow, macOS runner, tests, request validation, inspection, Swift compile/smoke, unsigned Simulator build, package validation/upload, job summary.
+- `builder/run_builder.py`: inspect Swift files and common Swift/Xcode project inputs, JSON report, workspace safeguards.
+- `builder/compile_swift.py`: compile controlled sample and smoke-run; record toolchain, outputs and exit status.
+- `builder/build_ios_sample.py`: build committed SwiftUI sample for generic iOS Simulator without signing; validate app bundle.
+- `builder/package_simulator_app.py`: validate app bundle, ZIP, archive contents/path safety, manifest/checksum/report.
+- `builder/integration/`: versioned contracts and request validator.
+- `builder/tests/`: automated tests.
+
+## 6. What is not implemented or verified
 
 - Windows SwiftStudio IDE UI/editor
 - IDE-to-GitHub source submission workflow
 - IDE-triggered build and result retrieval
-- Reusable Builder interface for external repositories
+- Reusable Builder workflow interface
+- Common result-reporting implementation
 - IPA export
 - device signing/provisioning
 - physical iPhone installation validation
 
 Do not describe the Simulator ZIP as an IPA or device-installable app.
 
-## 6. Working rules
+## 7. Working rules
 
-1. Read project documentation and inspect the current repo/Actions state before changes.
+1. Read project documentation and inspect current repo/Actions state before changes.
 2. Use confirmed facts and current CI logs; avoid speculation.
 3. Implement one small milestone at a time.
-4. Add or update tests.
+4. Add/update tests.
 5. Update README, architecture, handoff, and roadmap when status changes.
 6. Use native Apple tools on macOS runners.
-7. Keep permissions least-privilege, validate paths/inputs, and avoid exposing secrets.
-8. Check Actions to completion, inspect logs on failure, and only then mark a milestone complete.
+7. Keep permissions least-privilege, validate paths/inputs, avoid exposing secrets.
+8. Check Actions to completion, inspect logs on failure, and only then mark milestones complete.
 9. Report commit, changed files, validation evidence, and limitations clearly.
-
-## 7. Next milestone
-
-**v0.6 — reusable Builder integration interface.** Design a versioned build request/result schema and reusable workflow interface. It should provide structured status, diagnostics, toolchain metadata, validation information, and artifact metadata. Validate permissions and inputs and test the integration end-to-end with controlled samples before external project inputs.
 
 ## 8. Handoff expectations
 
 When continuing this repository:
 - Confirm latest Actions status from GitHub.
 - Read README, architecture, and roadmap.
-- Work on the current milestone, not outdated instructions.
+- Work on current milestone.
 - Keep this document synchronized with actual implementation and verified results.
