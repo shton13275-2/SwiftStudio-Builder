@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 
 from builder.windows_ide.project_templates import create_project_files, sanitize_project_name
-from builder.windows_ide.main import line_number_text, find_swift_tokens
+from builder.windows_ide.editor_helpers import line_number_text, find_swift_tokens
 
 
 class ProjectTemplateTests(unittest.TestCase):
