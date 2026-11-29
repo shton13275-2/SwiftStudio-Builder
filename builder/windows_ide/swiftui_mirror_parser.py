@@ -32,7 +32,7 @@ class PreviewParseResult:
 
 _TOKEN_RE = re.compile(
     r'(?P<space>\s+)|(?P<comment>//[^\n]*|/\*[\s\S]*?\*/)|'
-    r'(?P<string>"(?:\\.|[^"\\])*")|(?P<identifier>[A-Za-z_][A-Za-z0-9_]*)|'
+    r'(?P<string>"(?:\.|[^"\])*")|(?P<identifier>[A-Za-z_][A-Za-z0-9_]*)|'
     r'(?P<number>\d+(?:\.\d+)?)|(?P<symbol>.)',
     re.MULTILINE,
 )
@@ -55,7 +55,7 @@ def _lex(source: str):
 def _unquote(token: str) -> str:
     # Safe literal decoding for common escaped quotes/backslashes only.
     body = token[1:-1]
-    return body.replace(r'\\', '\\').replace(r'\"', '"').replace(r'\n', '\n').replace(r'\t', '\t')
+    return body.replace(r'\', '\').replace(r'\"', '"').replace(r'\n', '\n').replace(r'\t', '\t')
 
 
 class _Parser:
@@ -131,7 +131,7 @@ class _Parser:
             if name in SUPPORTED_CONTAINERS:
                 args = self.skip_group("(", ")")
                 raw_args = "".join(token[1] for token in args)
-                spacing = re.search(r"spacing\\s*:\\s*(\\d+(?:\\.\\d+)?)", raw_args)
+                spacing = re.search(r"spacing\s*:\s*(\d+(?:\.\d+)?)", raw_args)
                 if spacing:
                     container_modifiers["spacing"] = spacing.group(1)
             else:
