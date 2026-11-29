@@ -46,7 +46,7 @@ The current Tkinter prototype and starter project generator are implemented. Gen
 - Treat project build scripts and dependencies as untrusted. Cloud workflows must not receive secrets.
 - Errors should be actionable and redact credentials.
 
-## Source submission safety (implemented helper; UI integration pending)\n\n`builder/windows_ide/source_submission.py` selects UTF-8 files from a project using a text-extension allowlist. It skips hidden directories, known generated/cache directories, likely-secret filenames, symlinks, NUL-containing/binary or invalid UTF-8 files, and oversized files. Default caps are 1 MB per file, 10 MB total, and 1,000 files. Selection alone never performs network writes. The UI must show the selected list and destination and obtain explicit confirmation before committing.\n\n## Scope for first prototype
+## Source submission safety (preview and explicit-confirmation UI implemented)\n\n`builder/windows_ide/source_submission.py` selects UTF-8 files from a project using a text-extension allowlist. It skips hidden directories, known generated/cache directories, likely-secret filenames, symlinks, NUL-containing/binary or invalid UTF-8 files, and oversized files. Default caps are 1 MB per file, 10 MB total, and 1,000 files. Selection alone never performs network writes. The UI shows selected paths, destination branch, file count, total bytes, and commit message; the user must explicitly confirm the remote commit.\n\n## Scope for first prototype
 
 - Project create/open and file tree.
 - Basic Swift text editor with save.
@@ -59,5 +59,5 @@ The current Tkinter prototype and starter project generator are implemented. Gen
 
 - The external caller-repository workflow has not yet been live-tested.
 - The current Builder output is an unsigned iOS Simulator app package; it is not a device-installable IPA.
-- The GitHub connection dialog is implemented, but a live Windows test with a user-created fine-grained token has not been performed.
+- The GitHub connection dialog supports branch selection after repository verification; source upload now has a preview and confirmation step. A live Windows test with a user-created fine-grained token has not been performed. Workflow dispatch is still not wired to the UI.
 - A real external-repository test requires a suitable Xcode project, a repository the user controls, and appropriately scoped GitHub permissions.
