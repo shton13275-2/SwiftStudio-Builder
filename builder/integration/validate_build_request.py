@@ -37,7 +37,7 @@ def validate_request(data: object) -> list[str]:
     path = data.get("project_path")
     if not isinstance(path, str) or not path.strip():
         errors.append("project_path must be a non-empty relative path.")
-    elif len(path) > 240 or "\\" in path or path.startswith("/") or re.match(r"^[A-Za-z]:", path):
+    elif path == ".":\n        pass\n    elif len(path) > 240 or "\\" in path or path.startswith("/") or re.match(r"^[A-Za-z]:", path):
         errors.append("project_path must be a workspace-relative POSIX path (max 240 characters).")
     else:
         parts = path.split("/")
