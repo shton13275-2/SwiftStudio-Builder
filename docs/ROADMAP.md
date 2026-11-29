@@ -25,7 +25,7 @@ This is the milestone checklist. See [AI_HANDOFF.md](AI_HANDOFF.md) for the full
 - [ ] Add tests/fixtures where applicable
 - [ ] Confirm GitHub Actions CI is green
 
-## v0.4 — iOS build prototype
+## v0.4 — iOS build prototype (not started)
 - [ ] Confirm Xcode/SDK availability and version on selected runner
 - [ ] Define and document supported project input format
 - [ ] Build a minimal iOS sample app using runner tools
