@@ -30,6 +30,16 @@ class ProjectInspectionTests(unittest.TestCase):
             self.assertEqual(result["counts"]["xcode_projects"], 1)
             self.assertEqual(result["xcode_projects"], ["Demo.xcodeproj"])
 
+    def test_skips_generated_folders_case_insensitively(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            generated = root / "deriveddata" / "Generated.swift"
+            generated.parent.mkdir()
+            generated.write_text("print(0)", encoding="utf-8")
+            result = inspect_project(root)
+            self.assertFalse(result["detected"])
+            self.assertEqual(result["counts"]["swift_files"], 0)
+
     def test_empty_folder_is_not_supported(self):
         with tempfile.TemporaryDirectory() as tmp:
             result = inspect_project(pathlib.Path(tmp))
