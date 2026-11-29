@@ -42,7 +42,7 @@ The Windows probe parsed `runtimeLibraryPaths` from `swiftc -print-target-info`,
 
 GitHub Connect repository verification/branch listing, Submit Source commits, and cloud-build dispatch now run in workers. Check Build status/job/artifact listing and artifact download/ZIP inspection also use workers, with results marshalled back via `root.after`. Detailed progress and cancellation controls are not yet implemented. Sync Preview and Auto Track also use workers.
 
-**Recommended repair:** move network and long artifact inspection operations to workers; marshal UI updates to Tk via `root.after`; add progress, cancel/timeout, and stale-window guards. Preserve explicit confirmation dialogs for remote changes.
+**Remaining recommended repair:** add detailed task progress, cancellation where safe, timeout policy, and stale-callback guards. Preserve explicit confirmation dialogs for remote changes.
 
 ### AUD-05 — Workflow files are submitted, but the project tree hides them
 
