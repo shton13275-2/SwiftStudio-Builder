@@ -163,7 +163,7 @@ class SwiftStudioApp:
             self._mirror_preview.schedule_refresh(0)
             return
         self._mirror_preview = SwiftUIMirrorPreview(
-            self.root, lambda: editor.get("1.0", "end-1c")
+            self.root, lambda: (self._active_editor().get("1.0", "end-1c") if self._active_editor() else "")
         )
 
     def _check_sourcekit_lsp(self):
@@ -369,6 +369,8 @@ class SwiftStudioApp:
             marker = " (modified)" if data["dirty"] else ""
             self.status_var.set(f"Editing: {data['path']}{marker}")
             self._update_cursor_status()
+            if self._mirror_preview and self._mirror_preview.window.winfo_exists():
+                self._mirror_preview.schedule_refresh(0)
         else:
             self.current_file = None
             self.status_var.set("No file open")
