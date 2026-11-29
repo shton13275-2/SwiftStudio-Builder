@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://swiftstudio-builder.example/schemas/build-result-v1.json",
+  "title": "SwiftStudio Builder Result v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "request_id", "status", "builder_version", "diagnostics", "toolchain", "artifacts"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "request_id": { "type": "string" },
+    "status": { "type": "string", "enum": ["queued", "running", "success", "failure", "cancelled"] },
+    "builder_version": { "type": "string" },
+    "diagnostics": { "type": "array", "items": { "type": "object", "required": ["level", "message"], "properties": { "level": { "type": "string", "enum": ["info", "warning", "error"] }, "message": { "type": "string" }, "file": { "type": ["string", "null"] }, "line": { "type": ["integer", "null"], "minimum": 1 } }, "additionalProperties": false } },
+    "toolchain": { "type": "object", "properties": { "runner_os": { "type": ["string", "null"] }, "swift_version": { "type": ["string", "null"] }, "xcode_version": { "type": ["string", "null"] }, "sdk": { "type": ["string", "null"] } }, "additionalProperties": false },
+    "artifacts": { "type": "array", "items": { "type": "object", "required": ["name", "size_bytes"], "properties": { "name": { "type": "string" }, "size_bytes": { "type": "integer", "minimum": 0 }, "sha256": { "type": ["string", "null"] }, "download_url": { "type": ["string", "null"], "format": "uri" } }, "additionalProperties": false } }
+  }
+}
