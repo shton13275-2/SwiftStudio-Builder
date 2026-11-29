@@ -111,14 +111,16 @@ class GitHubActionsClientTests(unittest.TestCase):
             )
         push_files.assert_not_called()
 
+    @patch.object(GitHubActionsClient, "dispatch")
     @patch.object(GitHubActionsClient, "push_files")
-    def test_submit_and_dispatch_rejects_invalid_scheme_before_commit(self, push_files):
+    def test_submit_and_dispatch_rejects_invalid_scheme_before_commit(self, push_files, dispatch):
         with self.assertRaises(ValueError):
             self.client.submit_and_dispatch(
                 "owner/repo", "main", {"App.swift": "x"}, "commit",
                 "build.yml", "build-001", scheme="Bad" + chr(10) + "Scheme"
             )
         push_files.assert_not_called()
+        dispatch.assert_not_called()
 
     def test_submit_and_dispatch_requires_request_id(self):
         with self.assertRaises(ValueError):
