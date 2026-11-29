@@ -54,9 +54,11 @@ The reusable workflow has structured handling for unexpected runner errors and a
 A full source/test/docs review found and repaired the CI-breaking Tkinter dialog syntax, corrected a pagination test to model a full 100-item page, made generated-folder exclusions case-insensitive, and hardened project-path/schema validation. The audit added regression tests confirming normal named Xcode project containers (for example, Demo.xcodeproj) are included in the project tree and source submission. A prior diagnosis that these folders were hidden was incorrect; their names do not begin with a dot. Additional checks prune generated folders and symlinks from the tree/inspection, harden result validation and app-bundle metadata, normalize generated bundle identifiers, validate source commits before creating blobs, skip files exceeding the remaining submission byte budget, and request workflow-dispatch run details. Superseded same-ref CI runs are now cancelled to avoid queueing redundant full builds. CI for the newest repair set is still pending; the Windows runtime and live dispatch remain unverified.
 ## Docs (read before changes)
 
-1. [Documentation index](docs/README.md) — documentation navigation\n2. [AI_HANDOFF.md](docs/AI_HANDOFF.md) — project context and contributor instructions
-2. [ARCHITECTURE.md](docs/ARCHITECTURE.md) — architecture and technical boundaries
-3. [ROADMAP.md](docs/ROADMAP.md) — milestone checklist
+1. [Documentation index](docs/README.md) — documentation navigation
+2. [AI_HANDOFF.md](docs/AI_HANDOFF.md) — project context and contributor instructions
+3. [ARCHITECTURE.md](docs/ARCHITECTURE.md) — architecture and technical boundaries
+4. [ROADMAP.md](docs/ROADMAP.md) — milestone checklist
+5. [Repository audit](docs/REPOSITORY_AUDIT_2026-11-29.md) — audit findings
 
 ## Repository layout
 
