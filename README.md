@@ -19,13 +19,19 @@ Future flow: Windows IDE edits project → pushes source to GitHub → macOS wor
 - [Run #37 — iOS Simulator build verified](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46220695328)
 - [Run #22 — Swift compile and smoke-run verified](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46220542555)
 
-This output is an **unsigned Simulator app package**, not a device-installable IPA. Device signing, provisioning, IPA export/install validation, reusable workflow integration, and the Windows IDE are not implemented yet.
+This output is an **unsigned Simulator app package**, not a device-installable IPA. Device signing, provisioning, IPA export/install validation, and the Windows IDE are not implemented.
 
 ## v0.6 progress — Integration contracts
 
-Added versioned JSON Schema files for build requests and results, a Python request validator, a sample request, and unit tests. CI now runs the request validator as part of the workflow. The validator currently accepts only the `inspect` and `simulator` targets and rejects unexpected fields and workspace-escaping paths.
+Implemented:
+- Versioned JSON Schema for build requests and results
+- Request validator and unit tests; supported targets are `inspect` and `simulator`
+- Workspace-relative POSIX path checks (rejects absolute paths, Windows separators, and traversal segments)
+- Common structured result helper
+- Reusable GitHub Actions workflow `.github/workflows/builder-integration.yml`, which checks out the caller project and Builder tools, validates the request, and uploads request/result JSON
+- CI invokes the reusable workflow with a sample request
 
-The integration contract is in `builder/integration/`. CI validation for this new work is currently pending; do not treat v0.6 as complete yet.
+**Important scope:** The reusable workflow currently validates and reports the integration contract only. It does not compile the caller's project or produce an app artifact. Latest CI verification of these additions is pending.
 
 ## Docs (read before changes)
 
@@ -35,19 +41,20 @@ The integration contract is in `builder/integration/`. CI validation for this ne
 
 ## Repository layout
 
-- `.github/workflows/builder-ci.yml` — CI pipeline
+- `.github/workflows/builder-ci.yml` — Builder CI pipeline
+- `.github/workflows/builder-integration.yml` — reusable contract-validation workflow
 - `builder/` — Builder scripts, configuration, samples and tests
-- `builder/integration/` — versioned request/result contracts and validator
+- `builder/integration/` — versioned request/result contracts, validator and result helper
 - `docs/` — project handoff, architecture and roadmap
 
 ## Current workflow
 
 - Trigger: push to `main` or manual dispatch
 - Runner: GitHub-hosted macOS
-- Checks: Python tests, integration request validation, repository inspection, Swift compile/smoke run, unsigned Simulator build, app/package validation
-- Artifacts: verified Simulator ZIP, app bundle, and reports (per workflow upload configuration)
+- Checks: Python tests, integration request validation, reusable contract check, repository inspection, Swift compile/smoke run, unsigned Simulator build, app/package validation
+- Artifacts: verified Simulator ZIP, app bundle, reports; reusable workflow uploads its request/result JSON separately
 - Job summary: reports run outcome
 
 ## Next milestone
 
-Finish v0.6 by implementing and testing the common result-generation/reporting layer, then design and verify a reusable workflow interface. This remains groundwork for Windows IDE integration, separate from signing/IPA research.
+Verify the reusable workflow from CI and improve it toward an actual project build request pipeline. This remains groundwork for Windows IDE integration, separate from signing/IPA research.
