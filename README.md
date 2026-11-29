@@ -81,4 +81,4 @@ An early local UI prototype is available (Python/Tkinter):
 python builder/windows_ide/main.py
 ```
 
-It can create starter Swift source files locally, open a folder, browse files, edit, and save. The project template currently contains Swift source and README only; it does not yet create a complete Xcode project, so it is not cloud-build-ready by itself. GitHub integration is not connected to this UI yet. See [IDE architecture](docs/IDE_ARCHITECTURE.md) and [prototype README](builder/windows_ide/README.md).
+It can create starter Swift source files locally, open a folder, browse files, edit, and save. The template now generates Swift source files, a minimal .xcodeproj, and a shared scheme. CI runs xcodebuild on the generated project for the iOS Simulator. This validates the template build on macOS; the Windows UI itself is not yet tested on Windows. GitHub integration is not connected to this UI yet. See [IDE architecture](docs/IDE_ARCHITECTURE.md) and [prototype README](builder/windows_ide/README.md).
