@@ -4,7 +4,7 @@ A GitHub Actions-based cloud build engine for the planned SwiftStudio Windows ID
 
 ## Status
 
-**v0.1 scaffold created.** The current workflow validates configuration and reports the runner toolchain. It does not yet compile iOS apps or produce IPA files.
+**v0.2 project-inspection prototype.** Builder scans the workspace for Swift source files, Swift Package manifests, Xcode project containers, and Xcode workspace containers. It writes a JSON inspection report and has unit tests. It does not yet compile iOS apps or produce IPA files.
 
 ## Planned IDE-to-build flow
 
@@ -16,9 +16,10 @@ A GitHub Actions-based cloud build engine for the planned SwiftStudio Windows ID
 
 ## Repository layout
 
-- `.github/workflows/builder-ci.yml` — current scaffold workflow
+- `.github/workflows/builder-ci.yml` — CI workflow and inspection artifact upload
 - `builder/config.json` — Builder configuration
-- `builder/run_builder.py` — configuration validation entry point
+- `builder/run_builder.py` — project inspection entry point
+- `builder/tests/` — unit tests for project detection
 - `docs/ARCHITECTURE.md` — design overview
 - `docs/ROADMAP.md` — planned milestones
 
@@ -26,7 +27,8 @@ A GitHub Actions-based cloud build engine for the planned SwiftStudio Windows ID
 
 - Trigger: push to `main`, or manual run (`workflow_dispatch`)
 - Runner: `macos-latest`
-- Checks: Python, Swift, Xcode version reporting; configuration validation
+- Checks: Python, Swift, Xcode versions; unit tests; project inspection
+- Artifact: `swiftstudio-project-inspection` containing JSON report
 - Summary: writes a job summary
 
-See the roadmap for planned Swift compilation, iOS build experiments, packaging, and artifact handling.
+The next milestone is compiling a small Swift sample on the runner. iOS compilation, IPA generation, and installability validation remain future work.
