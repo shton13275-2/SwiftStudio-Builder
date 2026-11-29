@@ -34,7 +34,7 @@ class ProjectTemplateTests(unittest.TestCase):
         source = path.read_text(encoding="utf-8")
         self.assertIn("inspect_artifact_zip(Path(destination))", source)
         for field in ("bundle_identifier", "build_target", "code_signing", "sha256", "checksum_verified"):
-            self.assertIn(f'metadata.get("{field}")', source)
+            self.assertIn(f"metadata.get('{field}')", source)
 
     def test_line_numbers_follow_newline_count(self):
         self.assertEqual(line_number_text("first" + chr(10) + "second" + chr(10) + "third"), "1" + chr(10) + "2" + chr(10) + "3")
