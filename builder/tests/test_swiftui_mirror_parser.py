@@ -58,6 +58,17 @@ class SwiftUIMirrorParserTests(unittest.TestCase):
         self.assertEqual(result.root.kind, "VStack")
         self.assertTrue(any("Unsupported SwiftUI node" in d.message for d in result.diagnostics))
 
+    def test_unsupported_custom_view_children_are_not_leaked(self):
+        result = parse_swiftui_preview('''
+        var body: some View {
+            VStack {
+                CustomView { Text("Should not be parsed") }
+                Text("Sibling")
+            }
+        }
+        ''')
+        self.assertEqual([n.text for n in result.root.children], ["Sibling"])
+
     def test_missing_body_is_diagnostic(self):
         result = parse_swiftui_preview('struct EmptyView {}')
         self.assertIsNone(result.root)
