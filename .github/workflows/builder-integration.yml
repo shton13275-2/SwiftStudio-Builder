@@ -1,0 +1,80 @@
+name: Builder Integration Contract
+
+on:
+  workflow_call:
+    inputs:
+      request_id:
+        description: Correlation identifier for this request
+        required: true
+        type: string
+      target:
+        description: Requested Builder target
+        required: true
+        type: string
+      project_path:
+        description: Workspace-relative project path
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  validate-contract:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout caller repository
+        uses: actions/checkout@v4
+
+      - name: Create request payload
+        env:
+          REQUEST_ID: ${{ inputs.request_id }}
+          TARGET: ${{ inputs.target }}
+          PROJECT_PATH: ${{ inputs.project_path }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          request = {
+              "schema_version": "1.0",
+              "request_id": os.environ["REQUEST_ID"],
+              "target": os.environ["TARGET"],
+              "project_path": os.environ["PROJECT_PATH"],
+          }
+          with open("build-request.json", "w", encoding="utf-8") as f:
+              json.dump(request, f, indent=2)
+              f.write("\\n")
+          PY
+
+      - name: Validate request
+        run: python3 builder/integration/validate_build_request.py build-request.json
+
+      - name: Create structured contract-validation result
+        env:
+          REQUEST_ID: ${{ inputs.request_id }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+          from builder.integration.result_report import create_result, write_result
+          result = create_result(
+              request_id=os.environ["REQUEST_ID"],
+              status="success",
+              builder_version="0.6.0-contract",
+              diagnostics=[{
+                  "severity": "info",
+                  "message": "Request contract validated. This workflow does not execute a project build."
+              }],
+              toolchain={"runner_os": os.environ.get("RUNNER_OS", "unknown")},
+              artifacts=[],
+          )
+          write_result(result, pathlib.Path("build-result.json"))
+          print(json.dumps(result, indent=2))
+          PY
+
+      - name: Upload contract result
+        uses: actions/upload-artifact@v4
+        with:
+          name: builder-contract-result-${{ inputs.request_id }}
+          path: |
+            build-request.json
+            build-result.json
+          if-no-files-found: error
