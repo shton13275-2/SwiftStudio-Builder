@@ -220,7 +220,8 @@ class SwiftStudioApp:
             self._hide_completion()
             return
         if not member:
-            member = before.rstrip().endswith(".")
+            prefix_start = len(before) - len(prefix)
+            member = before[:prefix_start].rstrip().endswith(".")
         items = completion_candidates(prefix, member_context=member, limit=25)
         if not items:
             self._hide_completion()
