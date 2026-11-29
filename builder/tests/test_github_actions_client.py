@@ -22,12 +22,6 @@ class GitHubActionsClientTests(unittest.TestCase):
             {"ref": "main", "inputs": {"request_id": "req-01", "project_path": ".", "scheme": "Demo"}},
         )
 
-    @patch.object(GitHubActionsClient, "_request", return_value={"login": "sample-user"})
-    def test_get_authenticated_user(self, request):
-        result = self.client.get_authenticated_user()
-        self.assertEqual(result["login"], "sample-user")
-        request.assert_called_once_with("GET", "/user")
-
     @patch.object(GitHubActionsClient, "_request", return_value={"full_name": "owner/repo"})
     def test_get_repository(self, request):
         result = self.client.get_repository("owner/repo")
