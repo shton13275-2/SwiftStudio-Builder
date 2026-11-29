@@ -166,3 +166,12 @@ Do not treat these historical green runs as proof of the latest branch. Latest v
 - This is fallback completion only. The SourceKit-LSP executable is detected but not launched or connected yet. Xcode project/SwiftUI language-server support on Windows remains unverified; avoid claims of type-aware completion.
 - CI Run #462 passed: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46257472251. Windows executable Run #7 passed packaging/startup smoke test: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46257472250. Interactive GUI remains unverified.
 - Next planned work: investigate official Swift Toolchain/SourceKit-LSP on Windows, validate supported project modes and protocol behavior, then build an asynchronous LSP client with tests before wiring real completion into the UI.
+
+
+## SourceKit-LSP Windows feasibility probe (2026-11-29)
+
+- Official Swift.org docs list Windows as supported for SourceKit-LSP and provide WinGet installation for the Swift Toolchain. This does not yet prove compatibility with generated Xcode/iOS project contexts.
+- Added `builder/windows_ide/sourcekit_lsp_probe.py` to launch detected SourceKit-LSP, send JSON-RPC initialize, check completionProvider, and shutdown. Added framing unit test `builder/tests/test_sourcekit_lsp_probe.py`.
+- Added manual/push Windows workflow `.github/workflows/sourcekit-lsp-windows.yml` which installs `Swift.Toolchain` via WinGet and runs the probe. **Await workflow result before claiming the LSP runs successfully on Windows.**
+- Probe currently validates initialize handshake and server capability only. It does not yet request actual completion results or connect the language server to Tkinter.
+- Next sequence: confirm workflow success; add Swift document-open and completion request test with a simple sample; then build/test asynchronous LSP client and editor integration, preserving local fallback.
