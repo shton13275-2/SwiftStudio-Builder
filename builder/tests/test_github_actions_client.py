@@ -91,7 +91,6 @@ class GitHubActionsClientTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             extract_diagnostics(None)
 
-    @patch("builder.integration.github_actions_client._open_download")
     def test_redirect_handler_strips_authorization_and_requires_https(self):
         from email.message import Message
         from builder.integration.github_actions_client import _HTTPSNoAuthRedirectHandler
@@ -112,6 +111,7 @@ class GitHubActionsClientTests(unittest.TestCase):
             request, None, 302, "Found", Message(), "http://unsafe.example.test/file"
         ))
 
+    @patch("builder.integration.github_actions_client._open_download")
     def test_fetch_job_logs_returns_text_and_redacts_token(self, open_download):
         from unittest.mock import MagicMock
         response = MagicMock()
