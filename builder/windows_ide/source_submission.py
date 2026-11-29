@@ -43,7 +43,7 @@ def _is_ignored(relative: Path) -> bool:
     parts = relative.parts
     if any(part.startswith(".") for part in parts[:-1]) or (relative.name.startswith(".") and relative.name != ".gitignore"):
         return True
-    if any(part.lower() in IGNORED_DIRS for part in parts[:-1]):
+    if any(part.lower() in {name.lower() for name in IGNORED_DIRS} for part in parts[:-1]):
         return True
     name = relative.name.lower()
     if name in IGNORED_NAMES:
