@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Execute supported Builder request targets against a workspace safely."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import pathlib
+import sys
+
+from builder.integration.result_report import create_result, write_result, validate_result
+from builder.integration.validate_build_request import validate_request
+from builder.run_builder import inspect_project
+
+BUILDER_VERSION = "0.6.0"
+
+
+def execute_request(request: object, workspace: pathlib.Path, inspection_output: pathlib.Path) -> dict:
+    errors = validate_request(request)
+    if errors:
+        return create_result(
+            request_id=request.get("request_id", "invalid") if isinstance(request, dict) else "invalid",
+            status="failure",
+            builder_version=BUILDER_VERSION,
+            diagnostics=[{"level": "error", "message": error} for error in errors],
+        )
+
+    assert isinstance(request, dict)
+    request_id = request["request_id"]
+    if request["target"] != "inspect":
+        return create_result(
+            request_id=request_id,
+            status="failure",
+            builder_version=BUILDER_VERSION,
+            diagnostics=[{
+                "level": "error",
+                "message": "The simulator target is defined by the contract but is not yet executable through this request runner.",
+            }],
+        )
+
+    workspace_root = workspace.resolve()
+    project_root = (workspace_root / request["project_path"]).resolve()
+    try:
+        project_root.relative_to(workspace_root)
+    except ValueError:
+        return create_result(
+            request_id=request_id,
+            status="failure",
+            builder_version=BUILDER_VERSION,
+            diagnostics=[{"level": "error", "message": "Resolved project path escapes the workspace."}],
+        )
+    if not project_root.is_dir():
+        return create_result(
+            request_id=request_id,
+            status="failure",
+            builder_version=BUILDER_VERSION,
+            diagnostics=[{"level": "error", "message": "Project path does not point to an existing directory."}],
+        )
+
+    inspection = inspect_project(project_root)
+    inspection_output = inspection_output.resolve()
+    try:
+        inspection_output.relative_to(workspace_root)
+    except ValueError:
+        return create_result(
+            request_id=request_id,
+            status="failure",
+            builder_version=BUILDER_VERSION,
+            diagnostics=[{"level": "error", "message": "Inspection output path must remain inside the workspace."}],
+        )
+    inspection_output.parent.mkdir(parents=True, exist_ok=True)
+    inspection_output.write_text(json.dumps(inspection, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    digest = hashlib.sha256(inspection_output.read_bytes()).hexdigest()
+    return create_result(
+        request_id=request_id,
+        status="success" if inspection["detected"] else "failure",
+        builder_version=BUILDER_VERSION,
+        diagnostics=[{
+            "level": "info" if inspection["detected"] else "error",
+            "message": f"Inspection completed: {inspection['counts']['swift_files']} Swift files detected.",
+        }],
+        toolchain={"runner_os": None, "swift_version": None, "xcode_version": None, "sdk": None},
+        artifacts=[{
+            "name": inspection_output.name,
+            "size_bytes": inspection_output.stat().st_size,
+            "sha256": digest,
+            "download_url": None,
+        }],
+    )
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("request", type=pathlib.Path)
+    parser.add_argument("--workspace", type=pathlib.Path, default=pathlib.Path.cwd())
+    parser.add_argument("--result", type=pathlib.Path, default=pathlib.Path("build-result.json"))
+    parser.add_argument("--inspection", type=pathlib.Path, default=pathlib.Path("project-inspection.json"))
+    args = parser.parse_args()
+    try:
+        request = json.loads(args.request.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"Invalid request JSON: {exc}", file=sys.stderr)
+        return 2
+
+    result = execute_request(request, args.workspace, args.workspace / args.inspection)
+    problems = validate_result(result)
+    if problems:
+        print("Result validation failed: " + "; ".join(problems), file=sys.stderr)
+        return 2
+    write_result(result, args.workspace / args.result)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result["status"] == "success" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
