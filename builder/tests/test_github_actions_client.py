@@ -43,6 +43,16 @@ class GitHubActionsClientTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.client.get_repository(repository)
 
+    def test_run_and_artifact_ids_must_be_positive_integers(self):
+        for invalid in (0, -1, True, "123", 2.5):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(ValueError):
+                    self.client.get_run("owner/repo", invalid)
+                with self.assertRaises(ValueError):
+                    self.client.list_artifacts("owner/repo", invalid)
+                with self.assertRaises(ValueError):
+                    self.client.download_artifact("owner/repo", invalid, "artifact.zip")
+
     @patch.object(GitHubActionsClient, "_request", return_value={"status": "completed"})
     def test_get_run(self, request):
         self.assertEqual(self.client.get_run("owner/repo", 123)["status"], "completed")
