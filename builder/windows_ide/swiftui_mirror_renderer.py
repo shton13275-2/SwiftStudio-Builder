@@ -90,7 +90,6 @@ class SwiftUIMirrorPreview:
         bg = "#1D1D1F" if self.dark else "#FFFFFF"
         fg = "#F5F5F7" if self.dark else "#111111"
         self.canvas.itemconfigure(self.phone, fill=bg)
-        root = self.content_frame
         if hasattr(self, "content_frame") and self.content_frame.winfo_exists():
             self.content_frame.destroy()
         self.content_frame = tk.Frame(self.canvas, background=bg)
@@ -109,6 +108,7 @@ class SwiftUIMirrorPreview:
         if node.kind in ("VStack", "HStack", "ZStack"):
             orientation = "horizontal" if node.kind == "HStack" else "vertical"
             frame = tk.Frame(parent, background=bg)
+            frame._mirror_orientation = orientation
             frame.pack(fill="both", expand=node.kind != "HStack", padx=3, pady=3)
             if node.kind == "ZStack":
                 # Layering is represented as a vertical sequence, not true overlap.
