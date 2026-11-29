@@ -9,6 +9,7 @@ import pathlib
 import sys
 
 SKIP_DIRS = {".git", ".build", "build", "DerivedData", "Pods", "Carthage"}
+SKIP_DIRS_LOWER = {name.lower() for name in SKIP_DIRS}
 
 
 def inspect_project(project_root: pathlib.Path) -> dict:
@@ -20,11 +21,13 @@ def inspect_project(project_root: pathlib.Path) -> dict:
     other_files: list[str] = []
 
     for current, dirs, files in os.walk(root):
-        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.startswith("."))
+        dirs[:] = sorted(d for d in dirs if d.lower() not in SKIP_DIRS_LOWER and not d.startswith(".") and not (current_path / d).is_symlink())
         current_path = pathlib.Path(current)
         rel_current = current_path.relative_to(root)
         for name in sorted(files):
             path = current_path / name
+            if path.is_symlink():
+                continue
             rel = (rel_current / name).as_posix()
             if name == "Package.swift":
                 package_manifests.append(rel)
