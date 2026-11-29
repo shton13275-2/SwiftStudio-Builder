@@ -22,6 +22,12 @@ class GitHubActionsClientTests(unittest.TestCase):
             {"ref": "main", "inputs": {"request_id": "req-01", "project_path": ".", "scheme": "Demo"}},
         )
 
+    @patch.object(GitHubActionsClient, "_request", side_effect=[[{"name": "main"}, {"name": "dev"}], [{"name": "feature"}]])
+    def test_list_branches_paginates(self, request):
+        self.assertEqual(self.client.list_branches("owner/repo"), ["main", "dev", "feature"])
+        self.assertEqual(request.call_args_list[0].args, ("GET", "/repos/owner/repo/branches?per_page=100&page=1"))
+        self.assertEqual(request.call_args_list[1].args, ("GET", "/repos/owner/repo/branches?per_page=100&page=2"))
+
     @patch.object(GitHubActionsClient, "_request", return_value={"full_name": "owner/repo"})
     def test_get_repository(self, request):
         result = self.client.get_repository("owner/repo")
