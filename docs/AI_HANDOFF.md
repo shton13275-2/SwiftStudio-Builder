@@ -53,7 +53,7 @@ Latest follow-up commits add structured exception handling and artifact upload e
 - Static tests validate template call/input presence and root-path request validation.
 - Separate caller-repository dispatch has not yet been verified. The Windows IDE now includes source-file preview and confirmed upload/commit. API dispatch, run status/log retrieval, and artifact download remain future work. The Windows GitHub connection dialog now retrieves and presents repository branches and stores the selected branch in session state; the actual Tkinter runtime is not yet tested on Windows.
 
-Next: add workflow dispatch confirmation, dispatch from the Windows IDE, poll run status, show diagnostics, and download artifacts. The source-submit UI now previews the selected file list, destination branch, count and total size; upload requires an explicit confirmation. The branch chooser is available after repository verification. Windows runtime testing is pending.
+Next: add workflow dispatch confirmation, dispatch from the Windows IDE, poll run status, show diagnostics, and download artifacts. The source-submit UI previews the selected file list, destination branch, count and total size; upload requires explicit confirmation. The Cloud Build UI collects workflow filename, repository project path, optional scheme and request ID, then dispatches only after a separate confirmation. Branch chooser is available after repository verification. Windows runtime testing is pending.
 ## 5. Implemented components
 
 - `.github/workflows/builder-ci.yml`: push/manual workflow, macOS runner, tests, contract check, inspection, Swift compile/smoke, unsigned Simulator build, package validation/upload, job summary.
@@ -116,9 +116,9 @@ When continuing this repository:
 - Added a first Tkinter UI scaffold under `builder/windows_ide/`.
 - The prototype supports creating a local SwiftUI starter project, opening a project folder, showing a basic file tree, editing text, and saving the selected file.
 - Starter templates are isolated in `project_templates.py`; unit tests cover template output and project-name validation.
-- Cloud Build toolbar button is deliberately a placeholder; it does not upload files or call GitHub yet.
+- Cloud Build dialog is wired to GitHub workflow dispatch. It requires an open project and connected repository/branch, previews workflow filename, project path, optional scheme and request ID, and requires explicit confirmation. Run tracking/artifact UI is not implemented.
 - Run locally on Windows with Python/Tkinter: `python builder/windows_ide/main.py`.
-- This is an early prototype; syntax highlighting, robust file-tree navigation, secure credential storage, GitHub submission/dispatch, polling, and artifact download remain unimplemented.
+- This is an early prototype; Windows runtime validation, workflow polling, run diagnostics, and artifact download remain unimplemented.
 
 
 ## Latest progress — buildable project template
