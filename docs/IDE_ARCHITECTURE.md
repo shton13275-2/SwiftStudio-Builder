@@ -46,7 +46,7 @@ The current Tkinter prototype and starter project generator are implemented. Gen
 - Treat project build scripts and dependencies as untrusted. Cloud workflows must not receive secrets.
 - Errors should be actionable and redact credentials.
 
-## Scope for first prototype
+## Source submission safety (implemented helper; UI integration pending)\n\n`builder/windows_ide/source_submission.py` selects UTF-8 files from a project using a text-extension allowlist. It skips hidden directories, known generated/cache directories, likely-secret filenames, symlinks, NUL-containing/binary or invalid UTF-8 files, and oversized files. Default caps are 1 MB per file, 10 MB total, and 1,000 files. Selection alone never performs network writes. The UI must show the selected list and destination and obtain explicit confirmation before committing.\n\n## Scope for first prototype
 
 - Project create/open and file tree.
 - Basic Swift text editor with save.
