@@ -29,7 +29,7 @@ def validate_request(data: object) -> list[str]:
     if not isinstance(request_id, str) or not REQUEST_ID_RE.fullmatch(request_id):
         errors.append("request_id must be 1-64 characters: letters, digits, dot, underscore, or hyphen.")
     target = data.get("target")
-    if target not in ALLOWED_TARGETS:
+    if not isinstance(target, str) or target not in ALLOWED_TARGETS:
         errors.append("target must be 'inspect' or 'simulator'.")
     scheme = data.get("scheme")
     if scheme is not None and (not isinstance(scheme, str) or not scheme.strip() or len(scheme) > 120):
