@@ -4,14 +4,17 @@ import re
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
-from project_templates import sanitize_project_name, write_project
+try:
+    from .project_templates import sanitize_project_name, write_project
+except ImportError:  # Running this file directly from the repository root
+    from project_templates import sanitize_project_name, write_project
 
 
 SWIFT_PATTERNS = {
-    "keyword": re.compile(r"\b(?:import|struct|class|enum|protocol|extension|func|var|let|return|if|else|switch|case|for|while|in|guard|private|public|static|async|await|throws|try|catch|defer|init|self|some|any|where)\\b"),
-    "type": re.compile(r"\b(?:String|Int|Double|Float|Bool|Array|Dictionary|Set|Optional|View|App|Scene|Color|Text|Image|Button|VStack|HStack|ZStack|List|NavigationStack|WindowGroup)\\b"),
-    "number": re.compile(r"\b\\d+(?:\\.\\d+)?\\b"),
-    "string": re.compile(r'"(?:\\\\.|[^"\\\\])*"'),
+    "keyword": re.compile(r"\b(?:import|struct|class|enum|protocol|extension|func|var|let|return|if|else|switch|case|for|while|in|guard|private|public|static|async|await|throws|try|catch|defer|init|self|some|any|where)\b"),
+    "type": re.compile(r"\b(?:String|Int|Double|Float|Bool|Array|Dictionary|Set|Optional|View|App|Scene|Color|Text|Image|Button|VStack|HStack|ZStack|List|NavigationStack|WindowGroup)\b"),
+    "number": re.compile(r"\b\d+(?:\.\d+)?\b"),
+    "string": re.compile(r'"(?:\\.|[^"\\])*"'),
     "comment": re.compile(r"//.*$"),
 }
 
