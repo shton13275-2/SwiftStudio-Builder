@@ -1,5 +1,6 @@
 """Pure helpers for the SwiftStudio editor; safe to import without Tkinter."""
 import re
+from pathlib import Path
 
 
 SWIFT_PATTERNS = {
@@ -24,3 +25,15 @@ def find_swift_tokens(content: str):
         for match in pattern.finditer(content):
             matches.append((tag, match.start(), match.end()))
     return sorted(matches, key=lambda item: item[1])
+
+
+def project_tree_entries(root_path):
+    """List visible files and directories as relative paths, parent-first."""
+    root = Path(root_path)
+    entries = []
+    for item in root.rglob("*"):
+        relative = item.relative_to(root)
+        if any(part.startswith(".") for part in relative.parts):
+            continue
+        entries.append((relative.as_posix(), item.name, item, item.is_dir()))
+    return sorted(entries, key=lambda entry: (len(Path(entry[0]).parts), str(Path(entry[0]).parent).lower(), not entry[3], entry[1].lower()))
