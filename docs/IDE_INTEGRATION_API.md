@@ -93,7 +93,7 @@ For a token that only dispatches and retrieves results (no source push), Actions
 
 ## 7. Python client (implemented)
 
-Module: `builder/integration/github_actions_client.py`. It reads the token from `SWIFTSTUDIO_GITHUB_TOKEN` or accepts a token at initialization. It provides `dispatch()`, `get_run()`, `list_artifacts()`, and `download_artifact()`. API errors are intentionally reported without echoing credentials. Unit tests cover dispatch payload, run lookup, artifact listing, token requirement, and invalid inputs.
+Module: `builder/integration/github_actions_client.py`. It reads the token from `SWIFTSTUDIO_GITHUB_TOKEN` or accepts a token at initialization. It provides `push_files()` (commits multiple UTF-8 project files to an existing branch in one Git commit), `dispatch()`, `get_run()`, `list_artifacts()`, and `download_artifact()`. API errors are intentionally reported without echoing credentials. Unit tests cover dispatch payload, run lookup, artifact listing, multi-file commits, unsafe paths, token requirement, and invalid inputs.
 
 
 Example (dispatch only):
@@ -110,7 +110,7 @@ client.dispatch(
 )
 ```
 
-The token must be supplied securely by the caller. This module does not provide Windows secure-storage integration.
+The token must be supplied securely by the caller. This module does not provide Windows secure-storage integration. `push_files()` needs Contents: write; dispatch needs Actions: write; read status/artifacts needs Actions: read.
 
 ## 8. API references
 
