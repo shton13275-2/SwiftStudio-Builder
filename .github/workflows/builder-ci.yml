@@ -2,7 +2,7 @@ name: Builder CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/swiftui-mirror-preview]
   workflow_dispatch:
 
 permissions:
