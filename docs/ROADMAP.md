@@ -47,9 +47,9 @@ See [AI_HANDOFF.md](AI_HANDOFF.md) for project rules and current context.
 - [x] Implement common structured result helper and tests
 - [x] Create reusable workflow for contract validation
 - [x] Wire CI to call the reusable workflow with a sample request
-- [ ] CI green for the reusable workflow and latest changes
+- [x] CI green for reusable workflow and contract changes (Run #78)
 - [ ] Reusable workflow executes supported project inspection/build tasks (not contract-only)
-- [ ] Verify request, result, and artifact handoff end-to-end
+- [x] Verify request/result JSON artifact handoff in contract-validation workflow (Run #78)
 
 ## Later — Windows SwiftStudio IDE
 - [ ] Create and edit Swift projects on Windows

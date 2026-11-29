@@ -38,7 +38,7 @@ Implemented:
 - Reusable workflow `.github/workflows/builder-integration.yml` for request validation/result JSON upload
 - Main CI invokes reusable workflow with a sample request
 
-The reusable workflow checks out both the caller project and Builder tools. It currently validates request-contract fields and emits a structured result with a success status for **contract validation only**; it does not build or inspect the caller's project yet. Latest CI verification is pending.
+The reusable workflow checks out both the caller project and Builder tools. It currently validates request-contract fields and emits a structured result with a success status for **contract validation only**; it does not build or inspect the caller's project yet. Latest verification passed: [Run #78](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46222661103). Its contract workflow validated the request and uploaded structured request/result JSON; project build/inspection is not yet part of that reusable workflow.
 
 ## 5. Implemented components
 

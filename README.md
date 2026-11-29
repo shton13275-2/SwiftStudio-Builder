@@ -31,7 +31,7 @@ Implemented:
 - Reusable GitHub Actions workflow `.github/workflows/builder-integration.yml`, which checks out the caller project and Builder tools, validates the request, and uploads request/result JSON
 - CI invokes the reusable workflow with a sample request
 
-**Important scope:** The reusable workflow currently validates and reports the integration contract only. It does not compile the caller's project or produce an app artifact. Latest CI verification of these additions is pending.
+**Important scope:** The reusable workflow currently validates and reports the integration contract only. It does not compile the caller's project or produce an app artifact. **CI verified:** [Run #78](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46222661103) passed both the reusable contract-validation job and the full Builder experiment job. The reusable workflow still validates requests only; it does not build the caller project.
 
 ## Docs (read before changes)
 
