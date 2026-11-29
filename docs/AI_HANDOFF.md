@@ -205,3 +205,11 @@ Do not treat these historical green runs as proof of the latest branch. Latest v
 - Bounded binary source submission and read-only Sync Preview are implemented. No deletion action exists.
 - Windows EXE CI is only an 8-second process-liveness smoke test; real GUI and GitHub workflow interactions are not validated.
 - SourceKit-LSP: actual completion still fails due standard-library loading on Windows Swift 6.4.3. New probe inspects runtimeLibraryPaths in addition to import/resource paths. Check latest probe report before further conclusions; do not integrate LSP into editor until nonempty completion is confirmed.
+
+
+### Probe #17 follow-up evidence
+
+- Probe #17 completed with failure at the actual standard-library typecheck/completion stage. Installation, executable discovery, unit tests, and diagnostic artifact upload passed.
+- Expanded inventory found `swiftCore.dll` under runtime DLL directories, but did not find `Swift.swiftmodule` in the standard-library import paths checked by the compiler diagnostics. The toolchain's reported import directories were absent.
+- Run: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46264226283
+- Do not state that the full Swift standard library is missing from every possible toolchain location; the confirmed fact is the expected import paths checked by the diagnostic were absent and typecheck/completion failed. Continue investigating a supported Windows package/layout or compiler configuration.
