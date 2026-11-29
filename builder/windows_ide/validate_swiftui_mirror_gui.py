@@ -11,9 +11,10 @@ from builder.windows_ide.swiftui_mirror_renderer import SwiftUIMirrorPreview
 SAMPLE = """
 struct MirrorSmokeView: View {
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: 12) {
             Text("Mirror smoke").font(.title2)
-            HStack {
+            Text("Frame trailing").frame(width: 140, alignment: .trailing)
+            HStack(alignment: .bottom) {
                 Text("Left").frame(width: 80)
                 Text("Right").foregroundStyle(Color.blue)
             }
@@ -21,7 +22,7 @@ struct MirrorSmokeView: View {
             ScrollView(.horizontal) {
                 HStack { Text("Scrollable card").frame(width: 500) }
             }
-            ZStack {
+            ZStack(alignment: .topLeading) {
                 Text("Overlay background").frame(width: 180, height: 100).background(Color.blue)
                 Text("Overlay foreground").frame(width: 100, height: 40)
             }
@@ -45,7 +46,7 @@ def run_smoke_test():
         root.update()
         texts = [w.cget("text") for w in _all_widgets(preview.content_frame)
                  if isinstance(w, (tk.Label, tk.Button))]
-        expected = {"Mirror smoke", "Left", "Right", "Disabled action", "Scrollable card"}
+        expected = {"Mirror smoke", "Frame trailing", "Left", "Right", "Disabled action", "Scrollable card"}
         missing = expected - set(texts)
         if missing:
             raise AssertionError(f"Preview widgets missing expected text: {sorted(missing)}")
@@ -68,11 +69,25 @@ def run_smoke_test():
         if len(overlay_labels) != 2:
             raise AssertionError("ZStack should render both overlay layers.")
         if any(not w.place_info() for w in overlay_labels):
-            raise AssertionError("ZStack children should use centered place geometry, not sequential pack.")
+            raise AssertionError("ZStack children should use aligned place geometry, not sequential pack.")
         centers = [(int(w.place_info().get("x", 0)) + w.winfo_reqwidth() / 2,
                     int(w.place_info().get("y", 0)) + w.winfo_reqheight() / 2) for w in overlay_labels]
         if abs(centers[0][0] - centers[1][0]) > 1 or abs(centers[0][1] - centers[1][1]) > 1:
-            raise AssertionError(f"ZStack layers should be centered together; got {centers}")
+            raise AssertionError(f"ZStack top-leading layers should align together; got {centers}")
+        if any(w.place_info().get("x") != "0" or w.place_info().get("y") != "0" for w in overlay_labels):
+            raise AssertionError(f"ZStack top-leading placement should start at origin: {[w.place_info() for w in overlay_labels]}")
+        leading_text = next(w for w in _all_widgets(preview.content_frame)
+                            if isinstance(w, tk.Label) and w.cget("text") == "Mirror smoke")
+        if leading_text.cget("anchor") != "w":
+            raise AssertionError(f"VStack leading alignment should set label anchor west, got {leading_text.cget('anchor')!r}")
+        trailing_text = next(w for w in _all_widgets(preview.content_frame)
+                             if isinstance(w, tk.Label) and w.cget("text") == "Frame trailing")
+        if trailing_text.cget("anchor") != "e":
+            raise AssertionError(f"frame alignment trailing should set label anchor east, got {trailing_text.cget('anchor')!r}")
+        hstack_text = next(w for w in _all_widgets(preview.content_frame)
+                           if isinstance(w, tk.Label) and w.cget("text") == "Left")
+        if hstack_text.cget("anchor") != "s":
+            raise AssertionError(f"HStack bottom alignment should set child anchor south, got {hstack_text.cget('anchor')!r}")
         button = next(w for w in _all_widgets(preview.content_frame)
                      if isinstance(w, tk.Button) and w.cget("text") == "Disabled action")
         if button.cget("state") != "disabled":
@@ -83,7 +98,7 @@ def run_smoke_test():
             raise AssertionError("Dark theme toggle did not change state.")
         preview.schedule_refresh(0)
         root.update()
-        print("SwiftUI Mirror GUI smoke passed: nested stacks, static text, disabled Button, ZStack overlay, ScrollView scrollbar, theme toggle, refresh.")
+        print("SwiftUI Mirror GUI smoke passed: nested stacks, static text, disabled Button, VStack/HStack alignment, frame alignment, ZStack top-leading overlay, ScrollView scrollbar, theme toggle, refresh.")
         preview.close()
         root.update()
     finally:
