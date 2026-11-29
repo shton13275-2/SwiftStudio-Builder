@@ -89,3 +89,8 @@ See [docs/README.md](README.md) for the documentation index.
 ### Additional audit repair: ZIP member paths
 
 Artifact ZIP inspection now rejects Windows drive-prefixed member paths and malformed components; regression test added. CI verification is pending. Finding AUD-11 is documented in the audit/backlog.
+
+
+### ZIP member path validation expanded
+
+The artifact inspector now rejects Windows drive prefixes and colon-containing components (including ADS-like names), as well as traversal and malformed components. Regression tests cover direct drive paths and nested colon names; CI pending.
