@@ -1,0 +1,41 @@
+import unittest
+from unittest.mock import patch
+
+from builder.windows_ide.swift_completion import (
+    CompletionItem, completion_candidates, completion_prefix, detect_sourcekit_lsp,
+)
+
+
+class SwiftCompletionTests(unittest.TestCase):
+    def test_prefix_filters_candidates_case_insensitively(self):
+        items = completion_candidates("Tex")
+        self.assertEqual([item.label for item in items], ["Text", "TextField"])
+
+    def test_member_context_returns_member_candidates(self):
+        items = completion_candidates("is", member_context=True)
+        self.assertIn("isEmpty", [item.label for item in items])
+        self.assertNotIn("import", [item.label for item in items])
+
+    def test_empty_prefix_returns_candidates_bounded_by_limit(self):
+        items = completion_candidates("", limit=5)
+        self.assertEqual(len(items), 5)
+        self.assertTrue(all(isinstance(item, CompletionItem) for item in items))
+
+    def test_prefix_extraction(self):
+        self.assertEqual(completion_prefix("let value = TextF"), "TextF")
+        self.assertEqual(completion_prefix("object."), "")
+        self.assertEqual(completion_prefix(""), "")
+
+    def test_lsp_discovery_accepts_explicit_existing_path(self):
+        with patch("builder.windows_ide.swift_completion.shutil.which", return_value=None):
+            with patch("builder.windows_ide.swift_completion.Path.is_file", return_value=True):
+                self.assertIsNotNone(detect_sourcekit_lsp("fake-sourcekit-lsp.exe"))
+
+    def test_lsp_discovery_returns_none_when_unavailable(self):
+        with patch("builder.windows_ide.swift_completion.shutil.which", return_value=None):
+            with patch("builder.windows_ide.swift_completion.Path.is_file", return_value=False):
+                self.assertIsNone(detect_sourcekit_lsp())
+
+
+if __name__ == "__main__":
+    unittest.main()
