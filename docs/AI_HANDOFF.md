@@ -64,13 +64,17 @@ Next: test this template in a separate caller repository, then implement IDE/API
 - `builder/build_ios_sample.py`: build committed SwiftUI sample for generic iOS Simulator without signing; validate app bundle.
 - `builder/package_simulator_app.py`: validate app bundle, ZIP, archive contents/path safety, manifest/checksum/report.
 - `builder/integration/`: versioned contracts, validator, inspection runner, Simulator build runner, result helper and sample.
-- `builder/tests/`: automated tests.\n- `docs/IDE_INTEGRATION_API.md`: REST API and credential/permission contract for planned IDE integration.
+- `builder/tests/`: automated tests, including mocked GitHub API client coverage.\n- `builder/integration/github_actions_client.py`: GitHub REST client for source commits, workflow dispatch, run/artifact APIs.\n- `docs/IDE_INTEGRATION_API.md`: REST API and credential/permission contract for planned IDE integration.
 
-## 6. What is not implemented or verified
+## 6. Implemented API client and remaining work
 
+`builder/integration/github_actions_client.py` now includes multi-file source commit, `submit_and_dispatch()` orchestration, workflow dispatch, run lookup, artifact listing, and artifact download. Unit tests mock API calls; they validate payloads and ordering but do not prove live API permissions or a separate-repository dispatch.
+
+Still not implemented or verified:
 - Windows SwiftStudio IDE UI/editor
-- IDE-to-GitHub source submission workflow
-- IDE-triggered build and result retrieval (planned v0.8)
+- Live source submission from the Windows IDE
+- Live dispatch from a separate caller repository and end-to-end status/artifact retrieval
+- Secure Windows token storage and UI authentication
 - IPA export
 - device signing/provisioning
 - physical iPhone installation validation
