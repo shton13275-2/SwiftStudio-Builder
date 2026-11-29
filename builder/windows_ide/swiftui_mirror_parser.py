@@ -117,6 +117,12 @@ class _Parser:
         name = self.take()[1]
         if name not in SUPPORTED_CONTAINERS | SUPPORTED_LEAF:
             self.diagnostics.append(PreviewDiagnostic(f"Unsupported SwiftUI node: {name}"))
+            # Consume this unsupported expression's own argument/closure groups so
+            # nested supported views are not accidentally rendered as its siblings.
+            if self.peek("("):
+                self.skip_group("(", ")")
+            if self.peek("{"):
+                self.skip_group("{", "}")
             return None
         text = ""
         children = []
