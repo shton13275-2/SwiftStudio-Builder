@@ -35,7 +35,10 @@ jobs:
       - name: Run unit tests
         run: python3 -m unittest discover -s builder/tests -v
 
-      - name: Build generated Windows IDE template with Xcode\n        run: python3 builder/windows_ide/validate_template_build.py\n\n      - name: Validate integration request contract
+      - name: Build generated Windows IDE template with Xcode
+        run: python3 builder/windows_ide/validate_template_build.py
+
+      - name: Validate integration request contract
         run: python3 builder/integration/validate_build_request.py builder/integration/sample-request.json
 
       - name: Inspect repository Swift project
