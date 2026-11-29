@@ -36,25 +36,30 @@ jobs:
       - name: Build iOS sample for Simulator (unsigned)
         run: python3 builder/build_ios_sample.py
 
-      - name: Upload Builder experiment results
+      - name: Package and validate Simulator app
+        run: python3 builder/package_simulator_app.py
+
+      - name: Upload validated package and reports
         uses: actions/upload-artifact@v4
         with:
-          name: swiftstudio-builder-experiments
+          name: swiftstudio-builder-v0.5-package
           path: |
             build-output/project-inspection.json
             build-output/swift-compile/swift-compile-report.json
             build-output/swift-compile/swift-compile-sample
             build-output/ios-sample/ios-build-report.json
-            build-output/ios-sample/DerivedData/Build/Products/Debug-iphonesimulator/HelloIOS.app
+            build-output/packages/HelloIOS.app-Simulator.zip
+            build-output/packages/HelloIOS.app-Simulator.manifest.json
+            build-output/packages/package-validation-report.json
           if-no-files-found: error
 
       - name: Add workflow summary
         if: always()
         run: |
           {
-            echo "## SwiftStudio Builder v0.4 prototype"
+            echo "## SwiftStudio Builder v0.5 prototype"
             echo ""
             echo "- Runner: macOS hosted runner"
-            echo "- Stage: Swift compile experiment + unsigned iOS Simulator build"
+            echo "- Stage: Swift compile + unsigned iOS Simulator build + package validation"
             echo "- Device signing, IPA export, and installation: not implemented"
           } >> "$GITHUB_STEP_SUMMARY"
