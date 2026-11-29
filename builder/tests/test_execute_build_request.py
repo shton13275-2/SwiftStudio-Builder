@@ -1,0 +1,54 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from builder.integration.execute_build_request import execute_request
+from builder.integration.result_report import validate_result
+
+
+class ExecuteBuildRequestTests(unittest.TestCase):
+    def make_request(self, target="inspect", project_path="project"):
+        return {
+            "schema_version": "1.0",
+            "request_id": "test-001",
+            "target": target,
+            "project_path": project_path,
+        }
+
+    def test_inspect_request_produces_valid_result_and_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = Path(tmp)
+            project = workspace / "project"
+            project.mkdir()
+            (project / "Main.swift").write_text("print(\"hello\")\n", encoding="utf-8")
+            result = execute_request(self.make_request(), workspace, workspace / "inspection.json")
+            self.assertEqual(result["status"], "success")
+            self.assertEqual(validate_result(result), [])
+            report = json.loads((workspace / "inspection.json").read_text(encoding="utf-8"))
+            self.assertEqual(report["counts"]["swift_files"], 1)
+
+    def test_simulator_target_not_executable_yet(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = execute_request(self.make_request(target="simulator"), Path(tmp), Path(tmp) / "inspection.json")
+            self.assertEqual(result["status"], "failure")
+            self.assertIn("not yet executable", result["diagnostics"][0]["message"])
+            self.assertEqual(validate_result(result), [])
+
+    def test_rejects_project_path_symlink_escape(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as outside:
+            workspace = Path(tmp)
+            (workspace / "project").symlink_to(Path(outside), target_is_directory=True)
+            result = execute_request(self.make_request(), workspace, workspace / "inspection.json")
+            self.assertEqual(result["status"], "failure")
+            self.assertIn("escapes", result["diagnostics"][0]["message"])
+
+    def test_missing_project_directory_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = execute_request(self.make_request(project_path="missing"), Path(tmp), Path(tmp) / "inspection.json")
+            self.assertEqual(result["status"], "failure")
+            self.assertIn("existing directory", result["diagnostics"][0]["message"])
+
+
+if __name__ == "__main__":
+    unittest.main()
