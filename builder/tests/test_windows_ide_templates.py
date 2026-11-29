@@ -1,8 +1,8 @@
-import unittest
+import unittest\nimport tempfile
 from pathlib import Path
 
 from builder.windows_ide.project_templates import create_project_files, sanitize_project_name
-from builder.windows_ide.editor_helpers import line_number_text, find_swift_tokens
+from builder.windows_ide.editor_helpers import line_number_text, find_swift_tokens, project_tree_entries
 
 
 class ProjectTemplateTests(unittest.TestCase):
@@ -21,6 +21,21 @@ class ProjectTemplateTests(unittest.TestCase):
         self.assertIn("type", kinds)
         self.assertIn("string", kinds)
         self.assertIn("comment", kinds)
+
+    def test_project_tree_helper_lists_nested_directories_and_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "Sources" / "Views").mkdir(parents=True)
+            (root / "Sources" / "Views" / "MainView.swift").write_text("struct MainView {}", encoding="utf-8")
+            (root / ".hidden").mkdir()
+            (root / ".hidden" / "secret.txt").write_text("skip", encoding="utf-8")
+            entries = project_tree_entries(root)
+            relative_paths = [entry[0] for entry in entries]
+            self.assertIn("Sources", relative_paths)
+            self.assertIn("Sources/Views", relative_paths)
+            self.assertIn("Sources/Views/MainView.swift", relative_paths)
+            self.assertNotIn(".hidden", relative_paths)
+            self.assertNotIn(".hidden/secret.txt", relative_paths)
 
     def test_generates_swiftui_xcode_project(self):
         files = create_project_files("DemoApp")
