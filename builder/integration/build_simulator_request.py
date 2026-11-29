@@ -43,10 +43,28 @@ def _is_discoverable_container(path: pathlib.Path, root: pathlib.Path) -> bool:
     return True
 
 
+def _find_container_directories(root: pathlib.Path, suffix: str) -> list[pathlib.Path]:
+    import os
+
+    found = []
+    if root.name.endswith(suffix) and _is_discoverable_container(root, root.parent):
+        found.append(root)
+    for current, dirs, _files in os.walk(root, followlinks=False):
+        current_path = pathlib.Path(current)
+        dirs[:] = sorted(
+            name for name in dirs
+            if not (current_path / name).is_symlink()
+            and not name.startswith(".")
+            and name.lower() not in IGNORED_CONTAINER_PARENT_DIRS
+        )
+        found.extend(current_path / name for name in dirs if name.endswith(suffix))
+    return sorted(found)
+
+
 def discover_container(project_root: pathlib.Path) -> tuple[str, pathlib.Path] | None:
     root = project_root.resolve()
-    workspaces = sorted(p for p in root.rglob("*.xcworkspace") if _is_discoverable_container(p, root))
-    projects = sorted(p for p in root.rglob("*.xcodeproj") if _is_discoverable_container(p, root))
+    workspaces = _find_container_directories(root, ".xcworkspace")
+    projects = _find_container_directories(root, ".xcodeproj")
     if len(workspaces) == 1:
         return "workspace", workspaces[0]
     if len(workspaces) > 1:
