@@ -108,7 +108,7 @@ def build_simulator_request(request: dict[str, Any], workspace: pathlib.Path) ->
     archive = pathlib.Path(package_report["archive"])
     archive = workspace / archive
     manifest = workspace / package_report["manifest"]
-    report = workspace / package_report["report"]
+    report = package_dir / "package-validation-report.json"
     artifacts = []
     for path in (archive, manifest, report, log_path):
         if path.is_file():
