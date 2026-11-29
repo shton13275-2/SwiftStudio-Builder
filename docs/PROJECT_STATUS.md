@@ -1,6 +1,13 @@
 # Project Status and Goal
 
-Last updated: 2026-11-29\n\n## Windows executable milestone (verified)\n\n- A standalone `SwiftStudio.exe` was packaged using PyInstaller `--onefile --windowed` on `windows-latest`.\n- Windows Actions Run #1 succeeded: build, startup smoke test (8-second process-liveness check), and artifact upload. https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46255774476\n- Artifact `SwiftStudio-Windows-Executable` is available from the run page; size is about 14 MB and expiry is 2027-02-27.\n- Smoke test confirms only basic startup/process liveness, not full interactive functionality. Real Windows GUI, GitHub token connection, source commit, dispatch, and artifact download via the UI remain unverified.
+Last updated: 2026-11-29
+
+## Windows executable milestone (verified)
+
+- A standalone `SwiftStudio.exe` was packaged using PyInstaller `--onefile --windowed` on `windows-latest`.
+- Windows Actions Run #1 succeeded: build, startup smoke test (8-second process-liveness check), and artifact upload. https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46255774476
+- Artifact `SwiftStudio-Windows-Executable` is available from the run page; size is about 14 MB and expiry is 2027-02-27.
+- Smoke test confirms only basic startup/process liveness, not full interactive functionality. Real Windows GUI, GitHub token connection, source commit, dispatch, and artifact download via the UI remain unverified.
 
 This document is the concise project overview for the user and for AI assistants continuing development. Read this together with `README.md`, `docs/AI_HANDOFF.md`, `docs/ARCHITECTURE.md`, and `docs/ROADMAP.md` before making changes.
 
