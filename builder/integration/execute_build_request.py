@@ -9,6 +9,8 @@ import json
 import pathlib
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+
 from builder.integration.result_report import create_result, write_result, validate_result
 from builder.integration.validate_build_request import validate_request
 from builder.run_builder import inspect_project
@@ -103,12 +105,19 @@ def main() -> int:
         print(f"Invalid request JSON: {exc}", file=sys.stderr)
         return 2
 
-    result = execute_request(request, args.workspace, args.workspace / args.inspection)
+    workspace_root = args.workspace.resolve()
+    result_path = (workspace_root / args.result).resolve()
+    try:
+        result_path.relative_to(workspace_root)
+    except ValueError:
+        print("Result output path must stay inside workspace.", file=sys.stderr)
+        return 2
+    result = execute_request(request, workspace_root, workspace_root / args.inspection)
     problems = validate_result(result)
     if problems:
         print("Result validation failed: " + "; ".join(problems), file=sys.stderr)
         return 2
-    write_result(result, args.workspace / args.result)
+    write_result(result, result_path)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0 if result["status"] == "success" else 1
 
