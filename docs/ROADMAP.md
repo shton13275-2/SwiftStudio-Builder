@@ -74,7 +74,7 @@ See AI_HANDOFF.md for project rules and current context.
 - [x] Confirmed cloud workflow-dispatch UI
 - [x] Request workflow-run details; show returned run ID and URL in the dialog
 - [ ] Live dispatch from a separate caller repository
-- [ ] Show run progress, diagnostics, and build results in the IDE
+- [x] Show run progress through manual status check and automatic tracking (20-second polling; API call runs off UI thread)\n- [ ] Show diagnostics and detailed build results in the IDE
 - [ ] Retrieve build artifacts from the IDE
 - [ ] Verify permissions and credential handling end-to-end
 
@@ -97,7 +97,7 @@ See AI_HANDOFF.md for project rules and current context.
 - [x] Cloud build dialog with workflow, project path, optional scheme, and explicit dispatch confirmation
 - [ ] Run and visually validate Tkinter app on Windows
 - [ ] Validate GitHub connection and token storage on Windows
-- [ ] Show cloud build progress, diagnostics, and results
+- [x] Show cloud build status with automatic polling and stop control\n- [ ] Show diagnostics and detailed results
 - [ ] Retrieve artifacts
 
 ## 2026-11-29 repository audit repairs
