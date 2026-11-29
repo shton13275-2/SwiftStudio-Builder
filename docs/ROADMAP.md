@@ -88,8 +88,18 @@ See [AI_HANDOFF.md](AI_HANDOFF.md) for project rules and current context.
 - [ ] Verify request submission, workflow run ID/status, artifact listing, and artifact download end-to-end
 - [ ] Confirm minimal repository permissions and safe token handling for a real integration
 
+## Windows SwiftStudio IDE — prototype started
+- [x] Initial Tkinter window and toolbar
+- [x] Create starter SwiftUI project locally
+- [x] Basic project file tree and text editor
+- [x] Save selected source file
+- [ ] Improve editor UX and project file handling
+- [ ] Connect GitHub authentication securely
+- [ ] Submit source and trigger cloud build
+- [ ] Show progress, diagnostics, and build results
+- [ ] Retrieve artifacts
+
 ## Later — Windows SwiftStudio IDE
-- [ ] Create and edit Swift projects on Windows
 - [ ] Connect project to GitHub
 - [ ] Submit source and trigger cloud build
 - [ ] Show progress, diagnostics, and build results
