@@ -10,7 +10,7 @@ import sys
 REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 ALLOWED_KEYS = {"schema_version", "request_id", "target", "project_path", "scheme"}
 REQUIRED_KEYS = {"schema_version", "request_id", "target", "project_path"}
-ALLOWED_TARGETS = {"inspect", "simulator"}
+ALLOWED_TARGETS = {"inspect", "simulator", "device_ipa"}
 
 
 def validate_request(data: object) -> list[str]:
@@ -30,7 +30,7 @@ def validate_request(data: object) -> list[str]:
         errors.append("request_id must be 1-64 characters: letters, digits, dot, underscore, or hyphen.")
     target = data.get("target")
     if not isinstance(target, str) or target not in ALLOWED_TARGETS:
-        errors.append("target must be 'inspect' or 'simulator'.")
+        errors.append("target must be 'inspect', 'simulator', or 'device_ipa'.")
     scheme = data.get("scheme")
     if scheme is not None and (not isinstance(scheme, str) or not scheme.strip() or len(scheme) > 120):
         errors.append("scheme must be a non-empty string up to 120 characters when provided.")

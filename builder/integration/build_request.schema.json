@@ -22,7 +22,8 @@
       "type": "string",
       "enum": [
         "inspect",
-        "simulator"
+        "simulator",
+        "device_ipa"
       ]
     },
     "scheme": {

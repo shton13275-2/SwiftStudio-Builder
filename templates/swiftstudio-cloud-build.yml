@@ -13,6 +13,14 @@ on:
         required: true
         type: string
         default: .
+      target:
+        description: Build target
+        required: true
+        type: choice
+        options:
+          - simulator
+          - device_ipa
+        default: device_ipa
       scheme:
         description: Optional shared Xcode scheme (required when more than one scheme exists)
         required: false
@@ -22,10 +30,10 @@ permissions:
   contents: read
 
 jobs:
-  simulator-build:
+  cloud-build:
     uses: shton13275-2/SwiftStudio-Builder/.github/workflows/builder-integration.yml@main
     with:
       request_id: ${{ inputs.request_id }}
-      target: simulator
+      target: ${{ inputs.target }}
       project_path: ${{ inputs.project_path }}
       scheme: ${{ inputs.scheme }}

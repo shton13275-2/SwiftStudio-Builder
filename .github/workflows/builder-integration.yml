@@ -16,7 +16,7 @@ on:
         required: true
         type: string
       scheme:
-        description: Optional Xcode scheme for simulator builds
+        description: Optional Xcode scheme for selected build target
         required: false
         type: string
 
@@ -85,7 +85,9 @@ jobs:
             project-workspace/build-result.json
             project-workspace/project-inspection.json
             project-workspace/build-output/${{ inputs.request_id }}/packages/*.zip
+            project-workspace/build-output/${{ inputs.request_id }}/packages/*.ipa
             project-workspace/build-output/${{ inputs.request_id }}/packages/*.manifest.json
             project-workspace/build-output/${{ inputs.request_id }}/packages/package-validation-report.json
             project-workspace/build-output/${{ inputs.request_id }}/xcodebuild.log
+            project-workspace/build-output/${{ inputs.request_id }}/xcodebuild-device.log
           if-no-files-found: warn

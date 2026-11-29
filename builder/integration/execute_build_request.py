@@ -38,7 +38,7 @@ def execute_request(request: object, workspace: pathlib.Path, inspection_output:
         except Exception as exc:
             build = {
                 "success": False,
-                "diagnostics": [f"Simulator build runner error: {type(exc).__name__}: {exc}"],
+                "diagnostics": [f"{target_label} build runner error: {type(exc).__name__}: {exc}"],
                 "artifacts": [],
             }
         artifact_records = []
