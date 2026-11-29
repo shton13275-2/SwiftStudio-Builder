@@ -57,9 +57,13 @@ Run #135 verifies structured runner-exception handling and upload-on-failure con
 
 ## v0.8 — Cloud build trigger and IDE handoff (in progress)
 
-Added `templates/swiftstudio-cloud-build.yml` for a caller project to copy into `.github/workflows/`. The template uses `workflow_dispatch` inputs for request ID, project path, and optional scheme, and calls the public reusable Simulator build workflow. The request validator now accepts `project_path: "."` to build from the caller repository root.
+The caller workflow template in `templates/swiftstudio-cloud-build.yml` accepts request ID, project path, and optional scheme, and calls the reusable Simulator workflow. The project path validator accepts repository root (`.`) and rejects unsafe path forms; the JSON Schema is aligned with validator rules.
 
-Static template tests passed in Run #143. CI [Run #146](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46224669410) successfully exercised the public reusable workflow reference and built from the caller repository root. The workflow-dispatch template has not yet been run from a separate caller repository. `docs/IDE_INTEGRATION_API.md` records the verified REST endpoint design and minimum permissions. IDE source submission, API dispatch, status/log retrieval, and artifact download remain future work.
+The Tkinter prototype now connects to a GitHub repository, selects a branch, previews and confirms source commits, and dispatches cloud builds after explicit confirmation. Dispatch requests run details and displays the run ID/URL if returned. Source must already be committed to the selected branch and the caller workflow must exist there. Run polling, diagnostics, and artifact retrieval UI are still not implemented. A separate caller-repository live dispatch and actual Windows runtime test remain unverified.
+
+## 2026-11-29 repository audit
+
+Repairs were made for a CI syntax error, a pagination test mock, case-insensitive generated-folder filtering, project-path/schema validation, symlink/generated-folder pruning, result validation, and workflow dispatch response handling. A critical issue that hid .xcodeproj/.xcworkspace from both the project tree and source submission was corrected; these Xcode container directories are now included while other hidden content remains excluded. Latest repair-set CI is pending; don't mark these repairs verified until the newest Actions run is green.
 
 ## Pipeline stages
 
