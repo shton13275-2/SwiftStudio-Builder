@@ -57,6 +57,34 @@ class GitHubActionsClientTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.client.push_files("owner/repo", "main", {"folder\\\\file.swift": "bad"}, "Commit")
 
+    @patch.object(GitHubActionsClient, "dispatch")
+    @patch.object(GitHubActionsClient, "push_files", return_value="commit-abc")
+    def test_submit_and_dispatch_orchestrates_source_and_build(self, push_files, dispatch):
+        sha = self.client.submit_and_dispatch(
+            repository="owner/repo",
+            branch="main",
+            files={"App.swift": "import SwiftUI"},
+            commit_message="SwiftStudio: update project",
+            workflow="swiftstudio-cloud-build.yml",
+            request_id="build-007",
+            project_path=".",
+            scheme="App",
+        )
+        self.assertEqual(sha, "commit-abc")
+        push_files.assert_called_once_with(
+            "owner/repo", "main", {"App.swift": "import SwiftUI"}, "SwiftStudio: update project"
+        )
+        dispatch.assert_called_once_with(
+            "owner/repo",
+            "swiftstudio-cloud-build.yml",
+            "main",
+            {"request_id": "build-007", "project_path": ".", "scheme": "App"},
+        )
+
+    def test_submit_and_dispatch_requires_request_id(self):
+        with self.assertRaises(ValueError):
+            self.client.submit_and_dispatch("owner/repo", "main", {"App.swift": "x"}, "commit", "build.yml", " ")
+
     def test_requires_token(self):
         with patch.dict(os.environ, {}, clear=True):
             with self.assertRaises(ValueError):
