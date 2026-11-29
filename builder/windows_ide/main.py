@@ -6,9 +6,13 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 try:
     from .project_templates import sanitize_project_name, write_project
     from .editor_helpers import SWIFT_PATTERNS, line_number_text, find_swift_tokens, project_tree_entries
+    from .credential_store import load_github_token, store_github_token
+    from ..integration.github_actions_client import GitHubActionsClient, GitHubAPIError
 except ImportError:  # Running this file directly from the repository root
     from project_templates import sanitize_project_name, write_project
     from editor_helpers import SWIFT_PATTERNS, line_number_text, find_swift_tokens, project_tree_entries
+    from credential_store import load_github_token, store_github_token
+    from builder.integration.github_actions_client import GitHubActionsClient, GitHubAPIError
 
 
 class SwiftStudioApp:
@@ -21,6 +25,8 @@ class SwiftStudioApp:
         self.editors = {}
         self._highlight_jobs = {}
         self.root.protocol("WM_DELETE_WINDOW", self._on_window_close)
+        self.github_client = None
+        self.github_repository = None
         self._build_ui()
 
     def _build_ui(self):
@@ -31,6 +37,7 @@ class SwiftStudioApp:
         ttk.Button(toolbar, text="Save", command=self.save_file).pack(side="left", padx=3)
         ttk.Button(toolbar, text="Save All", command=self.save_all).pack(side="left", padx=3)
         ttk.Button(toolbar, text="Close Tab", command=self.close_active_tab).pack(side="left", padx=3)
+        ttk.Button(toolbar, text="Connect GitHub", command=self.connect_github).pack(side="left", padx=3)
         ttk.Button(toolbar, text="Build (Cloud)", command=self.build_placeholder).pack(side="left", padx=3)
 
         split = ttk.Panedwindow(self.root, orient="horizontal")
@@ -351,6 +358,62 @@ class SwiftStudioApp:
         self.editors.pop(key, None)
         self._tab_changed()
         self._log(f"Closed: {data['path']}")
+
+    def connect_github(self):
+        dialog = tk.Toplevel(self.root)
+        dialog.title("Connect GitHub")
+        dialog.transient(self.root)
+        dialog.grab_set()
+        dialog.resizable(False, False)
+
+        frame = ttk.Frame(dialog, padding=12)
+        frame.pack(fill="both", expand=True)
+        ttk.Label(frame, text="Repository (owner/name)").grid(row=0, column=0, sticky="w", pady=(0, 4))
+        repository_var = tk.StringVar(value=self.github_repository or "")
+        repository_entry = ttk.Entry(frame, textvariable=repository_var, width=42)
+        repository_entry.grid(row=1, column=0, sticky="ew", pady=(0, 10))
+
+        ttk.Label(frame, text="Fine-grained Personal Access Token").grid(row=2, column=0, sticky="w", pady=(0, 4))
+        token_var = tk.StringVar()
+        token_entry = ttk.Entry(frame, textvariable=token_var, width=42, show="*")
+        token_entry.grid(row=3, column=0, sticky="ew", pady=(0, 6))
+        ttk.Label(
+            frame,
+            text="Leave the token blank to use one already stored in Windows Credential Manager.",
+            wraplength=330,
+        ).grid(row=4, column=0, sticky="w", pady=(0, 12))
+
+        buttons = ttk.Frame(frame)
+        buttons.grid(row=5, column=0, sticky="e")
+
+        def connect():
+            repository = repository_var.get().strip()
+            token = token_var.get().strip()
+            try:
+                if not token:
+                    token = load_github_token()
+                if not token:
+                    raise ValueError("Enter a token or store one in Windows Credential Manager first.")
+                client = GitHubActionsClient(token=token)
+                repository_info = client.get_repository(repository)
+                canonical_name = repository_info.get("full_name")
+                if not canonical_name:
+                    raise GitHubAPIError("GitHub did not return a repository name.")
+                # Store only after GitHub has verified access to the selected repository.
+                store_github_token(token)
+            except (ValueError, RuntimeError, GitHubAPIError) as exc:
+                messagebox.showerror("GitHub connection failed", str(exc), parent=dialog)
+                return
+            self.github_client = client
+            self.github_repository = canonical_name
+            self.status_var.set(f"GitHub connected: {canonical_name}")
+            self._log(f"Connected to GitHub repository: {canonical_name}")
+            dialog.destroy()
+
+        ttk.Button(buttons, text="Cancel", command=dialog.destroy).pack(side="right", padx=(6, 0))
+        ttk.Button(buttons, text="Connect", command=connect).pack(side="right")
+        repository_entry.focus_set()
+        dialog.bind("<Return>", lambda _event: connect())
 
     def build_placeholder(self):
         messagebox.showinfo(
