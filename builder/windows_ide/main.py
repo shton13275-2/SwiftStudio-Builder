@@ -554,8 +554,30 @@ class SwiftStudioApp:
 
         verified = {}
 
+        verified = {}
+        verification_inflight = {"value": False}
+
+        def finish_verification(result):
+            verification_inflight["value"] = False
+            connect_button.configure(state="normal")
+            client, canonical_name, branches, default_branch, error = result
+            if error:
+                messagebox.showerror("GitHub connection failed", error, parent=dialog)
+                self._log(f"GitHub repository verification failed: {error}")
+                return
+            branch_entry.configure(values=branches, state="readonly")
+            branch_var.set(default_branch if default_branch in branches else branches[0])
+            verified.update(client=client, repository=canonical_name, token=token_var.get().strip() or verified.get("token"))
+            repository_entry.configure(state="disabled")
+            token_entry.configure(state="disabled")
+            connect_button.configure(text="Confirm Connection")
+            self.status_var.set(f"Verified GitHub repository: {canonical_name}")
+            self._log(f"Repository verified. Choose a branch to connect: {canonical_name}")
+
         def connect():
             if not verified.get("client"):
+                if verification_inflight["value"]:
+                    return
                 repository = repository_var.get().strip()
                 token = token_var.get().strip()
                 try:
@@ -564,23 +586,32 @@ class SwiftStudioApp:
                     if not token:
                         raise ValueError("Enter a token or store one in Windows Credential Manager first.")
                     client = GitHubActionsClient(token=token)
-                    repository_info = client.get_repository(repository)
-                    canonical_name = repository_info.get("full_name")
-                    if not canonical_name:
-                        raise GitHubAPIError("GitHub did not return a repository name.")
-                    branches = client.list_branches(canonical_name)
-                    if not branches:
-                        raise GitHubAPIError("No accessible branches were found in this repository.")
-                except (ValueError, RuntimeError, GitHubAPIError) as exc:
+                except (ValueError, RuntimeError) as exc:
                     messagebox.showerror("GitHub connection failed", str(exc), parent=dialog)
                     return
-                branch_entry.configure(values=branches, state="readonly")
-                branch_var.set(repository_info.get("default_branch") if repository_info.get("default_branch") in branches else branches[0])
-                verified.update(client=client, repository=canonical_name, token=token)
-                repository_entry.configure(state="disabled")
-                token_entry.configure(state="disabled")
-                connect_button.configure(text="Confirm Connection")
-                self._log(f"Repository verified. Choose a branch to connect: {canonical_name}")
+                verification_inflight["value"] = True
+                connect_button.configure(state="disabled")
+                self.status_var.set("Verifying repository and loading branches…")
+
+                def worker():
+                    try:
+                        repository_info = client.get_repository(repository)
+                        canonical_name = repository_info.get("full_name")
+                        if not canonical_name:
+                            raise GitHubAPIError("GitHub did not return a repository name.")
+                        branches = client.list_branches(canonical_name)
+                        if not branches:
+                            raise GitHubAPIError("No accessible branches were found in this repository.")
+                        default_branch = repository_info.get("default_branch") or "main"
+                        result = (client, canonical_name, branches, default_branch, None)
+                    except (ValueError, RuntimeError, GitHubAPIError) as exc:
+                        result = (None, None, None, None, str(exc))
+                    try:
+                        self.root.after(0, lambda: finish_verification(result))
+                    except tk.TclError:
+                        return
+
+                threading.Thread(target=worker, daemon=True).start()
                 return
 
             try:
