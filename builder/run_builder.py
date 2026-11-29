@@ -26,10 +26,10 @@ def inspect_project(project_root: pathlib.Path) -> dict:
         for name in sorted(files):
             path = current_path / name
             rel = (rel_current / name).as_posix()
-            if name.endswith(".swift"):
-                swift_files.append(rel)
-            elif name == "Package.swift":
+            if name == "Package.swift":
                 package_manifests.append(rel)
+            elif name.endswith(".swift"):
+                swift_files.append(rel)
             elif name.endswith(".pbxproj") and current_path.name.endswith(".xcodeproj"):
                 xcode_projects.append(current_path.parent.name)
             elif name.endswith(".plist") and current_path.name.endswith(".xcworkspace"):
