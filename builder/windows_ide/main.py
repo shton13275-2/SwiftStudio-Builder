@@ -499,7 +499,12 @@ class SwiftStudioApp:
         listing.pack(side="left", fill="both", expand=True)
         listing_scroll.pack(side="right", fill="y")
         for item in files:
-            suffix = "  [REVIEW WARNING]" if item.review_warning else ""
+            tags = []
+            if item.is_binary:
+                tags.append("BINARY")
+            if item.review_warning:
+                tags.append("REVIEW WARNING")
+            suffix = f"  [{', '.join(tags)}]" if tags else ""
             listing.insert("end", f"{item.relative_path}  ({item.size_bytes:,} bytes){suffix}")
         review_warnings = [item.relative_path for item in files if item.review_warning]
         if review_warnings:
@@ -514,7 +519,7 @@ class SwiftStudioApp:
         message_entry.pack(fill="x", pady=(3, 8))
         ttk.Label(
             frame,
-            text="Review every file before continuing. Automatic filtering is not a guarantee that secrets are absent. Existing files at these paths in the remote repository may be overwritten.",
+            text="Review every file before continuing. Binary assets are supported within the same 1 MB per-file and 10 MB total limits. Automatic filtering is not a guarantee that secrets are absent. Existing files at these paths in the remote repository may be overwritten.",
             wraplength=630,
         ).pack(anchor="w", pady=(0, 8))
 
