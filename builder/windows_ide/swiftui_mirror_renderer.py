@@ -122,7 +122,9 @@ class SwiftUIMirrorPreview:
             orientation = getattr(parent, "_mirror_orientation", "vertical")
             widget = tk.Frame(parent, background=bg, width=18 if orientation == "horizontal" else 2, height=2 if orientation == "horizontal" else 8)
         else:
-            widget = tk.Label(parent, text=label_text, background=background, foreground=foreground, font=("Segoe UI", font_size, font_style), anchor="w")
+            alignment = str(node.modifiers.get("multilineTextAlignment", ".leading"))
+            justify = "center" if ".center" in alignment else "right" if ".trailing" in alignment else "left"
+            widget = tk.Label(parent, text=label_text, background=background, foreground=foreground, font=("Segoe UI", font_size, font_style), anchor="w", justify=justify, wraplength=300)
         pad = numeric_modifier(node.modifiers.get("padding"), default=4, maximum=24)
         pack_side = "left" if getattr(parent, "_mirror_orientation", "vertical") == "horizontal" else "top"
         spacing = numeric_modifier(getattr(parent, "_mirror_spacing", 6), default=6, maximum=32)
