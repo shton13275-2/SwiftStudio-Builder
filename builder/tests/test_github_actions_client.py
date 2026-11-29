@@ -116,7 +116,7 @@ class GitHubActionsClientTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.client.submit_and_dispatch(
                 "owner/repo", "main", {"App.swift": "x"}, "commit",
-                "build.yml", "build-001", scheme="Bad\\nScheme"
+                "build.yml", "build-001", scheme="Bad" + chr(10) + "Scheme"
             )
         push_files.assert_not_called()
 
