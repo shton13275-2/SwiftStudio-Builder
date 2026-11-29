@@ -20,6 +20,7 @@ class SwiftStudioApp:
         self.current_file = None
         self.editors = {}
         self._highlight_jobs = {}
+        self.root.protocol("WM_DELETE_WINDOW", self._on_window_close)
         self._build_ui()
 
     def _build_ui(self):
@@ -28,6 +29,8 @@ class SwiftStudioApp:
         ttk.Button(toolbar, text="New Project", command=self.new_project).pack(side="left", padx=3)
         ttk.Button(toolbar, text="Open Project", command=self.open_project).pack(side="left", padx=3)
         ttk.Button(toolbar, text="Save", command=self.save_file).pack(side="left", padx=3)
+        ttk.Button(toolbar, text="Save All", command=self.save_all).pack(side="left", padx=3)
+        ttk.Button(toolbar, text="Close Tab", command=self.close_active_tab).pack(side="left", padx=3)
         ttk.Button(toolbar, text="Build (Cloud)", command=self.build_placeholder).pack(side="left", padx=3)
 
         split = ttk.Panedwindow(self.root, orient="horizontal")
@@ -53,6 +56,20 @@ class SwiftStudioApp:
         self.output = tk.Text(self.root, height=5, state="disabled", font=("Consolas", 9))
         self.output.pack(fill="x")
 
+    def _display_tab_name(self, path: Path) -> str:
+        if self.project_dir:
+            try:
+                return path.relative_to(self.project_dir).as_posix()
+            except ValueError:
+                pass
+        return path.name
+
+    def _refresh_tab_title(self, data):
+        title = self._display_tab_name(data["path"])
+        if data["dirty"]:
+            title = "* " + title
+        self.notebook.tab(data["tab"], text=title)
+
     def _create_editor_tab(self, path: Path):
         tab = ttk.Frame(self.notebook)
         editor_frame = ttk.Frame(tab)
@@ -69,7 +86,10 @@ class SwiftStudioApp:
         ybar.pack(side="right", fill="y")
         xbar = ttk.Scrollbar(tab, orient="horizontal", command=editor.xview)
         xbar.pack(fill="x")
-        editor.configure(yscrollcommand=lambda first, last: self._sync_scroll(editor, gutter, ybar, first, last), xscrollcommand=xbar.set)
+        editor.configure(
+            yscrollcommand=lambda first, last: self._sync_scroll(editor, gutter, ybar, first, last),
+            xscrollcommand=xbar.set,
+        )
         ybar.configure(command=lambda *args: self._scroll_pair(editor, gutter, *args))
         for tag, color in {
             "keyword": "#569CD6", "type": "#4EC9B0", "number": "#B5CEA8",
@@ -79,8 +99,11 @@ class SwiftStudioApp:
         editor.bind("<KeyRelease>", self._editor_changed)
         editor.bind("<ButtonRelease-1>", self._update_cursor_status)
         editor.bind("<MouseWheel>", self._mousewheel_sync)
-        self.notebook.add(tab, text=path.name)
-        self.editors[str(path)] = {"path": path, "tab": tab, "editor": editor, "gutter": gutter, "scrollbar": ybar}
+        self.notebook.add(tab, text=self._display_tab_name(path))
+        self.editors[str(path)] = {
+            "path": path, "tab": tab, "editor": editor, "gutter": gutter,
+            "scrollbar": ybar, "saved_content": "", "dirty": False,
+        }
         self.notebook.select(tab)
         return editor
 
@@ -112,6 +135,9 @@ class SwiftStudioApp:
         data = self._editor_data(editor)
         if data:
             self._update_line_numbers(editor, data["gutter"])
+            current = editor.get("1.0", "end-1c")
+            data["dirty"] = current != data["saved_content"]
+            self._refresh_tab_title(data)
         self._update_cursor_status(event)
         if editor in self._highlight_jobs:
             self.root.after_cancel(self._highlight_jobs[editor])
@@ -143,12 +169,16 @@ class SwiftStudioApp:
                 return data["editor"]
         return None
 
-    def _tab_changed(self, _event=None):
+    def _active_data(self):
         editor = self._active_editor()
-        data = self._editor_data(editor) if editor else None
+        return self._editor_data(editor) if editor else None
+
+    def _tab_changed(self, _event=None):
+        data = self._active_data()
         if data:
             self.current_file = data["path"]
-            self.status_var.set(f"Editing: {data['path']}")
+            marker = " (modified)" if data["dirty"] else ""
+            self.status_var.set(f"Editing: {data['path']}{marker}")
             self._update_cursor_status()
         else:
             self.current_file = None
@@ -163,6 +193,8 @@ class SwiftStudioApp:
         self.cursor_var.set(f"Ln {row}, Col {int(column) + 1}")
 
     def new_project(self):
+        if not self._confirm_all_dirty():
+            return
         name = simpledialog.askstring("New Swift Project", "Project name:")
         if not name:
             return
@@ -183,19 +215,43 @@ class SwiftStudioApp:
         except (OSError, ValueError) as exc:
             messagebox.showerror("Could not create project", str(exc))
             return
-        self.open_project_path(destination)
+        self.open_project_path(destination, confirmed=True)
 
     def open_project(self):
+        if not self._confirm_all_dirty():
+            return
         folder = filedialog.askdirectory(title="Open Swift project folder")
         if folder:
-            self.open_project_path(Path(folder))
+            self.open_project_path(Path(folder), confirmed=True)
 
-    def open_project_path(self, path: Path):
-        for editor in list(self._highlight_jobs):
-            self.root.after_cancel(self._highlight_jobs.pop(editor))
+    def _confirm_all_dirty(self):
+        dirty = [data for data in self.editors.values() if data["dirty"]]
+        if not dirty:
+            return True
+        answer = messagebox.askyesnocancel(
+            "Unsaved changes",
+            f"{len(dirty)} file(s) have unsaved changes. Save all before continuing?",
+        )
+        if answer is None:
+            return False
+        if answer:
+            return self.save_all()
+        return True
+
+    def _on_window_close(self):
+        if self._confirm_all_dirty():
+            self.root.destroy()
+
+    def open_project_path(self, path: Path, confirmed=False):
+        if not confirmed and not self._confirm_all_dirty():
+            return
+        for editor, job in list(self._highlight_jobs.items()):
+            self.root.after_cancel(job)
+            self._highlight_jobs.pop(editor, None)
+        for data in list(self.editors.values()):
+            self.notebook.forget(data["tab"])
+            data["tab"].destroy()
         self.editors.clear()
-        for tab in self.notebook.tabs():
-            self.notebook.forget(tab)
         self.project_dir = path
         self.current_file = None
         self.tree.delete(*self.tree.get_children())
@@ -203,10 +259,7 @@ class SwiftStudioApp:
         nodes = {".": root_node}
         for relative, name, full_path, is_dir in project_tree_entries(path):
             parent = str(Path(relative).parent).replace("\\", "/")
-            if parent == ".":
-                parent_node = root_node
-            else:
-                parent_node = nodes.get(parent, root_node)
+            parent_node = root_node if parent == "." else nodes.get(parent, root_node)
             if is_dir:
                 node = self.tree.insert(parent_node, "end", text=name, open=False, values=(str(full_path),))
                 nodes[relative] = node
@@ -220,8 +273,7 @@ class SwiftStudioApp:
         selection = self.tree.selection()
         if not selection:
             return
-        node = selection[0]
-        values = self.tree.item(node, "values")
+        values = self.tree.item(selection[0], "values")
         if not values:
             return
         file_path = Path(values[0])
@@ -239,22 +291,66 @@ class SwiftStudioApp:
         editor = self._create_editor_tab(file_path)
         editor.insert("1.0", content)
         data = self.editors[key]
+        data["saved_content"] = content
+        data["dirty"] = False
         self._update_line_numbers(editor, data["gutter"])
         self._highlight_swift(editor)
+        self._refresh_tab_title(data)
         self._tab_changed()
 
-    def save_file(self):
-        editor = self._active_editor()
-        if not self.current_file or not editor:
-            messagebox.showinfo("Save", "Select a file in the project tree first.")
-            return
+    def _save_data(self, data):
+        editor = data["editor"]
+        content = editor.get("1.0", "end-1c")
         try:
-            self.current_file.write_text(editor.get("1.0", "end-1c"), encoding="utf-8")
+            data["path"].write_text(content, encoding="utf-8")
         except OSError as exc:
-            messagebox.showerror("Save failed", str(exc))
+            messagebox.showerror("Save failed", f"{data['path']}\n\n{exc}")
+            return False
+        data["saved_content"] = content
+        data["dirty"] = False
+        self._refresh_tab_title(data)
+        self._log(f"Saved: {data['path']}")
+        return True
+
+    def save_file(self):
+        data = self._active_data()
+        if not data:
+            messagebox.showinfo("Save", "Open a file in the editor first.")
+            return False
+        if not self._save_data(data):
+            return False
+        self.status_var.set(f"Saved: {data['path']}")
+        return True
+
+    def save_all(self):
+        for data in list(self.editors.values()):
+            if data["dirty"] and not self._save_data(data):
+                return False
+        self._log("Save All completed.")
+        return True
+
+    def close_active_tab(self):
+        data = self._active_data()
+        if not data:
             return
-        self._log(f"Saved: {self.current_file}")
-        self.status_var.set(f"Saved: {self.current_file}")
+        if data["dirty"]:
+            answer = messagebox.askyesnocancel(
+                "Unsaved changes",
+                f"Save changes to {self._display_tab_name(data['path'])} before closing?",
+            )
+            if answer is None:
+                return
+            if answer and not self._save_data(data):
+                return
+        key = str(data["path"])
+        editor = data["editor"]
+        if editor in self._highlight_jobs:
+            self.root.after_cancel(self._highlight_jobs.pop(editor))
+        self.notebook.forget(data["tab"])
+        data["tab"].destroy()
+        self.editors.pop(key, None)
+        self._tab_changed()
+        self._log(f"Closed: {data['path']}")
 
     def build_placeholder(self):
         messagebox.showinfo(
