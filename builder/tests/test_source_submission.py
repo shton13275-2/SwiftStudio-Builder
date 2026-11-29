@@ -36,10 +36,32 @@ class SourceSubmissionSelectionTests(unittest.TestCase):
             (root / "credentials.json").write_text("credential data", encoding="utf-8")
             (root / "DerivedData").mkdir()
             (root / "DerivedData" / "Generated.swift").write_text("generated", encoding="utf-8")
-            (root / "image.png").write_bytes(b"not text")
+            (root / "image.bin").write_bytes(b"not whitelisted")
             (root / "bad.swift").write_bytes(b"\xff\xfe")
             result = collect_submission_files(root)
             self.assertEqual(result, [])
+
+    def test_selects_bounded_binary_assets(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "Assets").mkdir()
+            (root / "Assets" / "icon.png").write_bytes(b"\\x89PNG\\x00")
+            (root / "Assets" / "photo.jpg").write_bytes(b"\\xff\\xd8\\xff")
+            (root / "Assets" / "large.pdf").write_bytes(b"123456")
+            selected = collect_submission_files(root, max_file_bytes=5, max_total_bytes=8)
+            self.assertEqual([item.relative_path for item in selected], ["Assets/icon.png", "Assets/photo.jpg"])
+            self.assertTrue(all(item.is_binary for item in selected))
+            self.assertEqual(selected[0].content, b"\\x89PNG\\x00")
+            self.assertEqual(sum(item.size_bytes for item in selected), 6)
+
+    def test_binary_assets_obey_total_byte_budget(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "a.png").write_bytes(b"1234")
+            (root / "b.jpg").write_bytes(b"1234")
+            selected = collect_submission_files(root, max_total_bytes=4)
+            self.assertEqual([item.relative_path for item in selected], ["a.png"])
+            self.assertEqual(selected[0].size_bytes, 4)
 
     def test_includes_github_workflow_files_but_excludes_other_hidden_files(self):
         with tempfile.TemporaryDirectory() as temp:
