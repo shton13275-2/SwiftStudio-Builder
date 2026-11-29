@@ -1,6 +1,6 @@
 # SwiftStudio IDE — GitHub Integration API Contract (draft)
 
-This document defines the GitHub REST API flow for the future Windows SwiftStudio IDE. A small Python client for dispatch, run-status, artifact-list, and artifact-download operations is now implemented and unit-tested; the Windows UI and source-push workflow remain future work.
+This document defines the GitHub REST API flow for the future Windows SwiftStudio IDE. The Python client implements branch listing, source commit, dispatch, run-status, artifact-list, and artifact-download operations with mocked unit tests. The Windows connection dialog now loads repository branches and lets the user select a branch; source submission and build dispatch remain unwired in the UI.
 
 ## 1. Prepare a caller repository
 
@@ -17,7 +17,7 @@ Commit the workflow to the branch that the IDE will dispatch. The template expos
 
 The caller workflow invokes the public reusable Builder workflow at `main`.
 
-## 2. Dispatch a build
+## 2. Select a branch\n\nThe client lists branches through `GET /repos/{owner}/{repo}/branches` (paged at 100 entries). The Windows GitHub connection dialog populates a read-only branch dropdown after repository access is verified, defaulting to the repository's default branch when available. The chosen branch is kept in session state.\n\n## 3. Dispatch a build
 
 Endpoint:
 
@@ -42,7 +42,7 @@ Omit `scheme` when the caller project has only one shared scheme. Use the branch
 
 A successful dispatch returns HTTP 200 and includes `workflow_run_id`, `run_url`, and `html_url`. The IDE should save the returned run ID as the durable identifier for tracking the build.
 
-## 3. Track run status
+## 4. Track run status
 
 Endpoint:
 
@@ -52,7 +52,7 @@ GET /repos/{owner}/{repo}/actions/runs/{run_id}
 
 Read the returned `status` and `conclusion` fields. Poll with a moderate interval and stop when the run is completed. Keep the run URL available for opening GitHub's detailed logs.
 
-## 4. Retrieve artifacts
+## 5. Retrieve artifacts
 
 List artifacts for the run:
 
@@ -70,7 +70,7 @@ GET /repos/{owner}/{repo}/actions/artifacts/{artifact_id}/zip
 
 The response redirects to the download location. The IDE should download the ZIP, validate its contents, then read `build-result.json`. The expected files include the request/result JSON, Simulator app ZIP, manifest, package-validation report, and build log when those files were produced.
 
-## 5. Minimal permissions
+## 6. Minimal permissions
 
 Use a fine-grained token scoped to the specific caller repository. Planned permission needs:
 
@@ -83,7 +83,7 @@ Use a fine-grained token scoped to the specific caller repository. Planned permi
 
 For a token that only dispatches and retrieves results (no source push), Actions: write is needed to dispatch and Actions: read is sufficient for run/artifact reads. Avoid broader repository permissions.
 
-## 6. Credential handling
+## 7. Credential handling
 
 - Never embed access tokens in source code, repository files, build requests, logs, or screenshots.
 - Do not write a token into the project repository.
@@ -91,7 +91,7 @@ For a token that only dispatches and retrieves results (no source push), Actions
 - Do not send credentials into the macOS build workflow. The reusable workflow checks out both repositories with credential persistence disabled and uses read-only repository permissions.
 - Caller source is untrusted input. Build scripts may execute during Xcode builds; the workflow must not receive secrets or write permissions.
 
-## 7. Python client (implemented)
+## 8. Python client (implemented)
 
 Module: `builder/integration/github_actions_client.py`. It reads the token from `SWIFTSTUDIO_GITHUB_TOKEN` or accepts a token at initialization. It provides `push_files()` (commits multiple UTF-8 project files to an existing branch in one Git commit), `submit_and_dispatch()` (commit source files and trigger the workflow in sequence), `dispatch()`, `get_run()`, `list_artifacts()`, and `download_artifact()`. API errors are intentionally reported without echoing credentials. Unit tests cover dispatch payload, run lookup, artifact listing, multi-file commits, submit-and-dispatch orchestration, unsafe paths, token requirement, and invalid inputs.
 
