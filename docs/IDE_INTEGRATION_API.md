@@ -93,7 +93,7 @@ For a token that only dispatches and retrieves results (no source push), Actions
 
 ## 7. API references
 
-- [Create a workflow dispatch event](https://docs.github.com/en/rest/actions/workflows# Create-a-workflow-dispatch-event)
+- [Create a workflow dispatch event](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event)
 - [Get a workflow run](https://docs.github.com/en/rest/actions/workflow-runs#get-a-workflow-run)
 - [List workflow run artifacts](https://docs.github.com/en/rest/actions/artifacts#list-workflow-run-artifacts)
 - [Download an artifact](https://docs.github.com/en/rest/actions/artifacts#download-an-artifact)

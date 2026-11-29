@@ -64,7 +64,7 @@ Next: test this template in a separate caller repository, then implement IDE/API
 - `builder/build_ios_sample.py`: build committed SwiftUI sample for generic iOS Simulator without signing; validate app bundle.
 - `builder/package_simulator_app.py`: validate app bundle, ZIP, archive contents/path safety, manifest/checksum/report.
 - `builder/integration/`: versioned contracts, validator, inspection runner, Simulator build runner, result helper and sample.
-- `builder/tests/`: automated tests.
+- `builder/tests/`: automated tests.\n- `docs/IDE_INTEGRATION_API.md`: REST API and credential/permission contract for planned IDE integration.
 
 ## 6. What is not implemented or verified
 

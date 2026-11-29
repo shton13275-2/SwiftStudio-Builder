@@ -59,7 +59,7 @@ Run #135 verifies structured runner-exception handling and upload-on-failure con
 
 Added `templates/swiftstudio-cloud-build.yml` for a caller project to copy into `.github/workflows/`. The template uses `workflow_dispatch` inputs for request ID, project path, and optional scheme, and calls the public reusable Simulator build workflow. The request validator now accepts `project_path: "."` to build from the caller repository root.
 
-Static template tests passed in Run #143. CI [Run #146](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46224669410) successfully exercised the public reusable workflow reference and built from the caller repository root. The workflow-dispatch template has not yet been run from a separate caller repository; IDE source submission, API dispatch, status/log retrieval, and artifact download remain future work.
+Static template tests passed in Run #143. CI [Run #146](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46224669410) successfully exercised the public reusable workflow reference and built from the caller repository root. The workflow-dispatch template has not yet been run from a separate caller repository. `docs/IDE_INTEGRATION_API.md` records the verified REST endpoint design and minimum permissions. IDE source submission, API dispatch, status/log retrieval, and artifact download remain future work.
 
 ## Pipeline stages
 

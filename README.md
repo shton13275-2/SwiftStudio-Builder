@@ -53,8 +53,9 @@ Current follow-up commits add structured handling for unexpected runner errors a
 - `.github/workflows/builder-ci.yml` — Builder CI pipeline
 - `.github/workflows/builder-integration.yml` — reusable request/build workflow
 - `builder/` — Builder scripts, configuration, samples and tests
-- `builder/integration/` — request/result contracts, validators, inspect runner, and Simulator build runner\n- `templates/swiftstudio-cloud-build.yml` — caller-repository workflow-dispatch template
-- `docs/` — project handoff, architecture and roadmap
+- `builder/integration/` — request/result contracts, validators, inspect runner, and Simulator build runner
+- `templates/swiftstudio-cloud-build.yml` — caller-repository workflow-dispatch template
+- `docs/` — project handoff, architecture, roadmap, and IDE API contract
 
 ## Current workflow
 
@@ -69,4 +70,4 @@ Current follow-up commits add structured handling for unexpected runner errors a
 Added `templates/swiftstudio-cloud-build.yml`, a workflow-dispatch template that callers can copy into their own repository. It exposes request ID, project path (including `.` for the repository root), and optional scheme, then calls the reusable Simulator builder. Static template tests passed in [Run #143](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46224531117). The public reusable workflow reference and repository-root project path were also exercised successfully in [Run #146](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46224669410).
 
 
-Next: verify the template in a separate caller repository, then implement IDE/API trigger, run status, diagnostics, and artifact retrieval. The Windows IDE is not implemented yet. Device signing and IPA export remain separate research.
+Added `docs/IDE_INTEGRATION_API.md` with the confirmed GitHub REST dispatch/status/artifact endpoints and minimum permission plan. Next: verify workflow dispatch in a separate caller repository, then implement the Windows IDE API client and source submission. The Windows IDE is not implemented yet. Device signing and IPA export remain separate research.

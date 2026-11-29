@@ -68,7 +68,8 @@ See [AI_HANDOFF.md](AI_HANDOFF.md) for project rules and current context.
 - [x] Inputs: request ID, project path (supports repository root `.`), optional scheme
 - [x] Template calls reusable Builder Simulator workflow
 - [x] Add static template tests
-- [x] Verify external reusable workflow reference and root project path in CI (Run #146)\n- [ ] Dispatch template from a separate caller repository
+- [x] Verify external reusable workflow reference and root project path in CI (Run #146)\n- [x] Document dispatch/status/artifact API contract (`docs/IDE_INTEGRATION_API.md`)
+- [ ] Dispatch template from a separate caller repository
 - [ ] Implement source submission from Windows IDE to GitHub
 - [ ] Trigger workflow via GitHub API from IDE
 - [ ] Track workflow run ID/status and retrieve diagnostics
