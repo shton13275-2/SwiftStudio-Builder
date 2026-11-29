@@ -9,7 +9,7 @@ Provide an automatically updating, fast Windows-side approximation of SwiftUI la
 
 ## First milestone: parser and static preview foundation
 - A pure-Python, Tk-independent parser module and unit tests.
-- Supported static subset: Text string literals; VStack/HStack/ZStack; LazyVStack/LazyHStack; ScrollView with vertical/horizontal scrollbars and dynamic scroll region; Form; Group; Button labels (closure ignored); Spacer; Image placeholder; basic named/hex colors; padding/frame/foreground/background/font and multilineTextAlignment/lineLimit parsing. ZStack children are centered over one another using approximate measured widget sizes; lineLimit is not faithfully truncated.
+- Supported static subset: Text string literals; VStack/HStack/ZStack; LazyVStack/LazyHStack; ScrollView with vertical/horizontal scrollbars and dynamic scroll region; Form; Group; Button static labels and label closures (action closures ignored); Spacer; Image placeholder; basic named/hex colors; padding/frame/foreground/background/font and multilineTextAlignment/lineLimit parsing. ZStack children are centered over one another using approximate measured widget sizes; lineLimit is not faithfully truncated.
 - Preview clearly labels unsupported constructs and parse failures; never silently claims faithful SwiftUI behavior.
 - No execution of user Swift code, closures, expressions, scripts, or project build commands in the local mirror.
 - Parser handles balanced braces/parentheses and string/comment boundaries; if unsupported or ambiguous syntax is encountered, emits a diagnostic and safely falls back to an explanatory placeholder instead of inventing output.
