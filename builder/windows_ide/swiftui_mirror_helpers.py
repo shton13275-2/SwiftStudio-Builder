@@ -32,12 +32,13 @@ def font_spec(raw, default_size=12):
     value = str(raw or "")
     size = default_size
     bold = False
-    for name, preset_size in _FONT_SIZES.items():
+    for name in sorted(_FONT_SIZES, key=len, reverse=True):
+        preset_size = _FONT_SIZES[name]
         if f".{name}" in value:
             size = preset_size
             bold = name in ("title", "title2", "title3", "headline", "largeTitle")
             break
-    match = re.search(r"size\\s*:\\s*(\\d+(?:\\.\\d+)?)", value)
+    match = re.search(r"size\s*:\s*(\d+(?:\.\d+)?)", value)
     if match:
         size = max(8, min(48, round(float(match.group(1)))))
     if ".bold" in value or ".semibold" in value or ".heavy" in value:
@@ -50,14 +51,14 @@ def frame_dimensions(raw):
     value = str(raw or "")
     result = {}
     for key in ("width", "height"):
-        match = re.search(rf"\\b{key}\\s*:\\s*(\\d+(?:\\.\\d+)?)", value)
+        match = re.search(rf"\b{key}\s*:\s*(\d+(?:\.\d+)?)", value)
         if match:
             result[key] = max(1, min(500, round(float(match.group(1)))))
     return result
 
 
 def numeric_modifier(raw, default=0, minimum=0, maximum=48):
-    match = re.search(r"(-?\\d+(?:\\.\\d+)?)", str(raw or ""))
+    match = re.search(r"(-?\d+(?:\.\d+)?)", str(raw or ""))
     if not match:
         return default
     return max(minimum, min(maximum, round(float(match.group(1)))))
