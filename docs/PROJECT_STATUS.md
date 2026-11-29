@@ -65,8 +65,8 @@ Implemented in code (runtime validation may still be outstanding):
 - Live GitHub token storage, permissions, and dispatch end-to-end on Windows
 - Full live dispatch from a separate caller repository and artifact retrieval through the IDE
 - Diagnostic parsing into structured source file/line/column fields and source navigation
-- Device IPA target code is committed; latest CI verification is pending/failing and fixes are being applied
-- Hosted generic iOS-device build and packaging end-to-end validation
+- Device IPA target code and a real generic-device sample CI verification stage are committed; latest CI result for the new stage is pending inspection
+- Hosted generic iOS-device build and packaging end-to-end validation (new CI stage added; result pending
 - IDE IPA-specific artifact filtering/download and metadata display
 - Live unsigned IPA build test from an actual caller repository
 
@@ -132,3 +132,8 @@ The initial project goal is met only when:
 - Wait for CI and inspect failures before declaring milestones.
 - Update this document, handoff, architecture, and roadmap when state changes.
 - Be explicit about confirmed, unverified, and planned items.
+
+
+## Device IPA CI verification update (2026-11-29)
+
+A dedicated CI script now builds the bundled HelloIOS sample for generic iOS Device with signing disabled, packages it into an IPA, and checks ZIP integrity, Payload entries, path safety, manifest metadata, and checksum consistency. Builder CI uploads the IPA, manifest, validation report, and device build log. The code/workflow is committed; verification status remains pending until the Actions run completes and its logs are reviewed.

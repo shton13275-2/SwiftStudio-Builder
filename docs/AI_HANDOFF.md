@@ -120,3 +120,10 @@ Do not treat these historical green runs as proof of the latest branch. The late
 6. Test a separate caller repository live only after the user confirms a suitable repository/token; do not create unnecessary remote runs.
 7. Continue IPA/signing research separately; do not imply a Simulator package is installable on a physical device.
 
+
+
+## New real-device CI verification stage (2026-11-29)
+
+- Added `builder/verify_device_ipa_sample.py` to perform a real generic iOS-device Xcode build for the bundled `HelloIOS` sample on macOS CI and verify IPA ZIP integrity, required Payload entries, safe paths, signing-disabled metadata, bundle ID, and manifest SHA-256 consistency.
+- Builder CI now runs this script and uploads the resulting unsigned IPA, manifest, validation report, and device build log as `swiftstudio-builder-device-ipa`.
+- This workflow change is committed, but its first completed Actions run must be inspected before calling the stage verified. The actual build remains unsigned and is not installable on ordinary devices.

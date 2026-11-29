@@ -127,7 +127,7 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the current goal, progress, accep
 - [x] Create manifest and SHA-256
 - [x] Add IPA and device-build log to artifact upload patterns
 - [ ] Confirm CI tests pass
-- [ ] Confirm IPA validation report is uploaded
+- [x] Add dedicated CI verification script and artifact-upload step for IPA, manifest, validation report, and device build log (CI result pending)
 - [ ] Live end-to-end build in a separate caller repository
 - [ ] IDE IPA artifact filtering/download and metadata display
 
@@ -136,3 +136,10 @@ Signing, certificates, provisioning profiles, and signed IPA export are explicit
 ## Completion rule
 
 A milestone is complete only after implementation, tests, documentation, and CI/validation evidence are complete. A green CI run only proves the steps actually included.
+
+
+## 2026-11-29 device IPA CI verification stage added
+- [x] Add `builder/verify_device_ipa_sample.py` to run a real generic-device Xcode build of the HelloIOS sample and validate the generated unsigned IPA, required Payload entries, safe paths, signing metadata, and SHA-256 consistency
+- [x] Add the verification script to Builder CI and upload its IPA/manifest/report/log artifact
+- [ ] Inspect completed CI run and fix any real Xcode or packaging failures
+- [ ] Confirm uploaded artifact contents from the Actions run
