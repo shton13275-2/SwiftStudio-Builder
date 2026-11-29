@@ -203,3 +203,9 @@ A dedicated CI script now builds the bundled HelloIOS sample for generic iOS Dev
 - Added `sourcekit_lsp_client.py` with JSON-RPC transport, process lifecycle, initialize handshake, didOpen/didChange, and completion response normalization. Added focused protocol unit tests.
 - The client groundwork is committed but CI verification is pending. No editor integration yet; local fallback remains the active completion provider until probe #9 and client tests pass.
 - Windows EXE Run #17 passed packaging/startup smoke testing, but it does not validate SourceKit-LSP completion integration.
+
+
+### SourceKit-LSP completion probe failure and diagnosis (2026-11-29)
+- Windows Probe #9 successfully installed Swift 6.4.3, located Swift and SourceKit-LSP, passed framing tests, and initialized LSP with completion capability. The actual completion request failed with `Loading the standard library failed` (LSP error -32001). This is confirmed; do not mark real completions as working.
+- The probe is being extended to typecheck a sample with the bundled `swiftc` before LSP requests and preserve SourceKit-LSP stderr diagnostics. This diagnostic update is committed; verification is pending.
+- SourceKit-LSP transport client is groundwork only. UI integration is paused until standard-library completion behavior is resolved.
