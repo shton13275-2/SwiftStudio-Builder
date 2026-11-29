@@ -147,7 +147,7 @@ class GitHubActionsClient:
 
     def dispatch(self, repository: str, workflow: str, ref: str, inputs: dict[str, str]) -> dict[str, Any] | None:
         repository_path = self._repository_path(repository)
-        if not isinstance(workflow, str) or not workflow.strip() or "/" in workflow or "\\\\" in workflow or workflow in {".", ".."}:
+        if not isinstance(workflow, str) or not workflow.strip() or "/" in workflow or "\\" in workflow or workflow in {".", ".."}:
             raise ValueError("workflow must be a workflow filename.")
         if not isinstance(ref, str) or not ref.strip():
             raise ValueError("ref must not be empty.")
