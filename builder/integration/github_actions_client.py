@@ -196,13 +196,21 @@ class GitHubActionsClient:
             {"ref": ref, "inputs": inputs, "return_run_details": True},
         )
 
+    @staticmethod
+    def _positive_id(value: int, label: str) -> int:
+        if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+            raise ValueError(f"{label} must be a positive integer.")
+        return value
+
     def get_run(self, repository: str, run_id: int) -> dict[str, Any]:
+        run_id = self._positive_id(run_id, "run_id")
         repository_path = self._repository_path(repository)
-        return self._request("GET", f"/repos/{repository_path}/actions/runs/{int(run_id)}")
+        return self._request("GET", f"/repos/{repository_path}/actions/runs/{run_id}")
 
     def list_artifacts(self, repository: str, run_id: int) -> dict[str, Any]:
+        run_id = self._positive_id(run_id, "run_id")
         repository_path = self._repository_path(repository)
-        return self._request("GET", f"/repos/{repository_path}/actions/runs/{int(run_id)}/artifacts")
+        return self._request("GET", f"/repos/{repository_path}/actions/runs/{run_id}/artifacts")
 
     def download_artifact(self, repository: str, artifact_id: int, destination: str) -> None:
         repository_path = self._repository_path(repository)
