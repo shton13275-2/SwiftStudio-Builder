@@ -134,7 +134,12 @@ def collect_submission_files(
                 return selected
             if total + size > max_total_bytes:
                 continue
-            warning = "Review filename: it may indicate sensitive content." if any(pattern.search(name) for pattern in REVIEW_NAME_PATTERNS) else ""
+            warning_parts = []
+            if relative.parts[:2] == (".github", "workflows") and suffix in {".yml", ".yaml"}:
+                warning_parts.append("Workflow configuration: review carefully; it controls GitHub Actions execution.")
+            if any(pattern.search(name) for pattern in REVIEW_NAME_PATTERNS):
+                warning_parts.append("Review filename: it may indicate sensitive content.")
+            warning = " ".join(warning_parts)
             selected.append(SubmissionFile(relative.as_posix(), content, size, warning, is_binary))
             total += size
     return selected
