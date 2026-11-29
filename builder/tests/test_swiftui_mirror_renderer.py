@@ -1,6 +1,6 @@
 import unittest
 
-from builder.windows_ide.swiftui_mirror_helpers import static_color
+from builder.windows_ide.swiftui_mirror_helpers import static_color, font_spec, frame_dimensions, numeric_modifier
 
 
 class SwiftUIMirrorRendererHelperTests(unittest.TestCase):
@@ -13,6 +13,19 @@ class SwiftUIMirrorRendererHelperTests(unittest.TestCase):
 
     def test_hex_color_is_preserved(self):
         self.assertEqual(static_color("#123456", "fallback"), "#123456")
+
+    def test_semantic_fonts_and_custom_system_size(self):
+        self.assertEqual(font_spec(".title2"), (20, True))
+        self.assertEqual(font_spec(".body"), (13, False))
+        self.assertEqual(font_spec(".system(size: 28, weight: .bold)"), (28, True))
+
+    def test_explicit_frame_dimensions_are_bounded(self):
+        self.assertEqual(frame_dimensions("width: 120, height: 80"), {"width": 120, "height": 80})
+        self.assertEqual(frame_dimensions("width: 9999"), {"width": 500})
+
+    def test_numeric_modifier_clamps_values(self):
+        self.assertEqual(numeric_modifier("padding(12)", maximum=24), 12)
+        self.assertEqual(numeric_modifier("padding(-3)", maximum=24), 0)
 
 
 if __name__ == "__main__":
