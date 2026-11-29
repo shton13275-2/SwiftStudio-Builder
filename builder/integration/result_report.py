@@ -88,7 +88,10 @@ def validate_result(result: object) -> list[str]:
                 errors.append(f"artifacts[{index}].sha256 must be a 64-character string or null.")
             if item.get("download_url") is not None:
                 url = item["download_url"]
-                parsed = urlparse(url) if isinstance(url, str) else None
+                try:
+                    parsed = urlparse(url) if isinstance(url, str) else None
+                except ValueError:
+                    parsed = None
                 if not parsed or parsed.scheme not in {"http", "https"} or not parsed.netloc:
                     errors.append(f"artifacts[{index}].download_url must be an absolute HTTP(S) URL or null.")
     return errors
