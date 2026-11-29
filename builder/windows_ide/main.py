@@ -574,12 +574,14 @@ class SwiftStudioApp:
             if not workflow or "/" in workflow or "\\" in workflow or workflow in {".", ".."}:
                 messagebox.showerror("Invalid workflow", "Enter a workflow filename (not a path).", parent=dialog)
                 return
-            path_parts = project_path.replace("\\", "/").split("/")
+            path_parts = project_path.split("/")
             if (
                 not project_path
+                or len(project_path) > 240
                 or project_path.startswith("/")
+                or "\\" in project_path
                 or ":" in project_path
-                or any(part in {"..", ""} for part in path_parts if project_path != ".")
+                or (project_path != "." and any(part in {".", "..", ""} for part in path_parts))
             ):
                 messagebox.showerror(
                     "Invalid project path",
