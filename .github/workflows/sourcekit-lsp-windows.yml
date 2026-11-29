@@ -1,0 +1,62 @@
+name: SourceKit-LSP Windows Probe
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "builder/windows_ide/swift_completion.py"
+      - "builder/windows_ide/sourcekit_lsp_probe.py"
+      - "builder/tests/test_sourcekit_lsp_probe.py"
+      - ".github/workflows/sourcekit-lsp-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sourcekit-lsp-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe-sourcekit-lsp:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Swift Toolchain from WinGet
+        shell: pwsh
+        run: |
+          winget install --id Swift.Toolchain --exact --source winget --accept-package-agreements --accept-source-agreements --silent --disable-interactivity
+          if ($LASTEXITCODE -ne 0) {
+            throw "Swift Toolchain installation failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Locate and report Swift tools
+        shell: pwsh
+        run: |
+          $swift = Get-Command swift -ErrorAction SilentlyContinue
+          if (-not $swift) {
+            $swiftCandidates = @(
+              "$env:LOCALAPPDATA\Programs\Swift\bin\swift.exe",
+              "$env:ProgramFiles\Swift\bin\swift.exe"
+            )
+            foreach ($candidate in $swiftCandidates) {
+              if (Test-Path $candidate) {
+                $swift = Get-Item $candidate
+                break
+              }
+            }
+          }
+          if (-not $swift) {
+            throw "Swift executable was not located after installation"
+          }
+          & $swift.Source --version
+          Write-Host "Swift executable: $($swift.Source)"
+
+      - name: Run probe unit tests
+        run: python -m unittest builder.tests.test_sourcekit_lsp_probe -v
+
+      - name: Initialize SourceKit-LSP and verify completion capability
+        run: python builder/windows_ide/sourcekit_lsp_probe.py
