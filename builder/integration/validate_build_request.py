@@ -8,7 +8,8 @@ import re
 import sys
 
 REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
-ALLOWED_KEYS = {"schema_version", "request_id", "target", "project_path", "scheme"}\nREQUIRED_KEYS = {"schema_version", "request_id", "target", "project_path"}
+ALLOWED_KEYS = {"schema_version", "request_id", "target", "project_path", "scheme"}
+REQUIRED_KEYS = {"schema_version", "request_id", "target", "project_path"}
 ALLOWED_TARGETS = {"inspect", "simulator"}
 
 
