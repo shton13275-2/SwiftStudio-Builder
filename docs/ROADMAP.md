@@ -170,3 +170,14 @@ A milestone is complete only after implementation, tests, documentation, and CI/
 3. Improve artifact metadata UI into a dedicated readable details window if needed.
 4. Split the large Tkinter main.py into modules incrementally with tests.
 5. Windows runtime testing when access is available.
+
+
+## v0.9 — Safe source synchronization preview (in progress)
+- [x] Remote Git tree listing with truncated-tree fail-closed behavior
+- [x] Pure local/remote preview helper for additions, changed content, and conservative deletion candidates
+- [x] Unit tests for diff classification and protected paths
+- [ ] CI pass confirmed for current implementation
+- [ ] UI preview dialog with separate add/update/delete lists
+- [ ] Protect existing local files skipped by submission filters
+- [ ] Explicit confirmation for deletion and separate commit implementation
+- [ ] End-to-end live repository validation
