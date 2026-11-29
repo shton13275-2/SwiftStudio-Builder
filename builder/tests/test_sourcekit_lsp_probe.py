@@ -15,7 +15,7 @@ class SourceKitLSPProbeTests(unittest.TestCase):
 
         sink = Sink()
         send_message(sink, {"jsonrpc": "2.0", "id": 1, "method": "initialize"})
-        header, body = sink.data.split(b"\\r\\n\\r\\n", 1)
+        header, body = sink.data.split(b"\r\n\r\n", 1)
         self.assertTrue(header.startswith(b"Content-Length: "))
         declared = int(header.split(b":", 1)[1].strip())
         self.assertEqual(declared, len(body))
