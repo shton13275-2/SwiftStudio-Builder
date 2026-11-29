@@ -10,8 +10,8 @@ The current Tkinter prototype and starter project generator are implemented. Gen
 
 1. Create a new SwiftUI project from a built-in template.
 2. Edit Swift source and project configuration in the IDE.
-3. Connect the project to a GitHub repository and select an existing branch.
-4. Submit the changed project files as a commit.
+3. Connect a GitHub repository and verify access.
+4. Submit the project files as a commit.
 5. Dispatch the caller workflow with a unique request ID.
 6. Show build status, logs, and diagnostics; allow opening the run on GitHub.
 7. When complete, list artifacts and download the Simulator app ZIP and reports.
@@ -20,9 +20,9 @@ The current Tkinter prototype and starter project generator are implemented. Gen
 ## Proposed Windows technology
 
 - Python for the initial application and integration layer, matching the currently implemented API client.
-- Tkinter for a first lightweight UI prototype (available with standard Python distributions; verify on the chosen Windows installation).
-- A separate editor component may be evaluated later if syntax highlighting and project navigation are insufficient.
-- Keep GitHub API operations in the existing `builder/integration/github_actions_client.py` module; UI code should call it instead of duplicating API logic.
+- Tkinter for a first lightweight UI prototype.
+- Python keyring is used as the interface to Windows Credential Manager; the app explicitly rejects non-Windows or unverified backends.
+- Keep GitHub API operations in `builder/integration/github_actions_client.py`; UI code should call it instead of duplicating API logic.
 
 ## Initial UI layout
 
@@ -30,14 +30,16 @@ The current Tkinter prototype and starter project generator are implemented. Gen
 - Left pane: project file tree.
 - Center pane: code editor tabs.
 - Bottom pane: build output and diagnostics.
-- Right or bottom status area: current GitHub repository/branch, request ID, run status, artifact actions.
+- Status area: current GitHub repository, request ID, run status, and artifact actions.
 - Build states: Not submitted, Submitted, Queued, In progress, Succeeded, Failed, Cancelled.
-- Show the GitHub run URL and allow opening it externally.
 
 ## Integration boundaries
 
-- UI must not store or display GitHub tokens in plain text.
-- Tokens must be stored via a Windows secure credential store integration, not in project files or repository settings. This is not implemented yet.
+- The token entry is masked and token values are never added to logs or project files.
+- The initial connection verifies access to a selected repository using the repository API.
+- Tokens are stored only through a verified Windows Credential Manager keyring backend, and only after the repository access check succeeds.
+- No token is sent to the macOS build workflow.
+- Fine-grained tokens should be restricted to the intended caller repository. Initial repository verification needs metadata read access; source commits and workflow dispatch will require additional permissions before those actions are enabled.
 - Request IDs should be unique per build and retained alongside the run ID.
 - Build polling should be rate-conscious and stop after completion.
 - Artifact downloads should validate archive paths and metadata before extracting; avoid automatic extraction into the project directory.
@@ -48,9 +50,8 @@ The current Tkinter prototype and starter project generator are implemented. Gen
 
 - Project create/open and file tree.
 - Basic Swift text editor with save.
-- GitHub repository/branch configuration.
-- Secure credential-store integration before live API use from the UI.
-- Submit files, dispatch build, poll status, show logs/diagnostics.
+- GitHub repository access verification and Windows Credential Manager storage.
+- Submit files, dispatch build, poll status, show diagnostics.
 - Artifact listing and download.
 - No code signing, provisioning, or IPA export in the first prototype.
 
@@ -58,5 +59,5 @@ The current Tkinter prototype and starter project generator are implemented. Gen
 
 - The external caller-repository workflow has not yet been live-tested.
 - The current Builder output is an unsigned iOS Simulator app package; it is not a device-installable IPA.
+- The GitHub connection dialog is implemented, but a live Windows test with a user-created fine-grained token has not been performed.
 - A real external-repository test requires a suitable Xcode project, a repository the user controls, and appropriately scoped GitHub permissions.
-- The initial UI framework choice is a proposal and should be revisited after a small working prototype.
