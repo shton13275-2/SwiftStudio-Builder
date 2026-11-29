@@ -26,8 +26,8 @@ def run(command: list[str]) -> dict[str, Any]:
 
 
 def discover_container(project_root: pathlib.Path) -> tuple[str, pathlib.Path] | None:
-    workspaces = sorted(p for p in project_root.rglob("*.xcworkspace") if p.is_dir() and not any(part in {"build-output", "DerivedData"} for part in p.parts))
-    projects = sorted(p for p in project_root.rglob("*.xcodeproj") if p.is_dir() and not any(part in {"build-output", "DerivedData"} for part in p.parts))
+    workspaces = sorted(p for p in project_root.rglob("*.xcworkspace") if p.is_dir() and not p.is_symlink() and not any(part in {"build-output", "DerivedData"} for part in p.parts))
+    projects = sorted(p for p in project_root.rglob("*.xcodeproj") if p.is_dir() and not p.is_symlink() and not any(part in {"build-output", "DerivedData"} for part in p.parts))
     if len(workspaces) == 1:
         return "workspace", workspaces[0]
     if len(workspaces) > 1:
