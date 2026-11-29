@@ -81,10 +81,11 @@ Do not treat these historical green runs as proof of the latest branch. The late
 - related builder/tests files
 - README.md and docs/ROADMAP.md, plus docs/IDE_INTEGRATION_API.md
 
-## Latest CI state
+## Latest CI state (2026-11-29)
 
-- Latest full repair-set CI is not yet confirmed green. Check GitHub Actions runs on main and inspect the test step and reusable Simulator job.
-- The newest unit tests include additional source submission, tree filtering, path/schema, result validation, and dispatch validation cases. Do not assume they pass until the latest Actions run completes.
+- Run #366 at commit `9e0257c197a1e57d135fed754aeb2f281abd0671` completed with **success**.
+- Verified steps include unit tests, generated Windows IDE template build with Xcode, integration request validation, repository inspection, Swift sample compile/smoke run, unsigned iOS Simulator build, package validation, and artifact/report upload.
+- The prior toolbar escaped-newline syntax error is fixed; the unit-test job and reusable Simulator build job both passed.
 - Windows runtime, real GitHub token permissions, live external-repository workflow dispatch, and artifact retrieval through the IDE remain unverified.
 
 ## Required workflow for future AI work
