@@ -99,6 +99,10 @@ class ProjectTemplateTests(unittest.TestCase):
         self.assertIn("PBXNativeTarget", files["DemoApp.xcodeproj/project.pbxproj"])
         self.assertIn('BlueprintName="DemoApp"', files["DemoApp.xcodeproj/xcshareddata/xcschemes/DemoApp.xcscheme"])
 
+    def test_bundle_identifier_replaces_underscores(self):
+        files = create_project_files("Demo_App")
+        self.assertIn("Bundle identifier: org.swiftstudio.demo-app", files["README.md"])
+
     def test_sanitizes_name(self):
         self.assertEqual(sanitize_project_name("My App!"), "MyApp")
 
