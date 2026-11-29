@@ -70,3 +70,5 @@ For each repair, record the implementation commit, relevant tests/results, CI ru
 ## Latest SourceKit-LSP evidence
 
 Probe #17: installation/tool discovery and probe tests passed; actual typecheck and completion still failed with standard-library loading. Runtime inventory found `swiftCore.dll` but no `Swift.swiftmodule` in checked import locations. See the run and diagnostic artifact: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46264226283 . This is a confirmed failure of the current installed toolchain configuration, not proof about every possible Swift Windows distribution.
+
+- [x] **P2-11: Artifact ZIP drive-letter path handling.** Inspector now rejects Windows drive-prefixed and malformed member paths; regression test added. CI pending.
