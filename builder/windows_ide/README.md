@@ -67,3 +67,12 @@ python builder/windows_ide/main.py
 - **Check Swift LSP** only detects whether SourceKit-LSP is found; it does not launch/connect the server.
 - Windows Probe #17: tool install/discovery and probe unit tests passed, but actual typecheck/completion failed with standard-library loading. Diagnostic run: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46264226283
 - Builder CI and Windows EXE CI do not validate the interactive GUI.
+
+
+## SwiftUI Mirror preview (feature branch)
+
+- Toolbar opens a local approximation window for the active Swift tab. Editor changes refresh after a 600 ms debounce; switching tabs also refreshes.
+- Supported initial subset: Text, VStack/HStack/ZStack (ZStack is sequential approximation), Button labels (disabled/non-interactive), Spacer, Image placeholder, common static modifiers, basic fonts/frame/spacing/colors.
+- No Swift code or actions are executed. Dynamic/custom SwiftUI constructs are unsupported and diagnosed.
+- Windows smoke script `validate_swiftui_mirror_gui.py` runs in the Windows EXE workflow. It checks widget construction, nested stack text/button rendering, theme toggle and refresh.
+- CI evidence: Builder CI #624 and Windows EXE Build #69; links in `docs/PROJECT_STATUS.md`.
