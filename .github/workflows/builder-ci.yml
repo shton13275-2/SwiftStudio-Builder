@@ -9,8 +9,8 @@ permissions:
   contents: read
 
 jobs:
-  scaffold:
-    name: Validate Builder scaffold
+  inspection-tests:
+    name: Run Builder inspection tests
     runs-on: macos-latest
     steps:
       - name: Checkout
@@ -23,16 +23,26 @@ jobs:
           swift --version
           xcodebuild -version
 
-      - name: Validate Builder configuration
+      - name: Run unit tests
+        run: python3 -m unittest discover -s builder/tests -v
+
+      - name: Inspect repository Swift project
         run: python3 builder/run_builder.py
+
+      - name: Upload inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: swiftstudio-project-inspection
+          path: build-output/project-inspection.json
+          if-no-files-found: error
 
       - name: Add workflow summary
         if: always()
         run: |
           {
-            echo "## SwiftStudio Builder v0.1"
+            echo "## SwiftStudio Builder v0.2"
             echo ""
             echo "- Runner: macOS hosted runner"
-            echo "- Stage: scaffold/configuration validation"
-            echo "- iOS compilation and IPA generation: not implemented"
+            echo "- Stage: Swift project inspection"
+            echo "- Compilation and IPA generation: not implemented"
           } >> "$GITHUB_STEP_SUMMARY"
