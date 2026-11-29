@@ -23,7 +23,8 @@ def main() -> int:
         "scheme": "HelloIOS",
     }
     result = build_device_ipa_request(request, workspace)
-    print(json.dumps(result, ensure_ascii=False, indent=2))
+    # The build result includes pathlib.Path objects in artifact metadata.
+    print(json.dumps(result, ensure_ascii=False, indent=2, default=str))
     if not result.get("success"):
         print("Real generic iOS-device build or IPA packaging failed.", file=sys.stderr)
         return 1
@@ -52,7 +53,11 @@ def main() -> int:
         "validation_report_success": report.get("success") is True,
         "zip_integrity": corrupt is None,
         "required_payload_entries": required.issubset(names),
-        "safe_zip_paths": all(not pathlib.PurePosixPath(name).is_absolute() and ".." not in pathlib.PurePosixPath(name).parts for name in names),
+        "safe_zip_paths": all(
+            not pathlib.PurePosixPath(name).is_absolute()
+            and ".." not in pathlib.PurePosixPath(name).parts
+            for name in names
+        ),
         "manifest_signing_disabled": manifest.get("code_signing") == "disabled",
         "manifest_device_target": manifest.get("build_target") == "iOS Device",
         "manifest_bundle_id": manifest.get("bundle_identifier") == "org.swiftstudio.builder.sample",
