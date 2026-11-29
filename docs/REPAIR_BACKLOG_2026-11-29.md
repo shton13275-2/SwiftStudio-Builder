@@ -40,7 +40,7 @@ See [Repository Audit](REPOSITORY_AUDIT_2026-11-29.md) for source-reviewed findi
 - [ ] **P2-4: Build request execution duplicates logic.** Consolidate inspect/simulator/device request flow after contract review.
 - [ ] **P2-5: Builder version string duplicated.** Establish one version source.
 - [ ] **P2-6: UI paths have limited test coverage.** Add UI orchestration/helper tests; manual Windows GUI checks remain necessary.
-- [ ] **P2-7: Workflow-file review visibility.** `.github/workflows` is excluded from the project tree though included in source-submission review; expose it safely and add prominent workflow/executable-config warnings.
+- [x] **P2-7 (audit): Workflow-file review visibility.** The project tree now exposes only `.github/workflows` and direct YAML workflow files; submission review labels them `WORKFLOW CONFIG` and warns that they control Actions execution. Regression tests cover tree filtering and warnings; CI pending.
 - [ ] **P2-8: LSP client concurrency robustness.** Add write/request-ID synchronization and subprocess lifecycle tests before editor integration. Current LSP client is groundwork only; audit confirms request IDs and stdin writes are not serialized.
 - [ ] **P2-9: Artifact ZIP manifest matching ambiguity.** Fixed by requiring a unique basename match; duplicate matches are unverified with warning. CI tests passed in Builder CI #536's unit-test step; full run was cancelled during later build stages.
 - [x] **P2-10: Documentation entry point.** Added `docs/README.md`; status drift updates underway.
