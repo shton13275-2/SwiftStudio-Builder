@@ -61,6 +61,24 @@ class GitHubActionsClient:
         path = self._repository_path(repository)
         return self._request("GET", f"/repos/{path}")
 
+    def list_branches(self, repository: str) -> list[str]:
+        """Return branch names available to the token, across API pages."""
+        repository_path = self._repository_path(repository)
+        names: list[str] = []
+        page = 1
+        while True:
+            result = self._request(
+                "GET",
+                f"/repos/{repository_path}/branches?per_page=100&page={page}",
+            )
+            if not isinstance(result, list):
+                raise GitHubAPIError("GitHub returned an unexpected branch-list response.")
+            names.extend(item["name"] for item in result if isinstance(item, dict) and item.get("name"))
+            if len(result) < 100:
+                break
+            page += 1
+        return names
+
     def push_files(self, repository: str, branch: str, files: dict[str, str], message: str) -> str:
         """Commit multiple UTF-8 text files to an existing branch in one commit."""
         import base64
