@@ -14,6 +14,20 @@ class SourceSubmissionSelectionTests(unittest.TestCase):
             result = collect_submission_files(root)
             self.assertEqual([f.relative_path for f in result], ["ContentView.swift", "Info.plist"])
 
+    def test_includes_xcode_project_container_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            project = root / "Demo.xcodeproj"
+            schemes = project / "xcshareddata" / "xcschemes"
+            schemes.mkdir(parents=True)
+            (project / "project.pbxproj").write_text("project settings", encoding="utf-8")
+            (schemes / "Demo.xcscheme").write_text("scheme settings", encoding="utf-8")
+            selected = collect_submission_files(root)
+            self.assertEqual(
+                [item.relative_path for item in selected],
+                ["Demo.xcodeproj/project.pbxproj", "Demo.xcodeproj/xcshareddata/xcschemes/Demo.xcscheme"],
+            )
+
     def test_excludes_hidden_generated_secret_and_binary_files(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
