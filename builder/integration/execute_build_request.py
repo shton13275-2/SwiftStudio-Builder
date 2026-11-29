@@ -58,7 +58,7 @@ def execute_request(request: object, workspace: pathlib.Path, inspection_output:
             status="success" if build.get("success") else "failure",
             builder_version="0.7.0",
             diagnostics=[{"level": "info" if build.get("success") else "error", "message": message} for message in build.get("diagnostics", [])],
-            toolchain={"runner_os": "macOS", "swift_version": None, "xcode_version": None, "sdk": "iOS Simulator"},
+            toolchain={"runner_os": "macOS", "swift_version": build.get("toolchain", {}).get("swift_version"), "xcode_version": build.get("toolchain", {}).get("xcode_version"), "sdk": build.get("toolchain", {}).get("sdk", "iOS Simulator")},
             artifacts=artifact_records,
         )
 
