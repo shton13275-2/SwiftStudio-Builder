@@ -204,3 +204,15 @@ A milestone is complete only after implementation, tests, documentation, and CI/
 - [ ] Connect LSP process with asynchronous JSON-RPC transport and document synchronization
 - [ ] Replace fallback with type-aware LSP completion when verified; keep graceful fallback
 - [ ] Interactive Windows GUI verification
+
+
+## SourceKit-LSP integration — feasibility gate
+- [x] Add standalone JSON-RPC initialize/shutdown probe
+- [x] Add unit test for Content-Length framing
+- [x] Add Windows Actions workflow to install official Swift Toolchain and verify LSP initialization/completion capability
+- [ ] Confirm Windows workflow result; investigate/fix install or probe failures
+- [ ] Add test request for actual completion items from an opened Swift file
+- [ ] Validate LSP behavior with generated Xcode project and SwiftUI imports (compatibility may be limited)
+- [ ] Implement threaded/asynchronous LSP client, document synchronization, and completion request/response mapping
+- [ ] Integrate LSP candidates into popup with timeout/failure fallback to local candidates
+- [ ] Verify GUI interactions on real Windows desktop
