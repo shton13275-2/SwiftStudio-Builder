@@ -1,4 +1,5 @@
-import unittest\nimport tempfile
+import unittest
+import tempfile
 from pathlib import Path
 
 from builder.windows_ide.project_templates import create_project_files, sanitize_project_name
