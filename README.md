@@ -21,6 +21,12 @@ Future flow: Windows IDE edits project → pushes source to GitHub → macOS wor
 
 This output is an **unsigned Simulator app package**, not a device-installable IPA. Device signing, provisioning, IPA export/install validation, reusable workflow integration, and the Windows IDE are not implemented yet.
 
+## v0.6 progress — Integration contracts
+
+Added versioned JSON Schema files for build requests and results, a Python request validator, a sample request, and unit tests. CI now runs the request validator as part of the workflow. The validator currently accepts only the `inspect` and `simulator` targets and rejects unexpected fields and workspace-escaping paths.
+
+The integration contract is in `builder/integration/`. CI validation for this new work is currently pending; do not treat v0.6 as complete yet.
+
 ## Docs (read before changes)
 
 1. [AI_HANDOFF.md](docs/AI_HANDOFF.md) — project context and contributor instructions
@@ -31,16 +37,17 @@ This output is an **unsigned Simulator app package**, not a device-installable I
 
 - `.github/workflows/builder-ci.yml` — CI pipeline
 - `builder/` — Builder scripts, configuration, samples and tests
+- `builder/integration/` — versioned request/result contracts and validator
 - `docs/` — project handoff, architecture and roadmap
 
 ## Current workflow
 
 - Trigger: push to `main` or manual dispatch
 - Runner: GitHub-hosted macOS
-- Checks: Python tests, repository inspection, Swift compile/smoke run, unsigned Simulator build, app/package validation
+- Checks: Python tests, integration request validation, repository inspection, Swift compile/smoke run, unsigned Simulator build, app/package validation
 - Artifacts: verified Simulator ZIP, app bundle, and reports (per workflow upload configuration)
 - Job summary: reports run outcome
 
 ## Next milestone
 
-**v0.6 — reusable Builder integration interface:** define a stable build request/result format and reusable workflow entry point, with clear status/log/artifact metadata. This is groundwork for a future Windows IDE to submit projects and retrieve build results. Keep it separate from signing/IPA research.
+Finish v0.6 by implementing and testing the common result-generation/reporting layer, then design and verify a reusable workflow interface. This remains groundwork for Windows IDE integration, separate from signing/IPA research.
