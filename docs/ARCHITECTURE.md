@@ -36,7 +36,7 @@ The verified v0.5 package is an unsigned iOS Simulator app package. It is not a 
 
 ## v0.6 — Integration contracts (in progress)
 
-Files under `builder/integration/` define a versioned request and result JSON Schema.
+Versioned JSON Schema files under `builder/integration/` define request and result contracts.
 
 Request fields:
 - `schema_version`: currently `1.0`
@@ -44,15 +44,11 @@ Request fields:
 - `target`: `inspect` or `simulator`
 - `project_path`: workspace-relative POSIX path; absolute paths, Windows-style separators, and parent traversal are rejected
 
-The Python validator rejects missing or unknown fields and invalid values. Unit tests cover valid requests, missing/extra fields, unsupported targets, absolute/parent paths, Windows-style paths, and malformed IDs. CI runs this validator against a sample request.
+The validator rejects missing or unknown fields and invalid values. Tests cover valid requests, missing/extra fields, unsupported targets, absolute/parent paths, Windows-style paths, and malformed IDs. CI runs request validation.
 
-The result schema standardizes:
-- status (`queued`, `running`, `success`, `failure`, `cancelled`)
-- diagnostics with severity and optional file/line
-- toolchain details (runner OS, Swift, Xcode, SDK)
-- artifact name, size, SHA-256, and optional URL
+The result schema standardizes status, diagnostics, toolchain details, and artifact metadata. The common result helper and unit tests are implemented.
 
-Current v0.6 validation is in progress; request validation is implemented, while common result reporting and reusable workflow integration are not yet complete.
+The reusable workflow `.github/workflows/builder-integration.yml` is wired into CI. It checks out the calling project and Builder tools, validates the supplied request, creates a structured contract-validation result, and uploads request/result JSON. Its current scope is **contract validation only**; it does not yet inspect or compile the caller project, nor produce an app package. CI verification of the latest reusable-workflow changes is pending.
 
 ## Pipeline stages
 
