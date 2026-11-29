@@ -56,10 +56,6 @@ class GitHubActionsClient:
             raise ValueError("Repository must use owner/name format.")
         return "/".join(urllib.parse.quote(part, safe="") for part in parts)
 
-    def get_authenticated_user(self) -> dict[str, Any]:
-        """Return the authenticated user's public account information."""
-        return self._request("GET", "/user")
-
     def get_repository(self, repository: str) -> dict[str, Any]:
         """Verify that the token can read the selected repository."""
         path = self._repository_path(repository)
