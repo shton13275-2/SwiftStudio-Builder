@@ -40,7 +40,7 @@ Read [PROJECT_STATUS.md](PROJECT_STATUS.md) and [AI_HANDOFF.md](AI_HANDOFF.md) f
 - [x] Bounded binary source submission with explicit preview/confirmation.
 - [x] Static fallback completion popup.
 - [ ] Validate interactive GUI and GitHub operations on a real Windows desktop.
-- [ ] Move synchronous network operations to workers with progress/cancellation.
+- [ ] Move remaining synchronous Connect GitHub, source commit, and dispatch operations to workers; add progress/cancellation. Check Build and artifact download/inspection are now asynchronous.
 - [ ] Expose `.github/workflows` in the project tree and add clear workflow review warnings.
 - [ ] Gradually refactor large `main.py` into maintainable modules.
 
