@@ -73,3 +73,12 @@ jobs:
 
       - name: Initialize SourceKit-LSP and verify completion capability
         run: python -m builder.windows_ide.sourcekit_lsp_probe
+
+      - name: Upload SourceKit-LSP diagnostic report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sourcekit-lsp-windows-diagnostics
+          path: sourcekit-lsp-diagnostics.json
+          if-no-files-found: warn
+          retention-days: 14
