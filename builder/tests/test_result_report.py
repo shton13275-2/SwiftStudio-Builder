@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from builder.integration.result_report import create_result, write_result
+from builder.integration.result_report import create_result, write_result, validate_result
 
 
 class ResultReportTests(unittest.TestCase):
@@ -19,6 +19,13 @@ class ResultReportTests(unittest.TestCase):
         self.assertEqual(result["status"], "success")
         self.assertEqual(result["request_id"], "req-01")
         self.assertEqual(result["schema_version"], "1.0")
+
+    def test_result_validation_rejects_schema_mismatch(self):
+        result = create_result(
+            "req-invalid", "failure", "0.6.0",
+            diagnostics=[{"severity": "error", "message": "Bad field name."}],
+        )
+        self.assertTrue(validate_result(result))
 
     def test_rejects_invalid_status(self):
         with self.assertRaises(ValueError):
