@@ -19,7 +19,7 @@ def package_device_app_as_ipa(workspace:pathlib.Path,app_path:pathlib.Path,outpu
  except (OSError,plistlib.InvalidFileException,ValueError):raise ValueError("App bundle Info.plist is invalid.") from None
  if not isinstance(info,dict):raise ValueError("App bundle Info.plist must contain a dictionary.")
  bid,exe=info.get("CFBundleIdentifier"),info.get("CFBundleExecutable")
- if (not isinstance(bid,str) or not bid.strip() or not isinstance(exe,str) or not exe or pathlib.Path(exe).name!=exe or any(c in exe for c in ("/",chr(92))):
+ if (not isinstance(bid,str) or not bid.strip() or not isinstance(exe,str) or not exe or pathlib.Path(exe).name!=exe or any(c in exe for c in ("/",chr(92)))):
   raise ValueError("App bundle validation failed: bundle ID or executable name is invalid.")
  binary=app_path/exe
  if binary.is_symlink() or not binary.is_file() or binary.stat().st_size==0:raise ValueError("App bundle validation failed: executable missing or invalid.")
