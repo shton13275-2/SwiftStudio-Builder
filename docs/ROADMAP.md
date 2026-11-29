@@ -78,7 +78,7 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the current goal, progress, accep
 - [x] Retrieve build artifacts from the IDE
 - [ ] Verify permissions and credential handling end-to-end
 
-## Windows SwiftStudio IDE — prototype
+## Windows SwiftStudio IDE — prototype and first executable (in progress)
 - [x] Initial Tkinter window and toolbar
 - [x] Create starter SwiftUI project locally
 - [x] Open project and browse nested file tree
@@ -95,12 +95,12 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the current goal, progress, accep
 - [x] Safe source selection with size/file limits, secret-name filtering, and generated-folder exclusions
 - [x] Source preview and explicit remote-commit confirmation
 - [x] Cloud build dialog with workflow, project path, optional scheme, and explicit dispatch confirmation
-- [ ] Run and visually validate Tkinter app on Windows
+- [x] Package standalone one-file/windowed `SwiftStudio.exe` with PyInstaller\n- [x] Windows Actions build and 8-second startup smoke test passed (Run #1)\n- [ ] Run and visually validate Tkinter app interactively on Windows
 - [ ] Validate GitHub connection and token storage on Windows
 - [x] Show cloud build status with automatic polling and stop control\n- [x] Show diagnostics and detailed results, including selected workflow job logs
 - [x] Retrieve artifacts
 
-## 2026-11-29 repository audit repairs
+## 2026-11-29 standalone Windows executable\n- [x] Add PyInstaller Windows build workflow\n- [x] Build one-file, windowed executable on Windows runner\n- [x] Smoke test process remains alive for 8 seconds\n- [x] Upload executable artifact\n- [ ] Interactive Windows validation\n\n## 2026-11-29 repository audit repairs
 - [x] Fix Tkinter dialog syntax error found by CI
 - [x] Correct branch-pagination test to mock a full 100-entry first page
 - [x] Make generated-folder exclusions case-insensitive
