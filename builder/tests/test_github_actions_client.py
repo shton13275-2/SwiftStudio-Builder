@@ -91,26 +91,46 @@ class GitHubActionsClientTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             extract_diagnostics(None)
 
-    @patch("urllib.request.urlopen")
-    def test_fetch_job_logs_returns_text_and_redacts_token(self, urlopen):
+    @patch("builder.integration.github_actions_client._open_download")
+    def test_redirect_handler_strips_authorization_and_requires_https(self):
+        from email.message import Message
+        from builder.integration.github_actions_client import _HTTPSNoAuthRedirectHandler
+        from urllib.request import Request
+        handler = _HTTPSNoAuthRedirectHandler()
+        request = Request(
+            "https://api.github.com/repos/owner/repo/actions/jobs/42/logs",
+            headers={"Authorization": "Bearer unit-test-token", "User-Agent": "test"},
+        )
+        redirected = handler.redirect_request(
+            request, None, 302, "Found", Message(),
+            "https://download.example.test/temporary-log.zip",
+        )
+        self.assertIsNotNone(redirected)
+        self.assertIsNone(redirected.get_header("Authorization"))
+        self.assertEqual(redirected.get_header("User-agent"), "test")
+        self.assertIsNone(handler.redirect_request(
+            request, None, 302, "Found", Message(), "http://unsafe.example.test/file"
+        ))
+
+    def test_fetch_job_logs_returns_text_and_redacts_token(self, open_download):
         from unittest.mock import MagicMock
         response = MagicMock()
         response.read.return_value = b"unit-test-token leaked in output"
         response.__enter__.return_value = response
-        urlopen.return_value = response
+        open_download.return_value = response
         logs = self.client.fetch_job_logs("owner/repo", 42)
         self.assertEqual(logs, "[REDACTED TOKEN] leaked in output")
-        request = urlopen.call_args.args[0]
+        request = open_download.call_args.args[0]
         self.assertEqual(request.full_url, "https://api.github.com/repos/owner/repo/actions/jobs/42/logs")
         self.assertEqual(request.get_header("Authorization"), "Bearer unit-test-token")
 
-    @patch("urllib.request.urlopen")
-    def test_fetch_job_logs_truncates_oversized_content(self, urlopen):
+    @patch("builder.integration.github_actions_client._open_download")
+    def test_fetch_job_logs_truncates_oversized_content(self, open_download):
         from unittest.mock import MagicMock
         response = MagicMock()
         response.read.return_value = b"abcdef"
         response.__enter__.return_value = response
-        urlopen.return_value = response
+        open_download.return_value = response
         result = self.client.fetch_job_logs("owner/repo", 8, max_bytes=3)
         self.assertTrue(result.startswith("abc"))
         self.assertIn("truncated", result.lower())

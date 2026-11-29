@@ -21,6 +21,29 @@ class GitHubAPIError(RuntimeError):
     """Raised for GitHub API errors without exposing credentials."""
 
 
+class _HTTPSNoAuthRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Follow HTTPS download redirects without forwarding API authorization."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if urllib.parse.urlparse(newurl).scheme.lower() != "https":
+            return None
+        redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if redirected is not None:
+            for header in list(redirected.headers):
+                if header.lower() == "authorization":
+                    redirected.remove_header(header)
+            for header in list(redirected.unredirected_hdrs):
+                if header.lower() == "authorization":
+                    redirected.remove_header(header)
+                    redirected.remove_unredirected_header(header)
+        return redirected
+
+
+def _open_download(request, timeout):
+    opener = urllib.request.build_opener(_HTTPSNoAuthRedirectHandler())
+    return opener.open(request, timeout=timeout)
+
+
 def extract_diagnostics(log_text: str) -> list[str]:
     """Extract Swift/Xcode error, warning, and note lines from a workflow log."""
     if not isinstance(log_text, str):
@@ -245,7 +268,7 @@ class GitHubActionsClient:
             },
         )
         try:
-            with urllib.request.urlopen(request, timeout=60) as response:
+            with _open_download(request, timeout=60) as response:
                 raw = response.read(max_bytes + 1)
         except urllib.error.HTTPError as exc:
             raise GitHubAPIError(f"Job log download returned HTTP {exc.code}.") from None
@@ -277,7 +300,7 @@ class GitHubActionsClient:
             },
         )
         try:
-            with urllib.request.urlopen(request, timeout=60) as response:
+            with _open_download(request, timeout=60) as response:
                 with open(destination, "wb") as output:
                     output.write(response.read())
         except urllib.error.HTTPError as exc:
