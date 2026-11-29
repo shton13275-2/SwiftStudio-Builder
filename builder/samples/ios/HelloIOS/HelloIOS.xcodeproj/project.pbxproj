@@ -1,0 +1,172 @@
+// !$*UTF8*$!
+{
+  archiveVersion = 1;
+  classes = {};
+  objectVersion = 56;
+  objects = {
+
+/* Begin PBXBuildFile section */
+    A10000000000000000000001 /* HelloIOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* HelloIOSApp.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+    A20000000000000000000001 /* HelloIOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelloIOSApp.swift; sourceTree = "<group>"; };
+    A20000000000000000000002 /* HelloIOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HelloIOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+    A30000000000000000000001 = {
+      isa = PBXGroup;
+      children = (
+        A30000000000000000000002 /* Sources */,
+        A30000000000000000000003 /* Products */,
+      );
+      sourceTree = "<group>";
+    };
+    A30000000000000000000002 /* Sources */ = {
+      isa = PBXGroup;
+      children = (A20000000000000000000001 /* HelloIOSApp.swift */,);
+      path = Sources;
+      sourceTree = "<group>";
+    };
+    A30000000000000000000003 /* Products */ = {
+      isa = PBXGroup;
+      children = (A20000000000000000000002 /* HelloIOS.app */,);
+      name = Products;
+      sourceTree = "<group>";
+    };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+    A40000000000000000000001 /* HelloIOS */ = {
+      isa = PBXNativeTarget;
+      buildConfigurationList = A50000000000000000000002 /* Build configuration list for PBXNativeTarget */;
+      buildPhases = (
+        A60000000000000000000001 /* Sources */,
+        A60000000000000000000002 /* Frameworks */,
+        A60000000000000000000003 /* Resources */,
+      );
+      buildRules = ();
+      dependencies = ();
+      name = HelloIOS;
+      productName = HelloIOS;
+      productReference = A20000000000000000000002 /* HelloIOS.app */;
+      productType = "com.apple.product-type.application";
+    };
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+    A70000000000000000000001 /* Project object */ = {
+      isa = PBXProject;
+      attributes = { LastUpgradeCheck = 2660; };
+      buildConfigurationList = A50000000000000000000001 /* Build configuration list for PBXProject */;
+      compatibilityVersion = "Xcode 14.0";
+      developmentRegion = en;
+      hasScannedForEncodings = 0;
+      mainGroup = A30000000000000000000001;
+      productRefGroup = A30000000000000000000003 /* Products */;
+      projectDirPath = "";
+      projectRoot = "";
+      targets = (A40000000000000000000001 /* HelloIOS */,);
+    };
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+    A60000000000000000000001 /* Sources */ = {
+      isa = PBXSourcesBuildPhase;
+      buildActionMask = 2147483647;
+      files = (A10000000000000000000001 /* HelloIOSApp.swift in Sources */,);
+      runOnlyForDeploymentPostprocessing = 0;
+    };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXFrameworksBuildPhase section */
+    A60000000000000000000002 /* Frameworks */ = {
+      isa = PBXFrameworksBuildPhase;
+      buildActionMask = 2147483647;
+      files = ();
+      runOnlyForDeploymentPostprocessing = 0;
+    };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXResourcesBuildPhase section */
+    A60000000000000000000003 /* Resources */ = {
+      isa = PBXResourcesBuildPhase;
+      buildActionMask = 2147483647;
+      files = ();
+      runOnlyForDeploymentPostprocessing = 0;
+    };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin XCConfigurationList section */
+    A50000000000000000000001 /* Build configuration list for PBXProject */ = {
+      isa = XCConfigurationList;
+      buildConfigurations = (A80000000000000000000001 /* Debug */, A80000000000000000000002 /* Release */,);
+      defaultConfigurationIsVisible = 0;
+      defaultConfigurationName = Release;
+    };
+    A50000000000000000000002 /* Build configuration list for PBXNativeTarget */ = {
+      isa = XCConfigurationList;
+      buildConfigurations = (A80000000000000000000003 /* Debug */, A80000000000000000000004 /* Release */,);
+      defaultConfigurationIsVisible = 0;
+      defaultConfigurationName = Release;
+    };
+/* End XCConfigurationList section */
+
+/* Begin XCBuildConfiguration section */
+    A80000000000000000000001 /* Debug project */ = {
+      isa = XCBuildConfiguration;
+      buildSettings = { MACOSX_DEPLOYMENT_TARGET = 14.0; };
+      name = Debug;
+    };
+    A80000000000000000000002 /* Release project */ = {
+      isa = XCBuildConfiguration;
+      buildSettings = { MACOSX_DEPLOYMENT_TARGET = 14.0; };
+      name = Release;
+    };
+    A80000000000000000000003 /* Debug target */ = {
+      isa = XCBuildConfiguration;
+      buildSettings = {
+        CODE_SIGNING_ALLOWED = NO;
+        GENERATE_INFOPLIST_FILE = YES;
+        INFOPLIST_KEY_CFBundleDisplayName = HelloIOS;
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+        INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+        INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+        IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+        PRODUCT_BUNDLE_IDENTIFIER = org.swiftstudio.builder.sample;
+        PRODUCT_NAME = "$(TARGET_NAME)";
+        SDKROOT = iphoneos;
+        SWIFT_VERSION = 5.0;
+        TARGETED_DEVICE_FAMILY = "1,2";
+      };
+      name = Debug;
+    };
+    A80000000000000000000004 /* Release target */ = {
+      isa = XCBuildConfiguration;
+      buildSettings = {
+        CODE_SIGNING_ALLOWED = NO;
+        GENERATE_INFOPLIST_FILE = YES;
+        INFOPLIST_KEY_CFBundleDisplayName = HelloIOS;
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+        INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+        IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+        PRODUCT_BUNDLE_IDENTIFIER = org.swiftstudio.builder.sample;
+        PRODUCT_NAME = "$(TARGET_NAME)";
+        SDKROOT = iphoneos;
+        SWIFT_VERSION = 5.0;
+        TARGETED_DEVICE_FAMILY = "1,2";
+      };
+      name = Release;
+    };
+/* End XCBuildConfiguration section */
+
+/* Begin PBXContainerItemProxy section */
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXProject section */
+/* End PBXProject section */
+  };
+  rootObject = A70000000000000000000001 /* Project object */;
+}
