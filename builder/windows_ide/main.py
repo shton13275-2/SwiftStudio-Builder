@@ -45,7 +45,7 @@ class SwiftStudioApp:
         ttk.Button(toolbar, text="Close Tab", command=self.close_active_tab).pack(side="left", padx=3)
         ttk.Button(toolbar, text="Connect GitHub", command=self.connect_github).pack(side="left", padx=3)
         ttk.Button(toolbar, text="Submit Source", command=self.submit_project).pack(side="left", padx=3)
-        ttk.Button(toolbar, text="Build (Cloud)", command=self.build_placeholder).pack(side="left", padx=3)
+        ttk.Button(toolbar, text="Build (Cloud)", command=self.start_cloud_build).pack(side="left", padx=3)
 
         split = ttk.Panedwindow(self.root, orient="horizontal")
         split.pack(fill="both", expand=True)
@@ -535,12 +535,14 @@ class SwiftStudioApp:
         ttk.Button(buttons, text="Review & Upload", command=submit).pack(side="right")
         message_entry.focus_set()
 
-    def build_placeholder(self):
+    def start_cloud_build(self):
         if not self.project_dir:
             messagebox.showinfo("Cloud Build", "Open a project first.")
             return
         if not self.github_client or not self.github_repository or not self.github_branch:
             messagebox.showinfo("Cloud Build", "Connect GitHub and select a repository and branch first.")
+            return
+        if not self.save_all():
             return
 
         dialog = tk.Toplevel(self.root)
