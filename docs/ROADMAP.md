@@ -177,7 +177,11 @@ A milestone is complete only after implementation, tests, documentation, and CI/
 - [x] Pure local/remote preview helper for additions, changed content, and conservative deletion candidates
 - [x] Unit tests for diff classification and protected paths
 - [ ] CI pass confirmed for current implementation
-- [ ] UI preview dialog with separate add/update/delete lists
-- [ ] Protect existing local files skipped by submission filters
+- [x] UI preview dialog with separate add/update/delete lists (read-only; CI verification pending)
+- [x] Protect existing local files skipped by submission filters by enumerating existing local paths
 - [ ] Explicit confirmation for deletion and separate commit implementation
 - [ ] End-to-end live repository validation
+
+
+- [x] Add read-only `Preview Sync` toolbar UI, async remote-tree request, and separated addition/update/deletion-candidate tabs (CI verification pending)
+- [ ] Confirm CI for the GUI integration; validate Windows runtime when available
