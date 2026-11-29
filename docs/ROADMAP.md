@@ -100,7 +100,7 @@ See [AI_HANDOFF.md](AI_HANDOFF.md) for project rules and current context.
 - [x] Add editor line numbers and vertical-scroll synchronization
 - [x] Add basic regex-based Swift syntax highlighting
 - [x] Show cursor line and column
-- [ ] Add multi-file tabs and safer file handling
+- [x] Add multi-file tabs\n- [x] Add nested folder/file tree\n- [ ] Add tab close/save prompts, dirty state, and safer file handling
 - [ ] Connect GitHub authentication securely
 - [ ] Submit source and trigger cloud build
 - [ ] Show progress, diagnostics, and build results
