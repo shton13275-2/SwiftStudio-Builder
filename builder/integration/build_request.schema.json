@@ -9,6 +9,7 @@
     "schema_version": { "const": "1.0" },
     "request_id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
     "target": { "type": "string", "enum": ["inspect", "simulator"] },
-    "scheme": { "type": "string", "minLength": 1, "maxLength": 120 },\n    "project_path": { "type": "string", "minLength": 1, "maxLength": 240, "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\)(?![A-Za-z]:).+$" }
+    "scheme": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "project_path": { "type": "string", "minLength": 1, "maxLength": 240, "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\)(?![A-Za-z]:).+$" }
   }
 }
