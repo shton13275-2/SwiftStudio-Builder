@@ -20,6 +20,14 @@ from builder.integration.build_device_ipa_request import build_device_ipa_reques
 BUILDER_VERSION = "0.7.0"
 
 
+def sha256_file(path: pathlib.Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def execute_request(request: object, workspace: pathlib.Path, inspection_output: pathlib.Path) -> dict:
     errors = validate_request(request)
     if errors:
@@ -60,7 +68,7 @@ def execute_request(request: object, workspace: pathlib.Path, inspection_output:
                 artifact_records.append({
                     "name": artifact_path.name,
                     "size_bytes": artifact_path.stat().st_size,
-                    "sha256": hashlib.sha256(artifact_path.read_bytes()).hexdigest(),
+                    "sha256": sha256_file(artifact_path),
                     "download_url": None,
                 })
         return create_result(
