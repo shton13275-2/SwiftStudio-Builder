@@ -108,3 +108,14 @@ The endpoint restriction, duplicate-artifact handling, runtime-path probe covera
 5. Pin reusable workflow/tool versions when versioning strategy is ready.
 6. Add practical Windows GUI validation or clearly maintain the smoke-test-only status.
 7. Continue incremental UI-module refactoring after functional fixes and tests.
+
+
+### AUD-11 — Artifact ZIP inspection accepted Windows drive-prefixed member paths
+
+**Status: fixed; CI verification pending.**
+
+The ZIP inspector rejects absolute POSIX paths, traversal, and backslashes, but `C:/outside.txt` is not considered absolute by `PurePosixPath` on Windows-style path semantics. The inspector does not extract files, but rejecting such entries improves archive safety and avoids presenting malformed/unsafe ZIP paths as acceptable.
+
+- Fix: reject drive-letter-prefixed paths and malformed empty/dot components.
+- Regression test: a ZIP containing `C:/outside.txt` is rejected.
+- Commits: `3b5639c`, `00d9ede`.
