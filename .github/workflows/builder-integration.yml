@@ -1,4 +1,4 @@
-name: Builder Integration Contract
+name: Builder Integration
 
 on:
   workflow_call:
@@ -30,14 +30,14 @@ jobs:
       - name: Checkout caller project
         uses: actions/checkout@v4
         with:
-          path: project-workspace
+          path: project-workspace\n          persist-credentials: false
 
       - name: Checkout Builder tools
         uses: actions/checkout@v4
         with:
           repository: shton13275-2/SwiftStudio-Builder
           ref: main
-          path: builder-tools
+          path: builder-tools\n          persist-credentials: false
 
       - name: Create request payload
         env:
@@ -73,10 +73,10 @@ jobs:
             --result build-result.json \
             --inspection project-inspection.json
 
-      - name: Upload inspection result
+      - name: Upload simulator build result
         uses: actions/upload-artifact@v4
         with:
-          name: builder-contract-result-${{ inputs.request_id }}
+          name: builder-simulator-build-${{ inputs.request_id }}
           path: |
             project-workspace/build-request.json
             project-workspace/build-result.json
