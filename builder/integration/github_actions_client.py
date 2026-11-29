@@ -53,6 +53,8 @@ class GitHubActionsClient:
 
     @staticmethod
     def _repository_path(repository: str) -> str:
+        if not isinstance(repository, str) or not repository.strip():
+            raise ValueError("Repository must use owner/name format.")
         parts = repository.strip().split("/")
         if len(parts) != 2 or not all(parts) or any(part in {".", ".."} for part in parts):
             raise ValueError("Repository must use owner/name format.")
@@ -86,19 +88,30 @@ class GitHubActionsClient:
         import base64
 
         repository_path = self._repository_path(repository)
-        if not branch.strip() or not message.strip() or not files:
+        if not isinstance(branch, str) or not branch.strip() or not isinstance(message, str) or not message.strip() or not isinstance(files, dict) or not files:
             raise ValueError("branch, commit message, and files must not be empty.")
-        encoded_branch = urllib.parse.quote(branch, safe="")
-        entries = []
+        if len(files) > 1000:
+            raise ValueError("Source submission exceeds the 1,000-file limit.")
+        validated_files = []
+        total_bytes = 0
         for path, text_content in files.items():
             if (
                 not isinstance(path, str)
                 or not path
                 or path.startswith("/")
-                or "\\" in path
-                or any(segment in {"", ".", ".."} for segment in path.split("/"))
+                or any(ch in path for ch in (chr(92), ":"))
+                or any(segment in {"", ".", "..", ".git"} for segment in path.split("/"))
+                or not isinstance(text_content, str)
             ):
-                raise ValueError(f"Unsafe repository-relative file path: {path!r}")
+                raise ValueError(f"Unsafe repository-relative file path or content: {path!r}")
+            size = len(text_content.encode("utf-8"))
+            if size > 1_000_000 or total_bytes + size > 10_000_000:
+                raise ValueError("Source submission exceeds the file or total-size limit.")
+            total_bytes += size
+            validated_files.append((path, text_content))
+        encoded_branch = urllib.parse.quote(branch, safe="")
+        entries = []
+        for path, text_content in validated_files:
             blob = self._request(
                 "POST",
                 f"/repos/{repository_path}/git/blobs",
