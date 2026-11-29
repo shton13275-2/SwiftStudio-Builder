@@ -45,7 +45,7 @@ class SwiftStudioApp:
         ttk.Button(toolbar, text="Close Tab", command=self.close_active_tab).pack(side="left", padx=3)
         ttk.Button(toolbar, text="Connect GitHub", command=self.connect_github).pack(side="left", padx=3)
         ttk.Button(toolbar, text="Submit Source", command=self.submit_project).pack(side="left", padx=3)
-        ttk.Button(toolbar, text="Build (Cloud)", command=self.start_cloud_build).pack(side="left", padx=3)
+        ttk.Button(toolbar, text="Build (Cloud)", command=self.start_cloud_build).pack(side="left", padx=3)\n        ttk.Button(toolbar, text="Check Build", command=self.check_cloud_build).pack(side="left", padx=3)
 
         split = ttk.Panedwindow(self.root, orient="horizontal")
         split.pack(fill="both", expand=True)
@@ -640,6 +640,82 @@ class SwiftStudioApp:
 
         ttk.Button(buttons, text="Cancel", command=dialog.destroy).pack(side="right", padx=(6, 0))
         ttk.Button(buttons, text="Start Build", command=start_build).pack(side="right")
+
+    def check_cloud_build(self):
+        if not self.github_client or not self.github_repository:
+            messagebox.showinfo("Cloud Build Status", "Connect GitHub and select a repository first.")
+            return
+        default_id = str(self.last_workflow_run_id or "")
+        run_id_text = simpledialog.askstring(
+            "Cloud Build Status",
+            "GitHub Actions Run ID:",
+            initialvalue=default_id,
+            parent=self.root,
+        )
+        if run_id_text is None:
+            return
+        run_id_text = run_id_text.strip()
+        if not run_id_text.isdigit() or int(run_id_text) <= 0:
+            messagebox.showerror("Invalid Run ID", "Enter a positive numeric run ID.")
+            return
+        run_id = int(run_id_text)
+        try:
+            run = self.github_client.get_run(self.github_repository, run_id)
+            artifacts_response = self.github_client.list_artifacts(self.github_repository, run_id)
+        except (GitHubAPIError, ValueError, KeyError) as exc:
+            messagebox.showerror("Cloud Build Status", str(exc))
+            self._log(f"Cloud build status check failed: {exc}")
+            return
+
+        status = str(run.get("status", "unknown"))
+        conclusion = str(run.get("conclusion") or "not finished")
+        url = run.get("html_url") or ""
+        artifacts = artifacts_response.get("artifacts", []) if isinstance(artifacts_response, dict) else []
+        valid_artifacts = [
+            item for item in artifacts
+            if isinstance(item, dict) and item.get("id") and item.get("name") and not item.get("expired")
+        ]
+        details = (
+            f"Run ID: {run_id}\\nStatus: {status}\\nConclusion: {conclusion}\\n"
+            f"Branch: {run.get('head_branch', 'unknown')}\\nCommit: {str(run.get('head_sha', ''))[:12]}\\n"
+            f"Artifacts available: {len(valid_artifacts)}"
+        )
+        if url:
+            details += f"\\nRun URL: {url}"
+        messagebox.showinfo("Cloud Build Status", details)
+        self._log(f"Cloud run {run_id}: status={status}, conclusion={conclusion}, artifacts={len(valid_artifacts)}")
+        if not valid_artifacts:
+            return
+
+        artifact_names = [str(item["name"]) for item in valid_artifacts]
+        selected = simpledialog.askstring(
+            "Download Build Artifact",
+            "Artifact name (leave blank to skip):\\n" + "\\n".join(artifact_names),
+            parent=self.root,
+        )
+        if not selected:
+            return
+        chosen = next((item for item in valid_artifacts if item["name"] == selected.strip()), None)
+        if chosen is None:
+            messagebox.showerror("Artifact", "That artifact name was not found in the run.")
+            return
+        destination = filedialog.asksaveasfilename(
+            parent=self.root,
+            title="Save GitHub Actions Artifact ZIP",
+            initialfile=f"{chosen['name']}.zip",
+            defaultextension=".zip",
+            filetypes=[("ZIP archive", "*.zip"), ("All files", "*.*")],
+        )
+        if not destination:
+            return
+        try:
+            self.github_client.download_artifact(self.github_repository, int(chosen["id"]), destination)
+        except (GitHubAPIError, ValueError, OSError) as exc:
+            messagebox.showerror("Artifact Download Failed", str(exc))
+            self._log(f"Artifact download failed for run {run_id}: {exc}")
+            return
+        messagebox.showinfo("Artifact Downloaded", f"Saved artifact ZIP to:\\n{destination}")
+        self._log(f"Downloaded artifact {chosen['name']} from run {run_id}.")
 
     def _log(self, text):
         self.output.configure(state="normal")
