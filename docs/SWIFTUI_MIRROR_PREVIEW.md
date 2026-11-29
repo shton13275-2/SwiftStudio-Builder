@@ -1,0 +1,35 @@
+# SwiftUI Mirror — Live Preview Design
+
+## Goal
+Provide an automatically updating, fast Windows-side approximation of SwiftUI layout while editing. It is explicitly a **mirror/approximation**, not Apple's SwiftUI runtime and not a substitute for Xcode/Simulator validation.
+
+## Two preview modes
+1. **Mirror (local, fast):** Parse a supported subset of SwiftUI declarative syntax into a normalized view tree and render that tree locally. Updates are debounced after edits and only changed tree nodes are refreshed when safe.
+2. **Apple-runtime validation (remote):** Optional Simulator-based preview through macOS/Xcode workflows. This mode is slower and validates actual Apple rendering; it must not be described as instant.
+
+## First milestone: parser and static preview foundation
+- A pure-Python, Tk-independent parser module and unit tests.
+- Supported initial constructs: Text string literals; VStack/HStack/ZStack; Button labels (closure ignored); Spacer; Color literals/named basic colors; modifiers padding, frame, foregroundColor/foregroundStyle, background, font (limited named styles).
+- Preview clearly labels unsupported constructs and parse failures; never silently claims faithful SwiftUI behavior.
+- No execution of user Swift code, closures, expressions, scripts, or project build commands in the local mirror.
+- Parser handles balanced braces/parentheses and string/comment boundaries; if unsupported or ambiguous syntax is encountered, emits a diagnostic and safely falls back to an explanatory placeholder instead of inventing output.
+- Update scheduling uses debounce (initial target 500–700 ms), cancels superseded render work, and applies results only on Tk main thread.
+- Device canvas initially targets iPhone-like portrait proportions, with scale-to-fit and light/dark toggle planned.
+
+## Rendering approach
+Keep the parser/model separate from UI. Initial normalized nodes are data-only (kind, text/label, children, modifiers, source span, warnings). Tk renderer maps nodes to widgets. Layout approximations are documented: SwiftUI spacing, font metrics, dynamic type, safe-area, navigation, state, animations, and platform controls may differ.
+
+## Milestones
+- M0 design/spec (this document).
+- M1 parser/model + unit tests for supported subset and failure cases.
+- M2 standalone preview renderer (testable renderer helpers, UI smoke where possible).
+- M3 integrate editor change debounce, preview pane, refresh toggle/status.
+- M4 improve supported subset/modifiers and source-to-preview selection.
+- M5 optional remote Apple Simulator validation flow; do not use Actions on every keystroke.
+
+## Acceptance criteria for M1/M2
+- Pure parser tests cover nesting, strings containing delimiters, comments, modifiers, malformed input and unsupported syntax.
+- Rendering input is deterministic model data; no Swift code execution.
+- Unsupported syntax yields explicit diagnostic.
+- Existing IDE tests/build/EXE workflow remain green.
+- Documentation distinguishes local mirror from authentic Apple preview and makes no unmeasured speed claims.
