@@ -43,9 +43,7 @@ def _is_ignored(relative: Path) -> bool:
     parts = relative.parts
     hidden_parts = [
         part for index, part in enumerate(parts)
-        if part.startswith(".")
-        and part not in {".xcodeproj", ".xcworkspace"}
-        and not (part == ".gitignore" and index == len(parts) - 1)
+        if part.startswith(".") and not (part == ".gitignore" and index == len(parts) - 1)
     ]
     if hidden_parts:
         return True
