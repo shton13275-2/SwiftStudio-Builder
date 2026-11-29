@@ -566,7 +566,7 @@ class SwiftStudioApp:
         dialog.title("Prepare Cloud Build")
         dialog.transient(self.root)
         dialog.grab_set()
-        dialog.geometry("480x340")
+        dialog.geometry("500x420")
         frame = ttk.Frame(dialog, padding=12)
         frame.pack(fill="both", expand=True)
 
@@ -574,11 +574,15 @@ class SwiftStudioApp:
         project_path_var = tk.StringVar(value=".")
         scheme_var = tk.StringVar(value="")
         workflow_var = tk.StringVar(value="swiftstudio-cloud-build.yml")
+        target_var = tk.StringVar(value="device_ipa")
 
         ttk.Label(frame, text=f"Repository: {self.github_repository}").pack(anchor="w")
         ttk.Label(frame, text=f"Branch: {self.github_branch}").pack(anchor="w", pady=(0, 8))
         ttk.Label(frame, text="Workflow filename:").pack(anchor="w")
         ttk.Entry(frame, textvariable=workflow_var).pack(fill="x", pady=(2, 6))
+        ttk.Label(frame, text="Build target:").pack(anchor="w")
+        ttk.Combobox(frame, textvariable=target_var, state="readonly", values=("device_ipa", "simulator")).pack(fill="x", pady=(2, 6))
+        ttk.Label(frame, text="Device IPA is unsigned and cannot be installed directly on a normal iPhone/iPad.").pack(anchor="w", pady=(0, 6))
         ttk.Label(frame, text="Project path in repository (usually .):").pack(anchor="w")
         ttk.Entry(frame, textvariable=project_path_var).pack(fill="x", pady=(2, 6))
         ttk.Label(frame, text="Scheme (optional; required if multiple shared schemes):").pack(anchor="w")
@@ -592,6 +596,10 @@ class SwiftStudioApp:
             workflow = workflow_var.get().strip()
             project_path = project_path_var.get().strip()
             scheme = scheme_var.get().strip()
+            target = target_var.get().strip()
+            if target not in {"simulator", "device_ipa"}:
+                messagebox.showerror("Invalid build target", "Choose Simulator or Device IPA.", parent=dialog)
+                return
             if not workflow or "/" in workflow or "\\" in workflow or workflow in {".", ".."}:
                 messagebox.showerror("Invalid workflow", "Enter a workflow filename (not a path).", parent=dialog)
                 return
@@ -616,7 +624,7 @@ class SwiftStudioApp:
             confirmation = (
                 f"Start a GitHub Actions build?\n\nRepository: {self.github_repository}\n"
                 f"Branch: {self.github_branch}\nWorkflow: {workflow}\n"
-                f"Project path: {project_path}\nScheme: {scheme or '(auto)'}\n"
+                f"Build target: {target}\nProject path: {project_path}\nScheme: {scheme or '(auto)'}\n"
                 f"Request ID: {request_id}\n\n"
                 "The source files must already be committed to this branch; this button does not upload local edits.\n\n"
                 "This starts a remote workflow and consumes GitHub Actions usage. Continue?"
@@ -624,7 +632,7 @@ class SwiftStudioApp:
             if not messagebox.askyesno("Confirm Cloud Build", confirmation, parent=dialog):
                 return
             dialog.destroy()
-            inputs = {"request_id": request_id, "project_path": project_path}
+            inputs = {"request_id": request_id, "project_path": project_path, "target": target}
             if scheme:
                 inputs["scheme"] = scheme
             self.last_workflow_run_id = None
