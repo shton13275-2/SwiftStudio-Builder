@@ -32,6 +32,31 @@ class GitHubActionsClientTests(unittest.TestCase):
         self.assertEqual(self.client.list_artifacts("owner/repo", 5)["artifacts"], [])
         request.assert_called_once_with("GET", "/repos/owner/repo/actions/runs/5/artifacts")
 
+    @patch.object(GitHubActionsClient, "_request")
+    def test_push_files_commits_multiple_files(self, request):
+        request.side_effect = [
+            {"sha": "blob-a"},
+            {"sha": "blob-b"},
+            {"object": {"sha": "parent-commit"}},
+            {"tree": {"sha": "parent-tree"}},
+            {"sha": "new-tree"},
+            {"sha": "new-commit"},
+            None,
+        ]
+        result = self.client.push_files("owner/repo", "main", {"App.swift": "print(1)", "Sources/Hello.swift": "print(2)"}, "Add Swift files")
+        self.assertEqual(result, "new-commit")
+        self.assertEqual(request.call_count, 7)
+        self.assertEqual(request.call_args_list[-1].args, (
+            "PATCH", "/repos/owner/repo/git/refs/heads/main",
+            {"sha": "new-commit", "force": False},
+        ))
+
+    def test_push_files_rejects_traversal(self):
+        with self.assertRaises(ValueError):
+            self.client.push_files("owner/repo", "main", {"../escape.swift": "bad"}, "Commit")
+        with self.assertRaises(ValueError):
+            self.client.push_files("owner/repo", "main", {"folder\\\\file.swift": "bad"}, "Commit")
+
     def test_requires_token(self):
         with patch.dict(os.environ, {}, clear=True):
             with self.assertRaises(ValueError):
