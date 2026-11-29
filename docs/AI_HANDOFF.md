@@ -46,11 +46,19 @@ The CI caller sample build was successful. The uploaded request artifact was 31,
 
 Latest follow-up commits add structured exception handling and artifact upload even when builds fail. CI verification for those refinements is pending.
 
-Next milestone v0.8: Windows IDE-facing source submission, workflow trigger, status/log retrieval, and artifact handoff.
+## 5a. v0.8 initial implementation (in progress)
+
+- `templates/swiftstudio-cloud-build.yml` is a caller-repository workflow-dispatch template with request ID, project path, and optional scheme inputs. It calls the reusable Simulator workflow.
+- Request validation accepts `project_path: "."` for the repository root.
+- Static tests validate template call/input presence and root-path request validation.
+- Separate caller-repository dispatch has not yet been verified. Windows IDE source submission, API dispatch, run status/log retrieval, and artifact download remain future work.
+
+Next: test this template in a separate caller repository, then implement IDE/API dispatch and result retrieval.
 ## 5. Implemented components
 
 - `.github/workflows/builder-ci.yml`: push/manual workflow, macOS runner, tests, contract check, inspection, Swift compile/smoke, unsigned Simulator build, package validation/upload, job summary.
 - `.github/workflows/builder-integration.yml`: callable workflow for validated caller-project Simulator builds and result/artifact upload.
+- `templates/swiftstudio-cloud-build.yml`: workflow-dispatch template for caller repositories.
 - `builder/run_builder.py`: inspect Swift files and common Swift/Xcode project inputs, JSON report, workspace safeguards.
 - `builder/compile_swift.py`: compile controlled sample and smoke-run; record toolchain, outputs and exit status.
 - `builder/build_ios_sample.py`: build committed SwiftUI sample for generic iOS Simulator without signing; validate app bundle.

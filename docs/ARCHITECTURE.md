@@ -55,9 +55,11 @@ For `simulator`, Builder:
 
 Run #135 verifies structured runner-exception handling and upload-on-failure configuration.
 
-## v0.8 — IDE-facing request handoff (planned)
+## v0.8 — Cloud build trigger and IDE handoff (in progress)
 
-Next: source submission, workflow dispatch, build status/diagnostic retrieval, and artifact handoff to the Windows IDE. The Windows IDE is not part of this repository yet.
+Added `templates/swiftstudio-cloud-build.yml` for a caller project to copy into `.github/workflows/`. The template uses `workflow_dispatch` inputs for request ID, project path, and optional scheme, and calls the public reusable Simulator build workflow. The request validator now accepts `project_path: "."` to build from the caller repository root.
+
+Static tests check the template and root-path validation. The template has not yet been installed or dispatched in a separate caller repository; IDE source submission, API dispatch, status/log retrieval, and artifact download remain future work.
 
 ## Pipeline stages
 

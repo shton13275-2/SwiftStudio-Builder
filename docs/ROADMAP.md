@@ -63,12 +63,16 @@ See [AI_HANDOFF.md](AI_HANDOFF.md) for project rules and current context.
 - [x] Upload request/result/build outputs, including log
 - [x] CI verification confirmed (Run #135)
 
-## v0.8 — IDE-facing request handoff (planned)
-- [ ] Submit project source from Windows IDE to GitHub
-- [ ] Trigger Builder workflow using request ID, project path, and optional scheme
-- [ ] Track workflow run ID and status
-- [ ] Retrieve diagnostics/logs and artifact metadata
-- [ ] Download build artifacts from IDE
+## v0.8 — Cloud build trigger and IDE handoff (in progress)
+- [x] Add workflow-dispatch template for caller repositories (`templates/swiftstudio-cloud-build.yml`)
+- [x] Inputs: request ID, project path (supports repository root `.`), optional scheme
+- [x] Template calls reusable Builder Simulator workflow
+- [x] Add static template tests
+- [ ] Verify the template in a separate caller repository
+- [ ] Implement source submission from Windows IDE to GitHub
+- [ ] Trigger workflow via GitHub API from IDE
+- [ ] Track workflow run ID/status and retrieve diagnostics
+- [ ] Retrieve artifact metadata and download package from IDE
 - [ ] Verify permissions and credential handling end-to-end
 
 ## Later — Windows SwiftStudio IDE

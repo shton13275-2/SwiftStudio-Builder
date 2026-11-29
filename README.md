@@ -64,6 +64,9 @@ Current follow-up commits add structured handling for unexpected runner errors a
 - Artifacts: sample pipeline package and reports; reusable workflow uploads request/result plus Simulator ZIP, manifest, validation report, and build log
 - Job summary: reports run outcome
 
-## Next milestone — v0.8
+## v0.8 in progress — Cloud build trigger template
 
-Implement IDE-facing source submission, workflow triggering, build status/diagnostic retrieval, and artifact handoff. The Windows IDE is not implemented yet. Device signing and IPA export remain separate research.
+Added `templates/swiftstudio-cloud-build.yml`, a workflow-dispatch template that callers can copy into their own repository. It exposes request ID, project path (including `.` for the repository root), and optional scheme, then calls the reusable Simulator builder. Static tests cover the template. CI verification for these latest changes is pending.
+
+
+Next: verify the template in a separate caller repository, then implement IDE/API trigger, run status, diagnostics, and artifact retrieval. The Windows IDE is not implemented yet. Device signing and IPA export remain separate research.
