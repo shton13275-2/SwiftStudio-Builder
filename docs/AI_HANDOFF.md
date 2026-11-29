@@ -100,3 +100,13 @@ When continuing this repository:
 - Read README, architecture, and roadmap.
 - Work on current milestone.
 - Keep this document synchronized with actual implementation and verified results.
+
+
+## Latest progress — v0.8 integration client and IDE planning
+
+- The GitHub API client implements multi-file source commits, workflow dispatch, run status, artifact listing/download, and `submit_and_dispatch()`; its mocked unit tests are covered by CI.
+- The latest six CI runs covering the recent integration-client and documentation commits were checked on 2026-11-29; both the Builder experiments job and reusable Simulator caller-build check completed successfully for each.
+- These CI runs validate the internal sample caller and reusable workflow. They do **not** prove that a dispatch from a separate caller repository or a real API source submission works end-to-end.
+- Added `docs/IDE_ARCHITECTURE.md` as a draft describing the proposed Windows IDE workflow, UI layout, security boundaries, and first prototype scope. No Windows IDE UI is implemented yet.
+- The next meaningful validation needs a separate repository with a real Xcode project and appropriately scoped GitHub permissions. Do not create a repository, push user files, or use credentials without explicit authorization.
+- Current build artifact remains an unsigned iOS Simulator app ZIP, not a device-installable IPA.
