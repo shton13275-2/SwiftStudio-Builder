@@ -2,7 +2,7 @@ name: Windows Executable Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/swiftui-mirror-preview]
     paths:
       - "builder/**"
       - "requirements-build-windows.txt"
