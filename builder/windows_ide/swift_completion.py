@@ -1,0 +1,127 @@
+"""Local Swift completion candidates and Swift toolchain discovery.
+
+The local candidate provider is intentionally lightweight. It is a fallback and does
+not claim to perform type-aware Swift or SwiftUI analysis.
+"""
+from dataclasses import dataclass
+import os
+from pathlib import Path
+import shutil
+import re
+
+
+@dataclass(frozen=True)
+class CompletionItem:
+    label: str
+    insert_text: str
+    kind: str = "keyword"
+    detail: str = ""
+
+
+_GENERAL_ITEMS = (
+    ("import", "import", "keyword"), ("struct", "struct", "keyword"),
+    ("class", "class", "keyword"), ("enum", "enum", "keyword"),
+    ("protocol", "protocol", "keyword"), ("extension", "extension", "keyword"),
+    ("func", "func", "keyword"), ("var", "var", "keyword"), ("let", "let", "keyword"),
+    ("return", "return", "keyword"), ("if", "if", "keyword"), ("else", "else", "keyword"),
+    ("switch", "switch", "keyword"), ("case", "case", "keyword"),
+    ("for", "for", "keyword"), ("while", "while", "keyword"),
+    ("guard", "guard", "keyword"), ("private", "private", "keyword"),
+    ("public", "public", "keyword"), ("static", "static", "keyword"),
+    ("async", "async", "keyword"), ("await", "await", "keyword"),
+    ("throws", "throws", "keyword"), ("try", "try", "keyword"),
+    ("catch", "catch", "keyword"), ("init", "init", "keyword"),
+    ("self", "self", "keyword"), ("some", "some", "keyword"),
+    ("any", "any", "keyword"), ("String", "String", "type"),
+    ("Int", "Int", "type"), ("Double", "Double", "type"),
+    ("Bool", "Bool", "type"), ("Array", "Array", "type"),
+    ("Dictionary", "Dictionary", "type"), ("Set", "Set", "type"),
+    ("Optional", "Optional", "type"), ("View", "View", "type"),
+    ("App", "App", "type"), ("Scene", "Scene", "type"),
+    ("Color", "Color", "swiftui"), ("Text", "Text", "swiftui"),
+    ("Image", "Image", "swiftui"), ("Button", "Button", "swiftui"),
+    ("VStack", "VStack", "swiftui"), ("HStack", "HStack", "swiftui"),
+    ("ZStack", "ZStack", "swiftui"), ("List", "List", "swiftui"),
+    ("NavigationStack", "NavigationStack", "swiftui"),
+    ("ScrollView", "ScrollView", "swiftui"), ("Spacer", "Spacer", "swiftui"),
+    ("Label", "Label", "swiftui"), ("Form", "Form", "swiftui"),
+    ("TextField", "TextField", "swiftui"), ("Toggle", "Toggle", "swiftui"),
+    ("Slider", "Slider", "swiftui"), ("ProgressView", "ProgressView", "swiftui"),
+    ("sheet", "sheet", "swiftui"), ("alert", "alert", "swiftui"),
+    ("padding", "padding", "swiftui"), ("frame", "frame", "swiftui"),
+    ("foregroundStyle", "foregroundStyle", "swiftui"),
+    ("background", "background", "swiftui"), ("font", "font", "swiftui"),
+    ("onTapGesture", "onTapGesture", "swiftui"), ("task", "task", "swiftui"),
+)
+
+_MEMBER_ITEMS = (
+    ("self", "self", "keyword"), ("description", "description", "member"),
+    ("count", "count", "member"), ("isEmpty", "isEmpty", "member"),
+    ("first", "first", "member"), ("last", "last", "member"),
+    ("map", "map", "member"), ("filter", "filter", "member"),
+    ("sorted", "sorted", "member"), ("contains", "contains", "member"),
+    ("append", "append", "member"), ("remove", "remove", "member"),
+    ("lowercased", "lowercased", "member"), ("uppercased", "uppercased", "member"),
+    ("trim", "trimmingCharacters", "member"),
+    ("opacity", "opacity", "swiftui"), ("scaleEffect", "scaleEffect", "swiftui"),
+    ("offset", "offset", "swiftui"), ("rotationEffect", "rotationEffect", "swiftui"),
+    ("animation", "animation", "swiftui"), ("transition", "transition", "swiftui"),
+    ("navigationTitle", "navigationTitle", "swiftui"),
+    ("toolbar", "toolbar", "swiftui"), ("disabled", "disabled", "swiftui"),
+    ("accessibilityLabel", "accessibilityLabel", "swiftui"),
+)
+
+
+def completion_candidates(prefix: str, member_context: bool = False, limit: int = 30):
+    """Return prefix-filtered fallback candidates; no type-aware inference."""
+    prefix = (prefix or "").strip()
+    source = _MEMBER_ITEMS if member_context else _GENERAL_ITEMS
+    normalized = prefix.casefold()
+    results = []
+    seen = set()
+    for label, insert, kind in source:
+        if normalized and not label.casefold().startswith(normalized):
+            continue
+        if label in seen:
+            continue
+        seen.add(label)
+        results.append(CompletionItem(label, insert, kind))
+    return results[:max(0, int(limit))]
+
+
+def detect_sourcekit_lsp(explicit_path: str | None = None):
+    """Find sourcekit-lsp executable using explicit path, PATH, then common installs."""
+    candidates = []
+    if explicit_path:
+        candidates.append(explicit_path)
+    for command in ("sourcekit-lsp", "sourcekit-lsp.exe"):
+        found = shutil.which(command)
+        if found:
+            candidates.append(found)
+
+    roots = []
+    for env_name in ("SWIFT_HOME", "SWIFT_TOOLCHAIN_PATH"):
+        value = os.environ.get(env_name)
+        if value:
+            roots.append(Path(value))
+    roots.extend((
+        Path(os.environ.get("ProgramFiles", r"C:\\Program Files")) / "Swift",
+        Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Swift",
+    ))
+    for root in roots:
+        candidates.extend((root / "bin" / "sourcekit-lsp.exe", root / "bin" / "sourcekit-lsp"))
+
+    for item in candidates:
+        try:
+            path = Path(item).expanduser()
+            if path.is_file():
+                return str(path.resolve())
+        except (OSError, ValueError):
+            continue
+    return None
+
+
+def completion_prefix(text_before_cursor: str):
+    """Return the current identifier prefix, or empty if cursor isn't after one."""
+    match = re.search(r"[A-Za-z_][A-Za-z0-9_]*$", text_before_cursor)
+    return match.group(0) if match else ""
