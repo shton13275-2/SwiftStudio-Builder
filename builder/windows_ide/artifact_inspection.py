@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import pathlib
+import re
 import zipfile
 from typing import Any
 
@@ -13,9 +14,17 @@ MAX_TOTAL_UNCOMPRESSED_BYTES = 2 * 1024 * 1024 * 1024
 
 
 def _safe_member(name: str) -> bool:
+    if not isinstance(name, str) or not name or "\\" in name or name.startswith("/"):
+        return False
+    if re.match(r"^[A-Za-z]:", name):
+        return False
+    raw_parts = name.split("/")
+    if any(part in {"", ".", ".."} for part in raw_parts[:-1]):
+        return False
+    if raw_parts[-1] in {"", ".", ".."} and not name.endswith("/"):
+        return False
     path = pathlib.PurePosixPath(name)
-    return not path.is_absolute() and ".." not in path.parts and "\\" not in name and not name.startswith("/")
-
+    return not path.is_absolute() and ".." not in path.parts
 
 def _hash_member(archive: zipfile.ZipFile, name: str) -> tuple[int, str]:
     digest = hashlib.sha256()
