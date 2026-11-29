@@ -91,8 +91,13 @@ class SwiftUIMirrorPreview:
         self.diagnostics.set("Warnings: " + "; ".join(messages[:4]) if messages else "No parser warnings for supported syntax.")
 
     def _render_node(self, parent, node: PreviewNode, bg, fg):
-        if node.kind in ("VStack", "HStack", "ZStack"):
-            orientation = "horizontal" if node.kind == "HStack" else "vertical"
+        if node.kind in ("VStack", "HStack", "ZStack", "LazyVStack", "LazyHStack", "ScrollView", "Form", "Group"):
+            if node.kind in ("HStack", "LazyHStack"):
+                orientation = "horizontal"
+            elif node.kind == "ScrollView":
+                orientation = node.modifiers.get("orientation", "vertical")
+            else:
+                orientation = "vertical"
             frame = tk.Frame(parent, background=bg)
             frame._mirror_orientation = orientation
             frame._mirror_spacing = numeric_modifier(node.modifiers.get("spacing"), default=6, maximum=32)
