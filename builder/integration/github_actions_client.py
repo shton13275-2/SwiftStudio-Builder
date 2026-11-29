@@ -49,6 +49,51 @@ class GitHubActionsClient:
         except urllib.error.URLError as exc:
             raise GitHubAPIError("Unable to reach GitHub API.") from None
 
+    def push_files(self, repository: str, branch: str, files: dict[str, str], message: str) -> str:
+        """Commit multiple UTF-8 text files to an existing branch in one commit."""
+        import base64
+
+        if not repository or "/" not in repository:
+            raise ValueError("repository must be owner/name.")
+        if not branch.strip() or not message.strip() or not files:
+            raise ValueError("branch, commit message, and files must not be empty.")
+        entries = []
+        for path, text_content in files.items():
+            if (
+                not isinstance(path, str)
+                or not path
+                or path.startswith("/")
+                or "\\" in path
+                or any(segment in {"", ".", ".."} for segment in path.split("/"))
+            ):
+                raise ValueError(f"Unsafe repository-relative file path: {path!r}")
+            blob = self._request(
+                "POST",
+                f"/repos/{repository}/git/blobs",
+                {"content": base64.b64encode(text_content.encode("utf-8")).decode("ascii"), "encoding": "base64"},
+            )
+            entries.append({"path": path, "mode": "100644", "type": "blob", "sha": blob["sha"]})
+
+        ref_data = self._request("GET", f"/repos/{repository}/git/ref/heads/{branch}")
+        parent_sha = ref_data["object"]["sha"]
+        parent_commit = self._request("GET", f"/repos/{repository}/git/commits/{parent_sha}")
+        tree = self._request(
+            "POST",
+            f"/repos/{repository}/git/trees",
+            {"base_tree": parent_commit["tree"]["sha"], "tree": entries},
+        )
+        commit = self._request(
+            "POST",
+            f"/repos/{repository}/git/commits",
+            {"message": message, "tree": tree["sha"], "parents": [parent_sha]},
+        )
+        self._request(
+            "PATCH",
+            f"/repos/{repository}/git/refs/heads/{branch}",
+            {"sha": commit["sha"], "force": False},
+        )
+        return commit["sha"]
+
     def dispatch(self, repository: str, workflow: str, ref: str, inputs: dict[str, str]) -> None:
         if not repository or "/" not in repository:
             raise ValueError("repository must be owner/name.")
