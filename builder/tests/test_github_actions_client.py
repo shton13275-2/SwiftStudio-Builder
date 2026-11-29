@@ -253,5 +253,39 @@ class GitHubActionsClientTests(unittest.TestCase):
             self.client.dispatch("owner/repo", "build.yml", "main", {"bad": 1})
 
 
+    @patch("builder.integration.github_actions_client._open_download")
+    def test_artifact_download_streams_and_respects_limit(self, opener):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import MagicMock
+        response = MagicMock()
+        response.headers = {"Content-Length": "6"}
+        response.read.side_effect = [b"abc", b"def", b""]
+        response.__enter__.return_value = response
+        opener.return_value = response
+        with tempfile.TemporaryDirectory() as folder:
+            dest = Path(folder) / "artifact.zip"
+            self.client.download_artifact("owner/repo", 12, str(dest), max_bytes=8)
+            self.assertEqual(dest.read_bytes(), b"abcdef")
+            with self.assertRaises(FileExistsError):
+                self.client.download_artifact("owner/repo", 12, str(dest), max_bytes=8)
+
+    @patch("builder.integration.github_actions_client._open_download")
+    def test_artifact_download_size_limit_cleans_partial_file(self, opener):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import MagicMock
+        response = MagicMock()
+        response.headers = {"Content-Length": "10"}
+        response.read.side_effect = [b"123456", b"7890", b""]
+        response.__enter__.return_value = response
+        opener.return_value = response
+        with tempfile.TemporaryDirectory() as folder:
+            dest = Path(folder) / "artifact.zip"
+            with self.assertRaises(Exception):
+                self.client.download_artifact("owner/repo", 13, str(dest), max_bytes=5)
+            self.assertFalse(dest.exists())
+            self.assertEqual(list(Path(folder).glob(".swiftstudio-artifact-*.tmp")), [])
+
 if __name__ == "__main__":
     unittest.main()

@@ -935,8 +935,19 @@ class SwiftStudioApp:
         )
         if not destination:
             return
+        overwrite = False
+        if Path(destination).exists():
+            overwrite = messagebox.askyesno(
+                "Confirm overwrite",
+                "The selected file already exists. Replace it?",
+                parent=self.root,
+            )
+            if not overwrite:
+                return
         try:
-            self.github_client.download_artifact(self.github_repository, int(chosen["id"]), destination)
+            self.github_client.download_artifact(
+                self.github_repository, int(chosen["id"]), destination, allow_overwrite=overwrite
+            )
         except (GitHubAPIError, ValueError, OSError) as exc:
             messagebox.showerror("Artifact Download Failed", str(exc))
             self._log(f"Artifact download failed for run {run_id}: {exc}")

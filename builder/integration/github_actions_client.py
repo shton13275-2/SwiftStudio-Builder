@@ -286,9 +286,21 @@ class GitHubActionsClient:
         repository_path = self._repository_path(repository)
         return self._request("GET", f"/repos/{repository_path}/actions/runs/{run_id}/artifacts")
 
-    def download_artifact(self, repository: str, artifact_id: int, destination: str) -> None:
+    def download_artifact(
+        self, repository: str, artifact_id: int, destination: str,
+        *, max_bytes: int = 500_000_000, allow_overwrite: bool = False,
+    ) -> None:
+        """Stream a ZIP artifact to disk with a size cap and atomic destination update."""
+        import tempfile
+
         artifact_id = self._positive_id(artifact_id, "artifact_id")
+        if isinstance(max_bytes, bool) or not isinstance(max_bytes, int) or max_bytes <= 0:
+            raise ValueError("max_bytes must be a positive integer.")
         repository_path = self._repository_path(repository)
+        target = os.path.abspath(os.fspath(destination))
+        parent = os.path.dirname(target) or os.getcwd()
+        if os.path.exists(target) and not allow_overwrite:
+            raise FileExistsError("Destination already exists; explicit overwrite confirmation is required.")
         url = f"{API_ROOT}/repos/{repository_path}/actions/artifacts/{int(artifact_id)}/zip"
         request = urllib.request.Request(
             url,
@@ -299,11 +311,38 @@ class GitHubActionsClient:
                 "User-Agent": USER_AGENT,
             },
         )
+        temporary_path = None
         try:
             with _open_download(request, timeout=60) as response:
-                with open(destination, "wb") as output:
-                    output.write(response.read())
+                content_length = response.headers.get("Content-Length")
+                if content_length:
+                    try:
+                        if int(content_length) > max_bytes:
+                            raise GitHubAPIError("Artifact exceeds the configured download size limit.")
+                    except ValueError:
+                        pass
+                fd, temporary_path = tempfile.mkstemp(prefix=".swiftstudio-artifact-", suffix=".tmp", dir=parent)
+                total = 0
+                with os.fdopen(fd, "wb") as output:
+                    while True:
+                        chunk = response.read(min(1024 * 1024, max_bytes + 1 - total))
+                        if not chunk:
+                            break
+                        total += len(chunk)
+                        if total > max_bytes:
+                            raise GitHubAPIError("Artifact exceeds the configured download size limit.")
+                        output.write(chunk)
+            if os.path.exists(target) and not allow_overwrite:
+                raise FileExistsError("Destination already exists; explicit overwrite confirmation is required.")
+            os.replace(temporary_path, target)
+            temporary_path = None
         except urllib.error.HTTPError as exc:
             raise GitHubAPIError(f"Artifact download returned HTTP {exc.code}.") from None
         except urllib.error.URLError:
             raise GitHubAPIError("Unable to download artifact.") from None
+        finally:
+            if temporary_path and os.path.exists(temporary_path):
+                try:
+                    os.remove(temporary_path)
+                except OSError:
+                    pass
