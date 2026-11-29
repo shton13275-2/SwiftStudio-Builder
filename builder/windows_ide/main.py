@@ -33,6 +33,9 @@ class SwiftStudioApp:
         self.github_branch = None
         self.last_workflow_run_id = None
         self.last_workflow_run_url = None
+        self._cloud_poll_job = None
+        self._cloud_poll_run_id = None
+        self._cloud_poll_interval_ms = 20000
         self._build_ui()
 
     def _build_ui(self):
@@ -47,6 +50,8 @@ class SwiftStudioApp:
         ttk.Button(toolbar, text="Submit Source", command=self.submit_project).pack(side="left", padx=3)
         ttk.Button(toolbar, text="Build (Cloud)", command=self.start_cloud_build).pack(side="left", padx=3)
         ttk.Button(toolbar, text="Check Build", command=self.check_cloud_build).pack(side="left", padx=3)
+        self.cloud_track_button = ttk.Button(toolbar, text="Auto Track", command=self.toggle_cloud_tracking)
+        self.cloud_track_button.pack(side="left", padx=3)
 
         split = ttk.Panedwindow(self.root, orient="horizontal")
         split.pack(fill="both", expand=True)
@@ -255,6 +260,7 @@ class SwiftStudioApp:
 
     def _on_window_close(self):
         if self._confirm_all_dirty():
+            self._stop_cloud_tracking()
             self.root.destroy()
 
     def open_project_path(self, path: Path, confirmed=False):
@@ -636,11 +642,65 @@ class SwiftStudioApp:
                 details_message += f"\nRun ID: {self.last_workflow_run_id}"
             if self.last_workflow_run_url:
                 details_message += f"\nRun URL: {self.last_workflow_run_url}"
-            details_message += "\n\nLive status tracking and artifact retrieval are not yet available in the UI."
+            details_message += "\n\nUse Check Build to inspect status and download artifacts. Auto Track can follow this run automatically."
             messagebox.showinfo("Cloud build started", details_message)
+            if self.last_workflow_run_id:
+                self._start_cloud_tracking(int(self.last_workflow_run_id))
 
         ttk.Button(buttons, text="Cancel", command=dialog.destroy).pack(side="right", padx=(6, 0))
         ttk.Button(buttons, text="Start Build", command=start_build).pack(side="right")
+
+    def toggle_cloud_tracking(self):
+        if self._cloud_poll_job is not None:
+            self._stop_cloud_tracking()
+            return
+        if not self.last_workflow_run_id:
+            messagebox.showinfo("Auto Track", "Start a cloud build first to obtain a Run ID.")
+            return
+        self._start_cloud_tracking(int(self.last_workflow_run_id))
+
+    def _start_cloud_tracking(self, run_id):
+        self._stop_cloud_tracking()
+        if not self.github_client or not self.github_repository:
+            return
+        self._cloud_poll_run_id = run_id
+        self.cloud_track_button.configure(text="Stop Tracking")
+        self.status_var.set(f"Tracking GitHub Actions run {run_id}…")
+        self._cloud_poll_job = self.root.after(1000, self._poll_cloud_build)
+
+    def _stop_cloud_tracking(self):
+        if self._cloud_poll_job is not None:
+            try:
+                self.root.after_cancel(self._cloud_poll_job)
+            except tk.TclError:
+                pass
+        self._cloud_poll_job = None
+        self._cloud_poll_run_id = None
+        if hasattr(self, "cloud_track_button"):
+            self.cloud_track_button.configure(text="Auto Track")
+
+    def _poll_cloud_build(self):
+        self._cloud_poll_job = None
+        run_id = self._cloud_poll_run_id
+        if run_id is None or not self.github_client or not self.github_repository:
+            self._stop_cloud_tracking()
+            return
+        try:
+            run = self.github_client.get_run(self.github_repository, run_id)
+        except (GitHubAPIError, ValueError, KeyError) as exc:
+            self.status_var.set(f"Run {run_id}: status check failed")
+            self._log(f"Auto tracking run {run_id} failed: {exc}")
+            self._cloud_poll_job = self.root.after(self._cloud_poll_interval_ms, self._poll_cloud_build)
+            return
+        status = str(run.get("status", "unknown"))
+        conclusion = str(run.get("conclusion") or "pending")
+        self.status_var.set(f"Cloud run {run_id}: {status} ({conclusion})")
+        self._log(f"Auto tracking run {run_id}: status={status}, conclusion={conclusion}")
+        if status == "completed":
+            self._stop_cloud_tracking()
+            messagebox.showinfo("Cloud Build Completed", f"Run {run_id} completed: {conclusion}")
+            return
+        self._cloud_poll_job = self.root.after(self._cloud_poll_interval_ms, self._poll_cloud_build)
 
     def check_cloud_build(self):
         if not self.github_client or not self.github_repository:
