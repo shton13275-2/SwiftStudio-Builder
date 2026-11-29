@@ -45,11 +45,17 @@ def project_tree_entries(root_path):
     for current, dirs, files in os.walk(root, followlinks=False):
         current_path = Path(current)
         relative_current = current_path.relative_to(root)
+        allow_workflows_dir = relative_current == Path(".") and ".github" in dirs
+        allow_workflows_child = relative_current == Path(".github")
         dirs[:] = sorted(
             name for name in dirs
             if not (current_path / name).is_symlink()
-            and not name.startswith(".")
             and name.lower() not in TREE_IGNORED_DIRS
+            and (
+                not name.startswith(".")
+                or (allow_workflows_dir and name == ".github")
+                or (allow_workflows_child and name == "workflows")
+            )
         )
         for name in dirs:
             item = current_path / name
@@ -58,6 +64,10 @@ def project_tree_entries(root_path):
         for name in sorted(files, key=str.lower):
             item = current_path / name
             if item.is_symlink() or (name.startswith(".") and name != ".gitignore"):
+                continue
+            if relative_current == Path(".github") and name != "workflows":
+                continue
+            if relative_current == Path(".github") / "workflows" and Path(name).suffix.lower() not in {".yml", ".yaml"}:
                 continue
             relative = relative_current / name
             entries.append((relative.as_posix(), name, item, False))
