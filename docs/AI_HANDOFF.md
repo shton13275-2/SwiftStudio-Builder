@@ -180,3 +180,10 @@ Do not treat these historical green runs as proof of the latest branch. Latest v
 ### Latest Windows SourceKit-LSP probe repair (2026-11-29)
 - Run #7 failed at PowerShell invocation after successful WinGet installation. The search fallback returns file objects, so using `.Source` for their path was invalid; normalize to `.FullName` when the result is a file object.
 - Workflow corrected and committed. SourceKit-LSP Windows Probe #8 and Builder CI #480 were queued/in progress at handoff; do not claim runtime verification until both results are inspected.
+
+
+## SourceKit-LSP client groundwork (2026-11-29)
+
+- Added `builder/windows_ide/sourcekit_lsp_client.py`: JSON-RPC framing, subprocess reader thread, initialize/initialized handshake, open/change document notifications, completion response normalization, and shutdown/termination cleanup. The synchronous API is intentionally designed to be called from GUI worker threads; Tk calls must remain on the UI thread.
+- Added `builder/tests/test_sourcekit_lsp_client.py` for framing, Unicode byte length, response parsing, response-shape normalization, and document version rules.
+- These commits are not yet CI-verified. Do not connect to Tkinter until Builder CI confirms the client tests and probe #9 has actual completion evidence. Next: inspect Windows probe #9, then implement asynchronous editor integration using a worker thread and retain local fallback on timeout/error.
