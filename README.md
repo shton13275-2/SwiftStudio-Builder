@@ -4,7 +4,7 @@ A GitHub Actions-based cloud build engine for the planned SwiftStudio Windows ID
 
 ## Status
 
-**v0.2 project-inspection prototype.** Builder scans the workspace for Swift source files, Swift Package manifests, Xcode project containers, and Xcode workspace containers. It writes a JSON inspection report and has unit tests. It does not yet compile iOS apps or produce IPA files.
+**v0.2 project-inspection prototype.** Builder scans the workspace for Swift source files, Swift Package manifests, Xcode project containers, and Xcode workspace containers. It writes a JSON inspection report and has unit tests. If the Builder repository itself has no Swift project inputs, the inspection completes with a warning and a report (this keeps Builder CI self-testable). It does not yet compile iOS apps or produce IPA files.
 
 ## Planned IDE-to-build flow
 
