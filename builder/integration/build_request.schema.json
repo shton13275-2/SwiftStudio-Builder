@@ -4,12 +4,37 @@
   "title": "SwiftStudio Builder Request v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "request_id", "target", "project_path"],
+  "required": [
+    "schema_version",
+    "request_id",
+    "target",
+    "project_path"
+  ],
   "properties": {
-    "schema_version": { "const": "1.0" },
-    "request_id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
-    "target": { "type": "string", "enum": ["inspect", "simulator"] },
-    "scheme": { "type": "string", "minLength": 1, "maxLength": 120 },
-    "project_path": { "type": "string", "minLength": 1, "maxLength": 240, "pattern": "^(?:\\\\.$|(?!/)(?!.*(?:^|/)\\\\.{1,2}(?:/|$))(?!.*//)(?!.*\\\\\\\\)(?!.*\\\\/$)(?![A-Za-z]:).+)$" }
+    "schema_version": {
+      "const": "1.0"
+    },
+    "request_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+    },
+    "target": {
+      "type": "string",
+      "enum": [
+        "inspect",
+        "simulator"
+      ]
+    },
+    "scheme": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "project_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "pattern": "^(?:\\.$|(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!.*\\\\)(?!.*\\/$)(?![A-Za-z]:).+)$"
+    }
   }
 }
