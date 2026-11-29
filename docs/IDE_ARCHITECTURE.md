@@ -40,7 +40,7 @@ The Windows EXE workflow's smoke test only verifies that the process remains ali
 
 ## Known UI and integration limitations
 
-- Some network operations are synchronous and may block Tkinter (Connect GitHub, source commit, Check Build listing/status and artifact download/inspection). This is a P1 audit finding; move these operations to workers with UI-thread callbacks/progress.
+- Connect GitHub, source commit, and cloud-build dispatch remain synchronous and may block Tkinter. Check Build run/job/artifact listing now runs in a worker; artifact download and ZIP inspection also run in a worker, with UI results returned via `root.after`. Remaining synchronous paths are still a P1 item.
 - Workflow files under `.github/workflows` are included in submission preview but hidden by the project-tree helper. Expose a restricted workflow view and prominent review warning.
 - Real Windows GUI behavior and live token/source/dispatch interactions remain unverified.
 - A separate caller repository dispatch has not been performed with a real token.
