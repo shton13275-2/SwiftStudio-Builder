@@ -41,7 +41,13 @@ class SubmissionFile:
 
 def _is_ignored(relative: Path) -> bool:
     parts = relative.parts
-    if any(part.startswith(".") for part in parts[:-1]) or (relative.name.startswith(".") and relative.name != ".gitignore"):
+    hidden_parts = [
+        part for index, part in enumerate(parts)
+        if part.startswith(".")
+        and part not in {".xcodeproj", ".xcworkspace"}
+        and not (part == ".gitignore" and index == len(parts) - 1)
+    ]
+    if hidden_parts:
         return True
     if any(part.lower() in {name.lower() for name in IGNORED_DIRS} for part in parts[:-1]):
         return True
