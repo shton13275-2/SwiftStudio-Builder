@@ -195,7 +195,7 @@ class _Parser:
                 spacing = re.search(r"spacing\s*:\s*(\d+(?:\.\d+)?)", raw_args)
                 if spacing:
                     container_modifiers["spacing"] = spacing.group(1)
-                alignment = re.search(r"alignment\\s*:\\s*(\\.[A-Za-z]+)", raw_args)
+                alignment = re.search(r"alignment\s*:\s*(\.[A-Za-z]+)", raw_args)
                 if alignment:
                     container_modifiers["alignment"] = alignment.group(1)
                 if name == "ScrollView":
