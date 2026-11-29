@@ -562,6 +562,7 @@ class SwiftStudioApp:
         ttk.Label(frame, text="Scheme (optional; required if multiple shared schemes):").pack(anchor="w")
         ttk.Entry(frame, textvariable=scheme_var).pack(fill="x", pady=(2, 6))
         ttk.Label(frame, text=f"Request ID: {request_id}").pack(anchor="w", pady=(2, 8))
+        ttk.Label(frame, text="The selected branch must already contain the SwiftStudio workflow file.", wraplength=440).pack(anchor="w", pady=(0, 6))
 
         buttons = ttk.Frame(frame)
         buttons.pack(anchor="e")
@@ -569,7 +570,7 @@ class SwiftStudioApp:
             workflow = workflow_var.get().strip()
             project_path = project_path_var.get().strip()
             scheme = scheme_var.get().strip()
-            if not workflow or "/" in workflow or workflow in {".", ".."}:
+            if not workflow or "/" in workflow or "\\" in workflow or workflow in {".", ".."}:
                 messagebox.showerror("Invalid workflow", "Enter a workflow filename (not a path).", parent=dialog)
                 return
             path_parts = project_path.replace("\\", "/").split("/")
