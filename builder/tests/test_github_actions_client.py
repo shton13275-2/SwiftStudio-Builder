@@ -1,3 +1,4 @@
+import base64
 import json
 import os
 import tempfile
@@ -166,6 +167,27 @@ class GitHubActionsClientTests(unittest.TestCase):
             "PATCH", "/repos/owner/repo/git/refs/heads/main",
             {"sha": "new-commit", "force": False},
         ))
+
+    @patch.object(GitHubActionsClient, "_request")
+    def test_push_files_commits_binary_content_as_base64(self, request):
+        request.side_effect = [
+            {"sha": "binary-blob"},
+            {"object": {"sha": "parent-commit"}},
+            {"tree": {"sha": "parent-tree"}},
+            {"sha": "new-tree"},
+            {"sha": "new-commit"},
+            None,
+        ]
+        payload = b"\\x89PNG\\x00image-data"
+        result = self.client.push_files("owner/repo", "main", {"Assets/icon.png": payload}, "Add icon")
+        self.assertEqual(result, "new-commit")
+        blob_call = request.call_args_list[0]
+        self.assertEqual(blob_call.args[0], "POST")
+        self.assertEqual(blob_call.args[1], "/repos/owner/repo/git/blobs")
+        self.assertEqual(blob_call.args[2], {
+            "content": base64.b64encode(payload).decode("ascii"),
+            "encoding": "base64",
+        })
 
     @patch.object(GitHubActionsClient, "_request")
     def test_push_files_rejects_git_paths_and_non_text_before_network(self, request):
