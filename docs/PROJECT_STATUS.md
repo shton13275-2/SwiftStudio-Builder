@@ -137,3 +137,10 @@ The initial project goal is met only when:
 ## Device IPA CI verification update (2026-11-29)
 
 A dedicated CI script now builds the bundled HelloIOS sample for generic iOS Device with signing disabled, packages it into an IPA, and checks ZIP integrity, Payload entries, path safety, manifest metadata, and checksum consistency. Builder CI uploads the IPA, manifest, validation report, and device build log. The code/workflow is committed; verification status remains pending until the Actions run completes and its logs are reviewed.
+
+
+## Verified update — unsigned device IPA (2026-11-29)
+- CI Run #400 passed all steps, including generic-device build, validation, and upload: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46249936336
+- Artifact `swiftstudio-builder-device-ipa` is uploaded with IPA, manifest, validation report, and device build log.
+- Cloud Build UI target selection (Device IPA unsigned / iOS Simulator) is implemented; latest UI commits need CI confirmation.
+- Real caller-project builds and Windows GUI runtime remain unverified.
