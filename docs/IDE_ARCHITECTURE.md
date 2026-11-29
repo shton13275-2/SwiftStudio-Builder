@@ -63,3 +63,9 @@ builder/windows_ide/source_submission.py selects UTF-8 text files with a whiteli
 - CI Run #400 successfully builds and uploads the sample unsigned device IPA, manifest, validation report, and device log: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46249936336
 - Cloud build dialog now has explicit choices: Device IPA (unsigned) and iOS Simulator. This implementation's CI confirmation is pending.
 - The UI's actual Windows runtime and dispatch to a separate caller repository remain unverified.
+
+
+## Latest verified artifact UI update
+- Cloud Build target picker (Device IPA unsigned / Simulator) is CI-verified in Run #407.
+- Artifact download now performs ZIP inspection without extraction and displays app filename, Bundle ID, target, signing state, byte size, SHA-256, checksum verification, and physical-device installability when manifest data exists. Run #413 passed: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46250680125
+- Next: implement safe deletion synchronization with preview and explicit confirmation, followed by bounded binary file submission. Windows runtime remains unverified.
