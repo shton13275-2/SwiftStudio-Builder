@@ -4,6 +4,7 @@ This module never evaluates Swift code. It reads static syntax into data-only no
 Unsupported/dynamic constructs are reported rather than executed.
 """
 from dataclasses import dataclass, field
+import json
 import re
 from typing import Any
 
@@ -53,10 +54,10 @@ def _lex(source: str):
 
 
 def _unquote(token: str) -> str:
-    # Safe literal decoding for common escaped quotes/backslashes only.
-    body = token[1:-1]
-    return body.replace(r'\', '\').replace(r'\"', '"').replace(r'\n', '\n').replace(r'\t', '\t')
-
+    try:
+        return json.loads(token)
+    except json.JSONDecodeError:
+        return token[1:-1]
 
 class _Parser:
     def __init__(self, tokens):
