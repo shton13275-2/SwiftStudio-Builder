@@ -13,7 +13,7 @@ def static_color(raw, default):
     value = str(raw).strip()
     for name, color in _BASIC_COLORS.items():
         if name in value.lower():
-            return color
+            return default if name == "clear" else color
     if value.startswith("#") and len(value) in (4, 7):
         return value
     return default
