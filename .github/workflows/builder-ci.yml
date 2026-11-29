@@ -11,7 +11,7 @@ permissions:
 jobs:
   reusable-simulator-build:
     name: Reusable Builder simulator build check
-    uses: ./.github/workflows/builder-integration.yml
+    uses: shton13275-2/SwiftStudio-Builder/.github/workflows/builder-integration.yml@main
     with:
       request_id: ci-sample
       target: simulator
