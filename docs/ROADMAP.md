@@ -192,3 +192,15 @@ A milestone is complete only after implementation, tests, documentation, and CI/
 
 - [x] Add read-only `Preview Sync` toolbar UI, async remote-tree request, and separated addition/update/deletion-candidate tabs (CI verification pending)
 - [ ] Confirm CI for the GUI integration; validate Windows runtime when available
+
+
+## Swift editor intelligence — initial completion prototype
+- [x] Local fallback candidate list for Swift keywords, types, and selected SwiftUI APIs
+- [x] Prefix filtering and simple member-context candidates
+- [x] Tk popup: manual Ctrl+Space and automatic filtering while typing
+- [x] Popup keyboard selection, Tab/Enter acceptance, Escape close
+- [x] SourceKit-LSP discovery check
+- [ ] Validate SourceKit-LSP installation and supported project modes on Windows
+- [ ] Connect LSP process with asynchronous JSON-RPC transport and document synchronization
+- [ ] Replace fallback with type-aware LSP completion when verified; keep graceful fallback
+- [ ] Interactive Windows GUI verification

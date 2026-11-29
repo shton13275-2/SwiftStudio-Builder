@@ -165,3 +165,13 @@ A dedicated CI script now builds the bundled HelloIOS sample for generic iOS Dev
 - Follow-up repair: multi-file blob encoding was corrected so each file's own content is encoded before blob creation; a regression test verifies two distinct file blobs. CI verification for this commit is pending.
 - Safe sync foundation is being added: remote tree inspection rejects truncated trees, and a pure preview helper classifies additions, content updates (Git blob SHA), and conservative deletion candidates. This is not yet wired into the IDE UI and has no deletion execution path.
 - Next: verify sync-preview CI, then implement a UI preview with local-excluded-file protection, explicit deletion confirmation, and a separate delete commit path. Never auto-delete.
+
+
+## Swift code completion progress (2026-11-29)
+
+- Implemented a local fallback completion candidate provider for Swift keywords, common types, and starter SwiftUI APIs.
+- Tk editor completion popup supports Ctrl+Space, prefix filtering, member-context fallback suggestions, Up/Down selection, Tab/Enter insertion, and Escape dismissal.
+- Added SourceKit-LSP executable discovery (PATH and common Swift toolchain locations) and a UI check button. **Discovery only; the LSP process is not yet connected to the editor.**
+- The fallback is intentionally not type-aware and is not a substitute for SourceKit-LSP.
+- CI Run #462 succeeded (unit tests and full Builder jobs); Windows Executable Run #7 succeeded (packaging and startup smoke test). These do not verify interactive popup use on a physical Windows desktop.
+- Next: SourceKit-LSP compatibility/connection feasibility for Windows and generated Xcode project SwiftUI files; implement LSP transport and completion requests only after verifying protocol/toolchain behavior.

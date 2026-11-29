@@ -21,6 +21,16 @@ class ProjectTemplateTests(unittest.TestCase):
         methods = {node.name for node in app_class.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
         self.assertTrue({"save_all", "close_active_tab", "_confirm_all_dirty", "_on_window_close", "connect_github", "submit_project", "start_cloud_build", "toggle_cloud_tracking", "_start_cloud_tracking", "_stop_cloud_tracking", "_poll_cloud_build", "_handle_cloud_poll_result", "_show_build_diagnostics", "_view_job_logs", "_show_extracted_diagnostics"}.issubset(methods))
 
+    def test_editor_completion_popup_and_lsp_detection_are_integrated(self):
+        path = Path(__file__).parents[1] / "windows_ide" / "main.py"
+        source = path.read_text(encoding="utf-8")
+        for expected in (
+            "_completion_manual", "_completion_key_release", "_completion_key_press",
+            "_show_completion", "_insert_completion", "_hide_completion",
+            "Control-space", "Check Swift LSP", "completion_candidates",
+        ):
+            self.assertIn(expected, source)
+
     def test_cloud_build_dialog_offers_and_dispatches_targets(self):
         path = Path(__file__).parents[1] / "windows_ide" / "main.py"
         source = path.read_text(encoding="utf-8")

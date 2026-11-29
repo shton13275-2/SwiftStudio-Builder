@@ -157,3 +157,12 @@ Do not treat these historical green runs as proof of the latest branch. Latest v
 - Dialog asynchronously retrieves Git tree, collects eligible submission files, and enumerates physically existing local paths (including excluded files) to protect them from deletion candidate classification.
 - Shows additions, updates, and deletion candidates in separate tabs. Preview failure aborts display and performs no remote changes.
 - No commit/delete action exists. Verify CI for this UI change before further work; Windows GUI runtime remains unverified.
+
+
+## Swift completion implementation (2026-11-29)
+
+- Module: `builder/windows_ide/swift_completion.py` provides `CompletionItem`, prefix filtering, member fallback candidate lists, prefix extraction, and SourceKit-LSP discovery.
+- `main.py` integrates a popup into Swift editor tabs: Ctrl+Space, auto-show on typing, dot/member suggestions, Up/Down, Tab/Enter accept, Escape hide. Toolbar includes **Check Swift LSP**.
+- This is fallback completion only. The SourceKit-LSP executable is detected but not launched or connected yet. Xcode project/SwiftUI language-server support on Windows remains unverified; avoid claims of type-aware completion.
+- CI Run #462 passed: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46257472251. Windows executable Run #7 passed packaging/startup smoke test: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46257472250. Interactive GUI remains unverified.
+- Next planned work: investigate official Swift Toolchain/SourceKit-LSP on Windows, validate supported project modes and protocol behavior, then build an asynchronous LSP client with tests before wiring real completion into the UI.

@@ -59,3 +59,12 @@ python builder/windows_ide/main.py
 - iOS device signing, provisioning, IPA export and installation are not implemented.
 - CI validates the Python module syntax/helpers and generated Xcode project on macOS, not the actual Windows desktop UI.
 
+
+
+## Swift completion prototype
+
+- Local fallback completions for Swift keywords, common types, and a small SwiftUI API set.
+- Ctrl+Space opens suggestions; typing filters; Up/Down moves; Tab/Enter accepts; Escape dismisses. A dot can trigger member-style fallback suggestions.
+- **Check Swift LSP** checks for a SourceKit-LSP executable. It currently only detects availability; it does not launch/connect the server.
+- The fallback is not type-aware. SourceKit-LSP compatibility with Windows Xcode project/SwiftUI files is still unverified.
+- CI Builder Run #462 and Windows Executable Run #7 succeeded. GUI interaction on a real Windows desktop remains unverified.

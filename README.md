@@ -112,3 +112,12 @@ Builder CI now includes `builder/verify_device_ipa_sample.py`, which runs a real
 - Downloaded artifact ZIPs are now inspected without extraction; manifests, bundle ID, build target, signing state, artifact size, SHA-256, and checksum/size verification status are displayed.
 - Artifact-inspection helper tests and UI integration tests passed in Run #413: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46250680125
 - Next: safer source synchronization (deleted-file preview and confirmation), binary assets, then gradually modularize the IDE UI. Windows runtime remains unverified.
+
+
+## Swift code completion (prototype)
+
+- Local fallback suggestions include Swift keywords/types and a starter set of SwiftUI APIs.
+- Completion popup can be opened with Ctrl+Space, filtered as you type, and selected with Up/Down then Tab or Enter. Escape closes it.
+- A **Check Swift LSP** button checks whether SourceKit-LSP is discoverable on the Windows machine. This is detection only: the language server is not yet connected to editor completion.
+- SourceKit-LSP completion for this project's generated Xcode project/SwiftUI source remains unverified. The local fallback is not type-aware.
+- CI Run #462 passed Builder tests and workflows; Windows executable Run #7 passed build/startup smoke check: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46257472251 and https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46257472250.

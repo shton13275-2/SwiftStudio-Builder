@@ -75,3 +75,11 @@ builder/windows_ide/source_submission.py selects UTF-8 text files with a whiteli
 - `GitHubActionsClient.list_repository_tree(repository, branch)` fetches branch reference, commit tree SHA, and recursive tree; if GitHub marks the result truncated, it raises and does not provide a partial tree.
 - `builder/windows_ide/sync_preview.py` compares selected local file contents with remote blob SHAs to detect additions/updates and creates a restricted deletion-candidate list. Existing local paths (even those filtered out from upload) can be passed to protect them.
 - This foundation performs no commits or deletions. UI integration and explicit deletion confirmation are future work; remote deletion must never be automatic.
+
+
+## Code completion foundation (2026-11-29)
+
+- `swift_completion.py`: fallback candidates for language keywords, common types, and selected SwiftUI symbols; prefix matching and basic member-context list.
+- Editor popup: Ctrl+Space, auto-filtered suggestions, keyboard navigation and insertion. A toolbar check searches for SourceKit-LSP.
+- SourceKit-LSP is **not yet started or connected**. Local fallback suggestions are not type-aware. Windows compatibility with the generated Xcode project and SwiftUI context must be validated before the language server integration is considered complete.
+- CI Run #462 verified test suite and Builder workflows; Windows executable Run #7 verified packaging/startup only. Real desktop interaction is not yet verified.
