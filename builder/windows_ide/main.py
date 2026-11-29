@@ -1,5 +1,6 @@
 """Early Windows UI prototype for SwiftStudio (Tkinter)."""
 from pathlib import Path
+import os
 import uuid
 import threading
 import tkinter as tk
@@ -10,6 +11,7 @@ try:
     from .editor_helpers import SWIFT_PATTERNS, line_number_text, find_swift_tokens, project_tree_entries
     from .credential_store import load_github_token, store_github_token
     from .source_submission import collect_submission_files
+    from .sync_preview import build_sync_preview
     from ..integration.github_actions_client import GitHubActionsClient, GitHubAPIError
     from .artifact_inspection import inspect_artifact_zip
 except ImportError:  # Running this file directly from the repository root
@@ -17,6 +19,7 @@ except ImportError:  # Running this file directly from the repository root
     from editor_helpers import SWIFT_PATTERNS, line_number_text, find_swift_tokens, project_tree_entries
     from credential_store import load_github_token, store_github_token
     from source_submission import collect_submission_files
+    from sync_preview import build_sync_preview
     from builder.integration.github_actions_client import GitHubActionsClient, GitHubAPIError
     from builder.windows_ide.artifact_inspection import inspect_artifact_zip
 
@@ -52,6 +55,7 @@ class SwiftStudioApp:
         ttk.Button(toolbar, text="Close Tab", command=self.close_active_tab).pack(side="left", padx=3)
         ttk.Button(toolbar, text="Connect GitHub", command=self.connect_github).pack(side="left", padx=3)
         ttk.Button(toolbar, text="Submit Source", command=self.submit_project).pack(side="left", padx=3)
+        ttk.Button(toolbar, text="Preview Sync", command=self.preview_source_sync).pack(side="left", padx=3)
         ttk.Button(toolbar, text="Build (Cloud)", command=self.start_cloud_build).pack(side="left", padx=3)
         ttk.Button(toolbar, text="Check Build", command=self.check_cloud_build).pack(side="left", padx=3)
         self.cloud_track_button = ttk.Button(toolbar, text="Auto Track", command=self.toggle_cloud_tracking)
@@ -987,6 +991,88 @@ class SwiftStudioApp:
             details.append("No app metadata was available in the downloaded artifact.")
         messagebox.showinfo("Artifact Downloaded", "\n".join(details))
         self._log(f"Downloaded artifact {chosen['name']} from run {run_id}.")
+
+    def preview_source_sync(self):
+        """Show a read-only local/remote source sync preview."""
+        if not self.project_dir:
+            messagebox.showinfo("Sync Preview", "Open a project first.")
+            return
+        if not self.github_client or not self.github_repository or not self.github_branch:
+            messagebox.showinfo("Sync Preview", "Connect GitHub and select a repository and branch first.")
+            return
+        if not self.save_all():
+            return
+
+        dialog = tk.Toplevel(self.root)
+        dialog.title("Source Sync Preview (Read-only)")
+        dialog.transient(self.root)
+        dialog.geometry("760x560")
+        frame = ttk.Frame(dialog, padding=12)
+        frame.pack(fill="both", expand=True)
+        status = tk.StringVar(value="Fetching local and remote file lists…")
+        ttk.Label(frame, textvariable=status).pack(anchor="w", pady=(0, 8))
+        notebook = ttk.Notebook(frame)
+        notebook.pack(fill="both", expand=True)
+        lists = {}
+        for title in ("Additions", "Updates", "Deletion Candidates"):
+            tab = ttk.Frame(notebook, padding=8)
+            notebook.add(tab, text=title)
+            box = tk.Listbox(tab, font=("Consolas", 9))
+            scroll = ttk.Scrollbar(tab, orient="vertical", command=box.yview)
+            box.configure(yscrollcommand=scroll.set)
+            box.pack(side="left", fill="both", expand=True)
+            scroll.pack(side="right", fill="y")
+            lists[title] = box
+        ttk.Label(
+            frame,
+            text="Read-only preview: nothing is committed or deleted. Deletion candidates are not confirmed deletions.",
+            wraplength=720,
+        ).pack(anchor="w", pady=(8, 4))
+        ttk.Button(frame, text="Close", command=dialog.destroy).pack(anchor="e")
+
+        client, repository, branch, project = self.github_client, self.github_repository, self.github_branch, self.project_dir
+
+        def worker():
+            try:
+                selected = collect_submission_files(project)
+                local_files = {item.relative_path: item.content for item in selected}
+                existing = set()
+                root = Path(project)
+                for current, dirs, names in os.walk(root, followlinks=False):
+                    dirs[:] = [name for name in dirs if not (Path(current) / name).is_symlink()]
+                    for name in names:
+                        path = Path(current) / name
+                        if path.is_symlink() or not path.is_file():
+                            continue
+                        try:
+                            existing.add(path.relative_to(root).as_posix())
+                        except ValueError:
+                            continue
+                remote = client.list_repository_tree(repository, branch)
+                preview = build_sync_preview(local_files, remote, existing)
+                result = (preview, None)
+            except Exception as exc:
+                result = (None, str(exc))
+            def finish():
+                if not dialog.winfo_exists():
+                    return
+                if result[1]:
+                    status.set("Preview failed — no changes made.")
+                    messagebox.showerror("Sync Preview Failed", result[1], parent=dialog)
+                    return
+                preview = result[0]
+                for title, key in (("Additions", "additions"), ("Updates", "updates"), ("Deletion Candidates", "deletions")):
+                    lists[title].delete(0, "end")
+                    for path in preview[key]:
+                        lists[title].insert("end", path)
+                status.set(
+                    f"Preview complete: {len(preview['additions'])} additions, "
+                    f"{len(preview['updates'])} updates, {len(preview['deletions'])} deletion candidates. "
+                    f"Repository: {repository} / {branch}"
+                )
+                self._log("Read-only sync preview completed; no remote changes made.")
+            self.root.after(0, finish)
+        threading.Thread(target=worker, daemon=True).start()
 
     def _log(self, text):
         self.output.configure(state="normal")
