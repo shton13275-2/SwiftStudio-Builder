@@ -144,8 +144,16 @@ Do not treat these historical green runs as proof of the latest branch. The late
 
 
 ## Current handoff — 2026-11-29
-- Run #428 is confirmed green for binary assets and per-file blob tests.
+- Run #441 is confirmed green for sync-preview deletion expectation correction; link: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46254033207. Earlier Run #428 was green for binary assets and per-file blob tests.
 - Multi-file commit content bug was fixed: each blob now encodes the corresponding file content, not a reused previous variable. Regression assertions were added.
 - Safe sync foundation: `GitHubActionsClient.list_repository_tree()` retrieves a recursive tree and refuses truncated responses; `builder/windows_ide/sync_preview.py` calculates additions, updates by Git blob SHA, and restricted deletion candidates. Local paths skipped by source submission can be protected via `local_existing_paths`.
-- Sync preview is currently backend-only. No UI, deletion commit operation, or live sync exists yet. Verify current CI and inspect the helper carefully before wiring it into the GUI.
+- Sync preview backend and read-only GUI integration are now implemented (toolbar button Preview Sync). GUI fetch runs on a background thread, lists Additions/Updates/Deletion Candidates, and makes no commits/deletions. Latest UI change still needs CI verification. No deletion commit operation or live sync exists.
 - For deletion safeguards: never include hidden paths, `.github` workflows, generated/protected directories, secret-like names, unsupported suffixes, or files that still exist locally (including excluded files). Show the complete candidate list and require an explicit second confirmation. If remote-tree listing is truncated or fails, abort preview/sync.
+
+
+## Sync preview GUI integration — 2026-11-29
+- Run #441 passed after correcting deletion candidate test expectations.
+- Added `Preview Sync` toolbar button and read-only dialog in `builder/windows_ide/main.py`.
+- Dialog asynchronously retrieves Git tree, collects eligible submission files, and enumerates physically existing local paths (including excluded files) to protect them from deletion candidate classification.
+- Shows additions, updates, and deletion candidates in separate tabs. Preview failure aborts display and performs no remote changes.
+- No commit/delete action exists. Verify CI for this UI change before further work; Windows GUI runtime remains unverified.
