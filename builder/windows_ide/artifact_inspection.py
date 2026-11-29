@@ -56,9 +56,17 @@ def inspect_artifact_zip(path: pathlib.Path) -> dict[str, Any]:
                     warnings.append(f"Manifest is not a JSON object: {manifest_info.filename}")
                     continue
                 artifact_name = manifest.get("artifact")
-                matched = None
+                matches = []
                 if isinstance(artifact_name, str) and pathlib.PurePosixPath(artifact_name).name == artifact_name:
-                    matched = next((entry for entry in entries if pathlib.PurePosixPath(entry.filename).name == artifact_name and not entry.is_dir()), None)
+                    matches = [
+                        entry for entry in entries
+                        if pathlib.PurePosixPath(entry.filename).name == artifact_name and not entry.is_dir()
+                    ]
+                matched = matches[0] if len(matches) == 1 else None
+                if len(matches) > 1:
+                    warnings.append(
+                        f"Artifact filename is ambiguous in ZIP (duplicate basenames): {manifest_info.filename}"
+                    )
                 verified = None
                 actual_size = None
                 actual_hash = None
