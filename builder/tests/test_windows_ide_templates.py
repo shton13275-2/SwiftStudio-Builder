@@ -31,7 +31,7 @@ class ProjectTemplateTests(unittest.TestCase):
         self.assertIn("@main", files["Sources/DemoAppApp.swift"])
         self.assertIn("struct ContentView: View", files["Sources/ContentView.swift"])
         self.assertIn("PBXNativeTarget", files["DemoApp.xcodeproj/project.pbxproj"])
-        self.assertIn("BlueprintName=\\"DemoApp\\"", files["DemoApp.xcodeproj/xcshareddata/xcschemes/DemoApp.xcscheme"])
+        self.assertIn('BlueprintName="DemoApp"', files["DemoApp.xcodeproj/xcshareddata/xcschemes/DemoApp.xcscheme"])
 
     def test_sanitizes_name(self):
         self.assertEqual(sanitize_project_name("My App!"), "MyApp")
