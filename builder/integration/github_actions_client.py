@@ -1,12 +1,13 @@
 """Small GitHub Actions API client for SwiftStudio Builder integration.
 
-Credentials are read from SWIFTSTUDIO_GITHUB_TOKEN. Never print or persist them.
+Credentials are supplied by the caller and must never be logged or persisted here.
 """
 from __future__ import annotations
 
 import json
 import os
 import urllib.error
+import urllib.parse
 import urllib.request
 from typing import Any
 
@@ -22,7 +23,7 @@ class GitHubActionsClient:
     def __init__(self, token: str | None = None) -> None:
         self.token = token or os.environ.get("SWIFTSTUDIO_GITHUB_TOKEN")
         if not self.token:
-            raise ValueError("Set SWIFTSTUDIO_GITHUB_TOKEN before using the client.")
+            raise ValueError("Set a GitHub token before using the client.")
 
     def _request(self, method: str, endpoint: str, payload: dict[str, Any] | None = None) -> Any:
         url = endpoint if endpoint.startswith("https://") else f"{API_ROOT}{endpoint}"
@@ -44,19 +45,34 @@ class GitHubActionsClient:
                 raw = response.read()
                 return json.loads(raw.decode("utf-8")) if raw else None
         except urllib.error.HTTPError as exc:
-            # Do not echo request headers, URL query strings, or token.
             raise GitHubAPIError(f"GitHub API returned HTTP {exc.code}.") from None
-        except urllib.error.URLError as exc:
+        except urllib.error.URLError:
             raise GitHubAPIError("Unable to reach GitHub API.") from None
+
+    @staticmethod
+    def _repository_path(repository: str) -> str:
+        parts = repository.strip().split("/")
+        if len(parts) != 2 or not all(parts) or any(part in {".", ".."} for part in parts):
+            raise ValueError("Repository must use owner/name format.")
+        return "/".join(urllib.parse.quote(part, safe="") for part in parts)
+
+    def get_authenticated_user(self) -> dict[str, Any]:
+        """Return the authenticated user's public account information."""
+        return self._request("GET", "/user")
+
+    def get_repository(self, repository: str) -> dict[str, Any]:
+        """Verify that the token can read the selected repository."""
+        path = self._repository_path(repository)
+        return self._request("GET", f"/repos/{path}")
 
     def push_files(self, repository: str, branch: str, files: dict[str, str], message: str) -> str:
         """Commit multiple UTF-8 text files to an existing branch in one commit."""
         import base64
 
-        if not repository or "/" not in repository:
-            raise ValueError("repository must be owner/name.")
+        repository_path = self._repository_path(repository)
         if not branch.strip() or not message.strip() or not files:
             raise ValueError("branch, commit message, and files must not be empty.")
+        encoded_branch = urllib.parse.quote(branch, safe="")
         entries = []
         for path, text_content in files.items():
             if (
@@ -69,27 +85,27 @@ class GitHubActionsClient:
                 raise ValueError(f"Unsafe repository-relative file path: {path!r}")
             blob = self._request(
                 "POST",
-                f"/repos/{repository}/git/blobs",
+                f"/repos/{repository_path}/git/blobs",
                 {"content": base64.b64encode(text_content.encode("utf-8")).decode("ascii"), "encoding": "base64"},
             )
             entries.append({"path": path, "mode": "100644", "type": "blob", "sha": blob["sha"]})
 
-        ref_data = self._request("GET", f"/repos/{repository}/git/ref/heads/{branch}")
+        ref_data = self._request("GET", f"/repos/{repository_path}/git/ref/heads/{encoded_branch}")
         parent_sha = ref_data["object"]["sha"]
-        parent_commit = self._request("GET", f"/repos/{repository}/git/commits/{parent_sha}")
+        parent_commit = self._request("GET", f"/repos/{repository_path}/git/commits/{parent_sha}")
         tree = self._request(
             "POST",
-            f"/repos/{repository}/git/trees",
+            f"/repos/{repository_path}/git/trees",
             {"base_tree": parent_commit["tree"]["sha"], "tree": entries},
         )
         commit = self._request(
             "POST",
-            f"/repos/{repository}/git/commits",
+            f"/repos/{repository_path}/git/commits",
             {"message": message, "tree": tree["sha"], "parents": [parent_sha]},
         )
         self._request(
             "PATCH",
-            f"/repos/{repository}/git/refs/heads/{branch}",
+            f"/repos/{repository_path}/git/refs/heads/{encoded_branch}",
             {"sha": commit["sha"], "force": False},
         )
         return commit["sha"]
@@ -116,26 +132,28 @@ class GitHubActionsClient:
         return commit_sha
 
     def dispatch(self, repository: str, workflow: str, ref: str, inputs: dict[str, str]) -> None:
-        if not repository or "/" not in repository:
-            raise ValueError("repository must be owner/name.")
+        repository_path = self._repository_path(repository)
         if not workflow or "/" in workflow or workflow in {".", ".."}:
             raise ValueError("workflow must be a workflow filename.")
         if not ref.strip():
             raise ValueError("ref must not be empty.")
         self._request(
             "POST",
-            f"/repos/{repository}/actions/workflows/{workflow}/dispatches",
+            f"/repos/{repository_path}/actions/workflows/{urllib.parse.quote(workflow, safe='')}/dispatches",
             {"ref": ref, "inputs": inputs},
         )
 
     def get_run(self, repository: str, run_id: int) -> dict[str, Any]:
-        return self._request("GET", f"/repos/{repository}/actions/runs/{int(run_id)}")
+        repository_path = self._repository_path(repository)
+        return self._request("GET", f"/repos/{repository_path}/actions/runs/{int(run_id)}")
 
     def list_artifacts(self, repository: str, run_id: int) -> dict[str, Any]:
-        return self._request("GET", f"/repos/{repository}/actions/runs/{int(run_id)}/artifacts")
+        repository_path = self._repository_path(repository)
+        return self._request("GET", f"/repos/{repository_path}/actions/runs/{int(run_id)}/artifacts")
 
     def download_artifact(self, repository: str, artifact_id: int, destination: str) -> None:
-        url = f"{API_ROOT}/repos/{repository}/actions/artifacts/{int(artifact_id)}/zip"
+        repository_path = self._repository_path(repository)
+        url = f"{API_ROOT}/repos/{repository_path}/actions/artifacts/{int(artifact_id)}/zip"
         request = urllib.request.Request(
             url,
             headers={
@@ -151,5 +169,5 @@ class GitHubActionsClient:
                     output.write(response.read())
         except urllib.error.HTTPError as exc:
             raise GitHubAPIError(f"Artifact download returned HTTP {exc.code}.") from None
-        except urllib.error.URLError as exc:
+        except urllib.error.URLError:
             raise GitHubAPIError("Unable to download artifact.") from None
