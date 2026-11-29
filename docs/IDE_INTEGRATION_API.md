@@ -1,6 +1,6 @@
 # SwiftStudio IDE — GitHub Integration API Contract (draft)
 
-This document defines the GitHub REST API flow planned for the Windows SwiftStudio IDE. It is a design contract, not implemented client code.
+This document defines the GitHub REST API flow for the future Windows SwiftStudio IDE. A small Python client for dispatch, run-status, artifact-list, and artifact-download operations is now implemented and unit-tested; the Windows UI and source-push workflow remain future work.
 
 ## 1. Prepare a caller repository
 
@@ -91,7 +91,28 @@ For a token that only dispatches and retrieves results (no source push), Actions
 - Do not send credentials into the macOS build workflow. The reusable workflow checks out both repositories with credential persistence disabled and uses read-only repository permissions.
 - Caller source is untrusted input. Build scripts may execute during Xcode builds; the workflow must not receive secrets or write permissions.
 
-## 7. API references
+## 7. Python client (implemented)
+
+Module: `builder/integration/github_actions_client.py`. It reads the token from `SWIFTSTUDIO_GITHUB_TOKEN` or accepts a token at initialization. It provides `dispatch()`, `get_run()`, `list_artifacts()`, and `download_artifact()`. API errors are intentionally reported without echoing credentials. Unit tests cover dispatch payload, run lookup, artifact listing, token requirement, and invalid inputs.
+
+
+Example (dispatch only):
+
+```python
+from builder.integration.github_actions_client import GitHubActionsClient
+
+client = GitHubActionsClient()
+client.dispatch(
+    repository="owner/repo",
+    workflow="swiftstudio-cloud-build.yml",
+    ref="main",
+    inputs={"request_id": "build-001", "project_path": "."},
+)
+```
+
+The token must be supplied securely by the caller. This module does not provide Windows secure-storage integration.
+
+## 8. API references
 
 - [Create a workflow dispatch event](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event)
 - [Get a workflow run](https://docs.github.com/en/rest/actions/workflow-runs#get-a-workflow-run)
@@ -99,4 +120,4 @@ For a token that only dispatches and retrieves results (no source push), Actions
 - [Download an artifact](https://docs.github.com/en/rest/actions/artifacts#download-an-artifact)
 - [Create or update repository contents](https://docs.github.com/en/rest/repos/contents#create-or-update-file-contents)
 
-Status: workflow template and reusable build are implemented; separate caller-repository dispatch and Windows IDE API client are not yet implemented or verified.
+Status: reusable workflow and caller template are implemented; the Python API helper is implemented with unit tests. A real separate caller-repository dispatch has not yet been performed, and Windows IDE integration remains unimplemented.
