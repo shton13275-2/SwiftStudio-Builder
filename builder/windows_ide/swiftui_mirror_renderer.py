@@ -9,24 +9,9 @@ except ImportError:
 
 
 try:
-    from .swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier
+    from .swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor
 except ImportError:
-    from swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier
-
-
-def _alignment_anchor(alignment, default="center"):
-    value = str(alignment or "").lower()
-    horizontal = "w" if "leading" in value else "e" if "trailing" in value else ""
-    vertical = "n" if "top" in value else "s" if "bottom" in value else ""
-    if value in (".leading", ".trailing", ".center"):
-        return {" .leading": "w", ".leading": "w", ".trailing": "e", ".center": "center"}.get(value, default)
-    if horizontal and vertical:
-        return vertical + horizontal
-    if horizontal:
-        return horizontal
-    if vertical:
-        return vertical
-    return default
+    from swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor
 
 
 class SwiftUIMirrorPreview:
