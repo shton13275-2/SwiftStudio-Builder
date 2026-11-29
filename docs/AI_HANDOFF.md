@@ -100,3 +100,11 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Builder CI #569: successful full configured CI https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46265865223
 - Windows EXE Build #49: packaging and 8-second process-liveness smoke passed https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46265865241
 - Interactive GUI/live token operations still unverified; worker tasks do not yet have detailed progress or cancellation UI.
+
+
+## SwiftUI Mirror live preview work
+- User approved pursuing a Windows-local fast approximate preview that updates automatically while editing.
+- Design document: [SWIFTUI_MIRROR_PREVIEW.md](SWIFTUI_MIRROR_PREVIEW.md), on `feature/swiftui-mirror-preview`.
+- Important constraint: do not execute Swift source, arbitrary expressions, or closures in the Windows mirror. Parse only a supported subset; report unsupported constructs.
+- Keep the mirror distinct from Apple Simulator/Xcode preview. No latency promise until measured.
+- Current branch contains the design and roadmap only; parser, renderer, and UI integration are not yet implemented.
