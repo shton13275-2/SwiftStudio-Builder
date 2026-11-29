@@ -26,6 +26,11 @@ class BuildRequestValidationTests(unittest.TestCase):
             with self.subTest(invalid=invalid):
                 self.assertNotRegex(invalid, pattern)
 
+    def test_device_ipa_target_is_valid(self):
+        request = self.valid()
+        request["target"] = "device_ipa"
+        self.assertEqual(validate_request(request), [])
+
     def test_valid_request(self):
         self.assertEqual(validate_request(self.valid()), [])
 

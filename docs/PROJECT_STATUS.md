@@ -25,7 +25,7 @@ Provide a Windows workflow where the user can:
 4. Submit source files to the selected repository after reviewing and confirming.
 5. Dispatch a cloud build on GitHub Actions/macOS using Xcode.
 6. Track the run, view job details and build logs, and inspect compiler diagnostics.
-7. Build for iOS Simulator and, as a planned target, generic iOS device with signing disabled.
+7. Build for iOS Simulator and generic iOS device with signing disabled.
 8. Generate an unsigned IPA by packaging the device-built app in a `Payload/<App>.app` ZIP structure.
 9. Validate and retrieve the IPA artifact in the IDE, view basic metadata, and verify its checksum.
 
@@ -56,7 +56,7 @@ Implemented in code (runtime validation may still be outstanding):
 - Build status tracking with automatic polling and stop control
 - Build/run diagnostics, selected-job log retrieval, and extraction of compiler error/warning/note lines
 - Artifact listing and ZIP download
-- Builder workflows for inspection, Swift compile experiment, unsigned Simulator build, validation, packaging, manifest/checksum, and upload
+- Builder workflows for inspection, Swift compile experiment, unsigned Simulator build, unsigned device IPA packaging target, validation, manifest/checksum, and upload
 - Reusable workflow for caller-project Simulator builds
 
 ## Not yet verified or not yet implemented

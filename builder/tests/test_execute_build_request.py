@@ -29,6 +29,15 @@ class ExecuteBuildRequestTests(unittest.TestCase):
             report = json.loads((workspace / "inspection.json").read_text(encoding="utf-8"))
             self.assertEqual(report["counts"]["swift_files"], 1)
 
+    def test_device_ipa_target_reports_missing_xcode_container(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = Path(tmp)
+            (workspace / "project").mkdir()
+            result = execute_request(self.make_request(target="device_ipa"), workspace, workspace / "inspection.json")
+            self.assertEqual(result["status"], "failure")
+            self.assertIn("Could not uniquely detect", result["diagnostics"][0]["message"])
+            self.assertEqual(validate_result(result), [])
+
     def test_simulator_target_reports_missing_xcode_container(self):
         with tempfile.TemporaryDirectory() as tmp:
             workspace = Path(tmp)
@@ -36,6 +45,23 @@ class ExecuteBuildRequestTests(unittest.TestCase):
             result = execute_request(self.make_request(target="simulator"), workspace, workspace / "inspection.json")
             self.assertEqual(result["status"], "failure")
             self.assertIn("Could not uniquely detect", result["diagnostics"][0]["message"])
+            self.assertEqual(validate_result(result), [])
+
+    def test_device_ipa_result_metadata(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = Path(tmp)
+            artifact = workspace / "Demo.ipa"
+            artifact.write_bytes(b"unsigned-ipa")
+            request = self.make_request(target="device_ipa")
+            with patch("builder.integration.execute_build_request.build_device_ipa_request", return_value={
+                "success": True, "diagnostics": ["Device build succeeded."],
+                "toolchain": {"swift_version": "Swift 6", "xcode_version": "Xcode 26", "sdk": "iOS Device"},
+                "artifacts": [{"path": artifact, "name": artifact.name}],
+            }):
+                result = execute_request(request, workspace, workspace / "inspection.json")
+            self.assertEqual(result["status"], "success")
+            self.assertEqual(result["toolchain"]["sdk"], "iOS Device")
+            self.assertEqual(result["artifacts"][0]["size_bytes"], len(b"unsigned-ipa"))
             self.assertEqual(validate_result(result), [])
 
     def test_simulator_request_converts_build_artifacts_to_result_metadata(self):

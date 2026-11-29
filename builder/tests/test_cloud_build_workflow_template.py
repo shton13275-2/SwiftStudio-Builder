@@ -10,7 +10,9 @@ class CloudBuildWorkflowTemplateTests(unittest.TestCase):
     def test_template_calls_reusable_builder(self):
         content = self.template()
         self.assertIn("shton13275-2/SwiftStudio-Builder/.github/workflows/builder-integration.yml@main", content)
-        self.assertIn("target: simulator", content)
+        self.assertIn("target: ${{ inputs.target }}", content)
+        self.assertIn("default: device_ipa", content)
+        self.assertIn("device_ipa", content)
 
     def test_template_exposes_request_path_and_scheme_inputs(self):
         content = self.template()

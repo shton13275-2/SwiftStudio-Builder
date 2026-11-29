@@ -15,7 +15,7 @@
 
 Windows IDE creates/edits a Swift project, commits source to GitHub, dispatches a caller workflow, and eventually displays status/logs/artifacts from a macOS build.
 
-Current Builder target is an **unsigned iOS Simulator app package**. The planned next target is an **unsigned device IPA** created by building for generic iOS device with code signing disabled, then packaging the .app inside Payload and ZIP packaging as .ipa. Signing, certificates, provisioning profiles, and signed IPA export are explicitly out of scope. Unsigned IPA packaging does not itself make the app installable on a device.
+Current Builder targets include an **unsigned iOS Simulator package** and the unsigned device IPA pipeline (unit tests added; cloud device build verification pending). The unsigned device IPA target is implemented: generic iOS device build with signing disabled, then validated `Payload/<App>.app` IPA packaging, manifest, and checksum. Unit tests are added; actual cloud Xcode device-build verification remains pending. Signing, certificates, provisioning profiles, and signed IPA export are explicitly out of scope. Unsigned IPA packaging does not itself make the app installable on a device.
 
 ## Verified historical milestones
 
@@ -103,6 +103,7 @@ Do not treat these historical green runs as proof of the latest branch. The late
 8. Clearly distinguish verified, unverified, and planned work.
 
 ## Audit follow-up\n\nSee [REPAIR_BACKLOG_2026-11-29.md](REPAIR_BACKLOG_2026-11-29.md) for the audit-reported issue list and repair sequence. The findings are pending independent source verification; verify current code/tests/CI before acting.\n\n## Next priorities
+1. Run CI and verify device_ipa workflow end-to-end on macOS with a real caller project; inspect artifact upload and IPA contents.
 
 1. Confirm the latest full CI run green; repair any failing tests or build stages.
 2. Re-audit source submission, project tree, and cloud path/dispatch behavior.
