@@ -1036,6 +1036,8 @@ class SwiftStudioApp:
         if not self.github_client or not self.github_repository:
             messagebox.showinfo("Cloud Build Status", "Connect GitHub and select a repository first.")
             return
+        if getattr(self, "_cloud_check_inflight", False):
+            return
         default_id = str(self.last_workflow_run_id or "")
         run_id_text = simpledialog.askstring(
             "Cloud Build Status",
@@ -1050,15 +1052,34 @@ class SwiftStudioApp:
             messagebox.showerror("Invalid Run ID", "Enter a positive numeric run ID.")
             return
         run_id = int(run_id_text)
-        try:
-            run = self.github_client.get_run(self.github_repository, run_id)
-            jobs_response = self.github_client.list_jobs(self.github_repository, run_id)
-            artifacts_response = self.github_client.list_artifacts(self.github_repository, run_id)
-        except (GitHubAPIError, ValueError, KeyError) as exc:
-            messagebox.showerror("Cloud Build Status", str(exc))
-            self._log(f"Cloud build status check failed: {exc}")
-            return
+        client, repository = self.github_client, self.github_repository
+        self._cloud_check_inflight = True
+        self.status_var.set(f"Checking cloud run {run_id}…")
+        self._log(f"Checking cloud run {run_id} in background.")
 
+        def worker():
+            try:
+                run = client.get_run(repository, run_id)
+                jobs_response = client.list_jobs(repository, run_id)
+                artifacts_response = client.list_artifacts(repository, run_id)
+                result = (run, jobs_response, artifacts_response, None)
+            except (GitHubAPIError, ValueError, KeyError) as exc:
+                result = (None, None, None, str(exc))
+            try:
+                self.root.after(0, lambda: self._handle_cloud_check_result(run_id, result))
+            except tk.TclError:
+                return
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _handle_cloud_check_result(self, run_id, result):
+        self._cloud_check_inflight = False
+        run, jobs_response, artifacts_response, error = result
+        if error:
+            self.status_var.set(f"Cloud run {run_id}: status check failed")
+            messagebox.showerror("Cloud Build Status", error)
+            self._log(f"Cloud build status check failed: {error}")
+            return
         status = str(run.get("status", "unknown"))
         conclusion = str(run.get("conclusion") or "not finished")
         artifacts = artifacts_response.get("artifacts", []) if isinstance(artifacts_response, dict) else []
@@ -1068,6 +1089,7 @@ class SwiftStudioApp:
         ]
         jobs = jobs_response.get("jobs", []) if isinstance(jobs_response, dict) else []
         self._show_build_diagnostics(run_id, run, jobs, len(valid_artifacts))
+        self.status_var.set(f"Cloud run {run_id}: {status} ({conclusion})")
         self._log(f"Cloud run {run_id}: status={status}, conclusion={conclusion}, jobs={len(jobs)}, artifacts={len(valid_artifacts)}")
         if not valid_artifacts:
             return
@@ -1102,16 +1124,35 @@ class SwiftStudioApp:
             )
             if not overwrite:
                 return
-        try:
-            self.github_client.download_artifact(
-                self.github_repository, int(chosen["id"]), destination, allow_overwrite=overwrite
-            )
-        except (GitHubAPIError, ValueError, OSError) as exc:
-            messagebox.showerror("Artifact Download Failed", str(exc))
-            self._log(f"Artifact download failed for run {run_id}: {exc}")
+        client, repository = self.github_client, self.github_repository
+        artifact_id, artifact_name = int(chosen["id"]), str(chosen["name"])
+        self.status_var.set(f"Downloading artifact {artifact_name}…")
+        self._log(f"Downloading artifact {artifact_name} in background.")
+
+        def download_worker():
+            try:
+                client.download_artifact(repository, artifact_id, destination, allow_overwrite=overwrite)
+                metadata_result = inspect_artifact_zip(Path(destination))
+                result = (metadata_result, None)
+            except (GitHubAPIError, ValueError, OSError, Exception) as exc:
+                result = (None, str(exc))
+            try:
+                self.root.after(0, lambda: self._handle_artifact_download_result(
+                    run_id, artifact_name, destination, result
+                ))
+            except tk.TclError:
+                return
+
+        threading.Thread(target=download_worker, daemon=True).start()
+
+    def _handle_artifact_download_result(self, run_id, artifact_name, destination, result):
+        metadata_result, error = result
+        if error:
+            self.status_var.set(f"Run {run_id}: artifact download failed")
+            messagebox.showerror("Artifact Download Failed", error)
+            self._log(f"Artifact download failed for run {run_id}: {error}")
             return
-        metadata_result = inspect_artifact_zip(Path(destination))
-        details = [f"Artifact: {chosen['name']}", f"Saved ZIP: {destination}", ""]
+        details = [f"Artifact: {artifact_name}", f"Saved ZIP: {destination}", ""]
         for metadata in metadata_result.get("metadata", []):
             details.extend([
                 f"App: {metadata.get('artifact') or 'unknown'}",
@@ -1128,8 +1169,9 @@ class SwiftStudioApp:
             details.extend(["Inspection warnings:"] + metadata_result["warnings"])
         if not metadata_result.get("metadata") and not metadata_result.get("warnings"):
             details.append("No app metadata was available in the downloaded artifact.")
+        self.status_var.set(f"Artifact downloaded: {artifact_name}")
         messagebox.showinfo("Artifact Downloaded", "\n".join(details))
-        self._log(f"Downloaded artifact {chosen['name']} from run {run_id}.")
+        self._log(f"Downloaded artifact {artifact_name} from run {run_id}.")
 
     def preview_source_sync(self):
         """Show a read-only local/remote source sync preview."""
