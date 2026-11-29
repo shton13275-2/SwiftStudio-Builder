@@ -93,7 +93,7 @@ See [AI_HANDOFF.md](AI_HANDOFF.md) for project rules and current context.
 - [x] Create starter SwiftUI project locally
 - [x] Basic project file tree and text editor
 - [x] Save selected source file
-- [ ] Improve editor UX and project file handling
+- [x] Generate a minimal Xcode project and shared scheme from the template\n- [x] Add macOS CI xcodebuild validation for the generated template\n- [ ] Improve editor UX and project file handling
 - [ ] Connect GitHub authentication securely
 - [ ] Submit source and trigger cloud build
 - [ ] Show progress, diagnostics, and build results
