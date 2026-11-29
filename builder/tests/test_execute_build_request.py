@@ -31,7 +31,9 @@ class ExecuteBuildRequestTests(unittest.TestCase):
 
     def test_simulator_target_reports_missing_xcode_container(self):
         with tempfile.TemporaryDirectory() as tmp:
-            workspace = Path(tmp)\n            (workspace / "project").mkdir()\n            result = execute_request(self.make_request(target="simulator"), workspace, workspace / "inspection.json")
+            workspace = Path(tmp)
+            (workspace / "project").mkdir()
+            result = execute_request(self.make_request(target="simulator"), workspace, workspace / "inspection.json")
             self.assertEqual(result["status"], "failure")
             self.assertIn("Could not uniquely detect", result["diagnostics"][0]["message"])
             self.assertEqual(validate_result(result), [])
