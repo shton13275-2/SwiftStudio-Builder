@@ -134,3 +134,10 @@ Do not treat these historical green runs as proof of the latest branch. The late
 - Artifact `swiftstudio-builder-device-ipa` is confirmed present.
 - Cloud Build target selection is now implemented: Device IPA (unsigned) or iOS Simulator. The UI change is not yet CI-verified.
 - Follow next: validate UI target dispatch in CI, then add artifact metadata display (IPA name, bundle ID, file size, SHA-256) without enabling signing.
+
+
+## Latest CI-verified update (2026-11-29)
+- Run #407: Cloud Build target selector passed full CI (unsigned Device IPA or Simulator).
+- Run #413: artifact ZIP inspection, manifest display, checksum/size verification, and integration tests passed full CI: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46250680125
+- The metadata inspector reads ZIP contents without extraction and rejects unsafe archive paths or excessive entries/declared size.
+- Next priority is safe deleted-file source synchronization with explicit preview/confirmation; then bounded binary-file submission. Windows runtime remains unverified.
