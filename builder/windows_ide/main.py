@@ -776,7 +776,7 @@ class SwiftStudioApp:
         text_widget.configure(yscrollcommand=scroll.set)
         text_widget.pack(side="left", fill="both", expand=True)
         scroll.pack(side="right", fill="y")
-        text_widget.insert("1.0", "\\n".join(details))
+        text_widget.insert("1.0", "\n".join(details))
         text_widget.configure(state="disabled")
         ttk.Button(window, text="Close", command=window.destroy).pack(anchor="e", padx=10, pady=(0, 10))
 

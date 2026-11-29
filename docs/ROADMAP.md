@@ -75,7 +75,7 @@ See AI_HANDOFF.md for project rules and current context.
 - [x] Request workflow-run details; show returned run ID and URL in the dialog
 - [ ] Live dispatch from a separate caller repository
 - [x] Show run progress through manual status check and automatic tracking (20-second polling; API call runs off UI thread)\n- [x] Show run details, job summaries, and failed/cancelled/timed-out step names in the IDE
-- [ ] Retrieve build artifacts from the IDE
+- [x] Retrieve build artifacts from the IDE
 - [ ] Verify permissions and credential handling end-to-end
 
 ## Windows SwiftStudio IDE — prototype
