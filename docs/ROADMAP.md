@@ -74,7 +74,7 @@ See AI_HANDOFF.md for project rules and current context.
 - [x] Confirmed cloud workflow-dispatch UI
 - [x] Request workflow-run details; show returned run ID and URL in the dialog
 - [ ] Live dispatch from a separate caller repository
-- [x] Show run progress through manual status check and automatic tracking (20-second polling; API call runs off UI thread)\n- [x] Show run details, job summaries, and failed/cancelled/timed-out step names in the IDE
+- [x] Show run progress through manual status check and automatic tracking (20-second polling; API call runs off UI thread)\n- [x] Show run details, job summaries, failed/cancelled/timed-out step names, and retrieve selected workflow job logs in the IDE
 - [x] Retrieve build artifacts from the IDE
 - [ ] Verify permissions and credential handling end-to-end
 
@@ -97,8 +97,8 @@ See AI_HANDOFF.md for project rules and current context.
 - [x] Cloud build dialog with workflow, project path, optional scheme, and explicit dispatch confirmation
 - [ ] Run and visually validate Tkinter app on Windows
 - [ ] Validate GitHub connection and token storage on Windows
-- [x] Show cloud build status with automatic polling and stop control\n- [ ] Show diagnostics and detailed results
-- [ ] Retrieve artifacts
+- [x] Show cloud build status with automatic polling and stop control\n- [x] Show diagnostics and detailed results, including selected workflow job logs
+- [x] Retrieve artifacts
 
 ## 2026-11-29 repository audit repairs
 - [x] Fix Tkinter dialog syntax error found by CI
@@ -115,7 +115,7 @@ See AI_HANDOFF.md for project rules and current context.
 - [x] Reject invalid build paths/schemes before source commit
 - [x] Add same-ref CI concurrency to cancel superseded runs
 - [x] Request workflow-dispatch run details so the UI can show run ID/URL
-- [ ] CI green for the complete latest repair set (pending)
+- [x] CI green for the latest repair set (Run #375)
 - [ ] Live Windows runtime test
 
 ## Later — IPA/signing research

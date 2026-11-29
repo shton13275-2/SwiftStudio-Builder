@@ -70,6 +70,38 @@ class GitHubActionsClientTests(unittest.TestCase):
         with self.assertRaises(GitHubAPIError):
             self.client.list_jobs("owner/repo", 5)
 
+    @patch("urllib.request.urlopen")
+    def test_fetch_job_logs_returns_text_and_redacts_token(self, urlopen):
+        from unittest.mock import MagicMock
+        response = MagicMock()
+        response.read.return_value = b"unit-test-token leaked in output"
+        response.__enter__.return_value = response
+        urlopen.return_value = response
+        logs = self.client.fetch_job_logs("owner/repo", 42)
+        self.assertEqual(logs, "[REDACTED TOKEN] leaked in output")
+        request = urlopen.call_args.args[0]
+        self.assertEqual(request.full_url, "https://api.github.com/repos/owner/repo/actions/jobs/42/logs")
+        self.assertEqual(request.get_header("Authorization"), "Bearer unit-test-token")
+
+    @patch("urllib.request.urlopen")
+    def test_fetch_job_logs_truncates_oversized_content(self, urlopen):
+        from unittest.mock import MagicMock
+        response = MagicMock()
+        response.read.return_value = b"abcdef"
+        response.__enter__.return_value = response
+        urlopen.return_value = response
+        result = self.client.fetch_job_logs("owner/repo", 8, max_bytes=3)
+        self.assertTrue(result.startswith("abc"))
+        self.assertIn("truncated", result.lower())
+
+    def test_fetch_job_logs_rejects_invalid_id_and_size(self):
+        for bad_id in (0, -1, True, "42"):
+            with self.assertRaises(ValueError):
+                self.client.fetch_job_logs("owner/repo", bad_id)
+        for bad_size in (0, -1, True, "10"):
+            with self.assertRaises(ValueError):
+                self.client.fetch_job_logs("owner/repo", 1, bad_size)
+
     @patch.object(GitHubActionsClient, "_request", return_value={"artifacts": []})
     def test_list_artifacts(self, request):
         self.assertEqual(self.client.list_artifacts("owner/repo", 5)["artifacts"], [])

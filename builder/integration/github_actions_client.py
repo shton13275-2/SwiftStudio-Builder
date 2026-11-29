@@ -216,6 +216,35 @@ class GitHubActionsClient:
             raise GitHubAPIError("GitHub returned an unexpected workflow-jobs response.")
         return result
 
+    def fetch_job_logs(self, repository: str, job_id: int, max_bytes: int = 2_000_000) -> str:
+        """Fetch plain-text job logs, following GitHub's temporary redirect."""
+        job_id = self._positive_id(job_id, "job_id")
+        if isinstance(max_bytes, bool) or not isinstance(max_bytes, int) or max_bytes <= 0:
+            raise ValueError("max_bytes must be a positive integer.")
+        repository_path = self._repository_path(repository)
+        request = urllib.request.Request(
+            f"{API_ROOT}/repos/{repository_path}/actions/jobs/{job_id}/logs",
+            headers={
+                "Accept": "application/vnd.github+json",
+                "Authorization": f"Bearer {self.token}",
+                "X-GitHub-Api-Version": "2022-11-28",
+                "User-Agent": USER_AGENT,
+            },
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                raw = response.read(max_bytes + 1)
+        except urllib.error.HTTPError as exc:
+            raise GitHubAPIError(f"Job log download returned HTTP {exc.code}.") from None
+        except urllib.error.URLError:
+            raise GitHubAPIError("Unable to download workflow job logs.") from None
+        truncated = len(raw) > max_bytes
+        text_content = raw[:max_bytes].decode("utf-8", errors="replace")
+        text_content = text_content.replace(self.token, "[REDACTED TOKEN]")
+        if truncated:
+            text_content += "\n\n[Log truncated at configured size limit.]"
+        return text_content
+
     def list_artifacts(self, repository: str, run_id: int) -> dict[str, Any]:
         run_id = self._positive_id(run_id, "run_id")
         repository_path = self._repository_path(repository)

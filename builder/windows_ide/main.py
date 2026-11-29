@@ -778,7 +778,67 @@ class SwiftStudioApp:
         scroll.pack(side="right", fill="y")
         text_widget.insert("1.0", "\n".join(details))
         text_widget.configure(state="disabled")
-        ttk.Button(window, text="Close", command=window.destroy).pack(anchor="e", padx=10, pady=(0, 10))
+        log_jobs = [
+            (job, f"{job.get('name') or 'Unnamed job'} (ID {job.get('id')})")
+            for job in (jobs if isinstance(jobs, list) else [])
+            if isinstance(job, dict) and isinstance(job.get("id"), int) and not isinstance(job.get("id"), bool)
+        ]
+        actions = ttk.Frame(window, padding=(10, 0, 10, 10))
+        actions.pack(fill="x")
+        ttk.Button(actions, text="View Selected Job Logs", command=lambda: self._view_job_logs(log_jobs)).pack(side="left")
+        ttk.Button(actions, text="Close", command=window.destroy).pack(side="right")
+
+    def _view_job_logs(self, log_jobs):
+        if not log_jobs:
+            messagebox.showinfo("Job Logs", "No job IDs were returned for this run.")
+            return
+        selector = tk.Toplevel(self.root)
+        selector.title("Select Workflow Job")
+        selector.transient(self.root)
+        selector.geometry("500x140")
+        frame = ttk.Frame(selector, padding=12)
+        frame.pack(fill="both", expand=True)
+        labels = [label for _job, label in log_jobs]
+        selected = tk.StringVar(value=labels[0])
+        ttk.Label(frame, text="Choose a job to download its log:").pack(anchor="w")
+        combo = ttk.Combobox(frame, values=labels, textvariable=selected, state="readonly")
+        combo.pack(fill="x", pady=(4, 10))
+        def load_logs():
+            chosen = next((job for job, label in log_jobs if label == selected.get()), None)
+            if chosen is None:
+                return
+            selector.destroy()
+            log_window = tk.Toplevel(self.root)
+            log_window.title(f"Workflow Job Logs — {chosen.get('name', 'Job')}")
+            log_window.geometry("800x560")
+            log_frame = ttk.Frame(log_window, padding=8)
+            log_frame.pack(fill="both", expand=True)
+            log_text = tk.Text(log_frame, wrap="none", font=("Consolas", 9))
+            vertical = ttk.Scrollbar(log_frame, orient="vertical", command=log_text.yview)
+            horizontal = ttk.Scrollbar(log_frame, orient="horizontal", command=log_text.xview)
+            log_text.configure(yscrollcommand=vertical.set, xscrollcommand=horizontal.set)
+            log_text.pack(side="left", fill="both", expand=True)
+            vertical.pack(side="right", fill="y")
+            horizontal.pack(side="bottom", fill="x")
+            log_text.insert("1.0", "Downloading logs…")
+            log_text.configure(state="disabled")
+            def worker():
+                try:
+                    logs = self.github_client.fetch_job_logs(self.github_repository, int(chosen["id"]))
+                    result = (logs, None)
+                except Exception as exc:
+                    result = (None, str(exc))
+                def finish():
+                    if not log_window.winfo_exists():
+                        return
+                    log_text.configure(state="normal")
+                    log_text.delete("1.0", "end")
+                    log_text.insert("1.0", result[0] if result[0] is not None else f"Log download failed: {result[1]}")
+                    log_text.configure(state="disabled")
+                self.root.after(0, finish)
+            threading.Thread(target=worker, daemon=True).start()
+        ttk.Button(frame, text="Fetch Logs", command=load_logs).pack(anchor="e")
+        combo.focus_set()
 
     def check_cloud_build(self):
         if not self.github_client or not self.github_repository:
