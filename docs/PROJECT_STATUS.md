@@ -114,3 +114,11 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Builder CI #569 fully passed: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46265865223
 - Windows Executable Build #49 passed packaging and 8-second process-liveness smoke: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46265865241
 - Interactive Windows GUI/live GitHub token operations remain unverified. Progress/cancellation UI is still future work.
+
+
+## New planned feature: SwiftUI Mirror live preview
+- Design is recorded in [SWIFTUI_MIRROR_PREVIEW.md](SWIFTUI_MIRROR_PREVIEW.md) on feature branch `feature/swiftui-mirror-preview`.
+- Initial concept: safe local parsing of a supported SwiftUI subset into a data-only view tree and Windows-side preview rendering, automatically refreshed after edits.
+- This is an approximation, not Apple SwiftUI execution. Unsupported syntax should produce explicit diagnostics.
+- Remote Simulator rendering is separate validation and will not run for each keystroke.
+- No implementation or performance measurement is claimed yet.
