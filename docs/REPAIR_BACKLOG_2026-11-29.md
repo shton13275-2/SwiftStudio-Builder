@@ -13,7 +13,7 @@ See [Repository Audit](REPOSITORY_AUDIT_2026-11-29.md) for source-reviewed findi
 - **P1-3 completed/CI verified:** Artifact download streams in 1 MiB chunks, enforces a 500 MB default limit, writes to a temporary file and atomically moves on completion.
 - **P1-4 completed/CI verified:** UI prompts before replacing an existing artifact file; client refuses existing destination by default.
 - **Sync preview implemented, read-only:** additions, updates and conservative deletion candidates are displayed. No deletion commit or remote deletion action exists.
-- **Audit repairs in verification:** safe relative API endpoint validation, ambiguous ZIP basename rejection, additional Swift runtime-path inventory, and LSP status dialog newline fix. Follow-up CI must be checked.
+- **Audit repairs in verification:** safe relative API endpoint validation, ambiguous ZIP basename rejection, additional Swift runtime-path inventory, and LSP status dialog newline fix. Windows Probe #17's unit-test step passed and EXE Build #31 passed. Latest Builder CI #512 is pending/in progress; check before claiming the whole repair set verified.
 
 ## Priority 0 — Security and core submission/build path
 
@@ -22,7 +22,7 @@ See [Repository Audit](REPOSITORY_AUDIT_2026-11-29.md) for source-reviewed findi
 - [x] **P0-3: Redirect/authentication handling during downloads.** HTTPS-only redirects and Authorization stripping; unit test covers behavior.
 - [x] **P0-4: Unsigned device IPA target.** Request contract, generic device build, packaging, path validation, checksum, metadata and upload.
 - [ ] **P0-5: Windows runtime is unverified.** Validate GUI/editor, credentials, source submission, dispatch, polling, logs and artifacts in a real Windows desktop environment.
-- [x] **P0-6 (audit): GitHub API bearer token must never be sent to caller-provided arbitrary URLs.** Client now restricts API requests to safe relative paths; regression tests are committed. CI pending.
+- [x] **P0-6 (audit): GitHub API bearer token must never be sent to caller-provided arbitrary URLs.** Client now restricts API requests to safe relative paths; regression tests are committed. Builder CI #512 pending.
 
 ## Priority 1 — Source synchronization and UI responsiveness
 
@@ -65,3 +65,8 @@ See [Repository Audit](REPOSITORY_AUDIT_2026-11-29.md) for source-reviewed findi
 ## Completion evidence
 
 For each repair, record the implementation commit, relevant tests/results, CI run URL/conclusion, and runtime verification status/limitations. Do not mark queued, cancelled, or superseded CI as passing.
+
+
+## Latest SourceKit-LSP evidence
+
+Probe #17: installation/tool discovery and probe tests passed; actual typecheck and completion still failed with standard-library loading. Runtime inventory found `swiftCore.dll` but no `Swift.swiftmodule` in checked import locations. See the run and diagnostic artifact: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46264226283 . This is a confirmed failure of the current installed toolchain configuration, not proof about every possible Swift Windows distribution.
