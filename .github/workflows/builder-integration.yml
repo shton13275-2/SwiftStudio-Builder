@@ -76,6 +76,7 @@ jobs:
             --inspection project-inspection.json
 
       - name: Upload request, result, and build outputs
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: swiftstudio-builder-request-${{ inputs.request_id }}
@@ -87,4 +88,4 @@ jobs:
             project-workspace/build-output/${{ inputs.request_id }}/packages/*.manifest.json
             project-workspace/build-output/${{ inputs.request_id }}/packages/package-validation-report.json
             project-workspace/build-output/${{ inputs.request_id }}/xcodebuild.log
-          if-no-files-found: error
+          if-no-files-found: warn
