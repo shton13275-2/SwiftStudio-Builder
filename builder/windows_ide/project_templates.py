@@ -14,7 +14,7 @@ def sanitize_project_name(name: str) -> str:
 
 def create_project_files(project_name: str) -> dict[str, str]:
     name = sanitize_project_name(project_name)
-    bundle_id = f"org.swiftstudio.{name.lower().replace(chr(95), chr(45))}"
+    bundle_id = f"org.swiftstudio.{name.lower().replace("_", "-")}"
     app_source = "\n".join([
         "import SwiftUI", "",
         f"@main struct {name}App: App {{",
