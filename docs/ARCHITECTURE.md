@@ -1,5 +1,7 @@
 # SwiftStudio Builder Architecture
 
+Current project goal, progress, scope exclusions, and acceptance criteria are summarized in [PROJECT_STATUS.md](PROJECT_STATUS.md).
+
 ## Goal and boundary
 
 Builder is the cloud build engine for the planned Windows SwiftStudio IDE. Windows IDE will create/edit Swift projects and submit them to GitHub; Builder uses GitHub-hosted macOS runners and Apple's native Swift/Xcode tools.

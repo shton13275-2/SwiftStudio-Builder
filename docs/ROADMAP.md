@@ -1,6 +1,6 @@
 # Roadmap
 
-See AI_HANDOFF.md for project rules and current context.
+See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the current goal, progress, acceptance criteria, and next steps. Also read AI_HANDOFF.md for project rules and current context.
 
 ## v0.1 — Actions scaffold (completed)
 - [x] Repository and project direction

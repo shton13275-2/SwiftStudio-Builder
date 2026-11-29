@@ -1,0 +1,134 @@
+# Project Status and Goal
+
+Last updated: 2026-11-29
+
+This document is the concise project overview for the user and for AI assistants continuing development. Read this together with `README.md`, `docs/AI_HANDOFF.md`, `docs/ARCHITECTURE.md`, and `docs/ROADMAP.md` before making changes.
+
+## Project identity
+
+- Project: SwiftStudio-Builder
+- Repository: https://github.com/shton13275-2/SwiftStudio-Builder
+- Default branch: `main`
+- User environment: Windows; no Mac available
+- IDE prototype: Python/Tkinter
+- Remote Apple toolchain: GitHub Actions macOS runners with Xcode
+- Apple Developer signing: intentionally excluded
+- Target deliverable: unsigned iOS-device IPA package, generated and downloadable through the IDE
+
+## Final goal
+
+Provide a Windows workflow where the user can:
+
+1. Create a Swift/iOS project in the IDE.
+2. Browse and edit Swift and project files; save changes.
+3. Connect a GitHub repository and branch.
+4. Submit source files to the selected repository after reviewing and confirming.
+5. Dispatch a cloud build on GitHub Actions/macOS using Xcode.
+6. Track the run, view job details and build logs, and inspect compiler diagnostics.
+7. Build for iOS Simulator and, as a planned target, generic iOS device with signing disabled.
+8. Generate an unsigned IPA by packaging the device-built app in a `Payload/<App>.app` ZIP structure.
+9. Validate and retrieve the IPA artifact in the IDE, view basic metadata, and verify its checksum.
+
+**Important limitation:** An unsigned IPA is a package artifact; it is not ordinarily directly installable on an iPhone/iPad. Installability is not part of this project's acceptance goal.
+
+## Scope exclusions
+
+Do not implement or plan work for:
+- Apple Developer certificates or certificate management
+- Provisioning profiles
+- Signing or signed IPA export
+- Signed-device installation workflows
+- A native Swift/Xcode compiler replacement
+- A Mac desktop IDE
+
+Use Apple-provided Xcode/Swift tooling on the hosted macOS runner; the Windows IDE is the client and orchestration layer.
+
+## Current implementation recorded in repository docs
+
+Implemented in code (runtime validation may still be outstanding):
+- Tkinter IDE prototype and project creation/opening
+- Project file tree and multiple editor tabs
+- Saving active tab and Save All; unsaved-change prompts
+- Line numbers, synchronized scrolling, simple Swift syntax highlighting, cursor status
+- GitHub repository/branch selection and source submission preview/confirmation
+- Token storage through Windows Credential Manager backend
+- Cloud workflow dispatch and run detail retrieval
+- Build status tracking with automatic polling and stop control
+- Build/run diagnostics, selected-job log retrieval, and extraction of compiler error/warning/note lines
+- Artifact listing and ZIP download
+- Builder workflows for inspection, Swift compile experiment, unsigned Simulator build, validation, packaging, manifest/checksum, and upload
+- Reusable workflow for caller-project Simulator builds
+
+## Not yet verified or not yet implemented
+
+- Actual Windows runtime/GUI behavior
+- Live GitHub token storage, permissions, and dispatch end-to-end on Windows
+- Full live dispatch from a separate caller repository and artifact retrieval through the IDE
+- Diagnostic parsing into structured source file/line/column fields and source navigation
+- Generic iOS-device build target with signing disabled
+- Device-build app validation and IPA packaging
+- IPA artifact filtering, download, and metadata display
+- End-to-end unsigned IPA build test from an actual caller repository
+
+Do not confuse code implementation with runtime verification. A CI run verifies only the stages it actually executes.
+
+## Roadmap and next work
+
+### 1. Verify current CI and repair failures
+- Check the latest Actions runs and commit SHA.
+- Inspect failing steps and logs if any.
+- Fix issues and rerun CI; do not claim success until the run is complete and green.
+
+### 2. Finish compiler diagnostics
+- Parse diagnostic records into severity, file path, line, optional column, and message.
+- Improve grouping and presentation.
+- Add source navigation only if supported by the editor's project/file state.
+- Add regression tests.
+
+### 3. Audit the Windows IDE and cloud integration
+- Review relevant code and tests.
+- Validate GitHub API permission handling and credential storage.
+- Test source preview/commit, dispatch, polling, log retrieval, and artifact download.
+- Run and visually inspect the app on Windows when a Windows runtime is available.
+
+### 4. Complete and validate the Simulator prototype
+- Build an actual caller-project Simulator target.
+- Confirm artifact contents and IDE retrieval.
+- Fix issues and document validation evidence.
+
+### 5. Implement unsigned device IPA output
+- Add a versioned request target for device build (unsigned only).
+- Build for generic iOS device with signing disabled.
+- Validate the built app bundle and metadata.
+- Package app under `Payload/<App>.app` and create the IPA ZIP.
+- Validate IPA structure and safe paths.
+- Generate manifest and SHA-256.
+- Upload IPA/report artifacts and expose them in IDE artifact UI.
+- Display IPA metadata such as bundle identifier, version, size, and checksum where available.
+
+### 6. Final acceptance and documentation
+- Run CI and inspect results.
+- Perform an end-to-end test with a caller project.
+- Verify artifact integrity and retrieval.
+- Update docs with verified results and limitations.
+- Mark the initial release complete only when acceptance checks are evidenced.
+
+## Acceptance criteria
+
+The initial project goal is met only when:
+- The IDE runs on Windows and its core editing/project operations work.
+- GitHub source submission and workflow dispatch work with the user's configured repository.
+- Simulator build and artifacts are verified end-to-end.
+- An unsigned device IPA can be generated by Actions, structurally validated, uploaded, downloaded by the IDE, and inspected.
+- The docs clearly state that the unsigned IPA is not ordinarily directly installable.
+- No signing/certificate/provisioning feature is introduced.
+
+## Development rules
+
+- Documentation-first and incremental.
+- Prefer reusing the existing Builder, request/result contracts, and workflows.
+- Make small changes; tests for behavior changes.
+- Inspect diffs and current branch/head before committing.
+- Wait for CI and inspect failures before declaring milestones.
+- Update this document, handoff, architecture, and roadmap when state changes.
+- Be explicit about confirmed, unverified, and planned items.

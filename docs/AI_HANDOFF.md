@@ -1,6 +1,6 @@
 # SwiftStudio Builder — AI Handoff & Project Rules
 
-Read this handoff, README.md, docs/ARCHITECTURE.md, docs/ROADMAP.md, and the relevant module/tests before changing the repository.
+**Start here:** Read [PROJECT_STATUS.md](PROJECT_STATUS.md) for the current project goal, progress, scope exclusions, acceptance criteria, and roadmap. Also read README.md, docs/ARCHITECTURE.md, docs/ROADMAP.md, and relevant modules/tests before changing the repository.
 
 ## Project identity
 
