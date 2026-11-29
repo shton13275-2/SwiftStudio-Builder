@@ -146,18 +146,12 @@ When continuing this repository:
 - Windows UI runtime has not yet been tested on a Windows machine. Cloud Build remains a placeholder button in the UI.
 
 
-## Latest Windows editor milestone — multi-file tabs and nested tree
+## Latest Windows editor milestone — multi-file tabs, safe saves, and nested tree
 
-- Replaced the single editor pane with a tabbed editor; opening a second file creates another tab and selecting an already-open file activates its existing tab.
-- Project explorer now displays nested folders and files instead of a flat list. Hidden paths are skipped.
-- Editor keeps per-tab line-number gutters and approximate Swift highlighting.
-- Save applies to the active tab.
-- Added a pure helper for nested tree listing; it can be tested on CI without importing Tkinter.
-- Remaining editor UX: tab closing, unsaved-change indicator/confirmation, duplicate basename disambiguation, and Windows runtime testing.
-
-
-## CI evidence for multi-file editor milestone
-
-- Run #217 completed successfully. The Builder experiment job passed unit tests (including editor helper/tree tests), generated Xcode template build, Swift sample compile/smoke run, Simulator build/package, and artifact upload.
-- The reusable caller-project Simulator build job also completed successfully in Run #217.
-- This CI validates code/tests and the cloud Builder workflow, not the Tkinter GUI's visual runtime on Windows.
+- The Tkinter editor supports multiple tabs, nested project tree navigation, per-tab line numbers, basic regex Swift highlighting, and cursor position.
+- Added modified-state tracking; modified tabs show an asterisk. Tab titles use project-relative paths to distinguish files with identical basenames.
+- Added Save All and a close-active-tab action with save/discard/cancel confirmation.
+- Switching projects or closing the application prompts before discarding unsaved changes.
+- Replacing a project cancels pending highlight callbacks and destroys old tab frames.
+- Added AST-based CI checks for editor syntax and the presence of save/close/dirty-confirmation actions.
+- Latest CI should be checked before claiming this milestone is validated. CI does not run the Tkinter UI on a Windows desktop; actual Windows visual/runtime testing remains pending.
