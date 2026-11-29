@@ -175,3 +175,8 @@ Do not treat these historical green runs as proof of the latest branch. Latest v
 - Added manual/push Windows workflow `.github/workflows/sourcekit-lsp-windows.yml` which installs `Swift.Toolchain` via WinGet and runs the probe. **Await workflow result before claiming the LSP runs successfully on Windows.**
 - Probe currently validates initialize handshake and server capability only. It does not yet request actual completion results or connect the language server to Tkinter.
 - Next sequence: confirm workflow success; add Swift document-open and completion request test with a simple sample; then build/test asynchronous LSP client and editor integration, preserving local fallback.
+
+
+### Latest Windows SourceKit-LSP probe repair (2026-11-29)
+- Run #7 failed at PowerShell invocation after successful WinGet installation. The search fallback returns file objects, so using `.Source` for their path was invalid; normalize to `.FullName` when the result is a file object.
+- Workflow corrected and committed. SourceKit-LSP Windows Probe #8 and Builder CI #480 were queued/in progress at handoff; do not claim runtime verification until both results are inspected.
