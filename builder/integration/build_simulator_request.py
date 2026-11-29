@@ -105,6 +105,15 @@ def build_simulator_request(request: dict[str, Any], workspace: pathlib.Path) ->
 
     package_dir = output_root / "packages"
     package_report = package_simulator_app(workspace, app, package_dir)
+    xcode_toolchain = run(["xcodebuild", "-version"])
+    swift_toolchain = run(["swift", "--version"])
+    xcode_text = xcode_toolchain["stdout"].strip()
+    swift_text = swift_toolchain["stdout"].strip()
+    toolchain = {
+        "xcode_version": xcode_text.splitlines()[0] if xcode_toolchain["exit_code"] == 0 and xcode_text else None,
+        "swift_version": swift_text.splitlines()[0] if swift_toolchain["exit_code"] == 0 and swift_text else None,
+        "sdk": "iOS Simulator (iphonesimulator)",
+    }
     archive = pathlib.Path(package_report["archive"])
     archive = workspace / archive
     manifest = workspace / package_report["manifest"]
@@ -120,6 +129,7 @@ def build_simulator_request(request: dict[str, Any], workspace: pathlib.Path) ->
         "app_bundle": app.relative_to(workspace).as_posix(),
         "bundle_identifier": info["CFBundleIdentifier"],
         "diagnostics": ["Simulator build and app bundle validation passed." if package_report["success"] else "Package validation failed."],
+        "toolchain": toolchain,
         "artifacts": artifacts,
     }
 
