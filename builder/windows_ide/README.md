@@ -5,7 +5,7 @@ This is an early desktop UI prototype using Python/Tkinter.
 ## Run on Windows
 
 1. Install Python 3 (ensure Tkinter is included).
-2. Install the optional Windows credential-store dependency: `python -m pip install -r requirements-windows.txt`.
+2. Install the optional credential-store dependency: python -m pip install -r requirements-windows.txt.
 3. Download/clone the SwiftStudio-Builder repository.
 4. Open a terminal in the repository folder.
 5. Run:
@@ -16,35 +16,40 @@ python builder/windows_ide/main.py
 
 ## Current features
 
-- New project creates a SwiftUI starter with a minimal Xcode project and shared scheme.
+- New project creates a SwiftUI starter with source files, a minimal Xcode project and shared scheme.
 - Open project folder and browse a nested file/directory tree.
 - Open multiple files in separate editor tabs; selecting an already-open file switches to its tab.
-- Save the selected editor tab or save all modified tabs.
-- Modified tabs are marked with an asterisk; paths relative to the project are shown to distinguish same-named files.
-- Close the active tab with a save/discard/cancel prompt.
-- Opening another project and closing the app prompts before discarding unsaved changes.
-- Editor line numbers and synchronized vertical scrolling.
-- Basic Swift syntax highlighting for keywords, common types, numbers, strings, and comments.
-- Cursor row/column display.
-- Connect GitHub by entering a fine-grained personal access token and a repository in owner/name format.
-- Verify repository access through GitHub's API and store the token in Windows Credential Manager when the connection succeeds.
+- Save selected tab or save all modified tabs.
+- Modified tabs are marked; project-relative paths distinguish same-named files.
+- Close tabs with save/discard/cancel prompt.
+- Unsaved-change prompts before replacing a project or closing the app.
+- Line numbers and synchronized vertical scrolling.
+- Regex-based Swift syntax highlighting and cursor row/column display.
+- Connect GitHub with a repository in owner/name format and a fine-grained token.
+- Verify repository access and choose a branch.
+- Store the token only through the verified Windows Credential Manager backend.
+- Preview eligible source files and explicitly confirm source commit.
+- Cloud-build dialog collects workflow filename, repository-relative project path, optional scheme and request ID; dispatch requires explicit confirmation.
+- The dispatch response run ID/URL are shown when GitHub returns run details.
 
 ## GitHub connection security
 
-- Create a fine-grained personal access token limited to the one repository you intend to connect.
-- For the initial connection check, repository metadata read access is sufficient.
-- The token field is masked. The app does not write the token to project files, source files, logs, or GitHub.
-- Token storage is accepted only when Python keyring reports the Windows Credential Manager backend. Other backends and non-Windows platforms are rejected.
-- The token is stored only after GitHub confirms access to the selected repository.
-- Do not paste a token into chat, commit it to a repository, or share screenshots containing it.
+- Restrict a fine-grained token to the repository you intend to use and give it only the permissions required for the chosen actions.
+- Initial repository check needs repository metadata read access.
+- Source commit requires Contents: write; workflow dispatch requires Actions: write; run/artifact reads require Actions: read.
+- Token is masked and not written to project files, source files, logs or the workflow.
+- Token storage is rejected on non-Windows platforms or when keyring reports an unverified backend.
+- Token is stored only after GitHub confirms repository access.
+- Never paste a token into chat, commit it, or share screenshots containing it.
 
 ## Limitations
 
-- GitHub connection is currently a repository-access check and secure token-storage step only. Source submission and workflow dispatch are not connected to the UI yet.
+- The Windows runtime has not been tested on a real Windows desktop.
+- A live GitHub token/source commit/dispatch from the UI has not been verified.
+- Source files must already be committed to the selected branch before cloud dispatch; dispatch does not upload local edits.
+- Run-status refresh/polling, diagnostics UI and artifact list/download UI are not implemented.
 - Syntax highlighting is regex-based, not a Swift parser or language server.
-- No code completion, diagnostics, or debugger yet.
-- Build status polling and artifact download are not connected to the UI.
-- iOS device signing or IPA export are not implemented.
-- The Tkinter application has not yet been tested on Windows; CI checks Python syntax and helper logic, while generated Xcode templates are validated separately in macOS CI.
+- No code completion, debugger, or local Apple toolchain.
+- iOS device signing, provisioning, IPA export and installation are not implemented.
+- CI validates the Python module syntax/helpers and generated Xcode project on macOS, not the actual Windows desktop UI.
 
-The prototype edits local files only and does not upload project contents to GitHub.
