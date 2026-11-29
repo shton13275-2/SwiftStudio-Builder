@@ -8,7 +8,7 @@ import re
 import sys
 
 REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
-ALLOWED_KEYS = {"schema_version", "request_id", "target", "project_path"}
+ALLOWED_KEYS = {"schema_version", "request_id", "target", "project_path", "scheme"}
 ALLOWED_TARGETS = {"inspect", "simulator"}
 
 
@@ -30,7 +30,7 @@ def validate_request(data: object) -> list[str]:
     target = data.get("target")
     if target not in ALLOWED_TARGETS:
         errors.append("target must be 'inspect' or 'simulator'.")
-    path = data.get("project_path")
+    scheme = data.get("scheme")\n    if scheme is not None and (not isinstance(scheme, str) or not scheme.strip() or len(scheme) > 120):\n        errors.append("scheme must be a non-empty string up to 120 characters when provided.")\n    path = data.get("project_path")
     if not isinstance(path, str) or not path.strip():
         errors.append("project_path must be a non-empty relative path.")
     elif len(path) > 240 or "\\" in path or path.startswith("/") or re.match(r"^[A-Za-z]:", path):
