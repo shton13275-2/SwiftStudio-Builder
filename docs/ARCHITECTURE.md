@@ -34,7 +34,7 @@ Evidence:
 
 The verified v0.5 package is an unsigned iOS Simulator app package. It is not a device IPA and does not prove device installation.
 
-## v0.6 — Integration contracts (in progress)
+## v0.6 — Reusable integration interface (completed)
 
 Versioned JSON Schema files under `builder/integration/` define request and result contracts.
 

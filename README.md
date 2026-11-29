@@ -21,7 +21,7 @@ Future flow: Windows IDE edits project → pushes source to GitHub → macOS wor
 
 This output is an **unsigned Simulator app package**, not a device-installable IPA. Device signing, provisioning, IPA export/install validation, and the Windows IDE are not implemented.
 
-## v0.6 progress — Integration contracts
+## v0.6 completed — Reusable integration interface
 
 Implemented:
 - Versioned JSON Schema for build requests and results

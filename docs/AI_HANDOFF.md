@@ -28,7 +28,7 @@ Verified Actions:
 
 Run #46 completed successfully. All job steps succeeded, including tests, inspection, Swift compile/smoke run, Simulator build, package validation, and artifact upload. Uploaded artifact: `swiftstudio-builder-v0.5-package` (33,768 bytes at verification). It is a verified unsigned Simulator app package with reports/manifest/checksum, not a device IPA.
 
-## 4. v0.6 current state (in progress)
+## 4. v0.6 current state (completed)
 
 Implemented:
 - `builder/integration/build_request.schema.json` and `build_result.schema.json`
@@ -38,7 +38,7 @@ Implemented:
 - Reusable workflow `.github/workflows/builder-integration.yml` for request validation/result JSON upload
 - Main CI invokes reusable workflow with a sample request
 
-The reusable workflow checks out both the caller project and Builder tools. It validates the request, executes the supported `inspect` target, emits structured result and inspection JSON, and uploads the files. [Run #94](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46223108792) passed the full CI pipeline and reusable inspection job. The `simulator` target is not executable through the request runner yet.
+The reusable workflow checks out both the caller project and Builder tools. It validates the request, executes the supported `inspect` target, emits structured result and inspection JSON, and uploads the files. [Run #94](https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46223108792) passed the full CI pipeline and reusable inspection job. The `simulator` target is not executable through the request runner yet.\n\nNext milestone (v0.7): implement scheme discovery/selection and unsigned caller-project Simulator builds, then package/validate outputs and verify artifact handoff in CI.
 
 ## 5. Implemented components
 
@@ -56,7 +56,7 @@ The reusable workflow checks out both the caller project and Builder tools. It v
 - Windows SwiftStudio IDE UI/editor
 - IDE-to-GitHub source submission workflow
 - IDE-triggered build and result retrieval
-- Reusable workflow `simulator` target and caller-project compilation
+- Reusable workflow `simulator` target and caller-project compilation (v0.7)
 - IPA export
 - device signing/provisioning
 - physical iPhone installation validation
