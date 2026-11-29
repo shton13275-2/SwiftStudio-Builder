@@ -151,3 +151,10 @@ A dedicated CI script now builds the bundled HelloIOS sample for generic iOS Dev
 - Run #413 verified artifact ZIP inspection, manifest display, checksum/size validation, UI integration, and full CI: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46250680125
 - Artifact metadata now includes app filename, Bundle ID, target, signing state, size, SHA-256, checksum/size verification, and physical-device installability metadata when available.
 - Next priority: safe deleted-file sync preview/confirmation and bounded binary source support; Windows GUI validation remains unverified.
+
+
+## Latest progress — 2026-11-29
+- Run #428 passed and verified bounded binary asset submission plus binary blob upload tests.
+- Follow-up repair: multi-file blob encoding was corrected so each file's own content is encoded before blob creation; a regression test verifies two distinct file blobs. CI verification for this commit is pending.
+- Safe sync foundation is being added: remote tree inspection rejects truncated trees, and a pure preview helper classifies additions, content updates (Git blob SHA), and conservative deletion candidates. This is not yet wired into the IDE UI and has no deletion execution path.
+- Next: verify sync-preview CI, then implement a UI preview with local-excluded-file protection, explicit deletion confirmation, and a separate delete commit path. Never auto-delete.
