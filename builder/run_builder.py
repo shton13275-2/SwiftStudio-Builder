@@ -31,9 +31,9 @@ def inspect_project(project_root: pathlib.Path) -> dict:
             elif name.endswith(".swift"):
                 swift_files.append(rel)
             elif name.endswith(".pbxproj") and current_path.name.endswith(".xcodeproj"):
-                xcode_projects.append(current_path.parent.name)
+                xcode_projects.append(current_path.relative_to(root).as_posix())
             elif name.endswith(".plist") and current_path.name.endswith(".xcworkspace"):
-                xcode_workspaces.append(current_path.parent.name)
+                xcode_workspaces.append(current_path.relative_to(root).as_posix())
             else:
                 other_files.append(rel)
 
