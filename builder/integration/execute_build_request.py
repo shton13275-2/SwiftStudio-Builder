@@ -13,7 +13,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 
 from builder.integration.result_report import create_result, write_result, validate_result
 from builder.integration.validate_build_request import validate_request
-from builder.run_builder import inspect_project
+from builder.run_builder import inspect_project\nfrom builder.integration.build_simulator_request import build_simulator_request
 
 BUILDER_VERSION = "0.6.0"
 
@@ -30,15 +30,35 @@ def execute_request(request: object, workspace: pathlib.Path, inspection_output:
 
     assert isinstance(request, dict)
     request_id = request["request_id"]
-    if request["target"] != "inspect":
+    workspace_root = workspace.resolve()
+    if request["target"] == "simulator":
+        build = build_simulator_request(request, workspace_root)
+        artifact_records = []
+        for artifact in build.get("artifacts", []):
+            artifact_path = pathlib.Path(artifact["path"]).resolve()
+            try:
+                artifact_path.relative_to(workspace_root)
+            except ValueError:
+                return create_result(
+                    request_id=request_id,
+                    status="failure",
+                    builder_version=BUILDER_VERSION,
+                    diagnostics=[{"level": "error", "message": "Build artifact path escapes the workspace."}],
+                )
+            if artifact_path.is_file():
+                artifact_records.append({
+                    "name": artifact_path.name,
+                    "size_bytes": artifact_path.stat().st_size,
+                    "sha256": hashlib.sha256(artifact_path.read_bytes()).hexdigest(),
+                    "download_url": None,
+                })
         return create_result(
             request_id=request_id,
-            status="failure",
-            builder_version=BUILDER_VERSION,
-            diagnostics=[{
-                "level": "error",
-                "message": "The simulator target is defined by the contract but is not yet executable through this request runner.",
-            }],
+            status="success" if build.get("success") else "failure",
+            builder_version="0.7.0",
+            diagnostics=[{"level": "info" if build.get("success") else "error", "message": message} for message in build.get("diagnostics", [])],
+            toolchain={"runner_os": "macOS", "swift_version": None, "xcode_version": None, "sdk": "iOS Simulator"},
+            artifacts=artifact_records,
         )
 
     workspace_root = workspace.resolve()
