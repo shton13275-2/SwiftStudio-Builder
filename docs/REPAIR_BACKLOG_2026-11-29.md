@@ -22,7 +22,7 @@ See [Repository Audit](REPOSITORY_AUDIT_2026-11-29.md) for source-reviewed findi
 - [x] **P0-3: Redirect/authentication handling during downloads.** HTTPS-only redirects and Authorization stripping; unit test covers behavior.
 - [x] **P0-4: Unsigned device IPA target.** Request contract, generic device build, packaging, path validation, checksum, metadata and upload.
 - [ ] **P0-5: Windows runtime is unverified.** Validate GUI/editor, credentials, source submission, dispatch, polling, logs and artifacts in a real Windows desktop environment.
-- [x] **P0-6 (audit): GitHub API bearer token must never be sent to caller-provided arbitrary URLs.** Client now restricts API requests to safe relative paths; regression tests are committed. Builder CI #512 pending.
+- [x] **P0-6 (audit): GitHub API bearer token must never be sent to caller-provided arbitrary URLs.** Client now restricts API requests to safe relative paths; regression tests are committed. Builder CI #569 fully passed.
 
 ## Priority 1 — Source synchronization and UI responsiveness
 
