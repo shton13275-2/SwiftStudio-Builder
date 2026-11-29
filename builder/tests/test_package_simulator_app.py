@@ -40,6 +40,25 @@ class SimulatorAppPackagingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 package_simulator_app(workspace, app, workspace.parent / "outside-package")
 
+    def test_executable_path_traversal_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = pathlib.Path(tmp)
+            app = workspace / "build-output/Bad.app"
+            app.mkdir(parents=True)
+            with (app / "Info.plist").open("wb") as stream:
+                plistlib.dump({"CFBundleIdentifier": "test.bundle", "CFBundleExecutable": "../outside"}, stream)
+            with self.assertRaises(ValueError):
+                package_simulator_app(workspace, app, workspace / "build-output/packages")
+
+    def test_malformed_info_plist_rejected_cleanly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = pathlib.Path(tmp)
+            app = workspace / "build-output/Bad.app"
+            app.mkdir(parents=True)
+            (app / "Info.plist").write_bytes(b"not a plist")
+            with self.assertRaises(ValueError):
+                package_simulator_app(workspace, app, workspace / "build-output/packages")
+
     def test_missing_executable_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             workspace = pathlib.Path(tmp)
