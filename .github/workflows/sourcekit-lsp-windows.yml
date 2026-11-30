@@ -42,7 +42,7 @@ jobs:
           }
           if ($vsInstall) {
             $installer = Join-Path "$env:ProgramFiles(x86)\Microsoft Visual Studio\Installer" "vs_installer.exe"
-            & $installer modify --installPath $vsInstall --add $required[0] --add $required[1] --quiet --wait --norestart
+            & $installer modify --installPath $vsInstall --add $required[0] --add $required[1] --add $required[2] --quiet --wait --norestart
             if ($LASTEXITCODE -ne 0) { throw "Failed to add required Visual Studio components (exit $LASTEXITCODE)" }
           } else {
             winget install --id Microsoft.VisualStudio.2022.Community --exact --force --source winget --accept-package-agreements --accept-source-agreements --silent --disable-interactivity --custom "--add $($required[0]) --add $($required[1]) --add $($required[2])"
