@@ -62,7 +62,11 @@ Open priorities:
 6. Validate interactive Windows runtime when available.
 7. Refactor monolithic Tkinter UI gradually with regression tests.
 
-## Accelerated development mode\n\nRead [ACCELERATED_DEVELOPMENT.md](ACCELERATED_DEVELOPMENT.md). Batch related implementation/tests/docs, proceed across independent work without repeatedly waiting for user direction, parallelize non-overlapping tasks, use focused checks while coding and full CI at batch/release gates. CI is now path-filtered to skip docs-only Builder CI runs, and Python unit tests run in parallel with build/package jobs. Never report unverified checks as passed. Keep release scope focused; don't merge to main without explicit request.\n\n## Required workflow for future AI work
+## Accelerated development mode
+
+Read [ACCELERATED_DEVELOPMENT.md](ACCELERATED_DEVELOPMENT.md). Batch related implementation/tests/docs, proceed across independent work without repeatedly waiting for user direction, parallelize non-overlapping tasks, use focused checks while coding and full CI at batch/release gates. CI is now path-filtered to skip docs-only Builder CI runs, and Python unit tests run in parallel with build/package jobs. Never report unverified checks as passed. Keep release scope focused; avoid merging to main without explicit request.
+
+## Required workflow for future AI work
 
 1. Inspect latest Actions runs and main branch commit before editing.
 2. Read the relevant docs and source/tests.
