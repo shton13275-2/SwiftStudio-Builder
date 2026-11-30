@@ -2,7 +2,7 @@
 import queue, threading
 from pathlib import Path
 from .sourcekit_lsp_client import SourceKitLSPClient
-from .swift_completion import CompletionItem, completion_prefix
+from .swift_completion import CompletionItem, completion_prefix, expand_lsp_snippet
 class AsyncLSPCompletion:
     def __init__(self, executable, workspace, request_timeout=6.0, client_factory=SourceKitLSPClient):
         self.executable=executable; self.workspace=str(Path(workspace).resolve()); self.request_timeout=float(request_timeout)
@@ -23,7 +23,10 @@ class AsyncLSPCompletion:
             identity=label.casefold()
             if identity in seen: continue
             seen.add(identity)
-            ins=item.get("insertText"); ins=ins if isinstance(ins,str) and ins else label
+            edit=item.get("textEdit") or {}; ins=edit.get("newText") if isinstance(edit,dict) else None
+            if not isinstance(ins,str) or not ins: ins=item.get("insertText")
+            ins=ins if isinstance(ins,str) and ins else label
+            if item.get("insertTextFormat") in (2,"2","Snippet","snippet"): ins=expand_lsp_snippet(ins)
             mapped.append(CompletionItem(label,ins,str(item.get("kind") or "lsp"),str(item.get("detail") or "")))
             if len(mapped)>=max(0,int(limit)): break
         return mapped

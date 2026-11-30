@@ -391,3 +391,9 @@ Branch `feature/swiftui-mirror-preview`: async LSP completion integration added;
 - C4.1 fully validated by Builder CI #801 Attempt 3 (all three jobs success) and Windows EXE Build #229.
 - C4.2: LSP completion candidates are ranked by prefix relevance, preserving server order inside ranking tiers; no semantic/type-aware ranking is claimed.
 - Tests added; validation pending.
+
+
+## C4.3 — insertion text and snippet handling (2026-12-01)
+- LSP `textEdit.newText` is preferred over `insertText`; otherwise the label is the safe fallback.
+- Snippet-form insertions are converted to plain text for the Tk editor: default placeholder text is retained, choices use their first choice, and tab stops/variables without defaults are removed. Interactive tab-stop navigation is not supported.
+- Regression tests cover textEdit precedence and snippet defaults/choices/escaping. Validation pending.

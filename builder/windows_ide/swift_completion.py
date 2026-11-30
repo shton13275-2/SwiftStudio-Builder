@@ -169,6 +169,44 @@ def detect_sourcekit_lsp(explicit_path: str | None = None):
     return None
 
 
+def expand_lsp_snippet(snippet: str) -> str:
+    """Convert common LSP snippet placeholders to plain Swift insertion text."""
+    text = str(snippet or "")
+    def parse(value):
+        output = []
+        i = 0
+        while i < len(value):
+            ch = value[i]
+            if ch == "\\" and i + 1 < len(value) and value[i + 1] in "$}":
+                output.append(value[i + 1]); i += 2; continue
+            if ch != "$":
+                output.append(ch); i += 1; continue
+            if i + 1 < len(value) and value[i + 1].isdigit():
+                j = i + 1
+                while j < len(value) and value[j].isdigit(): j += 1
+                i = j; continue
+            if i + 1 >= len(value) or value[i + 1] != "{":
+                output.append("$"); i += 1; continue
+            depth = 1; j = i + 2
+            while j < len(value) and depth:
+                if value[j] == "\\" and j + 1 < len(value):
+                    j += 2; continue
+                if value[j] == "{": depth += 1
+                elif value[j] == "}": depth -= 1
+                j += 1
+            if depth:
+                output.append(value[i:]); break
+            body = value[i + 2:j - 1]
+            colon = body.find(":"); pipe = body.find("|")
+            if colon >= 0: output.append(parse(body[colon + 1:]))
+            elif pipe >= 0 and body.endswith("|"):
+                options = body[pipe + 1:-1].split(",")
+                if options: output.append(options[0].replace("\\|", "|"))
+            i = j
+        return "".join(output)
+    return parse(text)
+
+
 def completion_prefix(text_before_cursor: str):
     """Return the current identifier prefix, or empty if cursor isn't after one."""
     match = re.search(r"@[A-Za-z_][A-Za-z0-9_]*$|@$", text_before_cursor)

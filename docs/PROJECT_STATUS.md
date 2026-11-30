@@ -427,3 +427,9 @@ Async SourceKit-LSP completion adapter integrated into Tk editor; static fallbac
 - C4.1 normalization verified: Builder CI #801 Attempt 3 and Windows EXE Build #229 both passed.
 - C4.2 implements relevance ranking based on typed prefix: exact-case prefix matches, case-insensitive prefix matches, substring matches, then other candidates. Server order is stable inside tiers; cap remains 50.
 - Added unit tests for tier order and no-prefix stability. Await CI.
+
+
+## C4.3 — insertion text and snippet handling (2026-12-01)
+- LSP `textEdit.newText` is preferred over `insertText`; otherwise the label is the safe fallback.
+- Snippet-form insertions are converted to plain text for the Tk editor: default placeholder text is retained, choices use their first choice, and tab stops/variables without defaults are removed. Interactive tab-stop navigation is not supported.
+- Regression tests cover textEdit precedence and snippet defaults/choices/escaping. Validation pending.

@@ -13,6 +13,14 @@ class AsyncCompletionTests(unittest.TestCase):
         self.assertEqual([i.label for i in mapped],["Thing","Other"])
         self.assertEqual(mapped[0].insert_text,"Thing()")
         self.assertEqual(mapped[1].insert_text,"Other")
+    def test_mapping_uses_textedit_new_text_and_expands_snippets(self):
+        mapped=AsyncLSPCompletion.map_candidates([
+            {"label":"func","insertText":"ignored","textEdit":{"newText":"func ${1:name}(${2:arg}: ${3:Type}) {$0}","range":{}}, "insertTextFormat":2},
+            {"label":"Button","insertText":"Button","insertTextFormat":2},
+        ])
+        self.assertEqual(mapped[0].insert_text,"func name(arg: Type) {}")
+        self.assertEqual(mapped[1].insert_text,"Button")
+
     def test_prefix_ranking_prefers_case_sensitive_then_case_insensitive_then_substring(self):
         raw=[
             {"label":"PrintValue"},

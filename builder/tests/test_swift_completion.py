@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from builder.windows_ide.swift_completion import (
-    CompletionItem, completion_candidates, completion_prefix, completion_suffix, detect_sourcekit_lsp,
+    CompletionItem, completion_candidates, completion_prefix, completion_suffix, detect_sourcekit_lsp, expand_lsp_snippet,
 )
 
 
@@ -50,6 +50,11 @@ class SwiftCompletionTests(unittest.TestCase):
         self.assertEqual(completion_suffix("()"), "")
         self.assertEqual(completion_prefix(""), "")
         self.assertEqual(completion_suffix(""), "")
+
+    def test_lsp_snippet_expands_defaults_choices_and_tabstops(self):
+        self.assertEqual(expand_lsp_snippet("func ${1:name}(${2:arg}: ${3:Type}) {$0}"), "func name(arg: Type) {}")
+        self.assertEqual(expand_lsp_snippet("${1|first,second|} $2 ${TM_SELECTED_TEXT:chosen}"), "first  chosen")
+        self.assertEqual(expand_lsp_snippet(r"\$literal \}"), "$literal }")
 
     def test_lsp_discovery_accepts_explicit_existing_path(self):
         with patch("builder.windows_ide.swift_completion.shutil.which", return_value=None):

@@ -157,3 +157,9 @@ Current assessed capability remains Level 2/5: LSP completions are proven on the
 ## C4.2 implementation checkpoint — 2026-12-01
 - Added ranking tiers for LSP candidates: case-sensitive prefix, case-insensitive prefix, substring match, then remaining candidates. Original server order is preserved within each tier; results are capped at 50.
 - Added deterministic unit tests for tier ordering and stable ordering when no prefix is present. CI validation pending.
+
+
+## C4.3 — insertion text and snippet handling (2026-12-01)
+- LSP `textEdit.newText` is preferred over `insertText`; otherwise the label is the safe fallback.
+- Snippet-form insertions are converted to plain text for the Tk editor: default placeholder text is retained, choices use their first choice, and tab stops/variables without defaults are removed. Interactive tab-stop navigation is not supported.
+- Regression tests cover textEdit precedence and snippet defaults/choices/escaping. Validation pending.
