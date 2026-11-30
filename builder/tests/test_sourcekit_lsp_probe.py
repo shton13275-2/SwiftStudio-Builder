@@ -50,15 +50,15 @@ class SourceKitLSPProbeTests(unittest.TestCase):
                            "}\n"
                            "func swiftStudioProbeFunction() -> SwiftStudioProbeWidget { SwiftStudioProbeWidget() }\n")
             self.assertEqual(fixture.read_text(encoding="utf-8"),
-                             "let probeType: SwiftStudioProbeWidget = SwiftStudioProbeWidget()\n"
-                             "let probeFunction = swiftStudioProbeFunction()\n"
-                             "let probeProperty = SwiftStudioProbeWidget().probeValue\n"
-                             "let probeMethod = SwiftStudioProbeWidget().probeMethod()\n"
-                             'let probeStandard = print("completion probe")\n')
+                             "let probeType: SwiftStudioProbeW\\n"
+                             "let probeFunction = swiftStudioProbeF\\n"
+                             "let probeProperty = SwiftStudioProbeWidget().probeV\\n"
+                             "let probeMethod = SwiftStudioProbeWidget().probeM\\n"
+                             "let probeStandard = pri\\n")
             self.assertEqual([case["name"] for case in cases], ["type", "function", "property", "method", "standard"])
             self.assertEqual([case["line"] for case in cases], [0, 1, 2, 3, 4])
             self.assertNotIn("Sources/App", fixture.as_posix(), "Completion fixture must not be compiled by SwiftPM")
-             self.assertEqual([case["character"] for case in cases], [
+            self.assertEqual([case["character"] for case in cases], [
                 len("let probeType: SwiftStudioProbeW"),
                 len("let probeFunction = swiftStudioProbeF"),
                 len("let probeProperty = SwiftStudioProbeWidget().probeV"),
