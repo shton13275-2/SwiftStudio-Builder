@@ -104,7 +104,7 @@ class SwiftUIMirrorPreview:
             frame._mirror_spacing = numeric_modifier(node.modifiers.get("spacing"), default=6, maximum=32)
             if node.kind == "ZStack":
                 frame.update_idletasks()
-                layer_widgets = [self._render_node(frame, child, bg, fg, pack_widget=False) for child in node.children]
+                layer_widgets = [self._render_node(frame, child, frame_background, fg, pack_widget=False) for child in node.children]
                 frame.update_idletasks()
                 sizes = [(max(1, widget.winfo_reqwidth()), max(1, widget.winfo_reqheight())) for widget in layer_widgets]
                 width = max((size[0] for size in sizes), default=1)
@@ -136,7 +136,7 @@ class SwiftUIMirrorPreview:
                     pack_anchor = pack_anchor if pack_anchor in ("n", "center", "s") else "center"
                 frame._mirror_anchor = pack_anchor
                 for child in node.children:
-                    self._render_node(frame, child, bg, fg)
+                    self._render_node(frame, child, frame_background, fg)
             if pack_widget:
                 frame.pack(fill="both", expand=node.kind not in ("HStack", "LazyHStack"), padx=2, pady=2)
             return frame
