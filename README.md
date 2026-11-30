@@ -144,3 +144,10 @@ The Windows probe now uses a clean `print("hi")` typecheck file separate from th
 - Builder CI #744 passed, including **198 Python unit tests** and the configured macOS sample/unsigned build checks: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46338388925
 - The earlier Builder CI #738 exposed a test-only assertion mistake (`pri` is also a substring of `print`); corrected the test to assert the exact clean package source, and #744 passed.
 - Windows Executable Build #173 and SourceKit-LSP Windows Probe #41 remain in progress/queued; do not claim their outcomes yet. LSP remains disconnected from editor completion.
+
+
+## SourceKit-LSP Probe #41 result and follow-up (2026-11-30)
+- Probe #41 failed before LSP initialization: the installed SourceKit-LSP 6.4.3 rejects the CLI flag `--log-level`. The tool's supported configuration mechanism is its config file, so the probe/client launch commands have been changed to invoke `sourcekit-lsp` without that unsupported flag. The probe writes debug logging to an isolated home config rather than altering the runner's persistent user config.
+- Windows Swift 6.4.3 `swiftc -typecheck` with the discovered SDK succeeded (`exitCode=0`), confirming this clean source typecheck can resolve implicit Swift standard library use. The diagnostic module inventory did not locate Swift.swiftmodule using the currently tested paths, so that inventory is incomplete or modules are supplied through another toolchain mechanism; no missing-stdlib conclusion is drawn.
+- Probe #41 `swift build` failed during Package manifest evaluation with “Missing or empty JSON output from manifest compilation”. The generated package now declares its executable product explicitly; the next Probe run will re-test this independently.
+- The correction batch is in CI now; successful LSP initialize/completion has not yet been verified.
