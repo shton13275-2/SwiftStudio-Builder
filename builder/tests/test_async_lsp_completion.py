@@ -1,0 +1,30 @@
+import threading, unittest
+from builder.windows_ide.async_lsp_completion import AsyncLSPCompletion
+class AsyncCompletionTests(unittest.TestCase):
+    def test_utf16_column(self):
+        self.assertEqual(AsyncLSPCompletion.position_from_offset('😀x',1),(0,2))
+    def test_mapping_and_callback(self):
+        class Fake:
+            def __init__(self,*a,**k): pass
+            def start(self,w): pass
+            def path_to_uri(self,p): return "file:///f.swift"
+            def open_document(self,*a,**k): pass
+            def completion(self,*a,**k): return [{"label":"Thing","insertText":"Thing()","detail":"type"}]
+            def stop(self): pass
+        m=AsyncLSPCompletion("x",".",client_factory=Fake); ev=threading.Event(); result=[]
+        m.request("k","f.swift","x",1,lambda i,e:(result.append((i,e)),ev.set()))
+        for _ in range(100):
+            for cb,i,e,*_ in m.poll(): cb(i,e)
+            if ev.wait(.01): break
+        self.assertTrue(ev.is_set()); self.assertEqual(result[0][0][0].insert_text,"Thing()"); m.shutdown()
+    def test_cancel_old_request(self):
+        class Slow:
+            def __init__(self,*a,**k): pass
+            def start(self,w): pass
+            def path_to_uri(self,p): return "file:///f.swift"
+            def open_document(self,*a,**k): pass
+            def completion(self,*a,**k): k["cancel_event"].wait(.1); return [{"label":"old"}]
+            def stop(self): pass
+        m=AsyncLSPCompletion("x",".",client_factory=Slow); c=[]
+        m.request("k","f.swift","a",1,lambda *a:c.append(1)); m.request("k","f.swift","ab",2,lambda *a:c.append(2)); m.cancel("k")
+        threading.Event().wait(.15); self.assertEqual(m.poll(),[]); self.assertEqual(c,[]); m.shutdown()

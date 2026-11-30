@@ -370,3 +370,7 @@ C1 was verified by SourceKit-LSP Probe #92. C2 inspected Probe #60 and #92 artif
 - Run links: Probe #95 https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46421472888 ; Builder CI #798 https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46421473526 ; Windows EXE #226 https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46421473178 .
 - Historical Probe #60 exit-2 cause remains unconfirmed. C2 acceptance is based on successful current-run execution plus validated diagnostic parser/gate, not a claim that the old failure was diagnosed.
 - LSP project-local completion is verified by Probe #92, but editor integration is not implemented. Keep static completion fallback until C3 proves integration and fallback tests.
+
+
+## C3 incremental checkpoint
+Branch `feature/swiftui-mirror-preview`: async LSP completion integration added; static fallback retained. Tests added, not yet executed. Next run Builder CI, Windows EXE workflow and inspect results before claiming C3 complete.

@@ -128,3 +128,10 @@ Current assessed capability remains Level 2/5: LSP completions are proven on the
 - Windows Executable Build #226: success.
 - Run links: Probe #95 https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46421472888 ; Builder CI #798 https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46421473526 ; Windows EXE #226 https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46421473178 .
 - C2 acceptance is met for the current tested runner; historical Probe #60 exit-2 root cause remains unknown. Proceed to C3, retaining static completion fallback.
+
+
+### C3 implementation checkpoint — 2026-11-30
+- Added async SourceKit-LSP completion integration in the Tk editor, preserving static completion as the immediate fallback.
+- Adapter uses background workers, UTF-16 cursor columns, document synchronization, cancellation, generation checks and Tk-thread queue polling.
+- Tests added for adapter mapping/cancellation and client cancel notification.
+- CI and Windows GUI validation are pending; C3 remains in progress.

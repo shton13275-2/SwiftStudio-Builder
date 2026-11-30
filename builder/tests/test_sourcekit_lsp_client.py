@@ -82,6 +82,17 @@ class SourceKitLSPClientTests(unittest.TestCase):
         self.assertEqual(len(client.server_messages), 200)
         self.assertEqual(client.server_messages[-1]["params"]["message"], "204")
 
+    def test_request_cancel_sends_notification(self):
+        client = SourceKitLSPClient("fake")
+        event = threading.Event(); event.set(); sent = []
+        with patch.object(client, "_send", side_effect=sent.append):
+            with self.assertRaises(InterruptedError):
+                client._request("completion", {}, cancel_event=event)
+        self.assertEqual(sent[0]["method"], "completion")
+        self.assertEqual(sent[1]["method"], "$/cancelRequest")
+        self.assertEqual(sent[1]["params"]["id"], sent[0]["id"])
+        self.assertEqual(client._pending, {})
+
     def test_client_diagnostic_log_path_is_exposed(self):
         client = SourceKitLSPClient("fake")
         self.assertIsNone(client.stderr_log_path)

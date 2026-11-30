@@ -15,6 +15,7 @@ try:
     from ..integration.github_actions_client import GitHubActionsClient, GitHubAPIError
     from .artifact_inspection import inspect_artifact_zip
     from .swift_completion import completion_candidates, completion_prefix, completion_suffix, detect_sourcekit_lsp
+    from .async_lsp_completion import AsyncLSPCompletion
     from .swiftui_mirror_renderer import SwiftUIMirrorPreview
 except ImportError:  # Running this file directly from the repository root
     from project_templates import sanitize_project_name, write_project
@@ -24,7 +25,8 @@ except ImportError:  # Running this file directly from the repository root
     from sync_preview import build_sync_preview
     from builder.integration.github_actions_client import GitHubActionsClient, GitHubAPIError
     from builder.windows_ide.artifact_inspection import inspect_artifact_zip
-    from builder.windows_ide.swift_completion import completion_candidates, completion_prefix, detect_sourcekit_lsp
+    from builder.windows_ide.swift_completion import completion_candidates, completion_prefix, completion_suffix, detect_sourcekit_lsp
+    from builder.windows_ide.async_lsp_completion import AsyncLSPCompletion
     from builder.windows_ide.swiftui_mirror_renderer import SwiftUIMirrorPreview
 
 
@@ -42,6 +44,9 @@ class SwiftStudioApp:
         self._completion_items = []
         self._completion_editor = None
         self._completion_job = None
+        self._lsp_completion = None
+        self._lsp_request_key = None
+        self._completion_snapshot = None
         self._mirror_preview = None
         self.root.protocol("WM_DELETE_WINDOW", self._on_window_close)
         self.github_client = None
@@ -54,6 +59,7 @@ class SwiftStudioApp:
         self._cloud_poll_interval_ms = 20000
         self._cloud_poll_inflight = False
         self._build_ui()
+        self.root.after(50, self._poll_lsp_completion)
 
     def _build_ui(self):
         toolbar = ttk.Frame(self.root, padding=6)
@@ -172,7 +178,7 @@ class SwiftStudioApp:
             messagebox.showinfo(
                 "Swift Language Server",
                 "SourceKit-LSP executable found:\n" + path
-                + "\n\nThis version detects the toolchain but has not connected it to project completion yet.",
+                + "\n\nEditor completion will use asynchronous LSP requests when available; static candidates remain the fallback.",
             )
         else:
             messagebox.showinfo(
@@ -228,49 +234,56 @@ class SwiftStudioApp:
 
     def _show_completion(self, editor, force=False, member=False):
         self._completion_job = None
-        if not editor.winfo_exists():
-            return
+        if not editor.winfo_exists(): return
         data = self._editor_data(editor)
         if not data or data["path"].suffix.lower() != ".swift":
-            self._hide_completion()
-            return
+            self._hide_completion(); return
         before = editor.get("insert linestart", "insert")
         prefix = completion_prefix(before)
         if not force and len(prefix) < 2:
-            self._hide_completion()
-            return
+            self._hide_completion(); return
         if not member:
-            prefix_start = len(before) - len(prefix)
-            member = before[:prefix_start].rstrip().endswith(".")
-        items = completion_candidates(prefix, member_context=member, limit=25)
-        if not items:
-            self._hide_completion()
-            return
+            member = before[:len(before)-len(prefix)].rstrip().endswith(".")
+        static_items = completion_candidates(prefix, member_context=member, limit=25)
+        if static_items: self._display_completion_items(editor, static_items)
+        else: self._hide_completion()
+        executable = detect_sourcekit_lsp()
+        if not executable or not self.project_dir: return
+        if self._lsp_completion is None:
+            self._lsp_completion = AsyncLSPCompletion(executable, str(self.project_dir))
+        key = str(data["path"]); snapshot = editor.get("1.0", "end-1c"); cursor = editor.index("insert")
+        self._completion_snapshot = (editor, snapshot, cursor); self._lsp_request_key = key
+        def apply(items, error):
+            if editor.winfo_exists() and items and self._completion_snapshot == (editor, snapshot, cursor):
+                self._display_completion_items(editor, items)
+        self._lsp_completion.request(key, data["path"], snapshot, len(editor.get("1.0","insert")), apply)
+
+    def _display_completion_items(self, editor, items):
+        if not items: return
         if self._completion_popup is None or not self._completion_popup.winfo_exists():
-            popup = tk.Toplevel(self.root)
-            popup.withdraw()
-            popup.overrideredirect(True)
-            popup.attributes("-topmost", True)
-            listing = tk.Listbox(popup, height=min(8, len(items)), width=32,
-                                font=("Consolas", 10), exportselection=False)
-            listing.pack(fill="both", expand=True)
-            listing.bind("<Double-Button-1>", lambda _e: self._insert_completion())
-            self._completion_popup, self._completion_list = popup, listing
-        listing = self._completion_list
-        listing.configure(width=max(24, min(48, max(len(item.label) for item in items))))
-        listing.delete(0, "end")
-        for item in items:
-            listing.insert("end", item.label)
-        listing.selection_clear(0, "end")
-        listing.selection_set(0)
-        listing.activate(0)
-        self._completion_items = items
-        self._completion_editor = editor
-        bbox = editor.bbox("insert")
+            popup=tk.Toplevel(self.root); popup.withdraw(); popup.overrideredirect(True); popup.attributes("-topmost",True)
+            listing=tk.Listbox(popup,height=min(8,len(items)),width=32,font=("Consolas",10),exportselection=False)
+            listing.pack(fill="both",expand=True); listing.bind("<Double-Button-1>",lambda _e:self._insert_completion())
+            self._completion_popup,self._completion_list=popup,listing
+        listing=self._completion_list
+        labels=[it.label+(" — "+it.detail if it.detail else "") for it in items]
+        listing.configure(width=max(24,min(58,max(len(x) for x in labels))),height=min(8,len(items)))
+        listing.delete(0,"end")
+        for label in labels: listing.insert("end",label)
+        listing.selection_clear(0,"end"); listing.selection_set(0); listing.activate(0)
+        self._completion_items=items; self._completion_editor=editor
+        bbox=editor.bbox("insert")
         if bbox:
-            x, y, _width, height = bbox
-            self._completion_popup.geometry(f"+{editor.winfo_rootx()+x}+{editor.winfo_rooty()+y+height}")
+            x,y,_w,h=bbox
+            self._completion_popup.geometry(f"+{editor.winfo_rootx()+x}+{editor.winfo_rooty()+y+h}")
         self._completion_popup.deiconify()
+
+    def _poll_lsp_completion(self):
+        if self._lsp_completion:
+            for cb,items,error,*_ in self._lsp_completion.poll():
+                try: cb(items,error)
+                except Exception: pass
+        if self.root.winfo_exists(): self.root.after(50,self._poll_lsp_completion)
 
     def _insert_completion(self):
         if not self._completion_editor or not self._completion_list:
@@ -291,6 +304,9 @@ class SwiftStudioApp:
         self._update_cursor_status()
 
     def _hide_completion(self):
+        if self._lsp_completion and self._lsp_request_key:
+            self._lsp_completion.cancel(self._lsp_request_key)
+        self._completion_snapshot = None
         if self._completion_popup and self._completion_popup.winfo_exists():
             self._completion_popup.withdraw()
         self._completion_items = []
@@ -323,6 +339,7 @@ class SwiftStudioApp:
             return
         data = self._editor_data(editor)
         if data:
+            if self._lsp_completion: self._lsp_completion.cancel(str(data["path"]))
             self._update_line_numbers(editor, data["gutter"])
             current = editor.get("1.0", "end-1c")
             data["dirty"] = current != data["saved_content"]
@@ -434,11 +451,17 @@ class SwiftStudioApp:
     def _on_window_close(self):
         if self._confirm_all_dirty():
             self._stop_cloud_tracking()
+            if self._lsp_completion:
+                self._lsp_completion.shutdown()
+                self._lsp_completion = None
             self.root.destroy()
 
     def open_project_path(self, path: Path, confirmed=False):
         if not confirmed and not self._confirm_all_dirty():
             return
+        if self._lsp_completion:
+            self._lsp_completion.shutdown()
+            self._lsp_completion = None
         for editor, job in list(self._highlight_jobs.items()):
             self.root.after_cancel(job)
             self._highlight_jobs.pop(editor, None)

@@ -406,3 +406,7 @@ Suggested rubric: Level 1 = static candidate popup; Level 2 = LSP connection and
 - Verified commit: `5e6057a55142debf8e44e4bd4329ec7876fcc2f5`.
 - Evidence links: Probe #95 https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46421472888 ; Builder CI #798 https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46421473526 ; Windows EXE #226 https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46421473178 .
 - Historical Probe #60 exit-2 cause is still not proven; C2 acceptance is based on current successful execution and validated diagnostics. Editor completion is still static fallback; SourceKit-LSP has not been connected to the editor.
+
+
+## C3 incremental implementation — 2026-11-30
+Async SourceKit-LSP completion adapter integrated into Tk editor; static fallback retained. New unit tests are not yet run. C3 remains incomplete pending CI and Windows GUI/liveness verification.

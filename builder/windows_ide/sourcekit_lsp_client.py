@@ -12,6 +12,7 @@ import queue
 import subprocess
 import tempfile
 import threading
+import time
 from pathlib import Path
 
 
@@ -115,7 +116,7 @@ class SourceKitLSPClient:
         except OSError as exc:
             raise SourceKitLSPError("Failed to write to SourceKit-LSP") from exc
 
-    def _request(self, method, params, timeout=None):
+    def _request(self, method, params, timeout=None, cancel_event=None):
         with self._id_lock:
             request_id = self._next_id
             self._next_id += 1
@@ -124,9 +125,18 @@ class SourceKitLSPClient:
             self._pending[request_id] = waiter
         try:
             self._send({"jsonrpc": "2.0", "id": request_id, "method": method, "params": params})
-            response = waiter.get(timeout=self.request_timeout if timeout is None else timeout)
-        except queue.Empty as exc:
-            raise TimeoutError("SourceKit-LSP request timed out: " + method) from exc
+            deadline = time.monotonic() + (self.request_timeout if timeout is None else float(timeout))
+            while True:
+                if cancel_event is not None and cancel_event.is_set():
+                    try: self._notify("$/cancelRequest", {"id": request_id})
+                    except Exception: pass
+                    raise InterruptedError("SourceKit-LSP request cancelled")
+                remaining = deadline - time.monotonic()
+                if remaining <= 0: raise TimeoutError("SourceKit-LSP request timed out: " + method)
+                try:
+                    response = waiter.get(timeout=min(.1, remaining))
+                    break
+                except queue.Empty: continue
         finally:
             with self._pending_lock:
                 self._pending.pop(request_id, None)
@@ -201,11 +211,11 @@ class SourceKitLSPClient:
         })
         self._opened_documents[uri] = version
 
-    def completion(self, uri, line, character, timeout=None):
+    def completion(self, uri, line, character, timeout=None, cancel_event=None):
         result = self._request("textDocument/completion", {
             "textDocument": {"uri": uri},
             "position": {"line": int(line), "character": int(character)},
-        }, timeout=timeout)
+        }, timeout=timeout, cancel_event=cancel_event)
         if result is None:
             return []
         if isinstance(result, list):
