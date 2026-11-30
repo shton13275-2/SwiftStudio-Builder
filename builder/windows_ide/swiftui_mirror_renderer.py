@@ -114,6 +114,7 @@ class SwiftUIMirrorPreview:
                 frame.configure(width=width, height=height)
                 frame.pack_propagate(False)
                 anchor = _alignment_anchor(node.modifiers.get("alignment"), "center")
+                pack_anchor = anchor
                 for widget, (child_width, child_height) in zip(layer_widgets, sizes):
                     if anchor in ("nw", "n", "ne"):
                         y = 0
