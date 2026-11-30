@@ -299,3 +299,10 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Uploaded diagnostics show SourceKit-LSP indexing-preparation build ended with exit code 2, even though standalone SwiftPM build succeeded and completion response was nonempty. Do not conflate these paths or claim project-context indexing verified.
 - Probe now includes a completion-quality gate requiring an expected `print(` standard-library completion label. Unit test covers passing, missing expected label, and empty candidates. Verify latest probe and Builder CI before proceeding.
 - Next: investigate indexing-preparation failure evidence, then expand probe workspace to check project-defined symbol completion; only then consider editor integration. Static completion remains fallback.
+
+
+## Completion capability checkpoint — 2026-11-30
+
+Current project rubric: **Level 2/5** (LSP foundation and standard-library candidate retrieval verified; not editor-integrated). Probe #60 evidence: Swift 6.4.3 typecheck and SwiftPM build/dump-package pass; LSP initialize succeeds; completion returns 71 items and passes the `print(` candidate quality gate. Run: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46356366940 .
+
+Static completion remains the editor fallback. Project-defined type/function/member completion, type-aware ranking/filtering, argument labels, error-source recovery and interactive editor integration are not yet verified. Indexing-preparation build reports exit code 2 and must be investigated separately. Next task: add a probe workspace with project-local symbols and assert completion for them; verify before considering LSP integration.
