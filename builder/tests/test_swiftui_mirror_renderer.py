@@ -19,6 +19,10 @@ class SwiftUIMirrorRendererHelperTests(unittest.TestCase):
         self.assertEqual(static_color("Color.blue", "#000000"), "#3977D5")
         self.assertEqual(static_color("Color.red", "#000000"), "#D94B4B")
 
+    def test_rgb_color_components_are_converted_and_clamped(self):
+        self.assertEqual(static_color("Color(red: 0.2, green: 0.5, blue: 1.0)", "fallback"), "#3380FF")
+        self.assertEqual(static_color("Color(red: 1.2, green: -0.1, blue: 0.0)", "fallback"), "#FF0000")
+
     def test_unknown_color_uses_fallback(self):
         self.assertEqual(static_color("Color.custom", "#ABCDEF"), "#ABCDEF")
 
