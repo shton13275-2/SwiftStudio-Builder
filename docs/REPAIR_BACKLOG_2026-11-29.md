@@ -41,7 +41,7 @@ See [Repository Audit](REPOSITORY_AUDIT_2026-11-29.md) for source-reviewed findi
 - [ ] **P2-5: Builder version string duplicated.** Establish one version source.
 - [ ] **P2-6: UI paths have limited test coverage.** Add UI orchestration/helper tests; manual Windows GUI checks remain necessary.
 - [x] **P2-7 (audit): Workflow-file review visibility.** The project tree now exposes only `.github/workflows` and direct YAML workflow files; submission review labels them `WORKFLOW CONFIG` and warns that they control Actions execution. Regression tests cover tree filtering and warnings; CI verified in Builder CI #569.
-- [ ] **P2-8: LSP client concurrency robustness.** Add write/request-ID synchronization and subprocess lifecycle tests before editor integration. Current LSP client is groundwork only; audit confirms request IDs and stdin writes are not serialized.
+- [x] **P2-8: LSP client concurrency robustness.** Request-ID allocation and stdin writes are serialized; reader error delivery is nonblocking; a 40-concurrent-request uniqueness regression test was added. Builder CI #697 passed these tests. Subprocess lifecycle and async IDE integration remain pending.
 - [ ] **P2-9: Artifact ZIP manifest matching ambiguity.** Fixed by requiring a unique basename match; duplicate matches are unverified with warning. CI tests passed in Builder CI #536's unit-test step; full run was cancelled during later build stages.
 - [x] **P2-10: Documentation entry point.** Added `docs/README.md`; status drift updates underway.
 
@@ -72,3 +72,10 @@ For each repair, record the implementation commit, relevant tests/results, CI ru
 Probe #17: installation/tool discovery and probe tests passed; actual typecheck and completion still failed with standard-library loading. Runtime inventory found `swiftCore.dll` but no `Swift.swiftmodule` in checked import locations. See the run and diagnostic artifact: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46264226283 . This is a confirmed failure of the current installed toolchain configuration, not proof about every possible Swift Windows distribution.
 
 - [x] **P2-11: Artifact ZIP drive-letter path handling.** Inspector now rejects drive-prefixed paths, colon-containing path components (Windows ADS-like names), and malformed components; regression tests added. CI pending.
+
+
+## Verified follow-up (2026-11-30)
+- Builder CI #703 passed: Python tests, sample compile, Simulator build/package, unsigned generic-device IPA build/package, reusable integration, and uploads. https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46328163902
+- Windows Executable Build #132 passed: Mirror GUI smoke, PyInstaller package, process-liveness smoke, and EXE artifact upload. https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46328163874
+- SourceKit-LSP Windows Probe #18 did not solve standard-library loading; the Windows toolchain layout remains a blocker for actual LSP completions. Probe #19 is underway.
+- SwiftUI Mirror RGB parsing/clamping fix is verified by Builder CI #703. New static member completion expansion and popup-width improvements are pending their own CI runs.
