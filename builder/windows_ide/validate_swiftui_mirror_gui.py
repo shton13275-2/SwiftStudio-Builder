@@ -17,6 +17,8 @@ struct MirrorSmokeView: View {
             Text("Frame trailing").frame(width: 140, alignment: .trailing)
             Text("Flexible width").frame(maxWidth: .infinity).padding(.horizontal, 12)
             Text("Bold weight").fontWeight(.bold)
+            HStack { Text("Sized container") }.frame(width: 180, height: 60).padding(.horizontal, 8)
+            VStack { Text("Flexible container") }.frame(maxWidth: .infinity)
             HStack(alignment: .bottom) {
                 Text("Left").frame(width: 80)
                 Text("Right").foregroundStyle(Color.blue)
@@ -49,7 +51,7 @@ def run_smoke_test():
         root.update()
         texts = [w.cget("text") for w in _all_widgets(preview.content_frame)
                  if isinstance(w, (tk.Label, tk.Button))]
-        expected = {"Mirror smoke", "Frame trailing", "Flexible width", "Bold weight", "Left", "Right", "Disabled action", "Scrollable card"}
+        expected = {"Mirror smoke", "Frame trailing", "Flexible width", "Bold weight", "Sized container", "Flexible container", "Left", "Right", "Disabled action", "Scrollable card"}
         missing = expected - set(texts)
         if missing:
             raise AssertionError(f"Preview widgets missing expected text: {sorted(missing)}")
@@ -57,6 +59,17 @@ def run_smoke_test():
                                 if isinstance(w, tk.Frame) and w.cget("background") == "#3380FF"), None)
         if background_frame is None:
             raise AssertionError("Static RGB background should be applied to a container frame.")
+        sized_label = next(w for w in _all_widgets(preview.content_frame)
+                           if isinstance(w, tk.Label) and w.cget("text") == "Sized container")
+        sized_frame = sized_label.master
+        if sized_frame.cget("width") != 180 or sized_frame.cget("height") != 60:
+            raise AssertionError(f"Container frame dimensions should be respected, got {(sized_frame.cget('width'), sized_frame.cget('height'))}.")
+        if sized_frame.pack_info().get("padx") != (10, 10):
+            raise AssertionError(f"Horizontal container padding should include the base margin, got {sized_frame.pack_info()}")
+        flex_label = next(w for w in _all_widgets(preview.content_frame)
+                          if isinstance(w, tk.Label) and w.cget("text") == "Flexible container")
+        if flex_label.master.pack_info().get("fill") != "x":
+            raise AssertionError(f"Flexible container width should stretch, got {flex_label.master.pack_info()}")
         scroll_frames = [w for w in _all_widgets(preview.content_frame) if hasattr(w, "_mirror_scroll_canvas")]
         if not scroll_frames:
             raise AssertionError("ScrollView should create a scrollable canvas.")
