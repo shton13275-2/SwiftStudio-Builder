@@ -99,6 +99,13 @@ def _run_diagnostic(command, cwd, timeout=30, env=None):
         return {"command": [str(part) for part in command], "error": str(exc)}
 
 
+
+def _validate_completion_items(items, expected_prefixes=("print(",)):
+    """Ensure completion returns a concrete, expected standard-library symbol."""
+    labels = [item.get("label", "") for item in items if isinstance(item, dict) and isinstance(item.get("label"), str)]
+    matched = {prefix: any(label.startswith(prefix) for label in labels) for prefix in expected_prefixes}
+    return {"labels": labels, "expectedPrefixMatches": matched, "passed": bool(labels) and all(matched.values())}
+
 def _parse_target_triple(stdout):
     try:
         info = json.loads(stdout)
@@ -439,6 +446,7 @@ def run_probe():
             "completionError": completion_error,
             "completionItemCount": len(completion_items) if isinstance(completion_items, list) else None,
             "completionLabelsSample": [x.get("label") for x in completion_items if isinstance(x, dict) and x.get("label")][:20],
+            "completionQuality": _validate_completion_items(completion_items),
             "lspNotifications": notifications[-100:],
             "sourcekitLspStderrTail": stderr_tail,
         }
@@ -456,6 +464,7 @@ def run_probe():
             typecheck.get("exitCode") == 0
             and package_build.get("exitCode") == 0
             and completion_status == "success"
+            and _validate_completion_items(completion_items).get("passed")
         )
         if not checks:
             raise RuntimeError("One or more independent Swift/LSP checks failed; see diagnostics report")
