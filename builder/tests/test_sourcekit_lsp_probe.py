@@ -106,7 +106,7 @@ class SourceKitLSPProbeTests(unittest.TestCase):
             package, main_source = _write_package_workspace(Path(tmp))
             self.assertTrue(package.is_file())
             manifest_text = package.read_text(encoding="utf-8")
-            self.assertIn(".executable(name: \\\"App\\\", targets: [\\\"App\\\"])", manifest_text)
+            self.assertIn('products: [.executable(name: "App", targets: ["App"])],', manifest_text)
             self.assertTrue(main_source.is_file())
             self.assertEqual(main_source.read_text(encoding="utf-8"), 'print("hi")\n')
             completion = Path(tmp) / "CompletionProbe.swift"
