@@ -2,6 +2,7 @@ import unittest
 
 from builder.windows_ide.sourcekit_lsp_probe import (
     send_message, _discover_windows_sdk_roots, _select_windows_sdk_root, _write_package_workspace,
+    _write_lsp_workspace_config,
 )
 
 
@@ -110,6 +111,29 @@ class SourceKitLSPProbeTests(unittest.TestCase):
             completion.write_text('let greeting = "hello"\npri', encoding="utf-8")
             self.assertNotEqual(completion, main_source)
             self.assertNotIn("pri", main_source.read_text(encoding="utf-8"))
+
+
+    def test_workspace_lsp_config_explicitly_sets_sdk_and_target(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = Path(tmp)
+            sdk = workspace / "SDK" / "Windows.sdk"
+            config_path = _write_lsp_workspace_config(workspace, sdk)
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+            self.assertEqual(config["swiftPM"]["sdk"], str(sdk))
+            self.assertEqual(config["swiftPM"]["triple"], "x86_64-unknown-windows-msvc")
+
+    def test_workspace_lsp_config_omits_sdk_when_not_detected(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            config_path = _write_lsp_workspace_config(Path(tmp), None)
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+            self.assertNotIn("sdk", config["swiftPM"])
+            self.assertIn("triple", config["swiftPM"])
 
     def test_resource_diagnostics_use_supported_swiftc_commands(self):
         from pathlib import Path
