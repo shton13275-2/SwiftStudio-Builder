@@ -285,3 +285,10 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - VS environment init fix verified: `vswhere` now works and `VsDevCmd` initialization succeeded. Swift 6.4.3 typecheck passed, LSP initialize passed, completion request returned 71 items.
 - SwiftPM manifest evaluation still fails for minimal, library-target, and executable-product manifests. Root cause remains unconfirmed; the MSVC environment setup alone did not fix it.
 - Next action: improve diagnostic capture to preserve longer SwiftPM/compiler/linker outputs and concise failure lines. Do not integrate LSP completions until the items are validated against normal Swift code.
+
+
+## 2026-11-30 Swift Windows Runtime diagnosis
+- Run #46355991939 completed with report artifact: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46355991939
+- A0 compile succeeded; A1 running hello.exe with default PATH failed with `0xC0000135`; A2 adding Runtimes/XCTest/Testing bin paths succeeded and printed `hi`.
+- SwiftPM dump-package default env failed, PATH-expanded B1 succeeded, TEMP-only B2 failed, HOME-only B3 failed, and PATH+TEMP B4 succeeded. Missing runtime DLL search paths are the proven cause of this SwiftPM failure in the tested runner.
+- SourceKit-LSP Windows workflow fix committed: export discovered Swift Runtimes and Windows platform developer XCTest/Testing bin directories via GITHUB_PATH before the probe. CI verification pending.
