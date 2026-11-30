@@ -318,5 +318,5 @@ Static completion remains the editor fallback. Project-defined type/function/mem
 - Probe workspace now contains `SwiftStudioProbeWidget` (property `probeValue`, method `probeMethod()`) and function `swiftStudioProbeFunction()`.
 - Completion requests query standard-library `print`, project type, project function, property, and method. Fixture cursor positions are inside valid in-package Swift source identifiers.
 - Quality gate uses normalized exact labels; empty, missing, and substring-only candidates are rejected by tests.
-- Builder CI #773 and #774 exposed a stale expected-main-source assertion in an existing test; the assertion was corrected and the duplicate obsolete fixture check removed in commit 8ffd2cae. CI for this final code commit and Windows probe are pending.
+- Builder CI #773/#774 exposed a stale expected-main-source assertion in an existing test; it was corrected and the duplicate obsolete fixture check removed in commit 8ffd2cae. Builder CI #775 Python tests passed (204 tests); Windows EXE Build #203 passed GUI smoke/package/launch/upload. Builder build/integration jobs and SourceKit-LSP Windows Probe #74 remain pending; inspect the actual report/artifact before marking C1 complete.
 - Editor integration is not part of C1. Keep static fallback active.
