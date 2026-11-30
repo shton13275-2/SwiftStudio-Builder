@@ -177,3 +177,9 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 ## Latest verified / next Mirror batch
 - Builder CI #716 passed all jobs (180 tests and complete unsigned Apple build/package paths); Windows EXE Build #145 passed GUI, packaging, launch smoke and artifact upload.
 - Container font/fontWeight inheritance is being added next; verification pending.
+
+
+## Container font inheritance verified — 2026-11-30
+- Builder CI #717 fully passed at SHA 6ac6b7b1: 180 unit tests, reusable integration, Swift sample, Simulator build/package, unsigned generic-device IPA build/package, uploads.
+- Windows EXE Build #146 fully passed at SHA 6ac6b7b1: GUI smoke verifies inherited container font/fontWeight, container foreground, ScrollView background, frame dimensions/flex/padding, followed by EXE packaging, launch smoke, artifact upload.
+- Next Mirror improvement: static opacity rendering approximation; implementation not yet started.
