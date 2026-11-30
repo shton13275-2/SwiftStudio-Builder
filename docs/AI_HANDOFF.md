@@ -339,3 +339,7 @@ Static completion remains the editor fallback. Project-defined type/function/mem
 
 ## Completion insertion fix
 - Completion popup insertion now replaces the complete identifier surrounding the cursor rather than only the prefix. This fixes duplication when the cursor is positioned mid-token. A helper and tests cover prefix/suffix token extraction. CI is pending; don't report verified until jobs finish.
+
+
+## Probe #83 fix
+- Diagnostic artifact shows SourceKit-LSP starts and standard completion succeeds, but project-symbol completion fails because the fixture file is outside the SwiftPM target. It was moved into `Sources/App` and changed to valid complete source with the cursor inside each identifier prefix. Unit-test fixture assertions were updated; CI validation pending.
