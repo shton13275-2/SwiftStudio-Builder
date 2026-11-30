@@ -1,0 +1,78 @@
+# Swift Code Completion Stages — AI-Executable Plan
+
+This document defines named, sequential development stages so another AI can execute a specific stage by name without needing to infer scope. Run only the stage requested, unless the user explicitly asks to continue through subsequent stages. All work stays on `feature/swiftui-mirror-preview`; never switch to or commit on `main`.
+
+## Invocation format
+
+User/AI instruction examples:
+- **「補完 Stage C1 を実行して」** — execute Stage C1 only.
+- **「補完 Stage C2 を実行して」** — execute Stage C2 only.
+- **「補完 Stage C3 から C4 まで実行して」** — execute the specified range in order, verifying each before proceeding.
+- **「補完 Stage C1 を確認して」** — inspect implementation, tests, evidence and report; do not make changes unless asked.
+- **「補完 Stage C1 を再実行して」** — rerun the stage's work only where necessary, avoid duplicate changes, revalidate.
+
+Before any stage: read `docs/README.md`, `docs/PROJECT_STATUS.md`, `docs/AI_HANDOFF.md`, this document, and inspect relevant source/tests/workflows and latest branch/commit state. Use evidence, not assumptions. Keep the scope bounded to the selected stage.
+
+## Stage definitions
+
+### C0 — Baseline & Evidence (complete; reference stage)
+Purpose: establish the current fallback, LSP probe status, and reliable baseline.
+Acceptance/evidence: SourceKit-LSP Probe #60 returned 71 candidates; `print(` quality check passed. Static fallback remains active. Index-preparation build exit 2 remains separately unresolved.
+Do not repeat unless baseline evidence becomes stale or a regression requires it.
+
+### C1 — Project Symbol Completion Verification (next)
+Purpose: prove that SourceKit-LSP can complete symbols declared in the probe workspace, not merely standard-library entries.
+Tasks:
+1. Inspect the current probe generator, LSP client, test fixture and report format.
+2. Create a deterministic workspace with a user-defined type, a user-defined function, and a member/property or method that can be queried independently.
+3. Issue completion requests at suitable positions and assert returned labels include the expected project-defined identifiers. Avoid fragile substring-only assertions; use exact normalized labels or documented label matching.
+4. Add unit tests for fixture generation and quality assertions, including negative cases (empty candidates and missing expected symbol).
+5. Run probe tests and the Windows SourceKit-LSP workflow. Inspect actual report/log/artifact; do not treat queued runs as passes.
+6. If probe confirms symbols, record the evidence and identify remaining integration blockers. If it fails, diagnose using captured output and make only focused fixes; repeat verification.
+Acceptance: real Windows probe succeeds with standard-library and project-local symbol assertions, the test suite passes, and the report/artifact proves what was returned. Editor integration is explicitly not part of this stage.
+
+### C2 — Indexing/Project Context Failure Diagnosis
+Purpose: resolve the separate indexing-preparation build failure currently reported with exit code 2.
+Tasks:
+1. Retrieve the latest diagnostics artifact and inspect exact command, exit code, stderr/stdout and server notifications.
+2. Reproduce with a minimal controlled fixture where feasible; compare successful standalone SwiftPM build with the failing indexing-preparation invocation.
+3. Identify a root cause supported by evidence before changing implementation.
+4. Implement a targeted fix and regression test where practical.
+5. Run Windows probe and relevant Builder/Windows EXE CI; inspect results.
+Acceptance: indexing-preparation step succeeds on Windows or a clearly isolated, documented upstream/tool limitation has reproducible evidence and an explicit fallback. Do not mark fixed on speculation.
+
+### C3 — Editor LSP Completion Integration
+Purpose: connect verified SourceKit-LSP results to the editor's completion UI without breaking static fallback.
+Prerequisites: C1 passes project-local symbol tests; C2 is resolved or has a documented, safe fallback; inspect editor architecture and tests first.
+Tasks:
+1. Design a narrow adapter/API and asynchronous request flow with cancellation/stale-result protection.
+2. Keep UI responsive; debounce requests and avoid blocking editor thread.
+3. Preserve static fallback for LSP errors, timeouts, unavailable server, or no candidates.
+4. Respect LSP positions/encoding, candidate insertion text, labels and detail fields; avoid unsafe assumptions.
+5. Add deterministic unit/GUI smoke tests for success, fallback, timeout/error and stale responses.
+6. Run Builder CI and Windows EXE GUI/package/liveness checks; inspect outputs.
+Acceptance: LSP-backed completion is visibly integrated and works on the supported fixture, fallback scenarios pass tests, and Windows GUI/EXE CI is green. Clearly label limitations; no claim of interactive desktop validation unless performed on a real Windows desktop.
+
+### C4 — Completion UX & Accuracy
+Purpose: improve usefulness and insertion behavior after basic integration.
+Tasks: assess filtering, ranking, argument labels, insertion text/snippets, keyboard navigation, popup sizing, deduplication, incomplete/error-source behavior and latency. Use fixtures and measurable acceptance tests; implement only validated behaviors.
+Acceptance: targeted test matrix passes; document features and known limitations. Avoid claiming type-aware behavior unless actual semantic tests demonstrate it.
+
+### C5 — Completion Reliability & Benchmark
+Purpose: build repeatable quality and performance checks and prevent regressions.
+Tasks: define representative completion fixtures; record correctness metrics (expected candidate hit, false/duplicate candidates, insertion correctness) and latency distributions where environment permits; CI gate stable correctness metrics; keep environment-dependent timing as report-only unless thresholds are robust.
+Acceptance: repeatable report with benchmark methodology, tested cases, CI link and honest limits. Only call the completion system mature after broad evidence, not based on a single probe.
+
+## Stage completion protocol
+For each requested stage:
+1. Confirm branch and latest commit; check working tree / GitHub state where accessible.
+2. Inspect relevant docs, source, tests, workflow definitions and existing evidence.
+3. Make the smallest cohesive change set for this stage; do not sneak in later-stage work.
+4. Add/update tests and documentation.
+5. Run local checks available and CI workflows; if workflow dispatch is unavailable, explain what trigger is needed instead of claiming execution.
+6. Inspect completed logs and artifacts, not only the green summary; report commit, exact run links, pass/fail and any unresolved items.
+7. Update `PROJECT_STATUS.md` and `AI_HANDOFF.md` with verified evidence and the next stage; preserve docs' existing content.
+8. Stop at stage boundary and summarize. Continue only if the user asked for multiple stages or says to continue.
+
+## Current stage pointer
+Current assessed capability is Level 2/5, corresponding to C0 baseline. **Next stage: C1 — Project Symbol Completion Verification.** C1 has not yet been executed under this stage plan.
