@@ -199,3 +199,5 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Corrected lineLimit batch at SHA ca69b99c: Builder CI #723 Python tests passed (186 tests); Windows EXE Build #152 passed GUI smoke, PyInstaller, launch smoke, and upload. Builder CI #723 Apple Simulator/device pipeline remains in progress.
 
 - Static lineLimit approximation verified in Builder CI #723 / Windows #152. Next Image(systemName:) labels preserve and display the symbol name in the placeholder; pending validation.
+
+- Image symbol-name placeholder batch at SHA f6bf9ac4: Builder CI #724 Python tests passed (186 tests); Windows EXE Build #153 passed GUI smoke, PyInstaller build, launch smoke, and artifact upload. Builder CI #724 Simulator/device pipeline is still in progress.
