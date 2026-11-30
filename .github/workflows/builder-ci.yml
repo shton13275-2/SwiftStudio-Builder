@@ -3,6 +3,11 @@ name: Builder CI
 on:
   push:
     branches: [main, feature/swiftui-mirror-preview]
+    paths:
+      - "builder/**"
+      - "requirements*.txt"
+      - ".github/workflows/builder-ci.yml"
+      - ".github/workflows/builder-integration.yml"
   workflow_dispatch:
 
 permissions:
@@ -13,6 +18,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  unit-tests:
+    name: Python unit tests
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
   reusable-simulator-build:
     name: Reusable Builder simulator build check
     uses: shton13275-2/SwiftStudio-Builder/.github/workflows/builder-integration.yml@main
@@ -24,6 +40,7 @@ jobs:
   inspection-tests:
     name: Run Builder experiments
     runs-on: macos-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
