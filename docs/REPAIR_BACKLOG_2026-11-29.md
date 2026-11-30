@@ -110,3 +110,5 @@ Probe #17: installation/tool discovery and probe tests passed; actual typecheck 
 
 - Static opacity blend verified by Builder CI #720 and Windows Build #149.
 - Named and RGB Color views added; pending tests/GUI validation.
+
+- Color-view batch at SHA 1d080509: Builder CI #721 Python tests passed (184 tests); Windows GUI smoke passed named Color.blue and RGB Color view rendering. Windows EXE packaging/liveness/artifact steps and full Apple build pipeline are still in progress.
