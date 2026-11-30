@@ -81,3 +81,7 @@ Current assessed capability is Level 2/5, corresponding to C0 baseline. **Curren
 ### C1 diagnostic note — Probe #74 (2026-11-30)
 - Artifact inspection: project function/property/method checks passed; type completion returned empty candidates. Standard-library `print(` gate passed (71 items). SwiftPM build failed because the fixture source used a bare type as a value, so the test workspace was not valid Swift.
 - Follow-up fix: type fixture is now `let probeType: SwiftStudioProbeWidget = SwiftStudioProbeWidget()`, placing cursor within the type annotation while preserving valid source; test expectation updated. Probe #75 and Builder CI #776 are pending. This is not a C1 pass; inspect the follow-up artifact and completed CI first.
+
+
+### C1 test-only correction — 2026-11-30
+- Builder CI #777 Python tests caught stale expected cursor offset for type fixture (33 vs actual 32). Updated expected offset to match new annotation-prefix source in commit `4943af7e`. Builder experiment and reusable Simulator build jobs passed in #777; re-run validation is pending. C1 remains unverified until Windows Probe report passes all symbol checks.
