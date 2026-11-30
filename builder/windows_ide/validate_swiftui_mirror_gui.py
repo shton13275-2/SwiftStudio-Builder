@@ -13,7 +13,9 @@ struct MirrorSmokeView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Mirror smoke").font(.title2)
-            Text("Frame trailing").frame(width: 140, alignment: .trailing)\n            Text("Flexible width").frame(maxWidth: .infinity).padding(.horizontal, 12)\n            Text("Bold weight").fontWeight(.bold)
+            Text("Frame trailing").frame(width: 140, alignment: .trailing)
+            Text("Flexible width").frame(maxWidth: .infinity).padding(.horizontal, 12)
+            Text("Bold weight").fontWeight(.bold)
             HStack(alignment: .bottom) {
                 Text("Left").frame(width: 80)
                 Text("Right").foregroundStyle(Color.blue)
@@ -79,6 +81,14 @@ def run_smoke_test():
                             if isinstance(w, tk.Label) and w.cget("text") == "Mirror smoke")
         if leading_text.cget("anchor") != "w":
             raise AssertionError(f"VStack leading alignment should set label anchor west, got {leading_text.cget('anchor')!r}")
+        flex_text = next(w for w in _all_widgets(preview.content_frame)
+                        if isinstance(w, tk.Label) and w.cget("text") == "Flexible width")
+        if flex_text.pack_info().get("fill") != "x":
+            raise AssertionError(f"maxWidth infinity should stretch horizontally, got {flex_text.pack_info()}")
+        bold_text = next(w for w in _all_widgets(preview.content_frame)
+                         if isinstance(w, tk.Label) and w.cget("text") == "Bold weight")
+        if bold_text.cget("font")[2] != "bold":
+            raise AssertionError(f"fontWeight bold should use bold font, got {bold_text.cget('font')}")
         trailing_text = next(w for w in _all_widgets(preview.content_frame)
                              if isinstance(w, tk.Label) and w.cget("text") == "Frame trailing")
         if trailing_text.cget("anchor") != "e":
