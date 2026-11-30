@@ -154,3 +154,5 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - SwiftUI Mirror static RGB color helper and regression tests were added after #697; the latest verification runs are pending and not yet claimed.
 
 - Follow-up: Builder CI #701 exposed an RGB parser ordering bug: named-color substring matching intercepted `red` inside `Color(red:...)`. The RGB parser was moved before named-color lookup at SHA d5682dfb; Builder CI #702 and Windows EXE Build #131 are pending.
+
+- Builder CI #702 also found that negative RGB component values were not accepted by the parser. The regex now supports signed numeric components and clamps values to 0–255 at SHA 8c404b57; Builder CI #703 / Windows EXE Build #132 are pending.
