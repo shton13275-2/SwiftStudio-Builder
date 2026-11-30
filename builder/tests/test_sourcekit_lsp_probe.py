@@ -180,14 +180,16 @@ class SourceKitLSPProbeTests(unittest.TestCase):
             workspace = Path(tmp)
             calls = []
             def fake_run(command, cwd, timeout=30, env=None):
-                calls.append((command, cwd))
+                manifest_text = (Path(cwd) / "Package.swift").read_text(encoding="utf-8")
+                calls.append((command, cwd, manifest_text))
                 return {"command": command, "exitCode": 0, "stdout": "{}", "stderr": ""}
             with patch("builder.windows_ide.sourcekit_lsp_probe._run_diagnostic", side_effect=fake_run):
                 results = _diagnose_manifest_variants(Path("swift.exe"), workspace, env={"TEST": "1"})
             self.assertEqual(set(results), {"minimal", "library_target", "executable_product"})
             self.assertEqual(len(calls), 3)
-            manifest_contents = [call[0] for call in calls]
-            self.assertTrue(all("import PackageDescription" in command for command in manifest_contents))
+            manifest_contents = [call[2] for call in calls]
+            self.assertTrue(all(manifest.splitlines()[0] == "// swift-tools-version: 6.0" for manifest in manifest_contents))
+            self.assertTrue(all("import PackageDescription" in manifest for manifest in manifest_contents))
             for name in results:
                 package = workspace / "manifest-diagnostics" / name / "Package.swift"
                 self.assertTrue(package.is_file())
