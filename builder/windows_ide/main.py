@@ -8,7 +8,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 
 try:
     from .project_templates import sanitize_project_name, write_project
-    from .editor_helpers import SWIFT_PATTERNS, line_number_text, find_swift_tokens, project_tree_entries, completion_popup_position, completion_popup_position
+    from .editor_helpers import SWIFT_PATTERNS, line_number_text, find_swift_tokens, project_tree_entries, completion_popup_position
     from .credential_store import load_github_token, store_github_token
     from .source_submission import collect_submission_files
     from .sync_preview import build_sync_preview
