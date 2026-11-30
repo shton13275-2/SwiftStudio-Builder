@@ -240,6 +240,18 @@ def _write_package_workspace(workspace):
     return package, build_source
 
 
+def _write_lsp_workspace_config(workspace, selected_sdk, target_triple="x86_64-unknown-windows-msvc"):
+    """Configure SwiftPM workspace SDK/triple without relying on implicit discovery."""
+    config_dir = workspace / ".sourcekit-lsp"
+    config_dir.mkdir(parents=True, exist_ok=True)
+    settings = {"swiftPM": {"triple": target_triple}}
+    if selected_sdk:
+        settings["swiftPM"]["sdk"] = str(selected_sdk)
+    config_path = config_dir / "config.json"
+    config_path.write_text(json.dumps(settings, indent=2), encoding="utf-8")
+    return config_path
+
+
 def run_probe():
     executable = detect_sourcekit_lsp()
     if not executable:
@@ -270,6 +282,7 @@ def run_probe():
 
         build_command = [str(swift), "build", "--package-path", str(workspace)] if swift.is_file() else ["swift", "build", "--package-path", str(workspace)]
         package_build = _run_diagnostic(build_command, cwd=workspace, timeout=90, env=probe_env)
+        lsp_config_path = _write_lsp_workspace_config(workspace, selected_sdk)
         workspace_uri = workspace.as_uri()
         stderr_path = workspace / "sourcekit-lsp.stderr.log"
         notifications = []
@@ -331,6 +344,12 @@ def run_probe():
                 send_message(proc.stdin, {"jsonrpc": "2.0", "method": "exit", "params": None})
                 proc.stdin.close()
                 proc.wait(timeout=10)
+            except Exception as exc:
+                if initialize_status == "not attempted":
+                    initialize_status = "failed"
+                if completion_status == "not attempted":
+                    completion_status = "failed"
+                completion_error = completion_error or {"message": str(exc)}
             finally:
                 if proc.poll() is None:
                     proc.kill()
@@ -341,6 +360,7 @@ def run_probe():
             "swiftc": str(swiftc),
             "swift": str(swift) if swift.is_file() else None,
             "workspacePackage": str(package_path),
+            "sourcekitLspWorkspaceConfig": str(lsp_config_path),
             "compilerResourceDiagnostics": compiler_diagnostics,
             "standardLibraryTypecheck": typecheck,
             "swiftPackageBuild": package_build,
