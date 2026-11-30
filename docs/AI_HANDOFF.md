@@ -329,3 +329,9 @@ Static completion remains the editor fallback. Project-defined type/function/mem
 
 ### C1 cursor-offset assertion correction
 - Builder CI #777 Python test failure was only a stale expected cursor character (expected 33, actual 32) after changing the valid type annotation fixture. Corrected test expectation to `len("let probeType: SwiftStudioProbeW")` in commit `4943af7e`. Other #777 CI jobs succeeded. Re-check new CI and Probe run.
+
+
+## Completion fixture separation — 2026-11-30
+- When modifying SourceKit-LSP probe completion contexts, keep incomplete snippets in a separate root-level `CompletionProbe.swift`, not under `Sources/App`. `Package.swift` build/typecheck validation must use the independent valid `main.swift`.
+- The C1 project symbol fixture now intentionally queries incomplete prefixes for type, function, property, and method completion; regression tests check exact fixture content and cursor offsets.
+- CI/probe evidence is pending; do not claim C1 completion until reports and artifacts confirm all assertions.
