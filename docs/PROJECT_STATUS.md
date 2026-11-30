@@ -423,10 +423,11 @@ Async SourceKit-LSP completion adapter integrated into Tk editor; static fallbac
 - C4 first improvement completed: candidate normalization (blank-label removal, stable case-insensitive deduplication, label fallback for missing insertText, 50-item cap). Builder CI #801 Attempt 3 passed all three jobs (Python tests, reusable Simulator build check, Builder experiments); Windows EXE Build #229 passed GUI smoke, package, liveness smoke, upload. CI links: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46529746751 and https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46529746763.\n- C4 second improvement underway: stable prefix relevance ranking for LSP candidates; exact-case prefix matches rank before case-insensitive prefix, substring and remaining items. Unit tests cover ranking tiers and stable order.
 
 
-## Swift completion C4.2 — 2026-12-01 (validation pending)
+## Swift completion C4.2 — final verification (2026-12-01)
 - C4.1 normalization verified: Builder CI #801 Attempt 3 and Windows EXE Build #229 both passed.
-- C4.2 implements relevance ranking based on typed prefix: exact-case prefix matches, case-insensitive prefix matches, substring matches, then other candidates. Server order is stable inside tiers; cap remains 50.
-- Added unit tests for tier order and no-prefix stability. Await CI.
+- C4.2 prefix ranking (exact-case prefix, case-insensitive prefix, substring, then other) verified on corrected commit `1033f729cffe993fc3779e4b3e0cf8474c9ca259`; order stable inside tiers and limit 50.
+- Builder CI #803 and Windows EXE Build #231 passed.
+- Evidence: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46533970750 and https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46533970751.
 
 
 ## C4.3 — insertion text and snippet handling (2026-12-01)

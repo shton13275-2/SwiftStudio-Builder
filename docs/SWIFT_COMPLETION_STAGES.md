@@ -154,9 +154,10 @@ Current assessed capability remains Level 2/5: LSP completions are proven on the
 - Windows EXE Build #229 passed GUI smoke, PyInstaller packaging, launch smoke, and artifact upload.
 - C4.1 candidate normalization is verified. Next substep: C4.2 stable relevance ranking by typed prefix.
 
-## C4.2 implementation checkpoint — 2026-12-01
-- Added ranking tiers for LSP candidates: case-sensitive prefix, case-insensitive prefix, substring match, then remaining candidates. Original server order is preserved within each tier; results are capped at 50.
-- Added deterministic unit tests for tier ordering and stable ordering when no prefix is present. CI validation pending.
+## C4.2 final verification — 2026-12-01
+- Prefix relevance ranking: exact-case prefix, case-insensitive prefix, substring, then remaining candidates. Source order stable inside tiers; maximum 50.
+- Corrected commit `1033f729cffe993fc3779e4b3e0cf8474c9ca259` passed Builder CI #803 and Windows Executable Build #231.
+- Run links: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46533970750 and https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46533970751.
 
 
 ## C4.3 — insertion text and snippet handling (2026-12-01)

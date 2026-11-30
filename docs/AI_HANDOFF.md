@@ -387,10 +387,14 @@ Branch `feature/swiftui-mirror-preview`: async LSP completion integration added;
 - C4 first improvement completed: candidate normalization (blank-label removal, stable case-insensitive deduplication, label fallback for missing insertText, 50-item cap). Builder CI #801 Attempt 3 passed all three jobs (Python tests, reusable Simulator build check, Builder experiments); Windows EXE Build #229 passed GUI smoke, package, liveness smoke, upload. CI links: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46529746751 and https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46529746763.\n- C4 second improvement underway: stable prefix relevance ranking for LSP candidates; exact-case prefix matches rank before case-insensitive prefix, substring and remaining items. Unit tests cover ranking tiers and stable order.
 
 
-## Swift completion next task — C4.2 (2026-12-01)
-- C4.1 fully validated by Builder CI #801 Attempt 3 (all three jobs success) and Windows EXE Build #229.
-- C4.2: LSP completion candidates are ranked by prefix relevance, preserving server order inside ranking tiers; no semantic/type-aware ranking is claimed.
-- Tests added; validation pending.
+## C4.2 final verification — 2026-12-01
+- C4.2 prefix ranking was implemented in commit `c83f74b` and the integration typo was corrected in `1033f729cffe993fc3779e4b3e0cf8474c9ca259`.
+- Builder CI #803 and Windows Executable Build #231 succeeded on the corrected commit.
+- Ranking tiers: exact-case prefix, case-insensitive prefix, substring, then other; source order is stable inside each tier. Semantic/type-aware ranking is not claimed.
+- Evidence: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46533970750 and https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46533970751.
+
+## Current stage — C4.3 insertion text and snippets
+- Implemented on commit `8acabd10cd885643348927389de66b65130c742c`; CI #804, Windows EXE #232, and Probe #97 validation pending.
 
 
 ## C4.3 — insertion text and snippet handling (2026-12-01)
