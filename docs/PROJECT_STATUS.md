@@ -208,3 +208,5 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 ## Static Color views — 2026-11-30
 - Opacity blending helper and rendering approximation verified by Builder CI #720 and Windows Build #149. Builder CI #720 passed 182 tests and complete unsigned Apple build pipeline; Windows #149 passed GUI smoke, EXE package, launch and upload.
 - Named and RGB Color views are now added to Mirror parser/renderer, with tests and GUI smoke pending CI.
+
+- Color-view batch at SHA 1d080509: Builder CI #721 Python tests passed (184 tests); Windows GUI smoke passed named Color.blue and RGB Color view rendering. Windows EXE packaging/liveness/artifact steps and full Apple build pipeline are still in progress.
