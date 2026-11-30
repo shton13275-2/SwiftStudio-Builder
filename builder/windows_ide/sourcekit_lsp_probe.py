@@ -80,6 +80,24 @@ def wait_response(reader: LSPMessageReader, request_id: int, timeout: float, not
     raise TimeoutError("No response for JSON-RPC request id " + str(request_id))
 
 
+
+
+def wait_for_notification(reader: LSPMessageReader, method: str, timeout: float, notifications=None, predicate=None):
+    """Wait for a matching server notification while preserving unrelated messages."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        msg = reader.read_message(max(0.1, deadline - time.monotonic()))
+        if msg.get("method") == method and (predicate is None or predicate(msg.get("params", {}))):
+            if notifications is not None:
+                notifications.append({"method": msg.get("method"), "params": msg.get("params")})
+            return msg
+        if notifications is not None and msg.get("method"):
+            notifications.append({"method": msg.get("method"), "params": msg.get("params")})
+            if len(notifications) > 200:
+                del notifications[:-200]
+    raise TimeoutError("Timed out waiting for SourceKit-LSP notification: " + method)
+
+
 def _extract_failure_lines(output):
     """Extract concise compiler/linker failures from noisy subprocess output."""
     patterns = ("error:", "fatal error", "lld-link", "link.exe", "cannot open", "could not open",
@@ -457,6 +475,21 @@ def run_probe():
                         "uri": completion_uri, "languageId": "swift", "version": 1, "text": completion_text,
                     }},
                 })
+                # didOpen is asynchronous: wait for the first document diagnostics notification
+                # and a short settling window before querying completions. Without this, the first
+                # completion request races SwiftPM/source indexing and can return an empty list while
+                # later identical type requests succeed.
+                diagnostics_ready = False
+                diagnostics_wait_error = None
+                try:
+                    wait_for_notification(
+                        reader, "textDocument/publishDiagnostics", 30, notifications,
+                        predicate=lambda params: params.get("uri") == completion_uri,
+                    )
+                    diagnostics_ready = True
+                except Exception as exc:
+                    diagnostics_wait_error = str(exc)
+                time.sleep(1.25)
                 completion_request_id = 3
                 for case in project_completion_cases:
                     send_message(proc.stdin, {
@@ -501,6 +534,8 @@ def run_probe():
                     proc.wait(timeout=5)
         stderr_tail = stderr_path.read_text(encoding="utf-8", errors="replace")[-12000:]
         report = {
+            "completionDocumentReady": diagnostics_ready,
+            "completionDocumentReadyWaitError": diagnostics_wait_error,
             "sourcekitLsp": executable,
             "swiftc": str(swiftc),
             "swift": str(swift) if swift.is_file() else None,
