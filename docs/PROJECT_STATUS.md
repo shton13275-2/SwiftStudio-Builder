@@ -187,3 +187,9 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Builder CI #715 fully passed at SHA b36b5d7f: 180 Python tests, reusable request integration, Swift sample, Simulator app build/package, unsigned generic-device IPA build/package, and uploads.
 - Windows EXE Build #144 passed at SHA b36b5d7f: GUI smoke verifies static RGB container backgrounds, explicit stack dimensions, flexible width, and horizontal padding; PyInstaller, executable launch smoke, and artifact upload passed.
 - Container foreground inheritance and ScrollView background tint are now being added as the next Mirror batch; CI is pending.
+
+
+## Foreground and ScrollView batch verified — 2026-11-30
+- Builder CI #716 fully passed at SHA 0447b152: 180 Python tests, reusable integration, sample compile, Simulator app/package, unsigned generic-device IPA/package and uploads.
+- Windows EXE Build #145 passed at SHA 0447b152: GUI smoke checks container foreground inheritance, ScrollView background tint, container frame/padding, then standalone EXE, launch smoke and upload.
+- Container font and fontWeight inheritance are now the next Mirror batch; CI pending.

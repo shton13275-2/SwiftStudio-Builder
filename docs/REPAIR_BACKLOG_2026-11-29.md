@@ -97,3 +97,6 @@ Probe #17: installation/tool discovery and probe tests passed; actual typecheck 
 
 - Container frame dimensions, flexible width, and padding verified in Builder CI #715 and Windows EXE Build #144.
 - Container foreground inheritance and ScrollView background tint are the next implementation batch; pending validation.
+
+- Container foreground inheritance and ScrollView background tint verified in Builder CI #716 / Windows Build #145.
+- Container font/fontWeight inheritance added; pending validation.

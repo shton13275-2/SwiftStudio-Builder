@@ -90,9 +90,9 @@ class SwiftUIMirrorPreview:
         messages = [d.message for d in parsed.diagnostics]
         self.diagnostics.set("Warnings: " + "; ".join(messages[:4]) if messages else "No parser warnings for supported syntax.")
 
-    def _render_node(self, parent, node: PreviewNode, bg, fg, pack_widget=True):
+    def _render_node(self, parent, node: PreviewNode, bg, fg, pack_widget=True, inherited_font_size=12, inherited_font_style="normal"):
         if node.kind == "ScrollView":
-            return self._render_scroll_view(parent, node, bg, fg, pack_widget)
+            return self._render_scroll_view(parent, node, bg, fg, inherited_font_size, inherited_font_style, pack_widget)
         if node.kind in ("VStack", "HStack", "ZStack", "LazyVStack", "LazyHStack", "Form", "Group"):
             if node.kind in ("HStack", "LazyHStack"):
                 orientation = "horizontal"
@@ -100,6 +100,13 @@ class SwiftUIMirrorPreview:
                 orientation = "vertical"
             frame_background = _static_color(node.modifiers.get("background"), bg)
             frame_foreground = _static_color(node.modifiers.get("foregroundStyle") or node.modifiers.get("foregroundColor"), fg)
+            child_font_size, child_font_style = inherited_font_size, inherited_font_style
+            if node.modifiers.get("font"):
+                child_font_size, font_bold = font_spec(node.modifiers.get("font"), default_size=inherited_font_size)
+                child_font_style = "bold" if font_bold else "normal"
+            if node.modifiers.get("fontWeight"):
+                weight = str(node.modifiers.get("fontWeight")).lower()
+                child_font_style = "bold" if any(item in weight for item in ("bold", "semibold", "heavy", "black")) else "normal"
             frame = tk.Frame(parent, background=frame_background)
             frame._mirror_orientation = orientation
             frame._mirror_spacing = numeric_modifier(node.modifiers.get("spacing"), default=6, maximum=32)
@@ -107,7 +114,7 @@ class SwiftUIMirrorPreview:
             flex = frame_flex(node.modifiers.get("frame"))
             pad_left, pad_top, pad_right, pad_bottom = padding_insets(node.modifiers.get("padding"), default=0, maximum=24)
             if node.kind == "ZStack":
-                layer_widgets = [self._render_node(frame, child, frame_background, frame_foreground, pack_widget=False) for child in node.children]
+                layer_widgets = [self._render_node(frame, child, frame_background, frame_foreground, pack_widget=False, inherited_font_size=child_font_size, inherited_font_style=child_font_style) for child in node.children]
                 frame.update_idletasks()
                 sizes = [(max(1, widget.winfo_reqwidth()), max(1, widget.winfo_reqheight())) for widget in layer_widgets]
                 width = dimensions.get("width", max((size[0] for size in sizes), default=1))
@@ -140,7 +147,7 @@ class SwiftUIMirrorPreview:
                     pack_anchor = pack_anchor if pack_anchor in ("n", "center", "s") else "center"
                 frame._mirror_anchor = pack_anchor
                 for child in node.children:
-                    self._render_node(frame, child, frame_background, frame_foreground)
+                    self._render_node(frame, child, frame_background, frame_foreground, inherited_font_size=child_font_size, inherited_font_style=child_font_style)
                 frame.update_idletasks()
                 req_width, req_height = frame.winfo_reqwidth(), frame.winfo_reqheight()
                 frame.configure(width=dimensions.get("width", req_width), height=dimensions.get("height", req_height))
@@ -155,8 +162,10 @@ class SwiftUIMirrorPreview:
         label_text = node.text or ("Button" if node.kind == "Button" else "Image placeholder" if node.kind == "Image" else "")
         foreground = _static_color(node.modifiers.get("foregroundStyle") or node.modifiers.get("foregroundColor"), fg)
         background = _static_color(node.modifiers.get("background"), bg)
-        font_size, bold = font_spec(node.modifiers.get("font"))
-        font_style = "bold" if bold else "normal"
+        font_size, font_style = inherited_font_size, inherited_font_style
+        if node.modifiers.get("font"):
+            font_size, bold = font_spec(node.modifiers.get("font"), default_size=inherited_font_size)
+            font_style = "bold" if bold else "normal"
         frame_alignment = _alignment_anchor(node.modifiers.get("frameAlignment"), "center")
         if node.modifiers.get("fontWeight"):
             weight = str(node.modifiers.get("fontWeight")).lower()
@@ -187,10 +196,17 @@ class SwiftUIMirrorPreview:
             widget.pack(side=pack_side, fill=("both" if flex["maxWidth"] and flex["maxHeight"] else "x" if flex["maxWidth"] else "y" if flex["maxHeight"] else fill), expand=bool(flex["maxHeight"]), anchor=pack_anchor, padx=(spacing // 2 + pad_left, spacing // 2 + pad_right), pady=(spacing // 2 + pad_top, spacing // 2 + pad_bottom))
         return widget
 
-    def _render_scroll_view(self, parent, node, bg, fg, pack_widget=True):
+    def _render_scroll_view(self, parent, node, bg, fg, inherited_font_size=12, inherited_font_style="normal", pack_widget=True):
         orientation = node.modifiers.get("orientation", "vertical")
         scroll_bg = _static_color(node.modifiers.get("background"), bg)
         scroll_fg = _static_color(node.modifiers.get("foregroundStyle") or node.modifiers.get("foregroundColor"), fg)
+        child_font_size, child_font_style = inherited_font_size, inherited_font_style
+        if node.modifiers.get("font"):
+            child_font_size, font_bold = font_spec(node.modifiers.get("font"), default_size=inherited_font_size)
+            child_font_style = "bold" if font_bold else "normal"
+        if node.modifiers.get("fontWeight"):
+            weight = str(node.modifiers.get("fontWeight")).lower()
+            child_font_style = "bold" if any(item in weight for item in ("bold", "semibold", "heavy", "black")) else "normal"
         frame = tk.Frame(parent, background=scroll_bg)
         canvas = tk.Canvas(frame, background=scroll_bg, highlightthickness=0)
         scrollbar = ttk.Scrollbar(frame, orient=orientation, command=canvas.xview if orientation == "horizontal" else canvas.yview)
@@ -210,7 +226,7 @@ class SwiftUIMirrorPreview:
         canvas.bind("<Configure>", lambda event: canvas.itemconfigure(
             window_id, **({"width": event.width} if orientation == "vertical" else {"height": event.height})))
         for child in node.children:
-            self._render_node(inner, child, scroll_bg, scroll_fg)
+            self._render_node(inner, child, scroll_bg, scroll_fg, inherited_font_size=child_font_size, inherited_font_style=child_font_style)
         frame._mirror_scroll_canvas = canvas
         frame._mirror_scrollbar = scrollbar
         frame._mirror_scroll_orientation = orientation

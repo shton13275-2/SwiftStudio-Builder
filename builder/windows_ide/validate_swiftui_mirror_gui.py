@@ -17,6 +17,8 @@ struct MirrorSmokeView: View {
             Text("Frame trailing").frame(width: 140, alignment: .trailing)
             Text("Flexible width").frame(maxWidth: .infinity).padding(.horizontal, 12)
             Text("Bold weight").fontWeight(.bold)
+            VStack { Text("Inherited bold") }.fontWeight(.bold)
+            VStack { Text("Inherited title") }.font(.title2)
             HStack { Text("Sized container") }.frame(width: 180, height: 60).padding(.horizontal, 8)
             VStack { Text("Flexible container") }.frame(maxWidth: .infinity)
             HStack(alignment: .bottom) {
@@ -51,7 +53,7 @@ def run_smoke_test():
         root.update()
         texts = [w.cget("text") for w in _all_widgets(preview.content_frame)
                  if isinstance(w, (tk.Label, tk.Button))]
-        expected = {"Mirror smoke", "Frame trailing", "Flexible width", "Bold weight", "Sized container", "Flexible container", "Left", "Right", "Disabled action", "Scrollable card"}
+        expected = {"Mirror smoke", "Frame trailing", "Flexible width", "Bold weight", "Inherited bold", "Inherited title", "Sized container", "Flexible container", "Left", "Right", "Disabled action", "Scrollable card"}
         missing = expected - set(texts)
         if missing:
             raise AssertionError(f"Preview widgets missing expected text: {sorted(missing)}")
@@ -113,6 +115,14 @@ def run_smoke_test():
                          if isinstance(w, tk.Label) and w.cget("text") == "Bold weight")
         if "bold" not in str(bold_text.cget("font")).lower():
             raise AssertionError(f"fontWeight bold should use bold font, got {bold_text.cget('font')}")
+        inherited_bold = next(w for w in _all_widgets(preview.content_frame)
+                               if isinstance(w, tk.Label) and w.cget("text") == "Inherited bold")
+        if "bold" not in str(inherited_bold.cget("font")).lower():
+            raise AssertionError(f"Container fontWeight should inherit bold, got {inherited_bold.cget('font')!r}")
+        inherited_title = next(w for w in _all_widgets(preview.content_frame)
+                               if isinstance(w, tk.Label) and w.cget("text") == "Inherited title")
+        if "20" not in str(inherited_title.cget("font")):
+            raise AssertionError(f"Container title font should inherit size 20, got {inherited_title.cget('font')!r}")
         trailing_text = next(w for w in _all_widgets(preview.content_frame)
                              if isinstance(w, tk.Label) and w.cget("text") == "Frame trailing")
         if trailing_text.cget("anchor") != "e":

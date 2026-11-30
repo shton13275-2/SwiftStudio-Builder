@@ -172,3 +172,8 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 ## Latest Mirror verified batch / next batch (2026-11-30)
 - Builder CI #715 fully passed (180 tests and complete Apple sample build/package pipeline) at SHA b36b5d7f. Windows EXE Build #144 fully passed including GUI smoke, EXE package, liveness, and artifact upload.
 - Next Mirror batch adds static container foreground inheritance and ScrollView background tint; validation pending.
+
+
+## Latest verified / next Mirror batch
+- Builder CI #716 passed all jobs (180 tests and complete unsigned Apple build/package paths); Windows EXE Build #145 passed GUI, packaging, launch smoke and artifact upload.
+- Container font/fontWeight inheritance is being added next; verification pending.
