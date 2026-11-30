@@ -335,3 +335,7 @@ Static completion remains the editor fallback. Project-defined type/function/mem
 - When modifying SourceKit-LSP probe completion contexts, keep incomplete snippets in a separate root-level `CompletionProbe.swift`, not under `Sources/App`. `Package.swift` build/typecheck validation must use the independent valid `main.swift`.
 - The C1 project symbol fixture now intentionally queries incomplete prefixes for type, function, property, and method completion; regression tests check exact fixture content and cursor offsets.
 - CI/probe evidence is pending; do not claim C1 completion until reports and artifacts confirm all assertions.
+
+
+## Completion insertion fix
+- Completion popup insertion now replaces the complete identifier surrounding the cursor rather than only the prefix. This fixes duplication when the cursor is positioned mid-token. A helper and tests cover prefix/suffix token extraction. CI is pending; don't report verified until jobs finish.
