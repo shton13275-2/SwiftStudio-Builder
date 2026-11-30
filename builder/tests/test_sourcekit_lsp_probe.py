@@ -77,7 +77,7 @@ class SourceKitLSPProbeTests(unittest.TestCase):
         self.assertEqual(len(seen), 2)
         self.assertNotIn("-print-resource-dir", [arg for command in seen for arg in command])
         self.assertTrue(result["resourceDirFlagSupported"])
-        self.assertEqual(result["windowsSdkRoots"], [])        self.assertEqual(result["windowsSdkRoots"], [])
+        self.assertEqual(result["windowsSdkRoots"], [])
 
 
 if __name__ == "__main__":
