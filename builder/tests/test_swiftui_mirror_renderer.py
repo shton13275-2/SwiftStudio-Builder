@@ -62,7 +62,7 @@ class SwiftUIMirrorRendererHelperTests(unittest.TestCase):
         self.assertEqual(blend_color("#D94B4B", "#FFFFFF", 0), "#FFFFFF")
         self.assertEqual(blend_color("#D94B4B", "#FFFFFF", 1), "#D94B4B")
 
-    def test_numeric_modifier_clamps_values(self)
+    def test_numeric_modifier_clamps_values(self):
         self.assertEqual(numeric_modifier("padding(12)", maximum=24), 12)
         self.assertEqual(numeric_modifier("padding(-3)", maximum=24), 0)
 
