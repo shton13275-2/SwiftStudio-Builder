@@ -193,3 +193,5 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Color-view batch at SHA 1d080509: Builder CI #721 Python tests passed (184 tests); Windows GUI smoke passed named Color.blue and RGB Color view rendering. Windows EXE packaging/liveness/artifact steps and full Apple build pipeline are still in progress.
 
 - Static Color views (named/RGB) verified by Builder CI #721 and Windows Build #150. Next Mirror batch approximates Text lineLimit with wrap/truncation/ellipsis; validation pending.
+
+- Builder CI #722 initial unit-test job failed because the new lineLimit helper test omitted a colon and checked escaped backslash-n instead of a newline. Corrected at SHA ca69b99c; Builder CI #723 / Windows Build #152 are pending.
