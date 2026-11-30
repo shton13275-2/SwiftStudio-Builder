@@ -107,3 +107,8 @@ The Windows EXE workflow's smoke test only verifies that the process remains ali
 - Toolchain-matched SDK selection is preferred, with numeric-version fallback; selected SDK is exposed in report and passed via `-sdk`, `SDKROOT`, and workspace SwiftPM configuration.
 - LSP debug stderr and server log notifications are retained. The LSP client diagnostic capture has been improved but is not connected to the editor.
 - CI and real Windows completion outcome are pending. Static fallback remains the active completion path.
+
+
+### Remediation verification update (2026-11-30)
+- Builder CI #744 passed all jobs, including 198 Python tests and the configured Apple build/package checks.
+- Windows EXE Build #173 is pending; SourceKit-LSP Windows Probe #41 has not yet reached the completion test. The actual Windows completion outcome remains unknown.
