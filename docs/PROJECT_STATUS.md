@@ -366,3 +366,8 @@ Suggested rubric: Level 1 = static candidate popup; Level 2 = LSP connection and
 
 ## Completion insertion correction — 2026-11-30
 - Static completion insertion previously deleted only the prefix before the cursor; text after the cursor within the same identifier could remain, duplicating characters. It now detects and replaces the full identifier token around the cursor. Added unit tests for suffix extraction and `@`-prefixed tokens. Validation is pending.
+
+
+## Probe #83 diagnostic and fix — 2026-11-30
+- SourceKit-LSP initialization succeeded and advertised completion support; standard completion passed (69 items and `print` labels). The project-symbol checks failed because the probe fixture was at the workspace root, outside SwiftPM's target/indexed source set. Reported unresolved project symbols confirm the fixture wasn't indexed as part of the target.
+- Moved the fixture into `Sources/App/CompletionProbe.swift` with complete valid source lines, positioning each completion cursor inside the expected identifier prefix. This preserves compilation/indexing while exercising prefix completion. Regression test expectations updated. CI is pending.
