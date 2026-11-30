@@ -107,3 +107,6 @@ Probe #17: installation/tool discovery and probe tests passed; actual typecheck 
 - Opacity batch initial CI #718 failed due a missing colon in a newly added test; Windows #147 also failed because the smoke script imported that test module. The syntax was corrected at SHA 01df2bde. A follow-up fix corrected expected 50% RGB blend rounding (`#ECA5A5`) and the fallback import list at SHA 16435223. Builder CI #720 / Windows Build #149 are pending.
 
 - Opacity batch correction at SHA 16435223: Builder CI #720 Python tests passed (182 tests); Windows EXE Build #149 passed GUI smoke, standalone EXE build, launch smoke, and upload. Full Builder CI Apple build pipeline remains in progress.
+
+- Static opacity blend verified by Builder CI #720 and Windows Build #149.
+- Named and RGB Color views added; pending tests/GUI validation.

@@ -203,3 +203,8 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Opacity batch initial CI #718 failed due a missing colon in a newly added test; Windows #147 also failed because the smoke script imported that test module. The syntax was corrected at SHA 01df2bde. A follow-up fix corrected expected 50% RGB blend rounding (`#ECA5A5`) and the fallback import list at SHA 16435223. Builder CI #720 / Windows Build #149 are pending.
 
 - Opacity batch correction at SHA 16435223: Builder CI #720 Python tests passed (182 tests); Windows EXE Build #149 passed GUI smoke, standalone EXE build, launch smoke, and upload. Full Builder CI Apple build pipeline remains in progress.
+
+
+## Static Color views — 2026-11-30
+- Opacity blending helper and rendering approximation verified by Builder CI #720 and Windows Build #149. Builder CI #720 passed 182 tests and complete unsigned Apple build pipeline; Windows #149 passed GUI smoke, EXE package, launch and upload.
+- Named and RGB Color views are now added to Mirror parser/renderer, with tests and GUI smoke pending CI.

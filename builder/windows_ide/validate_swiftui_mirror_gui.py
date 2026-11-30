@@ -13,6 +13,8 @@ struct MirrorSmokeView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Mirror smoke").font(.title2)
+            Color.blue.frame(width: 40, height: 20)
+            Color(red: 0.2, green: 0.5, blue: 1.0).frame(width: 40, height: 20)
             VStack { Text("Background child") }.background(Color(red: 0.2, green: 0.5, blue: 1.0)).foregroundStyle(Color.red)
             Text("Frame trailing").frame(width: 140, alignment: .trailing)
             Text("Flexible width").frame(maxWidth: .infinity).padding(.horizontal, 12)
@@ -58,6 +60,11 @@ def run_smoke_test():
         missing = expected - set(texts)
         if missing:
             raise AssertionError(f"Preview widgets missing expected text: {sorted(missing)}")
+        color_view_frames = [w for w in _all_widgets(preview.content_frame) if isinstance(w, tk.Frame)]
+        if not any(w.cget("background") == "#3977D5" and w.cget("width") == 40 and w.cget("height") == 20 for w in color_view_frames):
+            raise AssertionError("Color.blue view should render as a sized blue frame.")
+        if not any(w.cget("background") == "#3380FF" and w.cget("width") == 40 and w.cget("height") == 20 for w in color_view_frames):
+            raise AssertionError("Static RGB Color view should render as a sized frame.")
         background_frame = next((w for w in _all_widgets(preview.content_frame)
                                 if isinstance(w, tk.Frame) and w.cget("background") == "#3380FF"), None)
         if background_frame is None:

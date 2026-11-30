@@ -38,7 +38,7 @@ _TOKEN_RE = re.compile(
     re.MULTILINE,
 )
 SUPPORTED_CONTAINERS = {"VStack", "HStack", "ZStack", "LazyVStack", "LazyHStack", "ScrollView", "Form", "Group"}
-SUPPORTED_LEAF = {"Text", "Button", "Spacer", "Image"}
+SUPPORTED_LEAF = {"Text", "Button", "Spacer", "Image", "Color"}
 SUPPORTED_MODIFIERS = {"padding", "frame", "background", "foregroundStyle",
                        "foregroundColor", "font", "fontWeight", "cornerRadius", "opacity", "multilineTextAlignment", "lineLimit"}
 
@@ -188,7 +188,18 @@ class _Parser:
         container_modifiers = {}
         has_button_arguments = False
         button_argument_label = None
-        if self.peek("("):
+        if name == "Color":
+            if self.peek("("):
+                args = self.skip_group("(", ")")
+                container_modifiers["color"] = "Color(" + "".join(token[1] for token in args) + ")"
+            elif self.peek("."):
+                self.take(".")
+                color_name = self.take()
+                if color_name and color_name[0] == "identifier":
+                    container_modifiers["color"] = "Color." + color_name[1]
+                else:
+                    self.diagnostics.append(PreviewDiagnostic("Color view requires a static color name."))
+        elif self.peek("("):
             if name in SUPPORTED_CONTAINERS:
                 args = self.skip_group("(", ")")
                 raw_args = "".join(token[1] for token in args)

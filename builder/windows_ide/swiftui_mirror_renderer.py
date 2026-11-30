@@ -174,7 +174,11 @@ class SwiftUIMirrorPreview:
             font_style = "bold" if any(item in weight for item in ("bold", "semibold", "heavy", "black")) else "normal"
         pad_left, pad_top, pad_right, pad_bottom = padding_insets(node.modifiers.get("padding"), default=10, maximum=24)
         flex = frame_flex(node.modifiers.get("frame"))
-        if node.kind == "Button":
+        if node.kind == "Color":
+            color_fill = blend_color(_static_color(node.modifiers.get("color"), bg), bg, opacity)
+            widget = tk.Frame(parent, background=color_fill, width=24, height=24)
+            widget.pack_propagate(False)
+        elif node.kind == "Button":
             widget = tk.Button(parent, text=label_text, relief="groove", background=background, foreground=foreground, font=("Segoe UI", font_size, font_style), state="disabled", anchor=frame_alignment if "frameAlignment" in node.modifiers else getattr(parent, "_mirror_anchor", "center"))
         elif node.kind == "Spacer":
             orientation = getattr(parent, "_mirror_orientation", "vertical")
@@ -188,10 +192,10 @@ class SwiftUIMirrorPreview:
         spacing = numeric_modifier(getattr(parent, "_mirror_spacing", 6), default=6, maximum=32)
         dimensions = frame_dimensions(node.modifiers.get("frame"))
         if "width" in dimensions:
-            width_value = dimensions["width"] if node.kind == "Spacer" else max(1, round(dimensions["width"] / 7))
+            width_value = dimensions["width"] if node.kind in ("Spacer", "Color") else max(1, round(dimensions["width"] / 7))
             widget.configure(width=width_value)
         if "height" in dimensions:
-            height_value = dimensions["height"] if node.kind == "Spacer" else max(1, round(dimensions["height"] / 18))
+            height_value = dimensions["height"] if node.kind in ("Spacer", "Color") else max(1, round(dimensions["height"] / 18))
             widget.configure(height=height_value)
         fill = "y" if pack_side == "left" else "x"
         if pack_widget:

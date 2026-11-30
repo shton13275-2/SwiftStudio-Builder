@@ -38,6 +38,25 @@ class SwiftUIMirrorParserTests(unittest.TestCase):
         self.assertEqual(result.root.modifiers.get("fontWeight"), ".bold")
         self.assertEqual(result.root.modifiers.get("opacity"), "0.5")
 
+    def test_named_color_view_and_frame_are_parsed(self):
+        result = parse_swiftui_preview("""
+        var body: some View {
+            Color.blue.frame(width: 40, height: 20)
+        }
+        """)
+        self.assertEqual(result.root.kind, "Color")
+        self.assertEqual(result.root.modifiers.get("color"), "Color.blue")
+        self.assertEqual(result.root.modifiers.get("frame"), "width:40,height:20")
+
+    def test_rgb_color_view_constructor_is_parsed(self):
+        result = parse_swiftui_preview("""
+        var body: some View {
+            Color(red: 0.2, green: 0.5, blue: 1.0)
+        }
+        """)
+        self.assertEqual(result.root.kind, "Color")
+        self.assertEqual(result.root.modifiers.get("color"), "Color(red:0.2,green:0.5,blue:1.0)")
+
     def test_static_container_background_is_parsed(self):
         result = parse_swiftui_preview("""
         var body: some View {
