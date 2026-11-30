@@ -297,14 +297,14 @@ def _write_package_workspace(workspace):
 
 
 def _write_project_completion_fixture(workspace):
-    """Create incomplete editor snippets outside SwiftPM build sources."""
-    path = workspace / "CompletionProbe.swift"
+    """Create valid package source with completion cursors inside full identifiers."""
+    path = workspace / "Sources" / "App" / "CompletionProbe.swift"
     lines = [
-        "let probeType: SwiftStudioProbeW",
-        "let probeFunction = swiftStudioProbeF",
-        "let probeProperty = SwiftStudioProbeWidget().probeV",
-        "let probeMethod = SwiftStudioProbeWidget().probeM",
-        "let probeStandard = pri",
+        "let probeType: SwiftStudioProbeWidget = SwiftStudioProbeWidget()",
+        "let probeFunction = swiftStudioProbeFunction()",
+        "let probeProperty = SwiftStudioProbeWidget().probeValue",
+        "let probeMethod = SwiftStudioProbeWidget().probeMethod()",
+        'let probeStandard = print("completion probe")',
     ]
     cases = [
         {"name": "type", "line": 0, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
