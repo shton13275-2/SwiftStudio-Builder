@@ -85,3 +85,9 @@ Current assessed capability is Level 2/5, corresponding to C0 baseline. **Curren
 
 ### C1 test-only correction — 2026-11-30
 - Builder CI #777 Python tests caught stale expected cursor offset for type fixture (33 vs actual 32). Updated expected offset to match new annotation-prefix source in commit `4943af7e`. Builder experiment and reusable Simulator build jobs passed in #777; re-run validation is pending. C1 remains unverified until Windows Probe report passes all symbol checks.
+
+
+### C1 fixture architecture correction (2026-11-30)
+- The completion-query fixture is now `CompletionProbe.swift` at the package workspace root, outside `Sources/App`, so incomplete editor snippets are not compiled as SwiftPM build sources.
+- Each completion line intentionally ends at the queried prefix (including type annotation `SwiftStudioProbeW`) to test completion in a realistic incomplete editing state. The package's separate `main.swift` remains valid and is used for build/typecheck checks.
+- Tests assert fixture path isolation, exact fixture text, and cursor offsets. CI must validate this correction; the C1 acceptance remains pending until the real Windows probe returns all expected labels.
