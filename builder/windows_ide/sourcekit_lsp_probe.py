@@ -503,8 +503,8 @@ def run_probe():
             "completionRequest": completion_status,
             "completionError": completion_error,
             "completionItemCount": len(completion_items) if isinstance(completion_items, list) else None,
-            "completionLabelsSample": [x.get("label") for x in completion_items if isinstance(x, dict) and x.get("label")][:20],
-            "completionQuality": _validate_completion_items(completion_items),
+            "completionLabelsSample": completion_items[:20] if isinstance(completion_items, list) else [],
+            "completionQuality": project_completion_results.get("standard", {}).get("quality", {}),
             "projectCompletionCases": project_completion_cases,
             "projectCompletionResults": project_completion_results,
             "projectCompletionQualityPassed": bool(project_completion_results) and all(
