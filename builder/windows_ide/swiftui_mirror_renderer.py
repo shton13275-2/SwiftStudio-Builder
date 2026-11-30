@@ -149,6 +149,8 @@ class SwiftUIMirrorPreview:
         if node.modifiers.get("fontWeight"):
             weight = str(node.modifiers.get("fontWeight")).lower()
             font_style = "bold" if any(item in weight for item in ("bold", "semibold", "heavy", "black")) else "normal"
+        pad_left, pad_top, pad_right, pad_bottom = padding_insets(node.modifiers.get("padding"), default=10, maximum=24)
+        flex = frame_flex(node.modifiers.get("frame"))
         if node.kind == "Button":
             widget = tk.Button(parent, text=label_text, relief="groove", background=background, foreground=foreground, font=("Segoe UI", font_size, font_style), state="disabled", anchor=frame_alignment if "frameAlignment" in node.modifiers else getattr(parent, "_mirror_anchor", "center"))
         elif node.kind == "Spacer":
