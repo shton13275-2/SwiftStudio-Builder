@@ -164,5 +164,5 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Static SwiftUI member completion list was expanded with common modifiers and call syntax such as `padding()`, `frame()`, `foregroundStyle()`, `fontWeight()`, `cornerRadius()`, `onAppear()`, and `sheet()`. Tests are queued in the next CI batch; no pass claimed yet.
 - SourceKit-LSP remains blocked on Windows standard-library module loading. Static completion remains fallback and still does not perform type-aware analysis.
 
-- Latest completion batch: Python unit-test job from Builder CI #705 passed; the full run and Windows EXE Build #134 are still pending at the point of this note. A small popup-width fix for long modifier labels is at SHA de7b9c5f; Builder CI #706 and Windows Build #135 have started/pending.
+- Latest completion batch: Python unit tests in Builder CI #706 passed (178 tests). Windows EXE Build #135 passed GUI smoke, EXE packaging, process launch smoke, and artifact upload. Full Builder CI #706 remains in progress at this note. A popup-width fix for long modifier labels is included at SHA de7b9c5f.
 - SourceKit-LSP Windows Probe #19 is still running its WinGet toolchain installation; no new probe result yet.
