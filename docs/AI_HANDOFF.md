@@ -254,3 +254,9 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Clean `swiftc -sdk <Windows.sdk> -typecheck` succeeded (exit 0). That verifies the test's implicit standard library use resolves. The inventory scanner's Swift.swiftmodule paths did not find modules, but the successful compiler check prevents claiming stdlib is missing; inventory path assumptions need follow-up.
 - `swift build` failed during manifest evaluation with “Missing or empty JSON output from manifest compilation.” The generated package now declares an executable product explicitly; the next Windows Probe reruns the independent check.
 - Latest remediation CI has not yet completed; do not claim SourceKit-LSP initialize or useful Swift completion success.
+
+
+### Probe #47 investigation checkpoint (2026-11-30)
+- Confirmed: the clean Swift compiler typecheck exits 0; SourceKit-LSP initialize succeeds and completion returns 71 items. The package build remains failed, and the returned completion items have not been verified as meaningful app-code completions.
+- SwiftPM reports manifest evaluation failure: “Missing or empty JSON output from manifest compilation.” Adding an explicit executable product did not remove the failure.
+- Next diagnostic records a separate verbose `swift package dump-package` run to expose manifest compile/run details. Root cause is not yet confirmed.
