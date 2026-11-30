@@ -89,6 +89,15 @@ def _run_diagnostic(command, cwd, timeout=30, env=None):
         return {"command": [str(part) for part in command], "error": str(exc)}
 
 
+def _parse_target_triple(stdout):
+    try:
+        info = json.loads(stdout)
+    except (TypeError, json.JSONDecodeError):
+        return None
+    target = info.get("target", {})
+    return target.get("triple") if isinstance(target, dict) else None
+
+
 def _parse_target_info(stdout):
     try:
         info = json.loads(stdout)
@@ -207,8 +216,10 @@ def _resource_paths(swiftc):
     swift_vendor_root = toolchain_root.parent.parent
     platform_roots = [swift_vendor_root / "Platforms", swift_vendor_root.parent / "Platforms"]
     extra_roots = [toolchain_root / "usr" / "bin"]
-    sdk_roots = _discover_windows_sdk_roots(platform_roots)
+    sdk_roots = sorted(_discover_windows_sdk_roots(platform_roots), key=lambda path: str(path).casefold())
     selected_sdk = _select_windows_sdk_root(sdk_roots, toolchain_root.name)
+    target_triple = _parse_target_triple(target_info.get("stdout", "")) or "x86_64-unknown-windows-msvc"
+    diagnostics["targetTriple"] = target_triple
     if selected_sdk:
         extra_roots.append(selected_sdk / "usr" / "lib" / "swift")
     diagnostics["windowsSdkRoots"] = [str(path) for path in sdk_roots]
@@ -282,7 +293,7 @@ def run_probe():
 
         build_command = [str(swift), "build", "--package-path", str(workspace)] if swift.is_file() else ["swift", "build", "--package-path", str(workspace)]
         package_build = _run_diagnostic(build_command, cwd=workspace, timeout=90, env=probe_env)
-        lsp_config_path = _write_lsp_workspace_config(workspace, selected_sdk)
+        lsp_config_path = _write_lsp_workspace_config(workspace, selected_sdk, compiler_diagnostics.get("targetTriple"))
         workspace_uri = workspace.as_uri()
         stderr_path = workspace / "sourcekit-lsp.stderr.log"
         notifications = []
