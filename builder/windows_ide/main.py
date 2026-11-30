@@ -8,7 +8,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 
 try:
     from .project_templates import sanitize_project_name, write_project
-    from .editor_helpers import SWIFT_PATTERNS, line_number_text, find_swift_tokens, project_tree_entries
+    from .editor_helpers import SWIFT_PATTERNS, line_number_text, find_swift_tokens, project_tree_entries, completion_popup_position, completion_popup_position
     from .credential_store import load_github_token, store_github_token
     from .source_submission import collect_submission_files
     from .sync_preview import build_sync_preview
@@ -223,9 +223,11 @@ class SwiftStudioApp:
         if event.keysym in ("Up", "Down"):
             current = self._completion_list.curselection()
             index = current[0] if current else 0
-            index += -1 if event.keysym == "Up" else 1
-            index = max(0, min(index, self._completion_list.size() - 1))
-            if self._completion_list.size():
+            size = self._completion_list.size()
+            if size:
+                index += -1 if event.keysym == "Up" else 1
+                index %= size
+            if size:
                 self._completion_list.selection_clear(0, "end")
                 self._completion_list.selection_set(index)
                 self._completion_list.activate(index)
@@ -275,7 +277,13 @@ class SwiftStudioApp:
         bbox=editor.bbox("insert")
         if bbox:
             x,y,_w,h=bbox
-            self._completion_popup.geometry(f"+{editor.winfo_rootx()+x}+{editor.winfo_rooty()+y+h}")
+            anchor_x=editor.winfo_rootx()+x
+            anchor_y=editor.winfo_rooty()+y
+            self._completion_popup.update_idletasks()
+            popup_w=self._completion_popup.winfo_reqwidth()
+            popup_h=self._completion_popup.winfo_reqheight()
+            px,py=completion_popup_position(anchor_x,anchor_y,h,popup_w,popup_h,editor.winfo_screenwidth(),editor.winfo_screenheight())
+            self._completion_popup.geometry(f"+{px}+{py}")
         self._completion_popup.deiconify()
 
     def _poll_lsp_completion(self):

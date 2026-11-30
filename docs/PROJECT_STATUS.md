@@ -434,3 +434,8 @@ Async SourceKit-LSP completion adapter integrated into Tk editor; static fallbac
 - LSP `textEdit.newText` is preferred over `insertText`; otherwise the label is the safe fallback.
 - Snippet-form insertions are converted to plain text for the Tk editor: default placeholder text is retained, choices use their first choice, and tab stops/variables without defaults are removed. Interactive tab-stop navigation is not supported.
 - Regression tests cover textEdit precedence and snippet defaults/choices/escaping. Validation pending.
+
+
+## Swift completion C4.4 checkpoint (2026-12-01)
+- Implemented wrap-around Up/Down selection and screen-aware popup placement (below caret where possible, otherwise above; coordinates clamped to screen edges).
+- Added deterministic placement-helper tests. Builder CI and Windows EXE validation pending. Interactive Windows desktop behavior remains unverified.

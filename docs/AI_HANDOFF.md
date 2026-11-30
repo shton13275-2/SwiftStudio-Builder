@@ -401,3 +401,8 @@ Branch `feature/swiftui-mirror-preview`: async LSP completion integration added;
 - LSP `textEdit.newText` is preferred over `insertText`; otherwise the label is the safe fallback.
 - Snippet-form insertions are converted to plain text for the Tk editor: default placeholder text is retained, choices use their first choice, and tab stops/variables without defaults are removed. Interactive tab-stop navigation is not supported.
 - Regression tests cover textEdit precedence and snippet defaults/choices/escaping. Validation pending.
+
+
+## Current Swift completion work — C4.4
+- The completion popup already had Enter/Tab acceptance, Escape dismissal, double-click acceptance, and basic Up/Down navigation. C4.4 improves navigation to wrap and popup placement to avoid off-screen coordinates.
+- New helper and regression tests are committed pending CI; do not mark complete before green workflows. Real desktop interaction is unverified.

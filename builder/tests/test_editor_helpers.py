@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from builder.windows_ide.editor_helpers import project_tree_entries
+from builder.windows_ide.editor_helpers import project_tree_entries, completion_popup_position
 
 
 class ProjectTreeEntriesTests(unittest.TestCase):
@@ -40,6 +40,11 @@ class ProjectTreeEntriesTests(unittest.TestCase):
             paths = [entry[0] for entry in project_tree_entries(root)]
             self.assertNotIn(".github/workflows/nested", paths)
             self.assertNotIn(".github/workflows/nested/build.yml", paths)
+
+    def test_completion_popup_position_placement_and_screen_clamping(self):
+        self.assertEqual(completion_popup_position(100, 100, 20, 200, 120, 800, 600), (100, 120))
+        self.assertEqual(completion_popup_position(700, 500, 20, 200, 120, 800, 600), (592, 380))
+        self.assertEqual(completion_popup_position(-30, 10, 20, 200, 120, 800, 600), (8, 30))
 
 
 if __name__ == "__main__":

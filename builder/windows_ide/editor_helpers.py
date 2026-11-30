@@ -82,3 +82,15 @@ def project_tree_entries(root_path):
             entry[1].lower(),
         ),
     )
+
+
+def completion_popup_position(anchor_x, anchor_y, anchor_height, popup_width, popup_height, screen_width, screen_height, margin=8):
+    """Place completion popup below the caret when possible, otherwise above; clamp to screen."""
+    margin = max(0, int(margin))
+    sw, sh = max(1, int(screen_width)), max(1, int(screen_height))
+    pw, ph = max(1, int(popup_width)), max(1, int(popup_height))
+    x = max(margin, min(int(anchor_x), sw - pw - margin))
+    below = int(anchor_y) + max(0, int(anchor_height)) + ph + margin <= sh
+    y = int(anchor_y) + max(0, int(anchor_height)) if below else int(anchor_y) - ph
+    y = max(margin, min(y, sh - ph - margin))
+    return x, y

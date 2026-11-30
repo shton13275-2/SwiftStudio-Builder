@@ -75,7 +75,7 @@ For each requested stage:
 8. Stop at stage boundary and summarize. Continue only if the user asked for multiple stages or says to continue.
 
 ## Current stage pointer
-Current assessed capability remains Level 2/5: LSP completions are proven on the probe fixture, but they are not editor-integrated. **Current stage: C4.2 — Prefix relevance ranking.** C0–C2 are complete, C3 is implemented and CI-verified with live desktop/toolchain interaction still unverified, and C4.1 candidate normalization is verified. Static fallback remains active if LSP is unavailable or returns no items.
+Current assessed capability remains Level 2/5: LSP completions are proven on the probe fixture, but they are not editor-integrated. **Current stage: C4.4 — Popup UI and keyboard UX.** C0–C2 are complete, C3 is implemented and CI-verified with live desktop/toolchain interaction still unverified, and C4.1 candidate normalization is verified. Static fallback remains active if LSP is unavailable or returns no items.
 
 
 ### C1 diagnostic note — Probe #74 (2026-11-30)
@@ -164,3 +164,11 @@ Current assessed capability remains Level 2/5: LSP completions are proven on the
 - LSP `textEdit.newText` is preferred over `insertText`; otherwise the label is the safe fallback.
 - Snippet-form insertions are converted to plain text for the Tk editor: default placeholder text is retained, choices use their first choice, and tab stops/variables without defaults are removed. Interactive tab-stop navigation is not supported.
 - Regression tests cover textEdit precedence and snippet defaults/choices/escaping. Validation pending.
+
+
+## C4.4 — Popup placement and keyboard navigation (implementation; CI pending)
+- Existing popup and Enter/Tab/Escape bindings were reviewed; this substage improves confirmed UX gaps without duplicating already-present controls.
+- Up/Down now wrap around candidate rows.
+- Popup placement prefers below the caret, switches above when there is insufficient room, and clamps coordinates to screen bounds.
+- Added deterministic tests for below-caret placement, above-caret placement/right-edge clamping, and left-edge clamping.
+- CI validation pending; interactive desktop behavior not yet verified.
