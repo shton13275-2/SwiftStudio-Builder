@@ -166,3 +166,14 @@ Probe #17: installation/tool discovery and probe tests passed; actual typecheck 
 - [x] Correct the false-failure assertion in test_package_workspace_has_separate_valid_build_and_completion_files; the test must compare exact clean-source text, not search for `pri` within `print`.
 - [ ] Windows EXE Build #173 completion.
 - [ ] SourceKit-LSP Probe #41 prerequisite install, toolchain install, typecheck/package-build/completion results, and diagnostics artifact review.
+
+
+### SourceKit-LSP Probe #41 follow-up (2026-11-30)
+- [x] Inspect completed Probe #41 diagnostic artifact; confirm `--log-level debug` rejected by installed SourceKit-LSP.
+- [x] Remove unsupported CLI flag from probe and client process launch.
+- [x] Configure probe debug logging via isolated home config, preserving runner/user profile.
+- [x] Confirm clean `swiftc` typecheck with selected Windows SDK exits 0.
+- [x] Add explicit executable product to generated probe package after manifest evaluation failed.
+- [ ] Verify the corrected Probe on Windows: initialize and completion request.
+- [ ] Investigate SwiftPM manifest evaluation error if it persists.
+- [ ] Expand Swift module inventory paths if needed; do not conclude stdlib is missing because typecheck succeeded.
