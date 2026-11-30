@@ -241,3 +241,9 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - SourceKit-LSP client no longer discards stderr; it writes a diagnostic log and retains bounded server notifications.
 - Regression tests were added for clean/incomplete source separation, Package workspace/config generation, SDK version selection, and client server-message retention. CI has not yet been inspected for these commits.
 - No editor integration is enabled. Static completion remains the fallback until Windows probe demonstrates clean typecheck/package build and meaningful Swift completion.
+
+
+### Remediation batch CI status update (2026-11-30)
+- Builder CI #744 is fully successful, including 198 unit tests and configured macOS sample/build/package jobs. Run: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46338388925
+- Builder CI #738 had one test-only assertion failure (`pri` matched the substring in `print`); fixed to exact-source assertion. Latest #744 is green.
+- Windows EXE Build #173 is pending and SourceKit-LSP Probe #41 remains in prerequisite installation. No claim of Windows EXE or real SourceKit completion success until these runs finish.
