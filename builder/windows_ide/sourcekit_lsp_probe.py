@@ -111,10 +111,10 @@ def _summarize_indexing_preparation_notifications(notifications):
         None,
     )
     terminal = next(
-        (message for message in reversed(messages) if re.search(r"Finished with exit code \\d+", message)),
+        (message for message in reversed(messages) if re.search(r"Finished with exit code \d+", message)),
         None,
     )
-    exit_match = re.search(r"Finished with exit code (\\d+)", terminal or "")
+    exit_match = re.search(r"Finished with exit code (\d+)", terminal or "")
     exit_code = int(exit_match.group(1)) if exit_match else None
     duration_match = re.search(r"in ([0-9.]+) seconds", terminal or "")
     duration_seconds = float(duration_match.group(1)) if duration_match else None
