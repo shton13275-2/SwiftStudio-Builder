@@ -280,17 +280,17 @@ def _write_package_workspace(workspace):
     )
     project_symbols = source_dir / "ProjectSymbols.swift"
     project_symbols.write_text(
-        "struct SwiftStudioProbeWidget {\\n"
-        "    var probeValue: Int = 7\\n"
-        "    func probeMethod() -> String { \\"project-method\\" }\\n"
-        "}\\n"
-        "func swiftStudioProbeFunction() -> SwiftStudioProbeWidget { SwiftStudioProbeWidget() }\\n",
+        "struct SwiftStudioProbeWidget {\n"
+        "    var probeValue: Int = 7\n"
+        "    func probeMethod() -> String { \"project-method\" }\n"
+        "}\n"
+        "func swiftStudioProbeFunction() -> SwiftStudioProbeWidget { SwiftStudioProbeWidget() }\n",
         encoding="utf-8",
     )
     build_source = source_dir / "main.swift"
     build_source.write_text(
-        'let widget = swiftStudioProbeFunction()\\n'
-        'print(widget.probeMethod())\\n',
+        'let widget = swiftStudioProbeFunction()\n'
+        'print(widget.probeMethod())\n',
         encoding="utf-8",
     )
     return package, build_source
@@ -305,7 +305,7 @@ def _write_project_completion_fixture(workspace):
         {"name": "property", "line": 2, "prefix": "SwiftStudioProbeWidget().probeV", "expected": "probeValue"},
         {"name": "method", "line": 3, "prefix": "SwiftStudioProbeWidget().probeM", "expected": "probeMethod"},
     ]
-    path.write_text("\\n".join(case["prefix"] for case in cases) + "\\n", encoding="utf-8")
+    path.write_text("\n".join(case["prefix"] for case in cases) + "\n", encoding="utf-8")
     for case in cases:
         case["character"] = len(case["prefix"])
     return path, cases
