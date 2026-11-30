@@ -25,6 +25,14 @@ class SwiftUIMirrorParserTests(unittest.TestCase):
         self.assertEqual(result.root.children[1].text, "Tap")
         self.assertEqual(len(result.root.children[2].children), 2)
 
+    def test_static_container_background_is_parsed(self):
+        result = parse_swiftui_preview("""
+        var body: some View {
+            VStack { Text("Background") }.background(Color.blue)
+        }
+        """)
+        self.assertEqual(result.root.modifiers.get("background"), "Color.blue")
+
     def test_stack_spacing_is_parsed(self):
         result = parse_swiftui_preview('''
         var body: some View {
