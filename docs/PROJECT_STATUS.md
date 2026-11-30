@@ -166,3 +166,10 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 
 - Latest completion batch: Python unit tests in Builder CI #706 passed (178 tests). Windows EXE Build #135 passed GUI smoke, EXE packaging, process launch smoke, and artifact upload. Full Builder CI #706 remains in progress at this note. A popup-width fix for long modifier labels is included at SHA de7b9c5f.
 - SourceKit-LSP Windows Probe #19 is still running its WinGet toolchain installation; no new probe result yet.
+
+
+## Static completion verification and Mirror backgrounds — 2026-11-30
+- Builder CI #706 fully passed at SHA de7b9c5f: all 178 Python unit tests, reusable build request integration, Simulator app build/package, unsigned generic-device IPA build/package, and artifact uploads.
+- Windows EXE Build #135 passed at SHA de7b9c5f: GUI smoke, standalone package, process-liveness smoke, and EXE upload.
+- SourceKit-LSP Windows Probe #19 failed on the real compiler typecheck/completion. `swiftc -print-target-info` reports resource path `usr/lib/swift` and import paths under `usr/lib/swift/windows`, but these target module locations are absent. Inventory found only Package Manifest/Plugin API module files and `swiftCore.dll`; no standard-library Swift module for `x86_64-unknown-windows-msvc`. `swiftc -print-resource-dir` is unsupported by this installer. Probe artifact/logs: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46328766686 .
+- Mirror container background parsing/rendering and RGB GUI smoke coverage were added in the latest batch (SHA db211a3e); Builder CI #710 and Windows EXE Build #139 are pending. No validation claim yet for this background batch.
