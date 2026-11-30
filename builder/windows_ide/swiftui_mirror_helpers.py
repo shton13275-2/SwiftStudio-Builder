@@ -111,6 +111,6 @@ def frame_flex(raw):
     """Detect static maxWidth/maxHeight infinity requests, without evaluating Swift."""
     value = str(raw or "")
     return {
-        "maxWidth": bool(re.search(r"maxWidth\\s*:\s*\\.infinity", value)),
-        "maxHeight": bool(re.search(r"maxHeight\\s*:\s*\\.infinity", value)),
+        "maxWidth": bool(re.search(r"maxWidth\s*:\s*\.infinity", value)),
+        "maxHeight": bool(re.search(r"maxHeight\s*:\s*\.infinity", value))
     }
