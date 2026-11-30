@@ -292,3 +292,10 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - A0 compile succeeded; A1 running hello.exe with default PATH failed with `0xC0000135`; A2 adding Runtimes/XCTest/Testing bin paths succeeded and printed `hi`.
 - SwiftPM dump-package default env failed, PATH-expanded B1 succeeded, TEMP-only B2 failed, HOME-only B3 failed, and PATH+TEMP B4 succeeded. Missing runtime DLL search paths are the proven cause of this SwiftPM failure in the tested runner.
 - SourceKit-LSP Windows workflow fix committed: export discovered Swift Runtimes and Windows platform developer XCTest/Testing bin directories via GITHUB_PATH before the probe. CI verification pending.
+
+
+## SourceKit-LSP evidence update (2026-11-30)
+- Probe #60 passed: Swift 6.4.3 typecheck, SwiftPM build/dump-package, LSP initialize, and a completion request returning 71 candidates. https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46356366940
+- Uploaded diagnostics show SourceKit-LSP indexing-preparation build ended with exit code 2, even though standalone SwiftPM build succeeded and completion response was nonempty. Do not conflate these paths or claim project-context indexing verified.
+- Probe now includes a completion-quality gate requiring an expected `print(` standard-library completion label. Unit test covers passing, missing expected label, and empty candidates. Verify latest probe and Builder CI before proceeding.
+- Next: investigate indexing-preparation failure evidence, then expand probe workspace to check project-defined symbol completion; only then consider editor integration. Static completion remains fallback.
