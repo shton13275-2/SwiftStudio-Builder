@@ -277,9 +277,9 @@ def _write_sourcekit_lsp_user_config(home, log_level="debug"):
 def _diagnose_manifest_variants(swift, workspace, env=None):
     """Compare SwiftPM manifest evaluation for progressively simpler packages."""
     variants = {
-        "minimal": '// swift-tools-version: 6.0\\nimport PackageDescription\\nlet package = Package(name: "Probe")\\n',
-        "library_target": '// swift-tools-version: 6.0\\nimport PackageDescription\\nlet package = Package(name: "Probe", targets: [.target(name: "Probe")])\\n',
-        "executable_product": '// swift-tools-version: 6.0\\nimport PackageDescription\\nlet package = Package(name: "Probe", products: [.executable(name: "App", targets: ["App"])], targets: [.executableTarget(name: "App")])\\n',
+        "minimal": '// swift-tools-version: 6.0\nimport PackageDescription\nlet package = Package(name: "Probe")\n',
+        "library_target": '// swift-tools-version: 6.0\nimport PackageDescription\nlet package = Package(name: "Probe", targets: [.target(name: "Probe")])\n',
+        "executable_product": '// swift-tools-version: 6.0\nimport PackageDescription\nlet package = Package(name: "Probe", products: [.executable(name: "App", targets: ["App"])], targets: [.executableTarget(name: "App")])\n',
     }
     results = {}
     for name, manifest in variants.items():
@@ -289,11 +289,11 @@ def _diagnose_manifest_variants(swift, workspace, env=None):
         if name == "library_target":
             source_dir = variant_dir / "Sources" / "Probe"
             source_dir.mkdir(parents=True, exist_ok=True)
-            (source_dir / "Probe.swift").write_text("public struct Probe {}\\n", encoding="utf-8")
+            (source_dir / "Probe.swift").write_text("public struct Probe {}\n", encoding="utf-8")
         elif name == "executable_product":
             source_dir = variant_dir / "Sources" / "App"
             source_dir.mkdir(parents=True, exist_ok=True)
-            (source_dir / "main.swift").write_text('print("probe")\\n', encoding="utf-8")
+            (source_dir / "main.swift").write_text('print("probe")\n', encoding="utf-8")
         command = [str(swift), "package", "dump-package", "--package-path", str(variant_dir), "--verbose"]
         results[name] = _run_diagnostic(command, cwd=variant_dir, timeout=90, env=env)
     return results
