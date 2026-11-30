@@ -99,6 +99,7 @@ class SwiftUIMirrorPreview:
             else:
                 orientation = "vertical"
             frame_background = _static_color(node.modifiers.get("background"), bg)
+            frame_foreground = _static_color(node.modifiers.get("foregroundStyle") or node.modifiers.get("foregroundColor"), fg)
             frame = tk.Frame(parent, background=frame_background)
             frame._mirror_orientation = orientation
             frame._mirror_spacing = numeric_modifier(node.modifiers.get("spacing"), default=6, maximum=32)
@@ -106,7 +107,7 @@ class SwiftUIMirrorPreview:
             flex = frame_flex(node.modifiers.get("frame"))
             pad_left, pad_top, pad_right, pad_bottom = padding_insets(node.modifiers.get("padding"), default=0, maximum=24)
             if node.kind == "ZStack":
-                layer_widgets = [self._render_node(frame, child, frame_background, fg, pack_widget=False) for child in node.children]
+                layer_widgets = [self._render_node(frame, child, frame_background, frame_foreground, pack_widget=False) for child in node.children]
                 frame.update_idletasks()
                 sizes = [(max(1, widget.winfo_reqwidth()), max(1, widget.winfo_reqheight())) for widget in layer_widgets]
                 width = dimensions.get("width", max((size[0] for size in sizes), default=1))
@@ -139,7 +140,7 @@ class SwiftUIMirrorPreview:
                     pack_anchor = pack_anchor if pack_anchor in ("n", "center", "s") else "center"
                 frame._mirror_anchor = pack_anchor
                 for child in node.children:
-                    self._render_node(frame, child, frame_background, fg)
+                    self._render_node(frame, child, frame_background, frame_foreground)
                 frame.update_idletasks()
                 req_width, req_height = frame.winfo_reqwidth(), frame.winfo_reqheight()
                 frame.configure(width=dimensions.get("width", req_width), height=dimensions.get("height", req_height))
@@ -189,6 +190,7 @@ class SwiftUIMirrorPreview:
     def _render_scroll_view(self, parent, node, bg, fg, pack_widget=True):
         orientation = node.modifiers.get("orientation", "vertical")
         scroll_bg = _static_color(node.modifiers.get("background"), bg)
+        scroll_fg = _static_color(node.modifiers.get("foregroundStyle") or node.modifiers.get("foregroundColor"), fg)
         frame = tk.Frame(parent, background=scroll_bg)
         canvas = tk.Canvas(frame, background=scroll_bg, highlightthickness=0)
         scrollbar = ttk.Scrollbar(frame, orient=orientation, command=canvas.xview if orientation == "horizontal" else canvas.yview)
@@ -208,7 +210,7 @@ class SwiftUIMirrorPreview:
         canvas.bind("<Configure>", lambda event: canvas.itemconfigure(
             window_id, **({"width": event.width} if orientation == "vertical" else {"height": event.height})))
         for child in node.children:
-            self._render_node(inner, child, scroll_bg, fg)
+            self._render_node(inner, child, scroll_bg, scroll_fg)
         frame._mirror_scroll_canvas = canvas
         frame._mirror_scrollbar = scrollbar
         frame._mirror_scroll_orientation = orientation

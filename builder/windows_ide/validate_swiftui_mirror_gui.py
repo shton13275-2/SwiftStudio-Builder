@@ -13,7 +13,7 @@ struct MirrorSmokeView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Mirror smoke").font(.title2)
-            VStack { Text("Background child") }.background(Color(red: 0.2, green: 0.5, blue: 1.0))
+            VStack { Text("Background child") }.background(Color(red: 0.2, green: 0.5, blue: 1.0)).foregroundStyle(Color.red)
             Text("Frame trailing").frame(width: 140, alignment: .trailing)
             Text("Flexible width").frame(maxWidth: .infinity).padding(.horizontal, 12)
             Text("Bold weight").fontWeight(.bold)
@@ -26,7 +26,7 @@ struct MirrorSmokeView: View {
             Button(action: { shouldNeverRun() }) { Text("Disabled action") }
             ScrollView(.horizontal) {
                 HStack { Text("Scrollable card").frame(width: 500) }
-            }
+            }.background(Color.green)
             ZStack(alignment: .topLeading) {
                 Text("Overlay background").frame(width: 180, height: 100).background(Color.blue)
                 Text("Overlay foreground").frame(width: 100, height: 40)
@@ -59,6 +59,10 @@ def run_smoke_test():
                                 if isinstance(w, tk.Frame) and w.cget("background") == "#3380FF"), None)
         if background_frame is None:
             raise AssertionError("Static RGB background should be applied to a container frame.")
+        inherited_color = next(w for w in _all_widgets(preview.content_frame)
+                              if isinstance(w, tk.Label) and w.cget("text") == "Background child")
+        if inherited_color.cget("foreground") != "#D94B4B":
+            raise AssertionError(f"Container foreground modifier should be inherited by child text, got {inherited_color.cget('foreground')!r}")
         sized_label = next(w for w in _all_widgets(preview.content_frame)
                            if isinstance(w, tk.Label) and w.cget("text") == "Sized container")
         sized_frame = sized_label.master
@@ -78,6 +82,8 @@ def run_smoke_test():
             raise AssertionError(f"Horizontal ScrollView should use a horizontal scrollbar; got {scroll_frame._mirror_scrollbar.cget('orient')!r}, node orientation={getattr(scroll_frame, '_mirror_scroll_orientation', 'not stored')!r}.")
         root.update()
         scroll_canvas = scroll_frame._mirror_scroll_canvas
+        if scroll_canvas.cget("background") != "#45A36A":
+            raise AssertionError(f"ScrollView background modifier should tint its canvas, got {scroll_canvas.cget('background')!r}")
         scroll_region = scroll_canvas.bbox("all")
         if not scroll_region or scroll_region[2] <= scroll_canvas.winfo_width():
             raise AssertionError(f"Horizontal content should overflow and be scrollable; bbox={scroll_region}, viewport={scroll_canvas.winfo_width()}.")

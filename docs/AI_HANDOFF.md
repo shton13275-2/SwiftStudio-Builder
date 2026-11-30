@@ -167,3 +167,8 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Windows GUI smoke #143 reached the container sizing checks and failed because Tk reports uniform `padx` as scalar `10`, while the test expected `(10, 10)`. The renderer padding value itself was correct; test assertion is corrected to scalar 10 in the next commit.
 
 - Corrected padding assertion (#144): Windows GUI smoke passed, validating container backgrounds, dimensions, flexible width, and padding. Builder CI #715 Python unit tests passed (180 tests); the full Apple build pipeline is still in progress. Windows EXE packaging/liveness/artifact steps remain in progress.
+
+
+## Latest Mirror verified batch / next batch (2026-11-30)
+- Builder CI #715 fully passed (180 tests and complete Apple sample build/package pipeline) at SHA b36b5d7f. Windows EXE Build #144 fully passed including GUI smoke, EXE package, liveness, and artifact upload.
+- Next Mirror batch adds static container foreground inheritance and ScrollView background tint; validation pending.

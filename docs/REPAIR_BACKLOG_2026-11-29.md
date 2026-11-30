@@ -94,3 +94,6 @@ Probe #17: installation/tool discovery and probe tests passed; actual typecheck 
 - Windows GUI smoke #143 reached the container sizing checks and failed because Tk reports uniform `padx` as scalar `10`, while the test expected `(10, 10)`. The renderer padding value itself was correct; test assertion is corrected to scalar 10 in the next commit.
 
 - Corrected padding assertion (#144): Windows GUI smoke passed, validating container backgrounds, dimensions, flexible width, and padding. Builder CI #715 Python unit tests passed (180 tests); the full Apple build pipeline is still in progress. Windows EXE packaging/liveness/artifact steps remain in progress.
+
+- Container frame dimensions, flexible width, and padding verified in Builder CI #715 and Windows EXE Build #144.
+- Container foreground inheritance and ScrollView background tint are the next implementation batch; pending validation.

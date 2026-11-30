@@ -181,3 +181,9 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Windows GUI smoke #143 reached the container sizing checks and failed because Tk reports uniform `padx` as scalar `10`, while the test expected `(10, 10)`. The renderer padding value itself was correct; test assertion is corrected to scalar 10 in the next commit.
 
 - Corrected padding assertion (#144): Windows GUI smoke passed, validating container backgrounds, dimensions, flexible width, and padding. Builder CI #715 Python unit tests passed (180 tests); the full Apple build pipeline is still in progress. Windows EXE packaging/liveness/artifact steps remain in progress.
+
+
+## Container frame/padding batch verified — 2026-11-30
+- Builder CI #715 fully passed at SHA b36b5d7f: 180 Python tests, reusable request integration, Swift sample, Simulator app build/package, unsigned generic-device IPA build/package, and uploads.
+- Windows EXE Build #144 passed at SHA b36b5d7f: GUI smoke verifies static RGB container backgrounds, explicit stack dimensions, flexible width, and horizontal padding; PyInstaller, executable launch smoke, and artifact upload passed.
+- Container foreground inheritance and ScrollView background tint are now being added as the next Mirror batch; CI is pending.
