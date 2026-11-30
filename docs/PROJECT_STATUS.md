@@ -175,3 +175,5 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Mirror container background parsing/rendering and RGB GUI smoke coverage were added in the latest batch (SHA db211a3e). Windows EXE Build #139 passed GUI smoke, packaging, process-liveness smoke, and artifact upload. Builder CI #710 unit tests passed (179 tests) and reusable integration is complete; full Xcode/device build validation is still in progress.
 
 - SwiftUI Mirror container sizing/padding approximation added at the latest batch (renderer, GUI smoke, parser test). CI validation is pending; no pass claim yet.
+
+- Windows EXE Build #141 failed GUI smoke after container sizing/padding was added: ZStack branch did not initialize `pack_anchor` before the shared pack call. Fixed by assigning the ZStack alignment anchor to `pack_anchor` at SHA 410e6286; verification is pending.
