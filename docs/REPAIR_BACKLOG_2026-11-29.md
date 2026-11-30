@@ -88,3 +88,5 @@ Probe #17: installation/tool discovery and probe tests passed; actual typecheck 
 - Container background rendering added at SHA db211a3e; Windows Build #139 fully passed, Builder CI #710's 179 unit tests and reusable integration passed, and the full Apple build pipeline is still running.
 
 - Container frame/padding implementation batch added after #710; CI validation pending.
+
+- Windows EXE Build #141 failed GUI smoke after container sizing/padding was added: ZStack branch did not initialize `pack_anchor` before the shared pack call. Fixed by assigning the ZStack alignment anchor to `pack_anchor` at SHA 410e6286; verification is pending.
