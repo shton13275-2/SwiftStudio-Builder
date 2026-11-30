@@ -297,18 +297,26 @@ def _write_package_workspace(workspace):
 
 
 def _write_project_completion_fixture(workspace):
-    """Create independent LSP queries for project type, function, property and method symbols."""
-    path = workspace / "ProjectCompletionProbe.swift"
-    cases = [
-        {"name": "standard", "line": 0, "prefix": "pri", "expected": "print("},
-        {"name": "type", "line": 1, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
-        {"name": "function", "line": 2, "prefix": "swiftStudioProbeF", "expected": "swiftStudioProbeFunction"},
-        {"name": "property", "line": 3, "prefix": "SwiftStudioProbeWidget().probeV", "expected": "probeValue"},
-        {"name": "method", "line": 4, "prefix": "SwiftStudioProbeWidget().probeM", "expected": "probeMethod"},
+    """Create valid in-package source and cursor positions for project symbol completion."""
+    path = workspace / "Sources" / "App" / "CompletionProbe.swift"
+    lines = [
+        "let probeType = SwiftStudioProbeWidget",
+        "let probeFunction = swiftStudioProbeFunction()",
+        "let probeProperty = SwiftStudioProbeWidget().probeValue",
+        "let probeMethod = SwiftStudioProbeWidget().probeMethod()",
+        "let probeStandard = pri",
     ]
-    path.write_text("\n".join(case["prefix"] for case in cases) + "\n", encoding="utf-8")
+    cases = [
+        {"name": "type", "line": 0, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
+        {"name": "function", "line": 1, "prefix": "swiftStudioProbeF", "expected": "swiftStudioProbeFunction"},
+        {"name": "property", "line": 2, "prefix": "SwiftStudioProbeWidget().probeV", "expected": "probeValue"},
+        {"name": "method", "line": 3, "prefix": "SwiftStudioProbeWidget().probeM", "expected": "probeMethod"},
+        {"name": "standard", "line": 4, "prefix": "pri", "expected": "print("},
+    ]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     for case in cases:
-        case["character"] = len(case["prefix"])
+        line = lines[case["line"]]
+        case["character"] = line.index(case["prefix"]) + len(case["prefix"])
     return path, cases
 
 
