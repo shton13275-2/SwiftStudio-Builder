@@ -298,3 +298,11 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Probe #56 at commit `780e5c9f`: Visual Studio 18 Enterprise was detected and `VsDevCmd.bat` initialized; Swift 6.4.3 installed; unit tests passed; compiler typecheck and LSP initialize succeeded; completion returned 71 items.
 - SwiftPM `dump-package`, `build`, and all three minimal manifest variants still report `Missing or empty JSON output from manifest compilation`. MSVC environment is now present, but the underlying manifest executable/link/runtime failure is not yet exposed clearly enough to identify root cause.
 - Next probe update retains longer subprocess output and extracts concise failure lines from compiler/linker output. Completion items are not yet quality-validated or integrated.
+
+
+## SourceKit Windows runtime PATH diagnosis (2026-11-30)
+- Manual Windows diagnosis run #46355991939 completed successfully and uploaded artifact `swift-manifest-diagnose`: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46355991939
+- Confirmed: Swift `hello.exe` compiles, but default-PATH execution exits `0xC0000135`; adding Swift Runtimes/XCTest/Testing bin directories to PATH makes it execute and print `hi`.
+- Confirmed: `swift package dump-package` fails under default PATH and with TEMP/TMP or HOME/USERPROFILE changes alone. It succeeds when the Swift runtime and developer library bin directories are added to PATH (B1 and B4).
+- Diagnosed blocker: missing Swift runtime/developer DLL search paths in the Windows job environment. SourceKit-LSP completion returned 71 items in the earlier probe, but end-to-end package/typecheck quality remains unverified; do not treat this as editor completion readiness.
+- Fix committed to `feature/swiftui-mirror-preview`: the SourceKit-LSP Windows workflow exports discovered Swift Runtimes and Windows platform XCTest/Testing bin directories to PATH for subsequent probe steps. CI verification pending.
