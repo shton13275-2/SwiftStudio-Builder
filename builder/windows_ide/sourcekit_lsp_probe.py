@@ -304,7 +304,7 @@ def _write_project_completion_fixture(workspace):
         "let probeFunction = swiftStudioProbeFunction()",
         "let probeProperty = SwiftStudioProbeWidget().probeValue",
         "let probeMethod = SwiftStudioProbeWidget().probeMethod()",
-        "let probeStandard = pri",
+        'let probeStandard = print("completion probe")',
     ]
     cases = [
         {"name": "type", "line": 0, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
