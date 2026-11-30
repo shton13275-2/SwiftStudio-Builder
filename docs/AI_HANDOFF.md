@@ -133,3 +133,10 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Windows GUI smoke: passed in Windows EXE Build #124; flexible width and font weight checks passed.
 - Windows EXE package, process-liveness smoke, and artifact upload: passed in #124.
 - Full Builder CI #695 remains in progress (macOS integration/build jobs). No full CI success claim.
+
+
+## SourceKit-LSP Windows probe findings (2026-11-30)
+- Probe #18: toolchain install/discovery and probe unit tests succeeded, but real compiler typecheck and completion failed due to missing/undiscoverable Windows standard-library module (`Swift.swiftmodule`). The completion response reported `Loading the standard library failed`.
+- Diagnostic artifact was uploaded by the workflow. Keep LSP disconnected from editor completion until standard-library resolution is fixed and real completion yields nonempty results. Static completion remains the supported fallback.
+- Transport improvements: serialized stdin writes, synchronized request IDs, nonblocking reader error delivery, concurrent request ID test (40 requests). Windows Build #126 and Builder CI #697 passed at SHA 332d8fbd.
+- Latest Mirror RGB helper/test batch is still pending CI; do not claim validation before checking the runs.
