@@ -75,4 +75,4 @@ For each requested stage:
 8. Stop at stage boundary and summarize. Continue only if the user asked for multiple stages or says to continue.
 
 ## Current stage pointer
-Current assessed capability is Level 2/5, corresponding to C0 baseline. **Next stage: C1 — Project Symbol Completion Verification.** C1 has not yet been executed under this stage plan.
+Current assessed capability is Level 2/5, corresponding to C0 baseline. **Current stage: C1 — Project Symbol Completion Verification (in progress).** Fixture generation, exact-label assertions, and probe requests have been added. Windows SourceKit-LSP Probe and Builder CI verification are pending; do not mark C1 complete until the real report/artifact is inspected.
