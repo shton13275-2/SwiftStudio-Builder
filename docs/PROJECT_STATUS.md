@@ -199,3 +199,5 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Builder CI #717 fully passed at SHA 6ac6b7b1: 180 unit tests, reusable integration, Swift sample, Simulator build/package, unsigned generic-device IPA build/package, uploads.
 - Windows EXE Build #146 fully passed at SHA 6ac6b7b1: GUI smoke verifies inherited container font/fontWeight, container foreground, ScrollView background, frame dimensions/flex/padding, followed by EXE packaging, launch smoke, artifact upload.
 - Next Mirror improvement: static opacity rendering approximation; implementation not yet started.
+
+- Opacity batch initial CI #718 failed due a missing colon in a newly added test; Windows #147 also failed because the smoke script imported that test module. The syntax was corrected at SHA 01df2bde. A follow-up fix corrected expected 50% RGB blend rounding (`#ECA5A5`) and the fallback import list at SHA 16435223. Builder CI #720 / Windows Build #149 are pending.
