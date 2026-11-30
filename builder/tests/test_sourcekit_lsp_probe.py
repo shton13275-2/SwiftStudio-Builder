@@ -110,7 +110,7 @@ class SourceKitLSPProbeTests(unittest.TestCase):
             completion = Path(tmp) / "CompletionProbe.swift"
             completion.write_text('let greeting = "hello"\npri', encoding="utf-8")
             self.assertNotEqual(completion, main_source)
-            self.assertEqual(main_source.read_text(encoding="utf-8"), 'print("hi")\\n')
+            self.assertEqual(main_source.read_text(encoding="utf-8"), 'print("hi")\n')
 
 
     def test_workspace_lsp_config_explicitly_sets_sdk_and_target(self):
