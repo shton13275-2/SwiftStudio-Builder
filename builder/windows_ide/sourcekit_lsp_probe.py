@@ -298,13 +298,13 @@ def _write_package_workspace(workspace):
 
 def _write_project_completion_fixture(workspace):
     """Create valid in-package source and cursor positions for project symbol completion."""
-    path = workspace / "Sources" / "App" / "CompletionProbe.swift"
+    path = workspace / "CompletionProbe.swift"
     lines = [
-        "let probeType: SwiftStudioProbeWidget = SwiftStudioProbeWidget()",
-        "let probeFunction = swiftStudioProbeFunction()",
-        "let probeProperty = SwiftStudioProbeWidget().probeValue",
-        "let probeMethod = SwiftStudioProbeWidget().probeMethod()",
-        'let probeStandard = print("completion probe")',
+        "let probeType: SwiftStudioProbeW",
+        "let probeFunction = swiftStudioProbeF",
+        "let probeProperty = SwiftStudioProbeWidget().probeV",
+        "let probeMethod = SwiftStudioProbeWidget().probeM",
+        "let probeStandard = pri",
     ]
     cases = [
         {"name": "type", "line": 0, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
