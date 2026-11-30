@@ -1,6 +1,7 @@
 import io
 import json
 import unittest
+import threading
 from unittest.mock import patch
 
 from builder.windows_ide.sourcekit_lsp_client import SourceKitLSPClient, SourceKitLSPError
@@ -30,6 +31,32 @@ class SourceKitLSPClientTests(unittest.TestCase):
             self.assertEqual(client.completion("file:///sample.swift", 0, 3), [{"label": "print"}])
         with patch.object(client, "_request", return_value={"items": [{"label": "private"}]}):
             self.assertEqual(client.completion("file:///sample.swift", 0, 3), [{"label": "private"}])
+
+    def test_request_ids_are_unique_under_concurrency(self):
+        client = SourceKitLSPClient("fake")
+        seen = []
+        seen_lock = threading.Lock()
+
+        def fake_send(message):
+            request_id = message["id"]
+            with client._pending_lock:
+                waiter = client._pending[request_id]
+            with seen_lock:
+                seen.append(request_id)
+            waiter.put({"jsonrpc": "2.0", "id": request_id, "result": request_id})
+
+        with patch.object(client, "_send", side_effect=fake_send):
+            threads = [threading.Thread(target=lambda: client._request("test", {})) for _ in range(40)]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join(timeout=2)
+                self.assertFalse(thread.is_alive(), "Concurrent request did not finish")
+
+        self.assertEqual(len(seen), 40)
+        self.assertEqual(len(set(seen)), 40)
+        self.assertEqual(sorted(seen), list(range(1, 41)))
+        self.assertEqual(client._pending, {})
 
     def test_open_then_change_requires_monotonic_versions(self):
         client = SourceKitLSPClient("fake")
