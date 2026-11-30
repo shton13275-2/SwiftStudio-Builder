@@ -273,6 +273,23 @@ def _write_sourcekit_lsp_user_config(home, log_level="debug"):
     return config_path
 
 
+
+def _diagnose_manifest_variants(swift, workspace, env=None):
+    """Compare SwiftPM manifest evaluation for progressively simpler packages."""
+    variants = {
+        "minimal": '// swift-tools-version: 6.0\\nimport PackageDescription\\nlet package = Package(name: "Probe")\\n',
+        "library_target": '// swift-tools-version: 6.0\\nimport PackageDescription\\nlet package = Package(name: "Probe", targets: [.target(name: "Probe")])\\n',
+        "executable_product": '// swift-tools-version: 6.0\\nimport PackageDescription\\nlet package = Package(name: "Probe", products: [.executable(name: "App", targets: ["App"])], targets: [.executableTarget(name: "App")])\\n',
+    }
+    results = {}
+    for name, manifest in variants.items():
+        variant_dir = Path(workspace) / "manifest-diagnostics" / name
+        variant_dir.mkdir(parents=True, exist_ok=True)
+        (variant_dir / "Package.swift").write_text(manifest, encoding="utf-8")
+        command = [str(swift), "package", "dump-package", "--package-path", str(variant_dir), "--verbose"]
+        results[name] = _run_diagnostic(command, cwd=variant_dir, timeout=90, env=env)
+    return results
+
 def run_probe():
     executable = detect_sourcekit_lsp()
     if not executable:
@@ -312,6 +329,7 @@ def run_probe():
         package_build = _run_diagnostic(build_command, cwd=workspace, timeout=90, env=probe_env)
         manifest_diagnostic_command = [str(swift), "package", "dump-package", "--package-path", str(workspace), "--verbose"] if swift.is_file() else ["swift", "package", "dump-package", "--package-path", str(workspace), "--verbose"]
         manifest_diagnostic = _run_diagnostic(manifest_diagnostic_command, cwd=workspace, timeout=90, env=probe_env)
+        manifest_variant_diagnostics = _diagnose_manifest_variants(swift, workspace, probe_env) if swift.is_file() else {"error": "swift.exe not found"}
         lsp_config_path = _write_lsp_workspace_config(workspace, selected_sdk, compiler_diagnostics.get("targetTriple"))
         workspace_uri = workspace.as_uri()
         stderr_path = workspace / "sourcekit-lsp.stderr.log"
@@ -396,6 +414,7 @@ def run_probe():
             "standardLibraryTypecheck": typecheck,
             "swiftPackageBuild": package_build,
             "swiftPackageDumpPackageVerbose": manifest_diagnostic,
+            "swiftPackageManifestVariants": manifest_variant_diagnostics,
             "initialize": initialize_status,
             "initializeCapabilities": initialize_capabilities,
             "completionRequest": completion_status,
