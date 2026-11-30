@@ -173,10 +173,9 @@ class SourceKitLSPProbeTests(unittest.TestCase):
             self.assertIn('products: [.executable(name: "App", targets: ["App"])],', manifest_text)
             self.assertTrue(main_source.is_file())
             self.assertEqual(main_source.read_text(encoding="utf-8"), 'let widget = swiftStudioProbeFunction()\nprint(widget.probeMethod())\n')
-            completion = Path(tmp) / "CompletionProbe.swift"
-            completion.write_text('let greeting = "hello"\npri', encoding="utf-8")
+            completion, cases = _write_project_completion_fixture(Path(tmp))
             self.assertNotEqual(completion, main_source)
-            self.assertEqual(main_source.read_text(encoding="utf-8"), 'print("hi")\n')
+            self.assertEqual(len(cases), 5)
 
 
     def test_workspace_lsp_config_explicitly_sets_sdk_and_target(self):
