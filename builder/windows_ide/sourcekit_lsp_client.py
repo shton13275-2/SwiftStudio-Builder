@@ -24,6 +24,8 @@ class SourceKitLSPClient:
         self._reader_thread = None
         self._pending = {}
         self._pending_lock = threading.Lock()
+        self._id_lock = threading.Lock()
+        self._send_lock = threading.Lock()
         self._next_id = 1
         self._opened_documents = {}
 
@@ -76,7 +78,10 @@ class SourceKitLSPClient:
             with self._pending_lock:
                 waiters = list(self._pending.values())
             for waiter in waiters:
-                waiter.put({"error": {"message": str(exc)}})
+                try:
+                    waiter.put_nowait({"error": {"message": str(exc)}})
+                except queue.Full:
+                    pass
         finally:
             with self._pending_lock:
                 waiters = list(self._pending.values())
@@ -90,14 +95,16 @@ class SourceKitLSPClient:
         if not self._process or not self._process.stdin or self._process.poll() is not None:
             raise SourceKitLSPError("SourceKit-LSP process is not running")
         try:
-            self._process.stdin.write(self._encode(message))
-            self._process.stdin.flush()
+            with self._send_lock:
+                self._process.stdin.write(self._encode(message))
+                self._process.stdin.flush()
         except OSError as exc:
             raise SourceKitLSPError("Failed to write to SourceKit-LSP") from exc
 
     def _request(self, method, params, timeout=None):
-        request_id = self._next_id
-        self._next_id += 1
+        with self._id_lock:
+            request_id = self._next_id
+            self._next_id += 1
         waiter = queue.Queue(maxsize=1)
         with self._pending_lock:
             self._pending[request_id] = waiter
