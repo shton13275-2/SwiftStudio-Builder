@@ -310,6 +310,8 @@ def run_probe():
 
         build_command = [str(swift), "build", "--package-path", str(workspace)] if swift.is_file() else ["swift", "build", "--package-path", str(workspace)]
         package_build = _run_diagnostic(build_command, cwd=workspace, timeout=90, env=probe_env)
+        manifest_diagnostic_command = [str(swift), "package", "dump-package", "--package-path", str(workspace), "--verbose"] if swift.is_file() else ["swift", "package", "dump-package", "--package-path", str(workspace), "--verbose"]
+        manifest_diagnostic = _run_diagnostic(manifest_diagnostic_command, cwd=workspace, timeout=90, env=probe_env)
         lsp_config_path = _write_lsp_workspace_config(workspace, selected_sdk, compiler_diagnostics.get("targetTriple"))
         workspace_uri = workspace.as_uri()
         stderr_path = workspace / "sourcekit-lsp.stderr.log"
@@ -393,6 +395,7 @@ def run_probe():
             "compilerResourceDiagnostics": compiler_diagnostics,
             "standardLibraryTypecheck": typecheck,
             "swiftPackageBuild": package_build,
+            "swiftPackageDumpPackageVerbose": manifest_diagnostic,
             "initialize": initialize_status,
             "initializeCapabilities": initialize_capabilities,
             "completionRequest": completion_status,
