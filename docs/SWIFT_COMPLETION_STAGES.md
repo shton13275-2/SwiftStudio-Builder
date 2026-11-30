@@ -75,7 +75,7 @@ For each requested stage:
 8. Stop at stage boundary and summarize. Continue only if the user asked for multiple stages or says to continue.
 
 ## Current stage pointer
-Current assessed capability remains Level 2/5: LSP completions are proven on the probe fixture, but they are not editor-integrated. **Current stage: C3 — Editor LSP Completion Integration (next).** C0, C1, and C2 are complete based on the evidence recorded below. Static completion remains the active editor fallback until C3 is implemented and validated.
+Current assessed capability remains Level 2/5: LSP completions are proven on the probe fixture, but they are not editor-integrated. **Current stage: C4.2 — Prefix relevance ranking.** C0–C2 are complete, C3 is implemented and CI-verified with live desktop/toolchain interaction still unverified, and C4.1 candidate normalization is verified. Static fallback remains active if LSP is unavailable or returns no items.
 
 
 ### C1 diagnostic note — Probe #74 (2026-11-30)
@@ -146,3 +146,14 @@ Current assessed capability remains Level 2/5: LSP completions are proven on the
 - Commit `b22dcf64b570e3b2a47edecdc2f371856b76aadc`: Builder CI #800 passed (Python tests, reusable Simulator request check, and Builder experiments including Simulator/unsigned IPA package validations); Windows EXE Build #228 passed (GUI smoke, packaging, process launch smoke and artifact upload). The regression test confirms the request generation is registered before worker dispatch.
 - C3's asynchronous editor wiring is present in the inspected source: debounced requests, immediate static candidates, async LSP update, stale snapshot guard, cancellation, and Tk polling. CI GUI smoke verifies code paths/GUI startup, but does not establish interactive completion on a desktop with the Windows Swift toolchain; C3 live LSP UI remains an explicit limitation.
 - C4 started: normalize LSP candidates by dropping blank labels, stable case-insensitive deduplication, missing insertion text fallback to label, and a bounded 50-item list. Tests are added; CI validation is pending.
+
+
+## C4.1 final verification — 2026-12-01
+- Commit `95cef296864db2a129d5d17eb7c3880f8847814c`.
+- Builder CI #801 Attempt 3 succeeded: Python unit tests, reusable Simulator build check, and Builder experiments all completed successfully.
+- Windows EXE Build #229 passed GUI smoke, PyInstaller packaging, launch smoke, and artifact upload.
+- C4.1 candidate normalization is verified. Next substep: C4.2 stable relevance ranking by typed prefix.
+
+## C4.2 implementation checkpoint — 2026-12-01
+- Added ranking tiers for LSP candidates: case-sensitive prefix, case-insensitive prefix, substring match, then remaining candidates. Original server order is preserved within each tier; results are capped at 50.
+- Added deterministic unit tests for tier ordering and stable ordering when no prefix is present. CI validation pending.

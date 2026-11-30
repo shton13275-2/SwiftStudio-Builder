@@ -13,6 +13,22 @@ class AsyncCompletionTests(unittest.TestCase):
         self.assertEqual([i.label for i in mapped],["Thing","Other"])
         self.assertEqual(mapped[0].insert_text,"Thing()")
         self.assertEqual(mapped[1].insert_text,"Other")
+    def test_prefix_ranking_prefers_case_sensitive_then_case_insensitive_then_substring(self):
+        raw=[
+            {"label":"PrintValue"},
+            {"label":"print"},
+            {"label":"PrettyPrint"},
+            {"label":"Printer"},
+            {"label":"Other"},
+        ]
+        mapped=AsyncLSPCompletion.map_candidates(raw)
+        ranked=AsyncLSPCompletion.rank_candidates(mapped,"Print")
+        self.assertEqual([i.label for i in ranked],["PrintValue","Printer","print","PrettyPrint","Other"])
+
+    def test_prefix_ranking_is_stable_without_prefix(self):
+        mapped=AsyncLSPCompletion.map_candidates([{"label":"B"},{"label":"A"},{"label":"C"}])
+        self.assertEqual([i.label for i in AsyncLSPCompletion.rank_candidates(mapped)],["B","A","C"])
+
     def test_mapping_respects_limit(self):
         mapped=AsyncLSPCompletion.map_candidates([{"label":f"Item{i}"} for i in range(10)],limit=3)
         self.assertEqual([i.label for i in mapped],["Item0","Item1","Item2"])

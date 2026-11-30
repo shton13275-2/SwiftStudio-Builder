@@ -2,7 +2,7 @@
 import queue, threading
 from pathlib import Path
 from .sourcekit_lsp_client import SourceKitLSPClient
-from .swift_completion import CompletionItem
+from .swift_completion import CompletionItem, completion_prefix
 class AsyncLSPCompletion:
     def __init__(self, executable, workspace, request_timeout=6.0, client_factory=SourceKitLSPClient):
         self.executable=executable; self.workspace=str(Path(workspace).resolve()); self.request_timeout=float(request_timeout)
@@ -27,6 +27,20 @@ class AsyncLSPCompletion:
             mapped.append(CompletionItem(label,ins,str(item.get("kind") or "lsp"),str(item.get("detail") or "")))
             if len(mapped)>=max(0,int(limit)): break
         return mapped
+    @staticmethod
+    def rank_candidates(items, prefix="", limit=50):
+        """Prioritize stable prefix matches without disturbing server order within a tier."""
+        prefix=str(prefix or "")
+        folded=prefix.casefold()
+        def tier(item):
+            label=item.label
+            if prefix and label.startswith(prefix): return 0
+            if folded and label.casefold().startswith(folded): return 1
+            if folded and folded in label.casefold(): return 2
+            return 3
+        ranked=sorted(enumerate(items or ()),key=lambda pair:(tier(pair[1]),pair[0]))
+        return [item for _,item in ranked[:max(0,int(limit))]]
+
     def request(self,key,path,text,offset,callback):
         key=str(key)
         with self._lock:
@@ -61,7 +75,7 @@ class AsyncLSPCompletion:
                 self._documents[uri]=(ver,text); line,char=self.position_from_offset(text,offset)
                 if not self._valid(key,gen,ev): raise InterruptedError
                 raw=c.completion(uri,line,char,timeout=self.request_timeout,cancel_event=ev)
-            mapped=self.map_candidates(raw)
+            prefix=completion_prefix(text[:max(0,min(offset,len(text)))])\n            mapped=self.rank_candidates(self.map_candidates(raw),prefix)
             self._queue.put((key,gen,mapped,None))
         except InterruptedError: return
         except Exception as exc: self._queue.put((key,gen,[],str(exc)))

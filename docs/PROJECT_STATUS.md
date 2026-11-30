@@ -420,4 +420,10 @@ Async SourceKit-LSP completion adapter integrated into Tk editor; static fallbac
 ## Completion C3 verification and C4 checkpoint — 2026-12-01
 - Commit `b22dcf64b570e3b2a47edecdc2f371856b76aadc`: Builder CI #800 passed (Python tests, reusable Simulator request check, and Builder experiments including Simulator/unsigned IPA package validations); Windows EXE Build #228 passed (GUI smoke, packaging, process launch smoke and artifact upload). The regression test confirms the request generation is registered before worker dispatch.
 - C3's asynchronous editor wiring is present in the inspected source: debounced requests, immediate static candidates, async LSP update, stale snapshot guard, cancellation, and Tk polling. CI GUI smoke verifies code paths/GUI startup, but does not establish interactive completion on a desktop with the Windows Swift toolchain; C3 live LSP UI remains an explicit limitation.
-- C4 started: normalize LSP candidates by dropping blank labels, stable case-insensitive deduplication, missing insertion text fallback to label, and a bounded 50-item list. Tests are added; CI validation is pending.
+- C4 first improvement completed: candidate normalization (blank-label removal, stable case-insensitive deduplication, label fallback for missing insertText, 50-item cap). Builder CI #801 Attempt 3 passed all three jobs (Python tests, reusable Simulator build check, Builder experiments); Windows EXE Build #229 passed GUI smoke, package, liveness smoke, upload. CI links: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46529746751 and https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46529746763.\n- C4 second improvement underway: stable prefix relevance ranking for LSP candidates; exact-case prefix matches rank before case-insensitive prefix, substring and remaining items. Unit tests cover ranking tiers and stable order.
+
+
+## Swift completion C4.2 — 2026-12-01 (validation pending)
+- C4.1 normalization verified: Builder CI #801 Attempt 3 and Windows EXE Build #229 both passed.
+- C4.2 implements relevance ranking based on typed prefix: exact-case prefix matches, case-insensitive prefix matches, substring matches, then other candidates. Server order is stable inside tiers; cap remains 50.
+- Added unit tests for tier order and no-prefix stability. Await CI.
