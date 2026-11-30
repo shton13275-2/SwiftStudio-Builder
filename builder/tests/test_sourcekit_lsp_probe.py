@@ -1,6 +1,8 @@
 import unittest
 
-from builder.windows_ide.sourcekit_lsp_probe import send_message, _discover_windows_sdk_roots
+from builder.windows_ide.sourcekit_lsp_probe import (
+    send_message, _discover_windows_sdk_roots, _select_windows_sdk_root, _write_package_workspace,
+)
 
 
 class SourceKitLSPProbeTests(unittest.TestCase):
@@ -75,13 +77,47 @@ class SourceKitLSPProbeTests(unittest.TestCase):
             roots = _discover_windows_sdk_roots([install_root / "Platforms", install_root.parent / "Platforms"])
             self.assertEqual(roots, [sdk])
 
+    def test_sdk_selection_prefers_toolchain_version_match(self):
+        from pathlib import Path
+        roots = [
+            Path("Platforms/6.4.2/Windows.platform/Developer/SDKs/Windows.sdk"),
+            Path("Platforms/6.4.3/Windows.platform/Developer/SDKs/Windows.sdk"),
+        ]
+        selected = _select_windows_sdk_root(roots, "6.4.3+Asserts")
+        self.assertEqual(selected, roots[1])
+
+    def test_sdk_selection_falls_back_to_latest_numeric_version(self):
+        from pathlib import Path
+        roots = [
+            Path("Platforms/6.3.9/Windows.platform/Developer/SDKs/Windows.sdk"),
+            Path("Platforms/6.4.1/Windows.platform/Developer/SDKs/Windows.sdk"),
+        ]
+        selected = _select_windows_sdk_root(roots, "6.4.3+Asserts")
+        self.assertEqual(selected, roots[1])
+
+    def test_sdk_selection_returns_none_for_empty_roots(self):
+        self.assertIsNone(_select_windows_sdk_root([], "6.4.3+Asserts"))
+
+    def test_package_workspace_has_separate_valid_build_and_completion_files(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            package, main_source = _write_package_workspace(Path(tmp))
+            self.assertTrue(package.is_file())
+            self.assertTrue(main_source.is_file())
+            self.assertEqual(main_source.read_text(encoding="utf-8"), 'print("hi")\n')
+            completion = Path(tmp) / "CompletionProbe.swift"
+            completion.write_text('let greeting = "hello"\npri', encoding="utf-8")
+            self.assertNotEqual(completion, main_source)
+            self.assertNotIn("pri", main_source.read_text(encoding="utf-8"))
+
     def test_resource_diagnostics_use_supported_swiftc_commands(self):
         from pathlib import Path
         from unittest.mock import patch
         from builder.windows_ide.sourcekit_lsp_probe import _resource_paths
 
         seen = []
-        def fake_run(command, cwd, timeout=30):
+        def fake_run(command, cwd, timeout=30, env=None):
             seen.append(command)
             if "-print-target-info" in command:
                 return {"exitCode": 0, "stdout": '{"paths": {}}', "stderr": ""}
