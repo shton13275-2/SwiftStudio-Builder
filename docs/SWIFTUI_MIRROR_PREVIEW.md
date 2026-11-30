@@ -41,3 +41,10 @@ Keep the parser/model separate from UI. Initial normalized nodes are data-only (
 - Added edge-aware padding for .horizontal, .vertical, .leading, .trailing, .top, and .bottom, with default padding approximated as 10 Tk pixels.
 - Added .fontWeight(.bold/.semibold/.heavy/.black) approximation.
 - The mirror remains static-only. Frame expansion is limited by the Tk parent layout; SwiftUI layout priority, intrinsic sizing, and corner-radius rendering are not implemented.
+
+
+## Verification update (2026-11-30)
+- Python unit tests passed in Builder CI #695.
+- Windows GUI smoke passed for flexible width and fontWeight in Windows EXE Build #124.
+- Standalone EXE packaging, launch smoke, and artifact upload passed.
+- Full Builder CI remains in progress; static preview fidelity remains approximate.

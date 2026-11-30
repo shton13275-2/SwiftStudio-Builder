@@ -125,3 +125,11 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Renderer: flexible width/height fill approximation, edge-aware padding.
 - Windows GUI smoke: includes flexible-width frame.
 - Awaiting Builder CI and Windows EXE CI verification before considering the batch validated.
+
+
+## Latest accelerated batch verification (2026-11-30)
+- Code SHA: c1cb6d2e80cda86dd8b0172fe01fba873d87b5b5.
+- Python unit tests: passed in Builder CI #695.
+- Windows GUI smoke: passed in Windows EXE Build #124; flexible width and font weight checks passed.
+- Windows EXE package, process-liveness smoke, and artifact upload: passed in #124.
+- Full Builder CI #695 remains in progress (macOS integration/build jobs). No full CI success claim.

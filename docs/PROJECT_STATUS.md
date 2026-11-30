@@ -138,3 +138,9 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Preview renderer approximates flexible frame expansion for maxWidth/maxHeight: .infinity and edge-specific padding.
 - GUI smoke includes flexible-width text and font weight.
 - CI runs for this code batch are pending; no pass is claimed until the results are inspected.
+
+
+## Accelerated batch verification — 2026-11-30
+- Python unit-test job for code SHA c1cb6d2e passed (Builder CI #695).
+- Windows GUI smoke test passed, including flexible width and bold fontWeight; standalone EXE build, 8-second launch smoke, and artifact upload passed (Windows Build #124).
+- Builder full experiments and reusable Simulator integration were still in progress at documentation update time. Do not claim full Builder CI success yet.
