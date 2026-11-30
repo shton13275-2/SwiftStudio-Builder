@@ -306,3 +306,9 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 Current project rubric: **Level 2/5** (LSP foundation and standard-library candidate retrieval verified; not editor-integrated). Probe #60 evidence: Swift 6.4.3 typecheck and SwiftPM build/dump-package pass; LSP initialize succeeds; completion returns 71 items and passes the `print(` candidate quality gate. Run: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46356366940 .
 
 Static completion remains the editor fallback. Project-defined type/function/member completion, type-aware ranking/filtering, argument labels, error-source recovery and interactive editor integration are not yet verified. Indexing-preparation build reports exit code 2 and must be investigated separately. Next task: add a probe workspace with project-local symbols and assert completion for them; verify before considering LSP integration.
+
+
+## Named completion-stage execution protocol
+- Before acting on a completion-stage request, read [SWIFT_COMPLETION_STAGES.md](SWIFT_COMPLETION_STAGES.md).
+- Interpret requests like “補完 Stage C1 を実行して” as execute that named stage only. “C1からC3まで” means sequential execution with validation at each stage boundary. “確認して” means audit/evidence review without edits unless asked.
+- Current pointer is C1 — Project Symbol Completion Verification. Do not skip prerequisites, assume tests passed, or advance beyond requested stage. Update docs with verified evidence and stop/report at the boundary.
