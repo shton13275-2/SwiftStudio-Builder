@@ -50,7 +50,7 @@ class SourceKitLSPProbeTests(unittest.TestCase):
                            "}\n"
                            "func swiftStudioProbeFunction() -> SwiftStudioProbeWidget { SwiftStudioProbeWidget() }\n")
             self.assertEqual(fixture.read_text(encoding="utf-8"),
-                             "let probeType = SwiftStudioProbeWidget\n"
+                             "let probeType: SwiftStudioProbeWidget = SwiftStudioProbeWidget()\n"
                              "let probeFunction = swiftStudioProbeFunction()\n"
                              "let probeProperty = SwiftStudioProbeWidget().probeValue\n"
                              "let probeMethod = SwiftStudioProbeWidget().probeMethod()\n"
