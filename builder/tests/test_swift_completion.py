@@ -19,6 +19,16 @@ class SwiftCompletionTests(unittest.TestCase):
         self.assertIn("isEmpty", [item.label for item in items])
         self.assertNotIn("import", [item.label for item in items])
 
+    def test_swiftui_member_modifiers_insert_call_syntax(self):
+        items = completion_candidates("pad", member_context=True)
+        self.assertEqual(items[0].label, "padding()")
+        self.assertEqual(items[0].insert_text, "padding()")
+
+    def test_swiftui_member_completion_covers_common_modifiers(self):
+        labels = {item.label for item in completion_candidates("", member_context=True, limit=100)}
+        for modifier in ("frame()", "foregroundStyle()", "fontWeight()", "cornerRadius()", "onAppear()", "sheet()"):
+            self.assertIn(modifier, labels)
+
     def test_empty_prefix_returns_candidates_bounded_by_limit(self):
         items = completion_candidates("", limit=5)
         self.assertEqual(len(items), 5)
