@@ -2,6 +2,7 @@ import unittest
 
 from builder.windows_ide.sourcekit_lsp_probe import (
     send_message, _discover_windows_sdk_roots, _select_windows_sdk_root, _write_package_workspace,
+    _summarize_indexing_preparation_notifications,
     _write_project_completion_fixture, _extract_failure_lines,
     _write_lsp_workspace_config, _write_sourcekit_lsp_user_config, _parse_target_triple,
     _validate_completion_items, _validate_project_completion,
@@ -9,6 +10,28 @@ from builder.windows_ide.sourcekit_lsp_probe import (
 
 
 class SourceKitLSPProbeTests(unittest.TestCase):
+    def test_indexing_preparation_diagnostic_requires_command_and_zero_exit(self):
+        notifications = [
+            {"method": "window/logMessage", "params": {"message": "Preparing App\\nSwift build --experimental-prepare-for-indexing"}},
+            {"method": "window/logMessage", "params": {"message": "Finished with exit code 0 in 2.50 seconds"}},
+        ]
+        result = _summarize_indexing_preparation_notifications(notifications)
+        self.assertTrue(result["commandCaptured"])
+        self.assertEqual(result["exitCode"], 0)
+        self.assertEqual(result["durationSeconds"], 2.5)
+        self.assertEqual(result["status"], "success")
+
+        failed = _summarize_indexing_preparation_notifications([
+            {"method": "window/logMessage", "params": {"message": "Preparing App\\nSwift build --experimental-prepare-for-indexing"}},
+            {"method": "window/logMessage", "params": {"message": "Finished with exit code 2 in 2.50 seconds"}},
+        ])
+        self.assertEqual(failed["status"], "failed")
+        self.assertEqual(failed["exitCode"], 2)
+
+        missing = _summarize_indexing_preparation_notifications([])
+        self.assertEqual(missing["status"], "unknown")
+        self.assertFalse(missing["commandCaptured"])
+
     def test_completion_quality_requires_expected_standard_library_label(self):
         good = [{"label": "print(items: Any...)"} , {"label": "private"}]
         bad = [{"label": "private"}, {"label": "fileprivate"}]
