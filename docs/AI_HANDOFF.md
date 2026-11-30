@@ -140,3 +140,5 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Diagnostic artifact was uploaded by the workflow. Keep LSP disconnected from editor completion until standard-library resolution is fixed and real completion yields nonempty results. Static completion remains the supported fallback.
 - Transport improvements: serialized stdin writes, synchronized request IDs, nonblocking reader error delivery, concurrent request ID test (40 requests). Windows Build #126 and Builder CI #697 passed at SHA 332d8fbd.
 - Latest Mirror RGB helper/test batch is still pending CI; do not claim validation before checking the runs.
+
+- RGB helper regression: Builder CI #701 failed one unit test because named-color substring matching ran before RGB syntax detection (`red` in the `Color(red:)` parameter). Fixed by prioritizing RGB parsing; SHA d5682dfb verification is pending in Builder CI #702 / Windows Build #131.
