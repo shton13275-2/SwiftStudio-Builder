@@ -2,7 +2,7 @@ import unittest
 
 from builder.windows_ide.sourcekit_lsp_probe import (
     send_message, _discover_windows_sdk_roots, _select_windows_sdk_root, _write_package_workspace,
-    _write_lsp_workspace_config,
+    _write_lsp_workspace_config, _parse_target_triple,
 )
 
 
@@ -134,6 +134,12 @@ class SourceKitLSPProbeTests(unittest.TestCase):
             config = json.loads(config_path.read_text(encoding="utf-8"))
             self.assertNotIn("sdk", config["swiftPM"])
             self.assertIn("triple", config["swiftPM"])
+
+
+    def test_target_triple_is_extracted_from_print_target_info(self):
+        output = '{"target": {"triple": "x86_64-unknown-windows-msvc"}, "paths": {}}'
+        self.assertEqual(_parse_target_triple(output), "x86_64-unknown-windows-msvc")
+        self.assertIsNone(_parse_target_triple("not json"))
 
     def test_resource_diagnostics_use_supported_swiftc_commands(self):
         from pathlib import Path
