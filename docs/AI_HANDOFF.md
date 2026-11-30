@@ -320,3 +320,8 @@ Static completion remains the editor fallback. Project-defined type/function/mem
 - Quality gate uses normalized exact labels; empty, missing, and substring-only candidates are rejected by tests.
 - Builder CI #773/#774 exposed a stale expected-main-source assertion in an existing test; it was corrected and the duplicate obsolete fixture check removed in commit 8ffd2cae. Builder CI #775 Python tests passed (204 tests); Windows EXE Build #203 passed GUI smoke/package/launch/upload. Builder build/integration jobs and SourceKit-LSP Windows Probe #74 remain pending; inspect the actual report/artifact before marking C1 complete.
 - Editor integration is not part of C1. Keep static fallback active.
+
+
+### C1 Probe #74 and fixture correction (verification pending)
+- The downloaded diagnostic report showed exact project function/property/method completions passing; type completion returned empty candidates. Standard completion passed (71 items). SwiftPM build failed because fixture line `let probeType = SwiftStudioProbeWidget` used a type as a value, causing a compiler error.
+- Fixture now uses a valid annotation and initialized expression, with completion cursor in the annotation. Tests updated. Probe commit `392bde83`, test commit `0115b228`; Probe #75, Builder CI #776, Windows EXE Build #204 are pending. C1 not complete until report is checked.
