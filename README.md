@@ -134,3 +134,7 @@ Swift.org lists Windows support for SourceKit-LSP and documents Swift Toolchain 
 ## Latest verified CI (2026-11-29)
 - Builder CI #569 full success: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46265865223
 - Windows Executable Build #49 success (packaging + 8-second process smoke only): https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46265865241
+
+
+## SourceKit-LSP diagnostic remediation (2026-11-30; CI pending)
+The Windows probe now uses a clean `print("hi")` typecheck file separate from the incomplete `pri` completion snippet, generates a minimal Swift Package workspace, and records `swift build` separately. SDK selection prefers a version matching the installed toolchain and otherwise uses a deterministic numeric-version fallback. The selected SDK is configured via compiler `-sdk`, `SDKROOT`, and workspace SwiftPM settings. LSP debug stderr and server notifications are retained, including initialization failure diagnostics. Client stderr is no longer discarded. Tests and docs have been updated; CI and the next real Windows Probe outcome are not yet verified. LSP remains disconnected from editor completion, with static fallback active.
