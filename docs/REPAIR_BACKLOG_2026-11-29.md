@@ -127,3 +127,5 @@ Probe #17: installation/tool discovery and probe tests passed; actual typecheck 
 
 - Static Image symbol placeholders verified by Builder CI #724 tests and Windows Build #153.
 - Property-wrapper completion candidates and @ trigger added; pending validation.
+
+- Property-wrapper completion batch at SHA 21c3ca99: Builder CI #725 fully passed (187 unit tests, reusable integration, Swift sample, Simulator build/package, unsigned device IPA build/package/upload); Windows EXE Build #154 fully passed (GUI smoke, packaging, launch, upload). SourceKit-LSP Probe #20 is still installing Swift toolchain and has no result yet.
