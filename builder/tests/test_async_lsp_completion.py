@@ -12,7 +12,8 @@ class AsyncCompletionTests(unittest.TestCase):
             def completion(self,*a,**k): return [{"label":"Thing","insertText":"Thing()","detail":"type"}]
             def stop(self): pass
         m=AsyncLSPCompletion("x",".",client_factory=Fake); ev=threading.Event(); result=[]
-        m.request("k","f.swift","x",1,lambda i,e:(result.append((i,e)),ev.set()))
+        gen=m.request("k","f.swift","x",1,lambda i,e:(result.append((i,e)),ev.set()))
+        self.assertEqual(m._generations["k"],gen)
         for _ in range(100):
             for cb,i,e,*_ in m.poll(): cb(i,e)
             if ev.wait(.01): break

@@ -135,3 +135,8 @@ Current assessed capability remains Level 2/5: LSP completions are proven on the
 - Adapter uses background workers, UTF-16 cursor columns, document synchronization, cancellation, generation checks and Tk-thread queue polling.
 - Tests added for adapter mapping/cancellation and client cancel notification.
 - CI and Windows GUI validation are pending; C3 remains in progress.
+
+
+## C3 callback failure diagnosis and correction — 2026-11-30
+- Builder CI #799 failed `test_mapping_and_callback`. Source inspection confirmed `_valid()` required the stored generation to equal the request generation, but `request()` incremented the generation only in a local variable and never stored it. For a new key, the stored value remained absent, so every first request was rejected as stale before the callback could be delivered.
+- Fixed by storing the new generation under the adapter lock before starting the worker thread. Added a regression assertion that the request generation is registered. This addresses the verified root cause; revalidation is pending.

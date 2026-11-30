@@ -18,6 +18,7 @@ class AsyncLSPCompletion:
         with self._lock:
             gen=self._generations.get(key,0)+1; old=self._events.get(key)
             if old: old.set()
+            self._generations[key]=gen
             ev=threading.Event(); self._events[key]=ev; self._callbacks[(key,gen)]=callback
         threading.Thread(target=self._work,args=(key,gen,ev,str(Path(path).resolve()),text,int(offset)),daemon=True).start()
         return gen
