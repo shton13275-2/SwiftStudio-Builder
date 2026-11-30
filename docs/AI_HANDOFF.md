@@ -189,3 +189,5 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Opacity batch correction at SHA 16435223: Builder CI #720 Python tests passed (182 tests); Windows EXE Build #149 passed GUI smoke, standalone EXE build, launch smoke, and upload. Full Builder CI Apple build pipeline remains in progress.
 
 - Mirror now supports static opacity blending (verified in #720/#149); the next batch parses and renders named/RGB Color views. Validation pending.
+
+- Color-view batch at SHA 1d080509: Builder CI #721 Python tests passed (184 tests); Windows GUI smoke passed named Color.blue and RGB Color view rendering. Windows EXE packaging/liveness/artifact steps and full Apple build pipeline are still in progress.
