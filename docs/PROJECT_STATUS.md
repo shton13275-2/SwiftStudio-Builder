@@ -216,3 +216,5 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Builder CI #721 fully passed at SHA 1d080509: 184 Python tests, reusable request integration, sample compile, Simulator build/package, unsigned device IPA build/package and upload.
 - Windows EXE Build #150 fully passed at SHA 1d080509: GUI smoke verifies named and RGB Color views; standalone EXE, launch liveness, and artifact upload passed.
 - Static lineLimit approximation is being added; test and GUI validation pending.
+
+- Builder CI #722 initial unit-test job failed because the new lineLimit helper test omitted a colon and checked escaped backslash-n instead of a newline. Corrected at SHA ca69b99c; Builder CI #723 / Windows Build #152 are pending.
