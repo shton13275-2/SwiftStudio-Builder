@@ -186,6 +186,8 @@ class SourceKitLSPProbeTests(unittest.TestCase):
                 results = _diagnose_manifest_variants(Path("swift.exe"), workspace, env={"TEST": "1"})
             self.assertEqual(set(results), {"minimal", "library_target", "executable_product"})
             self.assertEqual(len(calls), 3)
+            manifest_contents = [call[0] for call in calls]
+            self.assertTrue(all("import PackageDescription" in command for command in manifest_contents))
             for name in results:
                 package = workspace / "manifest-diagnostics" / name / "Package.swift"
                 self.assertTrue(package.is_file())
