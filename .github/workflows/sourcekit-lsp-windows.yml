@@ -44,7 +44,7 @@ jobs:
             & $installer modify --installPath $vsInstall --add $required[0] --add $required[1] --quiet --wait --norestart
             if ($LASTEXITCODE -ne 0) { throw "Failed to add required Visual Studio components (exit $LASTEXITCODE)" }
           } else {
-            winget install --id Microsoft.VisualStudio.2022.Community --exact --source winget --accept-package-agreements --accept-source-agreements --silent --disable-interactivity --custom "--add $($required[0]) --add $($required[1]) --quiet --wait --norestart"
+            winget install --id Microsoft.VisualStudio.2022.Community --exact --force --source winget --accept-package-agreements --accept-source-agreements --silent --disable-interactivity --custom "--add $($required[0]) --add $($required[1])"
             if ($LASTEXITCODE -ne 0) { throw "Visual Studio 2022 prerequisite installation failed (exit $LASTEXITCODE)" }
           }
           Write-Host "Required MSVC x64 and Windows SDK components are installed."

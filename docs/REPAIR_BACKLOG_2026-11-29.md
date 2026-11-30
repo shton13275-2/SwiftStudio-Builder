@@ -137,3 +137,6 @@ Probe #17: installation/tool discovery and probe tests passed; actual typecheck 
 - [ ] Install/verify official Windows prerequisites in Probe workflow (VS 2022 MSVC x64 and Windows SDK); verify if missing prerequisite setup changes standard-library load result.
 - [x] Probe diagnostics: replace unsupported `swiftc -print-resource-dir` with help output and explicit standard-library candidate paths.
 - [ ] Re-run Probe and inspect typecheck + completion; if module files remain absent after prerequisites, treat as Swift toolchain packaging issue and investigate an alternate toolchain build rather than adding guessed paths.
+
+
+- Probe #21 prerequisite installation failed with VS installer exit code 87. The winget command has been corrected to the official Swift.org form; validate next run.

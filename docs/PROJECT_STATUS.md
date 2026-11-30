@@ -244,3 +244,6 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - The probe incorrectly called unsupported `swiftc -print-resource-dir`; replaced it with `swiftc -help` and added a flag-support diagnostic. The probe now reports explicit standard-library module candidates.
 - CI now provisions/updates the documented Visual Studio 2022 MSVC x64 tools and Windows SDK prerequisites before installing Swift. This is an experiment to eliminate missing prerequisite environment as a cause; it is not yet proven to fix LSP.
 - Increased the probe job timeout to allow dependency provisioning. Validation pending.
+
+
+- Prerequisite setup attempt #21 failed before Swift install: the Visual Studio 2022 winget bootstrapper returned exit code 87. Adjusted the command to match the official Swift.org winget form (component additions only in `--custom`, with `--force`); rerun pending.

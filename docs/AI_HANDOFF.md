@@ -213,3 +213,6 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Probe #20 evidence: Swift 6.4.3 toolchain install and LSP initialize succeeded, but standard library typecheck failed; completion failed with 0 items. Swift module inventory did not contain the Windows standard-library module.
 - Workflow remediation batch installs/updates the official Windows prerequisites (VS 2022 MSVC x64 + Windows SDK) before Swift and increases timeout. Probe diagnostic fixed an unsupported `swiftc -print-resource-dir` command, reports `-resource-dir` availability, and explicitly inventories Swift module candidates.
 - This is a diagnostic/environment repair attempt. Keep static completion as the fallback until actual LSP completion returns nonempty results and tests/CI confirm it.
+
+
+- Probe #21 failed during prerequisite setup before Swift installation: Visual Studio installer returned exit code 87. Updated the fallback winget command to match Swift.org's documented component-addition argument pattern; rerun is pending.
