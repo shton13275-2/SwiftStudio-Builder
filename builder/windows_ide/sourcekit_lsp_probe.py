@@ -80,11 +80,21 @@ def wait_response(reader: LSPMessageReader, request_id: int, timeout: float, not
     raise TimeoutError("No response for JSON-RPC request id " + str(request_id))
 
 
+def _extract_failure_lines(output):
+    """Extract concise compiler/linker failures from noisy subprocess output."""
+    patterns = ("error:", "fatal error", "lld-link", "link.exe", "cannot open", "could not open",
+                "failed to", "missing or empty json", "invalid manifest", "exit code", "exception")
+    selected = [line.strip() for line in str(output or "").splitlines()
+                if any(pattern in line.lower() for pattern in patterns)]
+    return selected[-40]
+
+
 def _run_diagnostic(command, cwd, timeout=30, env=None):
     try:
         result = subprocess.run(command, cwd=cwd, capture_output=True, text=True, timeout=timeout, env=env)
         return {"command": [str(part) for part in command], "exitCode": result.returncode,
-                "stdout": result.stdout[-6000:], "stderr": result.stderr[-6000:]}
+                "stdout": result.stdout[-24000:], "stderr": result.stderr[-24000:],
+                "failureLines": _extract_failure_lines(result.stdout + "\n" + result.stderr)}
     except Exception as exc:
         return {"command": [str(part) for part in command], "error": str(exc)}
 
