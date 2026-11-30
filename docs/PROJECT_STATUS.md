@@ -1,6 +1,6 @@
 # Project Status and Goal
 
-Last updated: 2026-11-29
+Last updated: 2026-11-30
 
 ## Project identity
 
@@ -397,3 +397,12 @@ Suggested rubric: Level 1 = static candidate popup; Level 2 = LSP connection and
 ### C2 diagnostic parser correction (2026-11-30)
 - Builder CI #797 found the new exit-code regex was over-escaped and parsed `exitCode` as null; this was a test failure in the newly added diagnostic helper, not the Windows LSP run.
 - Corrected the regex in commit `5e6057a5`. Runs SourceKit-LSP Probe #95, Builder CI #798 and Windows EXE Build #226 are pending. C2 remains open until they finish and the probe report is inspected.
+
+
+## Swift completion stage checkpoint — 2026-11-30 (latest)
+- **C0 baseline, C1 project-symbol verification, and C2 indexing/context diagnosis are complete. Next: C3 editor LSP completion integration.**
+- Probe #95 succeeded and its diagnostics artifact was inspected: indexing-preparation command captured, exit code 0, duration about 0.815 seconds, status success.
+- Builder CI #798 passed (Python unit tests, reusable Simulator build check, Builder experiments). Windows EXE Build #226 passed.
+- Verified commit: `5e6057a55142debf8e44e4bd4329ec7876fcc2f5`.
+- Evidence links: Probe #95 https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46421472888 ; Builder CI #798 https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46421473526 ; Windows EXE #226 https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46421473178 .
+- Historical Probe #60 exit-2 cause is still not proven; C2 acceptance is based on current successful execution and validated diagnostics. Editor completion is still static fallback; SourceKit-LSP has not been connected to the editor.
