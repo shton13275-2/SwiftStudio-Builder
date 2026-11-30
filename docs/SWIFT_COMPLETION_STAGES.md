@@ -95,3 +95,8 @@ Current assessed capability is Level 2/5, corresponding to C0 baseline. **Curren
 
 ### Completion insertion fix (2026-11-30)
 - Review found completion insertion only removed the identifier prefix before the cursor. When the cursor was in the middle of a word, the identifier suffix could remain and produce duplicated text. Added suffix detection and replace-the-whole-token behavior; regression tests cover suffix extraction, including property-wrapper identifiers. CI validation pending.
+
+
+### Probe #83 failure and fixture correction (2026-11-30)
+- Probe #83 artifact confirms SourceKit-LSP initialization succeeds, its completion provider is advertised, and standard-library completion passes (69 items; `print` candidates present). Project completion fails because the separate root-level `CompletionProbe.swift` is outside SwiftPM's indexed target, so diagnostics show unresolved project symbols and the completion requests fail.
+- Corrective change: move the completion fixture into `Sources/App/CompletionProbe.swift` but keep each source line valid and complete. Place each query cursor inside the full identifier, so the file remains buildable/indexable while still testing prefix completion. Tests assert fixture path/text and cursor positions. CI evidence is pending.
