@@ -50,11 +50,20 @@ class SourceKitLSPProbeTests(unittest.TestCase):
                            "}\n"
                            "func swiftStudioProbeFunction() -> SwiftStudioProbeWidget { SwiftStudioProbeWidget() }\n")
             self.assertEqual(fixture.read_text(encoding="utf-8"),
-                             "pri\nSwiftStudioProbeW\nswiftStudioProbeF\n"
-                             "SwiftStudioProbeWidget().probeV\nSwiftStudioProbeWidget().probeM\n")
-            self.assertEqual([case["name"] for case in cases], ["standard", "type", "function", "property", "method"])
+                             "let probeType = SwiftStudioProbeWidget\n"
+                             "let probeFunction = swiftStudioProbeFunction()\n"
+                             "let probeProperty = SwiftStudioProbeWidget().probeValue\n"
+                             "let probeMethod = SwiftStudioProbeWidget().probeMethod()\n"
+                             "let probeStandard = pri\n")
+            self.assertEqual([case["name"] for case in cases], ["type", "function", "property", "method", "standard"])
             self.assertEqual([case["line"] for case in cases], [0, 1, 2, 3, 4])
-            self.assertEqual([case["character"] for case in cases], [len(case["prefix"]) for case in cases])
+            self.assertEqual([case["character"] for case in cases], [
+                len("let probeType = SwiftStudioProbeW"),
+                len("let probeFunction = swiftStudioProbeF"),
+                len("let probeProperty = SwiftStudioProbeWidget().probeV"),
+                len("let probeMethod = SwiftStudioProbeWidget().probeM"),
+                len("let probeStandard = pri"),
+            ])
 
     def test_failure_line_extractor_captures_linker_errors_and_bounds_output(self):
         lines = _extract_failure_lines("normal output\nlld-link: error: missing library\nerror: invalid manifest\n" + "\n".join(f"error line {i}" for i in range(60)))
