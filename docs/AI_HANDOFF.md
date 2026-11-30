@@ -406,3 +406,11 @@ Branch `feature/swiftui-mirror-preview`: async LSP completion integration added;
 ## Current Swift completion work — C4.4
 - The completion popup already had Enter/Tab acceptance, Escape dismissal, double-click acceptance, and basic Up/Down navigation. C4.4 improves navigation to wrap and popup placement to avoid off-screen coordinates.
 - New helper and regression tests are committed pending CI; do not mark complete before green workflows. Real desktop interaction is unverified.
+
+
+## Swift completion stages — latest handoff (2026-12-01)
+- Latest branch commit before C4.5: `e81755cb8659333ba7e8c64f747d8efffe56ee41`.
+- C4.4 is CI-verified: Builder CI #807 and Windows EXE Build #235 succeeded.
+- C4.5 changes transient LSP failure recovery: failed session is discarded and cached document sync state cleared; a later request can recreate SourceKit-LSP. UI logs failures and keeps static completion fallback visible.
+- Recovery test added for startup failure followed by successful retry. CI is pending.
+- Continue on `feature/swiftui-mirror-preview`; do not switch to main. Next after C4.5 is verified: C5 quality/reliability benchmark.

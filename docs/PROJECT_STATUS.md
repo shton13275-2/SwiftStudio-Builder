@@ -439,3 +439,10 @@ Async SourceKit-LSP completion adapter integrated into Tk editor; static fallbac
 ## Swift completion C4.4 checkpoint (2026-12-01)
 - Implemented wrap-around Up/Down selection and screen-aware popup placement (below caret where possible, otherwise above; coordinates clamped to screen edges).
 - Added deterministic placement-helper tests. Builder CI and Windows EXE validation pending. Interactive Windows desktop behavior remains unverified.
+
+
+## Swift completion reliability update (2026-12-01; validation pending)
+- C4.4 verified: Builder CI #807 and Windows EXE Build #235 passed at `e81755cb`.
+- C4.5 implemented transient SourceKit-LSP session reset on startup/request errors, clearing cached document state so subsequent completion requests can retry. The editor logs LSP failures while retaining static fallback candidates.
+- Recovery regression test covers startup failure followed by a fresh successful session. CI validation pending.
+- Current completion stage: C4.5; C5 benchmark/reliability gate remains planned.

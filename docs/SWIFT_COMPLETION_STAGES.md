@@ -75,7 +75,7 @@ For each requested stage:
 8. Stop at stage boundary and summarize. Continue only if the user asked for multiple stages or says to continue.
 
 ## Current stage pointer
-Current assessed capability remains Level 2/5: LSP completions are proven on the probe fixture, but they are not editor-integrated. **Current stage: C4.4 — Popup UI and keyboard UX.** C0–C2 are complete, C3 is implemented and CI-verified with live desktop/toolchain interaction still unverified, and C4.1 candidate normalization is verified. Static fallback remains active if LSP is unavailable or returns no items.
+Current assessed capability remains Level 2/5: LSP completions are proven on the probe fixture, but they are not editor-integrated. **Current stage: C4.5 — LSP failure recovery and fallback reliability.** C0–C2 are complete, C3 is implemented and CI-verified with live desktop/toolchain interaction still unverified, and C4.1 candidate normalization is verified. Static fallback remains active if LSP is unavailable or returns no items.
 
 
 ### C1 diagnostic note — Probe #74 (2026-11-30)
@@ -172,3 +172,14 @@ Current assessed capability remains Level 2/5: LSP completions are proven on the
 - Popup placement prefers below the caret, switches above when there is insufficient room, and clamps coordinates to screen bounds.
 - Added deterministic tests for below-caret placement, above-caret placement/right-edge clamping, and left-edge clamping.
 - CI validation pending; interactive desktop behavior not yet verified.
+
+
+## C4.4 final verification — 2026-12-01
+- Commit `e81755cb8659333ba7e8c64f747d8efffe56ee41` passed Builder CI #807 and Windows Executable Build #235.
+- Up/Down cycling and popup placement changes passed configured CI; interactive Windows desktop behavior is still not directly tested.
+
+## C4.5 — LSP failure recovery and fallback reliability (implementation; CI pending)
+- A failed SourceKit-LSP startup/request now discards the client session and cached document state, clearing the transient failure so a later completion request can initialize a fresh client.
+- Current request failure still returns an error result; editor keeps its already displayed static candidates and logs that static fallback remains active.
+- Added a recovery regression test: first initialization fails, next request creates a new client and returns candidates.
+- CI validation pending.

@@ -55,6 +55,36 @@ class AsyncCompletionTests(unittest.TestCase):
             for cb,i,e,*_ in m.poll(): cb(i,e)
             if ev.wait(.01): break
         self.assertTrue(ev.is_set()); self.assertEqual(result[0][0][0].insert_text,"Thing()"); m.shutdown()
+    def test_lsp_failure_resets_session_and_next_request_recovers(self):
+        class RecoveringFactory:
+            calls = 0
+            def __init__(self,*a,**k):
+                RecoveringFactory.calls += 1
+                self.number = RecoveringFactory.calls
+            def start(self,w):
+                if self.number == 1: raise RuntimeError("startup transient")
+            def path_to_uri(self,p): return "file:///f.swift"
+            def open_document(self,*a,**k): pass
+            def completion(self,*a,**k):
+                return [{"label":"Recovered","insertText":"Recovered"}]
+            def stop(self): pass
+        RecoveringFactory.calls = 0
+        manager=AsyncLSPCompletion("x",".",client_factory=RecoveringFactory)
+        results=[]
+        first=threading.Event(); second=threading.Event()
+        manager.request("key","f.swift","a",1,lambda items,error:(results.append((items,error)),first.set()))
+        self.assertTrue(first.wait(1.5))
+        self.assertEqual(results[0][0],[])
+        self.assertIn("startup transient",results[0][1])
+        self.assertIsNone(manager._client)
+        self.assertIsNone(manager._failed)
+        manager.request("key","f.swift","ab",2,lambda items,error:(results.append((items,error)),second.set()))
+        self.assertTrue(second.wait(1.5))
+        self.assertIsNone(results[1][1])
+        self.assertEqual([i.label for i in results[1][0]],["Recovered"])
+        self.assertEqual(RecoveringFactory.calls,2)
+        manager.shutdown()
+
     def test_cancel_old_request(self):
         class Slow:
             def __init__(self,*a,**k): pass

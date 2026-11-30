@@ -256,7 +256,12 @@ class SwiftStudioApp:
         key = str(data["path"]); snapshot = editor.get("1.0", "end-1c"); cursor = editor.index("insert")
         self._completion_snapshot = (editor, snapshot, cursor); self._lsp_request_key = key
         def apply(items, error):
-            if editor.winfo_exists() and items and self._completion_snapshot == (editor, snapshot, cursor):
+            if self._completion_snapshot != (editor, snapshot, cursor):
+                return
+            if error:
+                self._log(f"SourceKit-LSP completion unavailable; static fallback retained: {error}")
+                return
+            if editor.winfo_exists() and items:
                 self._display_completion_items(editor, items)
         self._lsp_completion.request(key, data["path"], snapshot, len(editor.get("1.0","insert")), apply)
 

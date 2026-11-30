@@ -60,6 +60,17 @@ class AsyncLSPCompletion:
             ev=self._events.pop(key,None)
             if ev: ev.set()
             for ck in [k for k in self._callbacks if k[0]==key]: self._callbacks.pop(ck,None)
+    def _reset_client_after_failure(self):
+        """Discard a broken LSP session so a later request can retry initialization."""
+        with self._client_lock:
+            client=self._client
+            self._client=None
+            self._documents.clear()
+            self._failed=None
+            if client:
+                try: client.stop()
+                except Exception: pass
+
     def _valid(self,key,gen,ev):
         with self._lock: return not ev.is_set() and self._generations.get(key)==gen
     def _work(self,key,gen,ev,path,text,offset):
@@ -82,7 +93,11 @@ class AsyncLSPCompletion:
             mapped=self.rank_candidates(self.map_candidates(raw),prefix)
             self._queue.put((key,gen,mapped,None))
         except InterruptedError: return
-        except Exception as exc: self._queue.put((key,gen,[],str(exc)))
+        except Exception as exc:
+            # LSP errors/timeouts are transient: static completion stays visible,
+            # and the next request gets a fresh client instead of a poisoned session.
+            self._reset_client_after_failure()
+            self._queue.put((key,gen,[],str(exc)))
     def poll(self,max_items=50):
         out=[]
         for _ in range(max(0,int(max_items))):
