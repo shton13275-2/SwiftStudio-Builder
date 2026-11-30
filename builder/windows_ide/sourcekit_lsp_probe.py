@@ -216,7 +216,7 @@ def run_probe():
         with stderr_path.open("w", encoding="utf-8") as stderr_log:
             proc = subprocess.Popen(
                 [executable], cwd=workspace, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                stderr=stderr_log,
+                stderr=stderr_log, env=probe_env,
             )
             completion_status = "not attempted"
             completion_error = None
