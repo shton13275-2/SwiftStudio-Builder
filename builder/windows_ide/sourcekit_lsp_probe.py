@@ -175,7 +175,7 @@ def _discover_windows_sdk_roots(platform_roots):
 
 def _select_windows_sdk_root(sdk_roots, toolchain_name):
     """Prefer an SDK whose platform version matches the installed toolchain."""
-    sdk_roots = list(sdk_roots or [])
+    sdk_roots = sorted(list(sdk_roots or []), key=lambda root: str(root).casefold())
     if not sdk_roots:
         return None
     toolchain_version = str(toolchain_name).split("+", 1)[0]
@@ -193,7 +193,7 @@ def _select_windows_sdk_root(sdk_roots, toolchain_name):
             return tuple(int(part) for part in raw.split("."))
         except (IndexError, ValueError):
             return ()
-    return sorted(sdk_roots, key=version_key, reverse=True)[0]
+    return sorted(sdk_roots, key=lambda root: (version_key(root), str(root).casefold()), reverse=True)[0]
 
 
 def _resource_paths(swiftc):
