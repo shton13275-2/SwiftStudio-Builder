@@ -257,6 +257,7 @@ class SwiftStudioApp:
             listing.bind("<Double-Button-1>", lambda _e: self._insert_completion())
             self._completion_popup, self._completion_list = popup, listing
         listing = self._completion_list
+        listing.configure(width=max(24, min(48, max(len(item.label) for item in items))))
         listing.delete(0, "end")
         for item in items:
             listing.insert("end", item.label)
