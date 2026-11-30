@@ -156,3 +156,10 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Follow-up: Builder CI #701 exposed an RGB parser ordering bug: named-color substring matching intercepted `red` inside `Color(red:...)`. The RGB parser was moved before named-color lookup at SHA d5682dfb; Builder CI #702 and Windows EXE Build #131 are pending.
 
 - Builder CI #702 also found that negative RGB component values were not accepted by the parser. The regex now supports signed numeric components and clamps values to 0–255 at SHA 8c404b57; Builder CI #703 / Windows EXE Build #132 are pending.
+
+
+## Verification and static completion batch — 2026-11-30
+- Builder CI #703 passed at SHA 8c404b57, including unit tests, Simulator app build/package, unsigned device IPA build/package, reusable request integration and artifact upload.
+- Windows EXE Build #132 passed at SHA 8c404b57: Mirror GUI smoke, PyInstaller build, executable launch smoke, and artifact upload.
+- Static SwiftUI member completion list was expanded with common modifiers and call syntax such as `padding()`, `frame()`, `foregroundStyle()`, `fontWeight()`, `cornerRadius()`, `onAppear()`, and `sheet()`. Tests are queued in the next CI batch; no pass claimed yet.
+- SourceKit-LSP remains blocked on Windows standard-library module loading. Static completion remains fallback and still does not perform type-aware analysis.
