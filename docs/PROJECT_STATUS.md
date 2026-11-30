@@ -352,3 +352,8 @@ Suggested rubric: Level 1 = static candidate popup; Level 2 = LSP connection and
 ## C1 Probe #74 findings and fixture fix — follow-up pending (2026-11-30)
 - Actual report from Probe #74: project function, property, and method exact-label checks passed; type check returned no candidates. Standard-library completion passed with 71 items. SwiftPM build failed because the generated type fixture was invalid Swift: a bare type used as a value (`let probeType = SwiftStudioProbeWidget`). This is a fixture flaw, not evidence that type completion is unsupported.
 - Corrected fixture to a valid type annotation and value initialization (`let probeType: SwiftStudioProbeWidget = SwiftStudioProbeWidget()`), with cursor positioned in the type annotation; updated test expectation. Commits: probe `392bde83`, test `0115b228`. Probe #75, Builder CI #776, Windows EXE Build #204 pending. C1 remains incomplete until run #75 artifact and CI are inspected.
+
+
+## C1 follow-up verification — test offset correction (2026-11-30)
+- Builder CI #777 Python test job failed on one assertion: expected type-completion cursor offset 33, actual 32. The fixture change shortened the prefix by one character; this is a stale test expectation, not a runtime completion failure. Other CI jobs (Builder experiments and reusable Simulator build check) passed.
+- Corrected expected offset to derive from the updated valid source prefix. Commit `4943af7e`. New runs are pending/in progress; C1 still not complete pending Windows Probe report.
