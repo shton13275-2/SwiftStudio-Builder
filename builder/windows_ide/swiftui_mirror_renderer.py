@@ -102,13 +102,15 @@ class SwiftUIMirrorPreview:
             frame = tk.Frame(parent, background=frame_background)
             frame._mirror_orientation = orientation
             frame._mirror_spacing = numeric_modifier(node.modifiers.get("spacing"), default=6, maximum=32)
+            dimensions = frame_dimensions(node.modifiers.get("frame"))
+            flex = frame_flex(node.modifiers.get("frame"))
+            pad_left, pad_top, pad_right, pad_bottom = padding_insets(node.modifiers.get("padding"), default=0, maximum=24)
             if node.kind == "ZStack":
-                frame.update_idletasks()
                 layer_widgets = [self._render_node(frame, child, frame_background, fg, pack_widget=False) for child in node.children]
                 frame.update_idletasks()
                 sizes = [(max(1, widget.winfo_reqwidth()), max(1, widget.winfo_reqheight())) for widget in layer_widgets]
-                width = max((size[0] for size in sizes), default=1)
-                height = max((size[1] for size in sizes), default=1)
+                width = dimensions.get("width", max((size[0] for size in sizes), default=1))
+                height = dimensions.get("height", max((size[1] for size in sizes), default=1))
                 frame.configure(width=width, height=height)
                 frame.pack_propagate(False)
                 anchor = _alignment_anchor(node.modifiers.get("alignment"), "center")
@@ -137,8 +139,15 @@ class SwiftUIMirrorPreview:
                 frame._mirror_anchor = pack_anchor
                 for child in node.children:
                     self._render_node(frame, child, frame_background, fg)
+                frame.update_idletasks()
+                req_width, req_height = frame.winfo_reqwidth(), frame.winfo_reqheight()
+                frame.configure(width=dimensions.get("width", req_width), height=dimensions.get("height", req_height))
+                if dimensions:
+                    frame.pack_propagate(False)
             if pack_widget:
-                frame.pack(fill="both", expand=node.kind not in ("HStack", "LazyHStack"), padx=2, pady=2)
+                parent_side = "left" if getattr(parent, "_mirror_orientation", "vertical") == "horizontal" else "top"
+                fill = "both" if flex["maxWidth"] and flex["maxHeight"] else "x" if flex["maxWidth"] else "y" if flex["maxHeight"] else None
+                frame.pack(side=parent_side, fill=fill, expand=bool(flex["maxHeight"]), anchor=_alignment_anchor(node.modifiers.get("frameAlignment"), pack_anchor), padx=(2+pad_left, 2+pad_right), pady=(2+pad_top, 2+pad_bottom))
             return frame
 
         label_text = node.text or ("Button" if node.kind == "Button" else "Image placeholder" if node.kind == "Image" else "")
