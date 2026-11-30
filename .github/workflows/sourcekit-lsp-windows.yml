@@ -2,11 +2,13 @@ name: SourceKit-LSP Windows Probe
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/swiftui-mirror-preview]
     paths:
       - "builder/windows_ide/swift_completion.py"
       - "builder/windows_ide/sourcekit_lsp_probe.py"
+      - "builder/windows_ide/sourcekit_lsp_client.py"
       - "builder/tests/test_sourcekit_lsp_probe.py"
+      - "builder/tests/test_sourcekit_lsp_client.py"
       - ".github/workflows/sourcekit-lsp-windows.yml"
   workflow_dispatch:
 
