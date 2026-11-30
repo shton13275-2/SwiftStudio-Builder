@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from builder.windows_ide.swift_completion import (
-    CompletionItem, completion_candidates, completion_prefix, detect_sourcekit_lsp,
+    CompletionItem, completion_candidates, completion_prefix, completion_suffix, detect_sourcekit_lsp,
 )
 
 
@@ -41,10 +41,15 @@ class SwiftCompletionTests(unittest.TestCase):
         self.assertEqual(len(items), 5)
         self.assertTrue(all(isinstance(item, CompletionItem) for item in items))
 
-    def test_prefix_extraction(self):
+    def test_prefix_and_suffix_extract_full_identifier_around_cursor(self):
         self.assertEqual(completion_prefix("let value = TextF"), "TextF")
+        self.assertEqual(completion_suffix("ield()"), "ield")
+        self.assertEqual(completion_prefix("@Sta"), "@Sta")
+        self.assertEqual(completion_suffix("te = true"), "te")
         self.assertEqual(completion_prefix("object."), "")
+        self.assertEqual(completion_suffix("()"), "")
         self.assertEqual(completion_prefix(""), "")
+        self.assertEqual(completion_suffix(""), "")
 
     def test_lsp_discovery_accepts_explicit_existing_path(self):
         with patch("builder.windows_ide.swift_completion.shutil.which", return_value=None):
