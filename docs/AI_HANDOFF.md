@@ -325,3 +325,7 @@ Static completion remains the editor fallback. Project-defined type/function/mem
 ### C1 Probe #74 and fixture correction (verification pending)
 - The downloaded diagnostic report showed exact project function/property/method completions passing; type completion returned empty candidates. Standard completion passed (71 items). SwiftPM build failed because fixture line `let probeType = SwiftStudioProbeWidget` used a type as a value, causing a compiler error.
 - Fixture now uses a valid annotation and initialized expression, with completion cursor in the annotation. Tests updated. Probe commit `392bde83`, test commit `0115b228`; Probe #75, Builder CI #776, Windows EXE Build #204 are pending. C1 not complete until report is checked.
+
+
+### C1 cursor-offset assertion correction
+- Builder CI #777 Python test failure was only a stale expected cursor character (expected 33, actual 32) after changing the valid type annotation fixture. Corrected test expectation to `len("let probeType: SwiftStudioProbeW")` in commit `4943af7e`. Other #777 CI jobs succeeded. Re-check new CI and Probe run.
