@@ -148,3 +148,14 @@ Probe #17: installation/tool discovery and probe tests passed; actual typecheck 
 - Official Windows Swift installation guidance lists Windows SDK 10.0.22621, MSVC x64/x86, and ARM64 components. The workflow's prerequisite list is being aligned with that guidance.
 - The diagnostic inventory is being expanded to check versioned Windows platform SDK paths in addition to compiler/runtime paths. This is a verification step, not an assumption that SDK placement fixes the compiler.
 - SourceKit-LSP remains disabled in editor completion. Static completion stays as fallback until a real, nonempty LSP completion response is confirmed.
+
+
+### SourceKit-LSP probe false-failure and diagnostic repair (2026-11-30; pending CI)
+- [x] Separate clean Swift typecheck file from incomplete completion snippet so the deliberate `pri` prefix does not invalidate typecheck.
+- [x] Add Swift Package workspace and independent package-build diagnostic.
+- [x] Prefer SDK version matching installed Toolchain; add deterministic version fallback and report selected SDK.
+- [x] Pass SDK through compiler argument, environment, and SwiftPM workspace configuration.
+- [x] Capture LSP stderr and server notifications; preserve diagnostics when initialization fails.
+- [x] Add regression tests for package/workspace and SDK selection, and notification retention.
+- [ ] Inspect CI and Windows Probe rerun before marking remediation verified.
+- [ ] Keep LSP disconnected from IDE completion until nonempty useful Swift completions are verified.
