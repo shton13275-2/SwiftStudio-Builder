@@ -1,4 +1,4 @@
-import threading, unittest
+import threading, time, unittest
 from builder.windows_ide.async_lsp_completion import AsyncLSPCompletion
 class AsyncCompletionTests(unittest.TestCase):
     def test_utf16_column(self):
@@ -73,13 +73,21 @@ class AsyncCompletionTests(unittest.TestCase):
         results=[]
         first=threading.Event(); second=threading.Event()
         manager.request("key","f.swift","a",1,lambda items,error:(results.append((items,error)),first.set()))
-        self.assertTrue(first.wait(1.5))
+        deadline=time.monotonic()+1.5
+        while not first.is_set() and time.monotonic()<deadline:
+            for callback,items,error,*_ in manager.poll(): callback(items,error)
+            first.wait(.01)
+        self.assertTrue(first.is_set())
         self.assertEqual(results[0][0],[])
         self.assertIn("startup transient",results[0][1])
         self.assertIsNone(manager._client)
         self.assertIsNone(manager._failed)
         manager.request("key","f.swift","ab",2,lambda items,error:(results.append((items,error)),second.set()))
-        self.assertTrue(second.wait(1.5))
+        deadline=time.monotonic()+1.5
+        while not second.is_set() and time.monotonic()<deadline:
+            for callback,items,error,*_ in manager.poll(): callback(items,error)
+            second.wait(.01)
+        self.assertTrue(second.is_set())
         self.assertIsNone(results[1][1])
         self.assertEqual([i.label for i in results[1][0]],["Recovered"])
         self.assertEqual(RecoveringFactory.calls,2)
