@@ -14,6 +14,7 @@ struct MirrorSmokeView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Mirror smoke").font(.title2)
             Text("LineLimit smoke test text that is intentionally much longer than a single line width to verify the local preview truncates this string").lineLimit(1)
+            Image(systemName: "star.fill")
             Color.blue.frame(width: 40, height: 20)
             Color(red: 0.2, green: 0.5, blue: 1.0).frame(width: 40, height: 20)
             VStack { Text("Background child") }.background(Color(red: 0.2, green: 0.5, blue: 1.0)).foregroundStyle(Color.red)
@@ -57,12 +58,12 @@ def run_smoke_test():
         root.update()
         texts = [w.cget("text") for w in _all_widgets(preview.content_frame)
                  if isinstance(w, (tk.Label, tk.Button))]
-        expected = {"Mirror smoke", "Frame trailing", "Flexible width", "Bold weight", "Half opacity", "Inherited bold", "Inherited title", "Sized container", "Flexible container", "Left", "Right", "Disabled action", "Scrollable card"}
+        expected = {"Mirror smoke", "Image · star.fill", "Frame trailing", "Flexible width", "Bold weight", "Half opacity", "Inherited bold", "Inherited title", "Sized container", "Flexible container", "Left", "Right", "Disabled action", "Scrollable card"}
         missing = expected - set(texts)
         if missing:
             raise AssertionError(f"Preview widgets missing expected text: {sorted(missing)}")
         line_limit_label = next(w for w in _all_widgets(preview.content_frame) if isinstance(w, tk.Label) and w.cget("text").startswith("LineLimit smoke"))
-        if not line_limit_label.cget("text").endswith("…") or "\\n" in line_limit_label.cget("text"):
+        if not line_limit_label.cget("text").endswith("…") or "\n" in line_limit_label.cget("text"):
             raise AssertionError(f"lineLimit(1) should truncate to one ellipsized line, got {line_limit_label.cget('text')!r}")
         color_view_frames = [w for w in _all_widgets(preview.content_frame) if isinstance(w, tk.Frame)]
         if not any(w.cget("background") == "#3977D5" and w.cget("width") == 40 and w.cget("height") == 20 for w in color_view_frames):

@@ -161,6 +161,8 @@ class SwiftUIMirrorPreview:
             return frame
 
         label_text = node.text or ("Button" if node.kind == "Button" else "Image placeholder" if node.kind == "Image" else "")
+        if node.kind == "Image" and node.text:
+            label_text = f"Image · {node.text}"
         opacity = opacity_value(node.modifiers.get("opacity"))
         foreground = blend_color(_static_color(node.modifiers.get("foregroundStyle") or node.modifiers.get("foregroundColor"), fg), bg, opacity)
         background = blend_color(_static_color(node.modifiers.get("background"), bg), bg, opacity)
