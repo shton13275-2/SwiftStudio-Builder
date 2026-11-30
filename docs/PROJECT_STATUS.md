@@ -313,3 +313,24 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - The diagnostic artifact also records the SourceKit-LSP indexing preparation build ending with exit code 2. This is distinct from the successful standalone SwiftPM build and successful completion request; indexing/project-context completion remains unresolved.
 - Completion items were standard-library-oriented (including `print` overloads). Added a probe quality gate requiring an expected `print(` label so empty or unrelated completion results cannot count as a passing completion check.
 - Next validation: run SourceKit-LSP Probe and Builder CI on the quality-gate change, then investigate the indexing preparation exit code and add project-local symbol completion coverage before editor integration.
+
+
+## Code completion capability level (2026-11-30)
+
+**Current assessment: Level 2/5 — completion engine/probe foundations verified; project-aware completion is not yet validated.** This level is a project progress rubric, not a benchmark against commercial IDEs.
+
+Verified evidence:
+- Windows SourceKit-LSP Probe #60: Swift 6.4.3 typecheck, SwiftPM build and dump-package, LSP initialize, and completion request succeeded; completion returned 71 candidates. https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46356366940
+- A quality gate was added requiring a standard-library `print(` completion label and rejecting empty/unrelated completion results. Probe unit tests cover passing, missing expected labels, and empty lists.
+- Builder CI #706 passed 178 Python tests plus the reusable integration, Simulator build/package and unsigned-device IPA build/package/upload. https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46328766686
+- Windows EXE Build #135 passed GUI smoke, packaging, process-liveness smoke and artifact upload. https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46328766686
+
+Not yet verified / not editor-integrated:
+- Completion for project-defined types, functions and members.
+- Type-aware filtering, ranking, argument-label quality, and completion in incomplete/error-containing source.
+- Interactive typing-time completion UI integration.
+- SourceKit-LSP indexing/project-context preparation: diagnostic report records exit code 2 despite standalone SwiftPM build and completion request succeeding.
+
+Current editor behavior remains the static fallback. Do not present the LSP probe as production-ready or Xcode-equivalent. Next milestone is project-local symbol/member completion verification, then resolve indexing preparation, and only after that evaluate integration.
+
+Suggested rubric: Level 1 = static candidate popup; Level 2 = LSP connection and basic candidate retrieval with automated quality gate; Level 3 = verified project-local symbols and member completion; Level 4 = editor-integrated responsive/type-aware completion with error recovery; Level 5 = mature IDE-level breadth and quality, supported by systematic benchmarks. Levels 3–5 are goals, not current capabilities.
