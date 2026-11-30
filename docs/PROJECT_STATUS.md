@@ -362,3 +362,7 @@ Suggested rubric: Level 1 = static candidate popup; Level 2 = LSP connection and
 ## Completion fixture correction — 2026-11-30
 - The probe's completion fixture moved outside SwiftPM's `Sources/App` compilation inputs and now contains intentionally incomplete source prefixes. This separates compiler/build validation from editor completion requests, avoiding a fixture that invalidates the package build merely to request completion.
 - Regression tests verify the incomplete fixture content and cursor positions. Latest validation runs are triggered by the code changes; no results claimed until inspected.
+
+
+## Completion insertion correction — 2026-11-30
+- Static completion insertion previously deleted only the prefix before the cursor; text after the cursor within the same identifier could remain, duplicating characters. It now detects and replaces the full identifier token around the cursor. Added unit tests for suffix extraction and `@`-prefixed tokens. Validation is pending.
