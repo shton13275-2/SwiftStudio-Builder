@@ -177,3 +177,9 @@ Probe #17: installation/tool discovery and probe tests passed; actual typecheck 
 - [ ] Verify the corrected Probe on Windows: initialize and completion request.
 - [ ] Investigate SwiftPM manifest evaluation error if it persists.
 - [ ] Expand Swift module inventory paths if needed; do not conclude stdlib is missing because typecheck succeeded.
+
+
+## 2026-11-30 confirmed Swift runtime PATH issue
+- Manual diagnose run #46355991939 and artifact confirmed default PATH lacks Swift runtime DLL directories. Swift EXE compile succeeds; execution fails with `0xC0000135`, then succeeds when runtime/developer bin dirs are added.
+- `swift package dump-package` succeeds with expanded PATH and fails when only TEMP/TMP or HOME/USERPROFILE are changed.
+- SourceKit-LSP Windows workflow repair committed on `feature/swiftui-mirror-preview`: export discovered Swift Runtimes and Windows platform developer XCTest/Testing bin directories via GITHUB_PATH. CI verification pending.
