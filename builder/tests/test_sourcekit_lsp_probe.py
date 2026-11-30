@@ -54,7 +54,7 @@ class SourceKitLSPProbeTests(unittest.TestCase):
                              "let probeFunction = swiftStudioProbeFunction()\n"
                              "let probeProperty = SwiftStudioProbeWidget().probeValue\n"
                              "let probeMethod = SwiftStudioProbeWidget().probeMethod()\n"
-                             "let probeStandard = pri\n")
+                             'let probeStandard = print("completion probe")\n')
             self.assertEqual([case["name"] for case in cases], ["type", "function", "property", "method", "standard"])
             self.assertEqual([case["line"] for case in cases], [0, 1, 2, 3, 4])
             self.assertEqual([case["character"] for case in cases], [
