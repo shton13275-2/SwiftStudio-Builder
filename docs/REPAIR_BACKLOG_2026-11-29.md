@@ -115,3 +115,5 @@ Probe #17: installation/tool discovery and probe tests passed; actual typecheck 
 
 - Static Color view support verified in Builder CI #721 and Windows Build #150.
 - Text lineLimit truncation approximation added; pending CI and GUI smoke.
+
+- Builder CI #722 initial unit-test job failed because the new lineLimit helper test omitted a colon and checked escaped backslash-n instead of a newline. Corrected at SHA ca69b99c; Builder CI #723 / Windows Build #152 are pending.
