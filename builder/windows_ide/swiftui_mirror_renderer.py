@@ -146,6 +146,9 @@ class SwiftUIMirrorPreview:
         font_size, bold = font_spec(node.modifiers.get("font"))
         font_style = "bold" if bold else "normal"
         frame_alignment = _alignment_anchor(node.modifiers.get("frameAlignment"), "center")
+        if node.modifiers.get("fontWeight"):
+            weight = str(node.modifiers.get("fontWeight")).lower()
+            font_style = "bold" if any(item in weight for item in ("bold", "semibold", "heavy", "black")) else "normal"
         if node.kind == "Button":
             widget = tk.Button(parent, text=label_text, relief="groove", background=background, foreground=foreground, font=("Segoe UI", font_size, font_style), state="disabled", anchor=frame_alignment if "frameAlignment" in node.modifiers else getattr(parent, "_mirror_anchor", "center"))
         elif node.kind == "Spacer":
@@ -155,9 +158,6 @@ class SwiftUIMirrorPreview:
             alignment = str(node.modifiers.get("multilineTextAlignment", ".leading"))
             justify = "center" if ".center" in alignment else "right" if ".trailing" in alignment else "left"
             widget = tk.Label(parent, text=label_text, background=background, foreground=foreground, font=("Segoe UI", font_size, font_style), anchor=frame_alignment if "frameAlignment" in node.modifiers else getattr(parent, "_mirror_anchor", "w"), justify=justify, wraplength=300)
-        if node.modifiers.get("fontWeight"):
-            weight = str(node.modifiers.get("fontWeight")).lower()
-            font_style = "bold" if any(item in weight for item in ("bold", "semibold", "heavy", "black")) else "normal"
         pack_side = "left" if getattr(parent, "_mirror_orientation", "vertical") == "horizontal" else "top"
         pack_anchor = getattr(parent, "_mirror_anchor", "center")
         spacing = numeric_modifier(getattr(parent, "_mirror_spacing", 6), default=6, maximum=32)
