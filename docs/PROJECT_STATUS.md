@@ -392,3 +392,8 @@ Suggested rubric: Level 1 = static candidate popup; Level 2 = LSP connection and
 - Probe #92 shows the same `--experimental-prepare-for-indexing` target build succeeded (exit code 0; 3.516 seconds), and subsequent indexing command completed (exit 0). Standalone package build, readiness notification and all project completion cases also passed.
 - Added probe-report extraction of indexing-preparation command/exit code/duration and a strict pass gate requiring a captured command and zero exit. Added regression tests for success, failure and missing data. Code commit: `2fe77761`; tests commit: `aa0964e2`.
 - New validation is queued: SourceKit-LSP Probe #93, Builder CI #796, Windows EXE Build #224. C2 remains in progress pending these results and artifact review.
+
+
+### C2 diagnostic parser correction (2026-11-30)
+- Builder CI #797 found the new exit-code regex was over-escaped and parsed `exitCode` as null; this was a test failure in the newly added diagnostic helper, not the Windows LSP run.
+- Corrected the regex in commit `5e6057a5`. Runs SourceKit-LSP Probe #95, Builder CI #798 and Windows EXE Build #226 are pending. C2 remains open until they finish and the probe report is inspected.
