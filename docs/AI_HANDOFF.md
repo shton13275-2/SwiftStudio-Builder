@@ -343,3 +343,8 @@ Static completion remains the editor fallback. Project-defined type/function/mem
 
 ## Probe #83 fix
 - Diagnostic artifact shows SourceKit-LSP starts and standard completion succeeds, but project-symbol completion fails because the fixture file is outside the SwiftPM target. It was moved into `Sources/App` and changed to valid complete source with the cursor inside each identifier prefix. Unit-test fixture assertions were updated; CI validation pending.
+
+
+### Probe #85 update — type completion context
+- Probe #85 validates project function/property/method completion and standard completion; only type completion returned empty candidates. The fixture is in `Sources/App`, so the earlier out-of-target fixture issue is resolved.
+- The type check was queried in a type annotation context; changed it to expression context (`let probeType = SwiftStudioProbeW...`) and adjusted its test offset. Probe commit `a9a08150`, test commit `ff859ca5`. Wait for CI and Windows Probe rerun; C1 must remain incomplete until every check passes.
