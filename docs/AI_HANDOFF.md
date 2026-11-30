@@ -272,3 +272,10 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Probe #50 failed while evaluating the diagnostic variants themselves: a newline-escaping defect made the Swift tools-version directive consume the whole manifest. This was a harness error, not evidence about SwiftPM's original manifest failure.
 - Corrected manifest line breaks and added source files for target variants; strengthened the unit test to assert the tools-version directive is a separate first line.
 - Re-run CI before interpreting the comparison results.
+
+
+### SwiftPM manifest failure — Developer environment experiment (2026-11-30)
+- Probe #54 at SHA a88693c2: clean `swiftc -sdk Windows.sdk -typecheck` succeeded; SourceKit-LSP initialize succeeded and completion returned 71 items, but SwiftPM manifest evaluation failed for the main package and all three diagnostic manifest variants (minimal, library target, executable product).
+- The verbose SwiftPM output showed the linker invocation using Visual Studio 18 Enterprise and Windows SDK library directories, but the report still did not expose a direct linker diagnostic. This does not prove the cause.
+- Added a workflow step to initialize the MSVC developer environment through `VsDevCmd.bat` and export PATH/INCLUDE/LIB/LIBPATH into later steps; it also reports linker tools and checks common CRT library availability. Commit b024daef. Validation is pending.
+- Continue to keep SourceKit-LSP out of editor completion until real, meaningful completion is verified.
