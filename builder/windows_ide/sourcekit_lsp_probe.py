@@ -242,6 +242,7 @@ def _write_package_workspace(workspace):
         "import PackageDescription\n"
         "let package = Package(\n"
         "    name: \"SwiftStudioProbe\",\n"
+        "    products: [.executable(name: \\"App\\", targets: [\\"App\\"])],\\n"
         "    targets: [.executableTarget(name: \"App\")]\n"
         ")\n",
         encoding="utf-8",
