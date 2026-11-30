@@ -1,6 +1,6 @@
 import unittest
 
-from builder.windows_ide.swiftui_mirror_helpers import static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor
+from builder.windows_ide.swiftui_mirror_helpers import static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor, padding_insets, frame_flex
 
 
 class SwiftUIMirrorRendererHelperTests(unittest.TestCase):
@@ -36,6 +36,17 @@ class SwiftUIMirrorRendererHelperTests(unittest.TestCase):
     def test_explicit_frame_dimensions_are_bounded(self):
         self.assertEqual(frame_dimensions("width: 120, height: 80"), {"width": 120, "height": 80})
         self.assertEqual(frame_dimensions("width: 9999"), {"width": 500})
+
+    def test_padding_edges_and_default(self):
+        self.assertEqual(padding_insets(True), (10, 10, 10, 10))
+        self.assertEqual(padding_insets(".horizontal, 12"), (12, 0, 12, 0))
+        self.assertEqual(padding_insets(".leading, 8"), (8, 0, 0, 0))
+        self.assertEqual(padding_insets(".bottom"), (0, 0, 0, 10))
+
+    def test_frame_flexible_dimensions(self):
+        self.assertEqual(frame_flex("maxWidth: .infinity"), {"maxWidth": True, "maxHeight": False})
+        self.assertEqual(frame_flex("maxHeight: .infinity"), {"maxWidth": False, "maxHeight": True})
+        self.assertEqual(frame_flex("width: 200"), {"maxWidth": False, "maxHeight": False})
 
     def test_numeric_modifier_clamps_values(self):
         self.assertEqual(numeric_modifier("padding(12)", maximum=24), 12)
