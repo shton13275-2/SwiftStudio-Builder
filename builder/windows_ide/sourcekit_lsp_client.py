@@ -151,7 +151,7 @@ class SourceKitLSPClient:
         self._stderr_handle = open(self.stderr_log_path, "w", encoding="utf-8")
         try:
             self._process = subprocess.Popen(
-                [self.executable, "--log-level", str(log_level)], cwd=str(root), stdin=subprocess.PIPE,
+                [self.executable], cwd=str(root), stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE, stderr=self._stderr_handle, bufsize=0, env=env,
             )
         except Exception:
