@@ -2,7 +2,7 @@ import unittest
 
 from builder.windows_ide.sourcekit_lsp_probe import (
     send_message, _discover_windows_sdk_roots, _select_windows_sdk_root, _write_package_workspace,
-    _write_lsp_workspace_config, _parse_target_triple,
+    _write_lsp_workspace_config, _write_sourcekit_lsp_user_config, _parse_target_triple,
 )
 
 
@@ -105,6 +105,8 @@ class SourceKitLSPProbeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             package, main_source = _write_package_workspace(Path(tmp))
             self.assertTrue(package.is_file())
+            manifest_text = package.read_text(encoding="utf-8")
+            self.assertIn(".executable(name: \\\"App\\\", targets: [\\\"App\\\"])", manifest_text)
             self.assertTrue(main_source.is_file())
             self.assertEqual(main_source.read_text(encoding="utf-8"), 'print("hi")\n')
             completion = Path(tmp) / "CompletionProbe.swift"
@@ -124,6 +126,14 @@ class SourceKitLSPProbeTests(unittest.TestCase):
             config = json.loads(config_path.read_text(encoding="utf-8"))
             self.assertEqual(config["swiftPM"]["sdk"], str(sdk))
             self.assertEqual(config["swiftPM"]["triple"], "x86_64-unknown-windows-msvc")
+
+    def test_global_lsp_config_sets_debug_level_in_isolated_home(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path = _write_sourcekit_lsp_user_config(Path(tmp), "debug")
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), {"logging": {"level": "debug"}})
 
     def test_workspace_lsp_config_omits_sdk_when_not_detected(self):
         import json
