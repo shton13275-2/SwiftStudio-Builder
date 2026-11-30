@@ -33,7 +33,8 @@ jobs:
           $vswhere = "$env:ProgramFiles(x86)\Microsoft Visual Studio\Installer\vswhere.exe"
           $required = @(
             "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
-            "Microsoft.VisualStudio.Component.Windows11SDK.22000"
+            "Microsoft.VisualStudio.Component.VC.Tools.ARM64",
+            "Microsoft.VisualStudio.Component.Windows11SDK.22621"
           )
           $vsInstall = $null
           if (Test-Path $vswhere) {
@@ -44,7 +45,7 @@ jobs:
             & $installer modify --installPath $vsInstall --add $required[0] --add $required[1] --quiet --wait --norestart
             if ($LASTEXITCODE -ne 0) { throw "Failed to add required Visual Studio components (exit $LASTEXITCODE)" }
           } else {
-            winget install --id Microsoft.VisualStudio.2022.Community --exact --force --source winget --accept-package-agreements --accept-source-agreements --silent --disable-interactivity --custom "--add $($required[0]) --add $($required[1])"
+            winget install --id Microsoft.VisualStudio.2022.Community --exact --force --source winget --accept-package-agreements --accept-source-agreements --silent --disable-interactivity --custom "--add $($required[0]) --add $($required[1]) --add $($required[2])"
             if ($LASTEXITCODE -ne 0) { throw "Visual Studio 2022 prerequisite installation failed (exit $LASTEXITCODE)" }
           }
           Write-Host "Required MSVC x64 and Windows SDK components are installed."

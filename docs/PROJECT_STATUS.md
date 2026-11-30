@@ -247,3 +247,11 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 
 
 - Prerequisite setup attempt #21 failed before Swift install: the Visual Studio 2022 winget bootstrapper returned exit code 87. Adjusted the command to match the official Swift.org winget form (component additions only in `--custom`, with `--force`); rerun pending.
+
+
+## SourceKit-LSP probe #22 — 2026-11-30
+- Visual Studio prerequisite installation, Swift 6.4.3 installation, tool discovery, and probe unit tests all passed. Actual compiler typecheck and LSP completion still failed: the diagnostic report showed no Windows Swift standard-library module interface in compiler resource/import paths, typecheck exit code 1, and 0 completion items.
+- Probe #22 artifact: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46333352391/artifacts/15338698787
+- Official Windows Swift installation guidance lists Windows SDK 10.0.22621, MSVC x64/x86, and ARM64 components. The workflow's prerequisite list is being aligned with that guidance.
+- The diagnostic inventory is being expanded to check versioned Windows platform SDK paths in addition to compiler/runtime paths. This is a verification step, not an assumption that SDK placement fixes the compiler.
+- SourceKit-LSP remains disabled in editor completion. Static completion stays as fallback until a real, nonempty LSP completion response is confirmed.

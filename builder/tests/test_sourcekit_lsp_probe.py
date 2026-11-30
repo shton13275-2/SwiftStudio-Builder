@@ -49,9 +49,14 @@ class SourceKitLSPProbeTests(unittest.TestCase):
             module_dir.mkdir(parents=True)
             (module_dir / "Swift.swiftmodule").mkdir()
             (module_dir / "Swift.swiftmodule" / "x86_64.swiftmodule").write_text("module", encoding="utf-8")
-            report = _inspect_resource_tree(str(base), [str(module_dir)])
+            sdk_root = Path(tmp) / "Platforms" / "6.4.3" / "Windows.platform" / "Developer" / "SDKs" / "Windows.sdk" / "usr" / "lib" / "swift"
+            sdk_module_dir = sdk_root / "windows" / "x86_64" / "Swift.swiftmodule"
+            sdk_module_dir.mkdir(parents=True)
+            (sdk_module_dir / "x86_64.swiftinterface").write_text("module interface", encoding="utf-8")
+            report = _inspect_resource_tree(str(base), [str(module_dir)], [str(sdk_root)])
             self.assertTrue(any(item["exists"] for item in report["checkedPaths"]))
             self.assertTrue(any("x86_64.swiftmodule" in item for item in report["moduleFileInventory"]))
+            self.assertTrue(any("x86_64.swiftinterface" in item for item in report["moduleFileInventory"]))
             candidates = report["standardLibraryCandidates"]
             self.assertTrue(any(item["path"].replace("\\", "/").endswith("windows/x86_64/Swift.swiftmodule") and item["exists"] for item in candidates))
 

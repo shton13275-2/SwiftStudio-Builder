@@ -98,16 +98,19 @@ def _parse_target_info(stdout):
     }
 
 
-def _inspect_resource_tree(resource_path, import_paths):
+def _inspect_resource_tree(resource_path, import_paths, extra_roots=None):
     candidates = []
     if resource_path:
         candidates.append(Path(resource_path))
     if isinstance(import_paths, list):
         candidates.extend(Path(p) for p in import_paths if isinstance(p, str) and p)
+    if isinstance(extra_roots, list):
+        candidates.extend(Path(p) for p in extra_roots if isinstance(p, str) and p)
     bases = list(dict.fromkeys(candidates))
     checks = []
     standard_library_candidates = []
     inventory = []
+    inventory_limit = 250
     for base in bases:
         checks.append({"path": str(base), "exists": base.exists(), "isDirectory": base.is_dir()})
         for rel in ("windows", "windows/x86_64", "windows/x86_64/Swift.swiftmodule", "windows/Swift.swiftmodule"):
@@ -124,11 +127,17 @@ def _inspect_resource_tree(resource_path, import_paths):
                         or item.name.lower() in ("swift.dll", "swiftcore.dll")
                     ):
                         inventory.append(str(item))
-                        if len(inventory) >= 100:
+                        if len(inventory) >= inventory_limit:
                             break
             except OSError as exc:
                 inventory.append("inventory error: " + str(exc))
-    return {"checkedPaths": checks, "standardLibraryCandidates": standard_library_candidates, "moduleFileInventory": inventory, "inventoryTruncated": len(inventory) >= 100}
+    return {
+        "checkedPaths": checks,
+        "standardLibraryCandidates": standard_library_candidates,
+        "moduleFileInventory": inventory,
+        "inventoryTruncated": len(inventory) >= inventory_limit,
+        "inventoryLimit": inventory_limit,
+    }
 
 
 def _resource_paths(swiftc):
@@ -145,9 +154,27 @@ def _resource_paths(swiftc):
     runtime_paths = parsed_paths.get("runtimeLibraryPaths")
     if isinstance(runtime_paths, list):
         import_paths.extend(runtime_paths)
+
+    # Windows Swift packages toolchains, runtime DLLs, and platform SDKs separately.
+    # Inspect additional, bounded install roots to avoid a false missing-module report.
+    toolchain_root = swiftc.parent.parent.parent
+    swift_vendor_root = toolchain_root.parent.parent
+    platform_root = swift_vendor_root / "Platforms"
+    extra_roots = [toolchain_root / "usr" / "bin"]
+    if platform_root.is_dir():
+        try:
+            for platform_entry in platform_root.iterdir():
+                windows_platform = platform_entry if platform_entry.name.lower() == "windows.platform" else platform_entry / "Windows.platform"
+                sdk_swift_root = windows_platform / "Developer" / "SDKs" / "Windows.sdk" / "usr" / "lib" / "swift"
+                if sdk_swift_root not in extra_roots:
+                    extra_roots.append(sdk_swift_root)
+        except OSError as exc:
+            diagnostics["platformSdkRootDiscoveryError"] = str(exc)
+    diagnostics["additionalInventoryRoots"] = [str(path) for path in extra_roots]
     diagnostics["resourceTreeInspection"] = _inspect_resource_tree(
         parsed_paths.get("runtimeResourcePath"),
         import_paths,
+        extra_roots,
     )
     return diagnostics
 

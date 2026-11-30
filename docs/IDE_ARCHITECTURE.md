@@ -88,7 +88,8 @@ The Windows EXE workflow's smoke test only verifies that the process remains ali
 - `swift_completion.py`: static fallback candidates for Swift keywords, common types and selected SwiftUI APIs; prefix matching and a simple member list. It is not type-aware.
 - Editor popup: Ctrl+Space, typing filter, keyboard navigation, insertion, Escape. Toolbar LSP button only detects the executable.
 - `sourcekit_lsp_client.py` is transport groundwork, not connected to the editor.
-- Windows Probe #17: Swift Toolchain 6.4.3 install/discovery and probe unit tests passed; actual typecheck/completion failed because the current installation configuration could not load the standard library. Diagnostic inventory found runtime DLLs but no `Swift.swiftmodule` in checked standard-library import paths. Run: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46264226283
+- Windows Probe #22: Visual Studio prerequisite installation, Swift 6.4.3 installation/discovery, and probe tests passed. Real compiler typecheck still failed with `unable to load standard library for target x86_64-unknown-windows-msvc`; SourceKit-LSP completion failed with 0 items. Diagnostic artifact: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46333352391/artifacts/15338698787.
+- The probe is being expanded to inspect versioned Windows platform SDK paths as well as compiler/runtime module locations. This is diagnostic-only; no module placement is assumed.
 - Keep local fallback active. Do not integrate LSP completion until a nonempty completion response succeeds.
 
 ## Documentation links
