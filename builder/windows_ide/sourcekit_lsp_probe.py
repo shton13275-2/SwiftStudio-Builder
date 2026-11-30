@@ -106,6 +106,20 @@ def _validate_completion_items(items, expected_prefixes=("print(",)):
     matched = {prefix: any(label.startswith(prefix) for label in labels) for prefix in expected_prefixes}
     return {"labels": labels, "expectedPrefixMatches": matched, "passed": bool(labels) and all(matched.values())}
 
+
+def _normalize_completion_label(label):
+    """Normalize LSP labels for exact identifier matching without substring false positives."""
+    value = str(label or "").strip()
+    return value.split("(", 1)[0].strip()
+
+
+def _validate_project_completion(items, expected_identifiers):
+    labels = [item.get("label", "") for item in items if isinstance(item, dict) and isinstance(item.get("label"), str)]
+    normalized = [_normalize_completion_label(label) for label in labels]
+    matches = {identifier: identifier in normalized for identifier in expected_identifiers}
+    return {"labels": labels, "normalizedLabels": normalized, "expectedMatches": matches,
+            "passed": bool(labels) and all(matches.values())}
+
 def _parse_target_triple(stdout):
     try:
         info = json.loads(stdout)
@@ -264,9 +278,37 @@ def _write_package_workspace(workspace):
         ")\n",
         encoding="utf-8",
     )
+    project_symbols = source_dir / "ProjectSymbols.swift"
+    project_symbols.write_text(
+        "struct SwiftStudioProbeWidget {\\n"
+        "    var probeValue: Int = 7\\n"
+        "    func probeMethod() -> String { \\"project-method\\" }\\n"
+        "}\\n"
+        "func swiftStudioProbeFunction() -> SwiftStudioProbeWidget { SwiftStudioProbeWidget() }\\n",
+        encoding="utf-8",
+    )
     build_source = source_dir / "main.swift"
-    build_source.write_text('print("hi")\n', encoding="utf-8")
+    build_source.write_text(
+        'let widget = swiftStudioProbeFunction()\\n'
+        'print(widget.probeMethod())\\n',
+        encoding="utf-8",
+    )
     return package, build_source
+
+
+def _write_project_completion_fixture(workspace):
+    """Create independent LSP queries for project type, function, property and method symbols."""
+    path = workspace / "ProjectCompletionProbe.swift"
+    cases = [
+        {"name": "type", "line": 0, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
+        {"name": "function", "line": 1, "prefix": "swiftStudioProbeF", "expected": "swiftStudioProbeFunction"},
+        {"name": "property", "line": 2, "prefix": "SwiftStudioProbeWidget().probeV", "expected": "probeValue"},
+        {"name": "method", "line": 3, "prefix": "SwiftStudioProbeWidget().probeM", "expected": "probeMethod"},
+    ]
+    path.write_text("\\n".join(case["prefix"] for case in cases) + "\\n", encoding="utf-8")
+    for case in cases:
+        case["character"] = len(case["prefix"])
+    return path, cases
 
 
 def _write_lsp_workspace_config(workspace, selected_sdk, target_triple="x86_64-unknown-windows-msvc"):
@@ -327,9 +369,8 @@ def run_probe():
     with tempfile.TemporaryDirectory(prefix="swiftstudio-lsp-probe-") as workspace_temp:
         workspace = Path(workspace_temp)
         package_path, build_source = _write_package_workspace(workspace)
-        completion_path = workspace / "CompletionProbe.swift"
-        completion_text = 'let greeting = "hello"\npri'
-        completion_path.write_text(completion_text, encoding="utf-8")
+        completion_path, project_completion_cases = _write_project_completion_fixture(workspace)
+        completion_text = completion_path.read_text(encoding="utf-8")
         compiler_diagnostics = _resource_paths(swiftc)
         sdk_roots = compiler_diagnostics.get("windowsSdkRoots", [])
         selected_sdk = compiler_diagnostics.get("selectedWindowsSdkRoot")
@@ -362,6 +403,7 @@ def run_probe():
         completion_status = "not attempted"
         completion_error = None
         completion_items = []
+        project_completion_results = {}
         initialize_capabilities = None
         initialize_status = "not attempted"
         with stderr_path.open("w", encoding="utf-8") as stderr_log:
@@ -400,18 +442,31 @@ def run_probe():
                         "uri": completion_uri, "languageId": "swift", "version": 1, "text": completion_text,
                     }},
                 })
-                send_message(proc.stdin, {
-                    "jsonrpc": "2.0", "id": 3, "method": "textDocument/completion",
-                    "params": {"textDocument": {"uri": completion_uri}, "position": {"line": 1, "character": 3}},
-                })
-                completion_response = wait_response(reader, 3, 45, notifications)
-                if completion_response.get("error"):
-                    completion_status = "failed"
-                    completion_error = completion_response["error"]
-                else:
-                    completion_result = completion_response.get("result")
-                    completion_items = completion_result.get("items", []) if isinstance(completion_result, dict) else completion_result
-                    completion_status = "success" if isinstance(completion_items, list) and completion_items else "empty"
+                completion_request_id = 3
+                for case in project_completion_cases:
+                    send_message(proc.stdin, {
+                        "jsonrpc": "2.0", "id": completion_request_id, "method": "textDocument/completion",
+                        "params": {"textDocument": {"uri": completion_uri},
+                                   "position": {"line": case["line"], "character": case["character"]}},
+                    })
+                    response = wait_response(reader, completion_request_id, 45, notifications)
+                    if response.get("error"):
+                        items = []
+                        error = response["error"]
+                    else:
+                        result = response.get("result")
+                        items = result.get("items", []) if isinstance(result, dict) else result
+                        error = None
+                    quality = _validate_project_completion(items, [case["expected"]])
+                    project_completion_results[case["name"]] = {
+                        "prefix": case["prefix"], "expected": case["expected"],
+                        "completionError": error, "quality": quality,
+                    }
+                    completion_request_id += 1
+                completion_items = []
+                completion_status = "success" if all(
+                    result["quality"]["passed"] for result in project_completion_results.values()
+                ) else "failed"
                 send_message(proc.stdin, {"jsonrpc": "2.0", "id": 2, "method": "shutdown", "params": None})
                 wait_response(reader, 2, 10, notifications)
                 send_message(proc.stdin, {"jsonrpc": "2.0", "method": "exit", "params": None})
@@ -447,6 +502,11 @@ def run_probe():
             "completionItemCount": len(completion_items) if isinstance(completion_items, list) else None,
             "completionLabelsSample": [x.get("label") for x in completion_items if isinstance(x, dict) and x.get("label")][:20],
             "completionQuality": _validate_completion_items(completion_items),
+            "projectCompletionCases": project_completion_cases,
+            "projectCompletionResults": project_completion_results,
+            "projectCompletionQualityPassed": bool(project_completion_results) and all(
+                result["quality"]["passed"] for result in project_completion_results.values()
+            ),
             "lspNotifications": notifications[-100:],
             "sourcekitLspStderrTail": stderr_tail,
         }
@@ -464,7 +524,8 @@ def run_probe():
             typecheck.get("exitCode") == 0
             and package_build.get("exitCode") == 0
             and completion_status == "success"
-            and _validate_completion_items(completion_items).get("passed")
+            and bool(project_completion_results)
+            and all(result["quality"]["passed"] for result in project_completion_results.values())
         )
         if not checks:
             raise RuntimeError("One or more independent Swift/LSP checks failed; see diagnostics report")
