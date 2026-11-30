@@ -230,3 +230,14 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Probe #24 was fully inspected. Tool installation, LSP initialization and probe tests succeeded; typecheck and completion still failed. Reported module inventory showed only SwiftPM support modules plus runtime DLLs, not target Swift standard-library modules.
 - Installer source review of Swift 6.4.3 confirms that the Windows SDK packages standard-library and other Swift modules under `Platforms/Windows.platform/Developer/SDKs/Windows.sdk/usr/lib/swift/windows`; SDK install root can be separate from the `Swift` toolchain folder. Probe SDK discovery previously only checked `Swift/Platforms`, so it missed the per-user sibling `Programs/Platforms` root.
 - Fix committed pending validation: search both possible `Platforms` roots, support versioned `Windows.platform` subdirectories, report discovered SDK root(s), inventory SDK modules, pass `-sdk` for typecheck, and set `SDKROOT` for SourceKit-LSP. Static completion remains active until verified nonempty LSP completion.
+
+
+### SourceKit-LSP probe correction batch — 2026-11-30 (verification pending)
+- Fixed false-negative typecheck: `TypecheckProbe.swift` is valid and separate from incomplete `CompletionProbe.swift` (`pri` prefix used only for completion).
+- Probe generates a minimal Swift Package and records `swift build` independently from compiler typecheck and LSP completion.
+- SDK root selection prefers matching toolchain version; fallback is numeric version sorting. Report records SDK candidates and selected root.
+- SDK is passed via compiler `-sdk`, environment `SDKROOT`, and `.sourcekit-lsp/config.json` SwiftPM `sdk`/target-triple settings.
+- LSP process runs with `--log-level debug`, stderr is captured, and server `window/logMessage`/other notifications are included in diagnostics. Initialization failures are retained in the report rather than aborting before artifact generation.
+- SourceKit-LSP client no longer discards stderr; it writes a diagnostic log and retains bounded server notifications.
+- Regression tests were added for clean/incomplete source separation, Package workspace/config generation, SDK version selection, and client server-message retention. CI has not yet been inspected for these commits.
+- No editor integration is enabled. Static completion remains the fallback until Windows probe demonstrates clean typecheck/package build and meaningful Swift completion.
