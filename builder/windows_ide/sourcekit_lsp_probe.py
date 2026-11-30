@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import queue
+import re
 import subprocess
 import sys
 import tempfile
@@ -96,6 +97,35 @@ def wait_for_notification(reader: LSPMessageReader, method: str, timeout: float,
             if len(notifications) > 200:
                 del notifications[:-200]
     raise TimeoutError("Timed out waiting for SourceKit-LSP notification: " + method)
+
+
+def _summarize_indexing_preparation_notifications(notifications):
+    """Extract the SwiftPM indexing-preparation command and its terminal result."""
+    messages = [
+        str(item.get("params", {}).get("message", ""))
+        for item in (notifications or [])
+        if item.get("method") == "window/logMessage"
+    ]
+    command = next(
+        (message for message in messages if "--experimental-prepare-for-indexing" in message),
+        None,
+    )
+    terminal = next(
+        (message for message in reversed(messages) if re.search(r"Finished with exit code \\d+", message)),
+        None,
+    )
+    exit_match = re.search(r"Finished with exit code (\\d+)", terminal or "")
+    exit_code = int(exit_match.group(1)) if exit_match else None
+    duration_match = re.search(r"in ([0-9.]+) seconds", terminal or "")
+    duration_seconds = float(duration_match.group(1)) if duration_match else None
+    return {
+        "commandCaptured": bool(command),
+        "command": command,
+        "exitCode": exit_code,
+        "durationSeconds": duration_seconds,
+        "status": "success" if command and exit_code == 0 else ("failed" if command and exit_code is not None else "unknown"),
+        "terminalMessage": terminal,
+    }
 
 
 def _extract_failure_lines(output):
@@ -533,6 +563,7 @@ def run_probe():
                     proc.kill()
                     proc.wait(timeout=5)
         stderr_tail = stderr_path.read_text(encoding="utf-8", errors="replace")[-12000:]
+        indexing_preparation = _summarize_indexing_preparation_notifications(notifications)
         report = {
             "completionDocumentReady": diagnostics_ready,
             "completionDocumentReadyWaitError": diagnostics_wait_error,
@@ -560,6 +591,7 @@ def run_probe():
                 result["quality"]["passed"] for name, result in project_completion_results.items() if name != "standard"
             ),
             "standardCompletionQualityPassed": project_completion_results.get("standard", {}).get("quality", {}).get("passed", False),
+            "indexingPreparation": indexing_preparation,
             "lspNotifications": notifications[-100:],
             "sourcekitLspStderrTail": stderr_tail,
         }
@@ -576,6 +608,7 @@ def run_probe():
         checks = (
             typecheck.get("exitCode") == 0
             and package_build.get("exitCode") == 0
+            and indexing_preparation.get("status") == "success"
             and completion_status == "success"
             and project_completion_results.get("standard", {}).get("quality", {}).get("passed", False)
             and bool(project_completion_results)
