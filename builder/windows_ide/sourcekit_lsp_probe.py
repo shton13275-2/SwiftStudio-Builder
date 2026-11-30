@@ -1,4 +1,4 @@
-"""Windows CI probe for Swift compiler standard-library and SourceKit-LSP completion."""
+"""Windows CI probe for Swift compiler and SourceKit-LSP completion diagnostics."""
 from __future__ import annotations
 
 import json
@@ -67,21 +67,26 @@ def send_message(stream, message: dict):
     stream.flush()
 
 
-def wait_response(reader: LSPMessageReader, request_id: int, timeout: float) -> dict:
+def wait_response(reader: LSPMessageReader, request_id: int, timeout: float, notifications=None) -> dict:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         msg = reader.read_message(max(0.1, deadline - time.monotonic()))
         if msg.get("id") == request_id:
             return msg
+        if notifications is not None and msg.get("method"):
+            notifications.append({"method": msg.get("method"), "params": msg.get("params")})
+            if len(notifications) > 200:
+                del notifications[:-200]
     raise TimeoutError("No response for JSON-RPC request id " + str(request_id))
 
 
 def _run_diagnostic(command, cwd, timeout=30, env=None):
     try:
         result = subprocess.run(command, cwd=cwd, capture_output=True, text=True, timeout=timeout, env=env)
-        return {"exitCode": result.returncode, "stdout": result.stdout[-6000:], "stderr": result.stderr[-6000:]}
+        return {"command": [str(part) for part in command], "exitCode": result.returncode,
+                "stdout": result.stdout[-6000:], "stderr": result.stderr[-6000:]}
     except Exception as exc:
-        return {"error": str(exc)}
+        return {"command": [str(part) for part in command], "error": str(exc)}
 
 
 def _parse_target_info(stdout):
@@ -159,6 +164,29 @@ def _discover_windows_sdk_roots(platform_roots):
     return sdk_roots
 
 
+def _select_windows_sdk_root(sdk_roots, toolchain_name):
+    """Prefer an SDK whose platform version matches the installed toolchain."""
+    sdk_roots = list(sdk_roots or [])
+    if not sdk_roots:
+        return None
+    toolchain_version = str(toolchain_name).split("+", 1)[0]
+    for root in sdk_roots:
+        try:
+            sdk_version = root.parents[3].name
+        except IndexError:
+            sdk_version = ""
+        if sdk_version == toolchain_version:
+            return root
+    # If no exact version match exists, choose the newest numeric version deterministically.
+    def version_key(root):
+        try:
+            raw = root.parents[3].name
+            return tuple(int(part) for part in raw.split("."))
+        except (IndexError, ValueError):
+            return ()
+    return sorted(sdk_roots, key=version_key, reverse=True)[0]
+
+
 def _resource_paths(swiftc):
     diagnostics = {
         "targetInfo": _run_diagnostic([str(swiftc), "-print-target-info"], cwd=swiftc.parent),
@@ -174,27 +202,42 @@ def _resource_paths(swiftc):
     if isinstance(runtime_paths, list):
         import_paths.extend(runtime_paths)
 
-    # Windows toolchains and Windows platform SDKs are packaged separately.
-    # The SDK's standard-library modules live under Platforms\\Windows.platform,
-    # which may be a sibling of the Swift install directory (per-user installs),
-    # not beneath the Swift toolchain itself.
+    # Toolchain and platform SDK may be installed in separate sibling directories.
     toolchain_root = swiftc.parent.parent.parent
     swift_vendor_root = toolchain_root.parent.parent
     platform_roots = [swift_vendor_root / "Platforms", swift_vendor_root.parent / "Platforms"]
     extra_roots = [toolchain_root / "usr" / "bin"]
-    windows_sdk_roots = _discover_windows_sdk_roots(platform_roots)
-    for sdk_root in windows_sdk_roots:
-        sdk_swift_root = sdk_root / "usr" / "lib" / "swift"
-        extra_roots.append(sdk_swift_root)
-    diagnostics["windowsSdkRoots"] = [str(path) for path in windows_sdk_roots]
+    sdk_roots = _discover_windows_sdk_roots(platform_roots)
+    selected_sdk = _select_windows_sdk_root(sdk_roots, toolchain_root.name)
+    if selected_sdk:
+        extra_roots.append(selected_sdk / "usr" / "lib" / "swift")
+    diagnostics["windowsSdkRoots"] = [str(path) for path in sdk_roots]
+    diagnostics["selectedWindowsSdkRoot"] = str(selected_sdk) if selected_sdk else None
     diagnostics["platformSearchRoots"] = [str(path) for path in platform_roots]
     diagnostics["additionalInventoryRoots"] = [str(path) for path in extra_roots]
     diagnostics["resourceTreeInspection"] = _inspect_resource_tree(
-        parsed_paths.get("runtimeResourcePath"),
-        import_paths,
-        extra_roots,
+        parsed_paths.get("runtimeResourcePath"), import_paths, extra_roots,
     )
     return diagnostics
+
+
+def _write_package_workspace(workspace):
+    """Create a small valid Swift package used only as the LSP workspace context."""
+    package = workspace / "Package.swift"
+    source_dir = workspace / "Sources" / "App"
+    source_dir.mkdir(parents=True)
+    package.write_text(
+        "// swift-tools-version: 6.0\n"
+        "import PackageDescription\n"
+        "let package = Package(\n"
+        "    name: \"SwiftStudioProbe\",\n"
+        "    targets: [.executableTarget(name: \"App\")]\n"
+        ")\n",
+        encoding="utf-8",
+    )
+    build_source = source_dir / "main.swift"
+    build_source.write_text('print("hi")\n', encoding="utf-8")
+    return package, build_source
 
 
 def run_probe():
@@ -202,33 +245,44 @@ def run_probe():
     if not executable:
         raise RuntimeError("sourcekit-lsp executable was not detected")
     swiftc = Path(executable).with_name("swiftc.exe")
+    swift = Path(executable).with_name("swift.exe")
     if not swiftc.is_file():
         raise RuntimeError("swiftc.exe not found next to SourceKit-LSP: " + str(swiftc))
 
-    with tempfile.TemporaryDirectory(prefix="swiftstudio-lsp-probe-") as workspace:
-        source_path = Path(workspace) / "CompletionProbe.swift"
-        source_text = "import Foundation\nlet greeting = \"hello\"\npri"
-        source_path.write_text(source_text, encoding="utf-8")
+    with tempfile.TemporaryDirectory(prefix="swiftstudio-lsp-probe-") as workspace_temp:
+        workspace = Path(workspace_temp)
+        package_path, build_source = _write_package_workspace(workspace)
+        completion_path = workspace / "CompletionProbe.swift"
+        completion_text = 'let greeting = "hello"\npri'
+        completion_path.write_text(completion_text, encoding="utf-8")
         compiler_diagnostics = _resource_paths(swiftc)
         sdk_roots = compiler_diagnostics.get("windowsSdkRoots", [])
+        selected_sdk = compiler_diagnostics.get("selectedWindowsSdkRoot")
         probe_env = __import__("os").environ.copy()
+        typecheck_source = workspace / "TypecheckProbe.swift"
+        typecheck_source.write_text('print("hi")\n', encoding="utf-8")
         typecheck_command = [str(swiftc)]
-        if sdk_roots:
-            probe_env["SDKROOT"] = sdk_roots[0]
-            typecheck_command.extend(["-sdk", sdk_roots[0]])
-        typecheck_command.extend(["-typecheck", str(source_path)])
+        if selected_sdk:
+            probe_env["SDKROOT"] = selected_sdk
+            typecheck_command.extend(["-sdk", selected_sdk])
+        typecheck_command.extend(["-typecheck", str(typecheck_source)])
         typecheck = _run_diagnostic(typecheck_command, cwd=workspace, timeout=45, env=probe_env)
-        workspace_uri = Path(workspace).as_uri()
-        stderr_path = Path(workspace) / "sourcekit-lsp.stderr.log"
+
+        build_command = [str(swift), "build", "--package-path", str(workspace)] if swift.is_file() else ["swift", "build", "--package-path", str(workspace)]
+        package_build = _run_diagnostic(build_command, cwd=workspace, timeout=90, env=probe_env)
+        workspace_uri = workspace.as_uri()
+        stderr_path = workspace / "sourcekit-lsp.stderr.log"
+        notifications = []
+        completion_status = "not attempted"
+        completion_error = None
+        completion_items = []
+        initialize_capabilities = None
+        initialize_status = "not attempted"
         with stderr_path.open("w", encoding="utf-8") as stderr_log:
             proc = subprocess.Popen(
-                [executable], cwd=workspace, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                stderr=stderr_log, env=probe_env,
+                [executable, "--log-level", "debug"], cwd=workspace, stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE, stderr=stderr_log, env=probe_env,
             )
-            completion_status = "not attempted"
-            completion_error = None
-            completion_items = []
-            initialize_capabilities = None
             try:
                 assert proc.stdin and proc.stdout
                 reader = LSPMessageReader(proc.stdout)
@@ -243,26 +297,28 @@ def run_probe():
                                 "dynamicRegistration": False, "completionItem": {"snippetSupport": False},
                             }},
                         },
-                        "clientInfo": {"name": "SwiftStudio-Builder-LSP-Probe", "version": "0.1"},
+                        "clientInfo": {"name": "SwiftStudio-Builder-LSP-Probe", "version": "0.2"},
                     },
                 })
-                response = wait_response(reader, 1, 30)
+                response = wait_response(reader, 1, 30, notifications)
                 if response.get("error"):
+                    initialize_status = "failed"
                     raise RuntimeError("initialize error: " + str(response["error"]))
+                initialize_status = "success"
                 initialize_capabilities = response.get("result", {}).get("capabilities", {})
                 send_message(proc.stdin, {"jsonrpc": "2.0", "method": "initialized", "params": {}})
-                source_uri = source_path.as_uri()
+                completion_uri = completion_path.as_uri()
                 send_message(proc.stdin, {
                     "jsonrpc": "2.0", "method": "textDocument/didOpen",
                     "params": {"textDocument": {
-                        "uri": source_uri, "languageId": "swift", "version": 1, "text": source_text,
+                        "uri": completion_uri, "languageId": "swift", "version": 1, "text": completion_text,
                     }},
                 })
                 send_message(proc.stdin, {
                     "jsonrpc": "2.0", "id": 3, "method": "textDocument/completion",
-                    "params": {"textDocument": {"uri": source_uri}, "position": {"line": 2, "character": 3}},
+                    "params": {"textDocument": {"uri": completion_uri}, "position": {"line": 1, "character": 3}},
                 })
-                completion_response = wait_response(reader, 3, 30)
+                completion_response = wait_response(reader, 3, 45, notifications)
                 if completion_response.get("error"):
                     completion_status = "failed"
                     completion_error = completion_response["error"]
@@ -271,7 +327,7 @@ def run_probe():
                     completion_items = completion_result.get("items", []) if isinstance(completion_result, dict) else completion_result
                     completion_status = "success" if isinstance(completion_items, list) and completion_items else "empty"
                 send_message(proc.stdin, {"jsonrpc": "2.0", "id": 2, "method": "shutdown", "params": None})
-                wait_response(reader, 2, 10)
+                wait_response(reader, 2, 10, notifications)
                 send_message(proc.stdin, {"jsonrpc": "2.0", "method": "exit", "params": None})
                 proc.stdin.close()
                 proc.wait(timeout=10)
@@ -279,17 +335,22 @@ def run_probe():
                 if proc.poll() is None:
                     proc.kill()
                     proc.wait(timeout=5)
-        stderr_tail = stderr_path.read_text(encoding="utf-8", errors="replace")[-6000:]
+        stderr_tail = stderr_path.read_text(encoding="utf-8", errors="replace")[-12000:]
         report = {
             "sourcekitLsp": executable,
             "swiftc": str(swiftc),
+            "swift": str(swift) if swift.is_file() else None,
+            "workspacePackage": str(package_path),
             "compilerResourceDiagnostics": compiler_diagnostics,
             "standardLibraryTypecheck": typecheck,
-            "initialize": "success",
+            "swiftPackageBuild": package_build,
+            "initialize": initialize_status,
+            "initializeCapabilities": initialize_capabilities,
             "completionRequest": completion_status,
             "completionError": completion_error,
             "completionItemCount": len(completion_items) if isinstance(completion_items, list) else None,
-            "completionLabelsSample": [x.get("label") for x in completion_items if isinstance(x, dict) and x.get("label")][:10],
+            "completionLabelsSample": [x.get("label") for x in completion_items if isinstance(x, dict) and x.get("label")][:20],
+            "lspNotifications": notifications[-100:],
             "sourcekitLspStderrTail": stderr_tail,
         }
         report_text = json.dumps(report, indent=2)
@@ -298,12 +359,17 @@ def run_probe():
         summary_path = __import__("os").environ.get("GITHUB_STEP_SUMMARY")
         if summary_path:
             with open(summary_path, "a", encoding="utf-8") as summary:
-                summary.write("\\n## SourceKit-LSP Windows diagnostics\\n\\n")
-                summary.write("Report file: `sourcekit-lsp-diagnostics.json`\\n\\n")
-                summary.write("```json\\n" + report_text + "\\n```\\n")
+                summary.write("\n## SourceKit-LSP Windows diagnostics\n\n")
+                summary.write("Report file: `sourcekit-lsp-diagnostics.json`\n\n")
+                summary.write("```json\n" + report_text + "\n```\n")
         print(report_text)
-        if typecheck.get("exitCode") != 0 or completion_status != "success":
-            raise RuntimeError("Swift standard library and/or SourceKit-LSP completion diagnostic failed; see report above")
+        checks = (
+            typecheck.get("exitCode") == 0
+            and package_build.get("exitCode") == 0
+            and completion_status == "success"
+        )
+        if not checks:
+            raise RuntimeError("One or more independent Swift/LSP checks failed; see diagnostics report")
         return report
 
 
