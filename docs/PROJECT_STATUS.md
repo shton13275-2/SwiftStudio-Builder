@@ -306,3 +306,10 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Confirmed: `swift package dump-package` fails under default PATH and with TEMP/TMP or HOME/USERPROFILE changes alone. It succeeds when the Swift runtime and developer library bin directories are added to PATH (B1 and B4).
 - Diagnosed blocker: missing Swift runtime/developer DLL search paths in the Windows job environment. SourceKit-LSP completion returned 71 items in the earlier probe, but end-to-end package/typecheck quality remains unverified; do not treat this as editor completion readiness.
 - Fix committed to `feature/swiftui-mirror-preview`: the SourceKit-LSP Windows workflow exports discovered Swift Runtimes and Windows platform XCTest/Testing bin directories to PATH for subsequent probe steps. CI verification pending.
+
+
+## SourceKit-LSP Windows probe update (2026-11-30)
+- SourceKit-LSP Windows Probe #60 completed successfully on commit `134eaad97310ea2a82447948c81ea5b127994c99`: Swift 6.4.3 typecheck, SwiftPM build and manifest dump succeeded; LSP initialize succeeded and completion returned 71 items. Run: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46356366940
+- The diagnostic artifact also records the SourceKit-LSP indexing preparation build ending with exit code 2. This is distinct from the successful standalone SwiftPM build and successful completion request; indexing/project-context completion remains unresolved.
+- Completion items were standard-library-oriented (including `print` overloads). Added a probe quality gate requiring an expected `print(` label so empty or unrelated completion results cannot count as a passing completion check.
+- Next validation: run SourceKit-LSP Probe and Builder CI on the quality-gate change, then investigate the indexing preparation exit code and add project-local symbol completion coverage before editor integration.
