@@ -300,18 +300,24 @@ def _write_project_completion_fixture(workspace):
     """Create valid package source with completion cursors inside full identifiers."""
     path = workspace / "Sources" / "App" / "CompletionProbe.swift"
     lines = [
-        "let probeType = SwiftStudioProbeWidget()",
+        "let probeTypeExpression = SwiftStudioProbeWidget()",
+        "let probeTypeAnnotation: SwiftStudioProbeWidget = SwiftStudioProbeWidget()",
+        "let probeMetatype = SwiftStudioProbeWidget.self",
+        "let probeCast = SwiftStudioProbeWidget() as SwiftStudioProbeWidget",
         "let probeFunction = swiftStudioProbeFunction()",
         "let probeProperty = SwiftStudioProbeWidget().probeValue",
         "let probeMethod = SwiftStudioProbeWidget().probeMethod()",
         'let probeStandard = print("completion probe")',
     ]
     cases = [
-        {"name": "type", "line": 0, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
-        {"name": "function", "line": 1, "prefix": "swiftStudioProbeF", "expected": "swiftStudioProbeFunction"},
-        {"name": "property", "line": 2, "prefix": "SwiftStudioProbeWidget().probeV", "expected": "probeValue"},
-        {"name": "method", "line": 3, "prefix": "SwiftStudioProbeWidget().probeM", "expected": "probeMethod"},
-        {"name": "standard", "line": 4, "prefix": "pri", "expected": "print("},
+        {"name": "type_expression", "line": 0, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
+        {"name": "type_annotation", "line": 1, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
+        {"name": "type_metatype", "line": 2, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
+        {"name": "type_cast", "line": 3, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
+        {"name": "function", "line": 4, "prefix": "swiftStudioProbeF", "expected": "swiftStudioProbeFunction"},
+        {"name": "property", "line": 5, "prefix": "SwiftStudioProbeWidget().probeV", "expected": "probeValue"},
+        {"name": "method", "line": 6, "prefix": "SwiftStudioProbeWidget().probeM", "expected": "probeMethod"},
+        {"name": "standard", "line": 7, "prefix": "pri", "expected": "print("},
     ]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     for case in cases:
