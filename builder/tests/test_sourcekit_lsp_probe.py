@@ -76,7 +76,8 @@ class SourceKitLSPProbeTests(unittest.TestCase):
             result = _resource_paths(Path("swiftc.exe"))
         self.assertEqual(len(seen), 2)
         self.assertNotIn("-print-resource-dir", [arg for command in seen for arg in command])
-        self.assertTrue(result["resourceDirFlagSupported"])\n        self.assertEqual(result["windowsSdkRoots"], [])
+        self.assertTrue(result["resourceDirFlagSupported"])
+        self.assertEqual(result["windowsSdkRoots"], [])        self.assertEqual(result["windowsSdkRoots"], [])
 
 
 if __name__ == "__main__":
