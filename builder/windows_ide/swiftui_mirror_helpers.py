@@ -86,10 +86,10 @@ def padding_insets(raw, default=10, maximum=24):
     if value in ("True", "", "None"):
         amount = max(0, min(maximum, default))
         return amount, amount, amount, amount
-    amount_match = re.search(r"(-?\\d+(?:\\.\\d+)?)", value)
+    amount_match = re.search(r"(-?\d+(?:\.\d+)?)", value)
     amount = max(0, min(maximum, round(float(amount_match.group(1))))) if amount_match else default
     # Recognize edge-only .padding(.horizontal/.vertical/.leading/.trailing/.top/.bottom)
-    edge = re.search(r"\\.([A-Za-z]+)", value)
+    edge = re.search(r"\.([A-Za-z]+)", value)
     if edge:
         name = edge.group(1).lower()
         if name == "horizontal":
