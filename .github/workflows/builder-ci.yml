@@ -29,6 +29,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Run unit tests
+        run: python3 -m unittest discover -s builder/tests -v
+
   reusable-simulator-build:
     name: Reusable Builder simulator build check
     uses: shton13275-2/SwiftStudio-Builder/.github/workflows/builder-integration.yml@main
@@ -52,9 +55,6 @@ jobs:
           swift --version
           xcodebuild -version
           xcodebuild -showsdks
-
-      - name: Run unit tests
-        run: python3 -m unittest discover -s builder/tests -v
 
       - name: Build generated Windows IDE template with Xcode
         run: python3 builder/windows_ide/validate_template_build.py
