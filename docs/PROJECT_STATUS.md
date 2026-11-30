@@ -272,3 +272,9 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - SourceKit-LSP debug stderr and server log notifications are retained in the diagnostic report. Initialize failures now also produce diagnostics.
 - Probe unit tests and client logging tests were added. These code changes are committed but CI and real Windows probe rerun have not yet been verified.
 - LSP transport remains unconnected to editor completion; static fallback remains active.
+
+
+## SourceKit-LSP remediation verification update (2026-11-30)
+- Builder CI #744 passed: 198 Python tests and the configured macOS sample, Simulator, generic-device unsigned IPA and reusable build checks: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46338388925
+- Builder CI #738 previously failed due a test assertion incorrectly treating `pri` as absent from `print`; the assertion was corrected and #744 passed.
+- Windows Executable Build #173 and SourceKit-LSP Windows Probe #41 are still pending/in progress. The Windows probe is currently at prerequisite installation; actual typecheck/build/completion outcome is not yet known.
