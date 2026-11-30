@@ -357,3 +357,8 @@ Probe #92 passed on `2098301ff9e0c28958623bfa758599e7f43a9426`. Report shows com
 
 ## Completion Stage C2 handoff (2026-11-30)
 C1 was verified by SourceKit-LSP Probe #92. C2 inspected Probe #60 and #92 artifacts: the older indexing-preparation run exited 2 without enough captured failure details to identify its cause; the latest #92 run's indexing-preparation command succeeded (exit 0, ~3.52s), followed by index action exit 0. Probe code now parses indexing-preparation command, terminal exit code and duration into a structured report and requires success for acceptance. Unit tests cover success/failure/missing diagnostics. Commits: `2fe77761` and `aa0964e2`. CI #93/#796/#224 pending. Continue by inspecting CI and the #93 artifact; if green, C2 may be completed based on repeatable success, while explicitly leaving the earlier exit-2 cause unproven. Next stage C3 must keep static fallback and add async integration only after C2 evidence is verified.
+
+
+### C2 diagnostic parser correction (2026-11-30)
+- Builder CI #797 found the new exit-code regex was over-escaped and parsed `exitCode` as null; this was a test failure in the newly added diagnostic helper, not the Windows LSP run.
+- Corrected the regex in commit `5e6057a5`. Runs SourceKit-LSP Probe #95, Builder CI #798 and Windows EXE Build #226 are pending. C2 remains open until they finish and the probe report is inspected.
