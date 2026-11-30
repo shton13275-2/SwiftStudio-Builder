@@ -334,3 +334,8 @@ Not yet verified / not editor-integrated:
 Current editor behavior remains the static fallback. Do not present the LSP probe as production-ready or Xcode-equivalent. Next milestone is project-local symbol/member completion verification, then resolve indexing preparation, and only after that evaluate integration.
 
 Suggested rubric: Level 1 = static candidate popup; Level 2 = LSP connection and basic candidate retrieval with automated quality gate; Level 3 = verified project-local symbols and member completion; Level 4 = editor-integrated responsive/type-aware completion with error recovery; Level 5 = mature IDE-level breadth and quality, supported by systematic benchmarks. Levels 3–5 are goals, not current capabilities.
+
+
+## Named AI-executable completion stages (2026-11-30)
+- Added [SWIFT_COMPLETION_STAGES.md](SWIFT_COMPLETION_STAGES.md), defining named C0–C5 stages, exact invocation phrases, scope/prerequisites, acceptance criteria, verification and stop-at-stage rules.
+- Current pointer: **C0 baseline complete/reference; next C1 Project Symbol Completion Verification**. The stage plan itself is documentation; C1 work has not yet started.
