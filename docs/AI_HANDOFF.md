@@ -266,3 +266,9 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Added three isolated SwiftPM manifest evaluation diagnostics (minimal package, library target, executable product) using verbose `swift package dump-package`.
 - These are diagnostic-only and do not change the probe's pass/fail criteria. They are intended to compare which manifest shapes fail and collect evidence before attempting a compatibility workaround.
 - Unit test verifies each variant is generated in a separate directory and each diagnostic is invoked. CI result pending.
+
+
+### SwiftPM diagnostic harness correction (2026-11-30)
+- Probe #50 failed while evaluating the diagnostic variants themselves: a newline-escaping defect made the Swift tools-version directive consume the whole manifest. This was a harness error, not evidence about SwiftPM's original manifest failure.
+- Corrected manifest line breaks and added source files for target variants; strengthened the unit test to assert the tools-version directive is a separate first line.
+- Re-run CI before interpreting the comparison results.
