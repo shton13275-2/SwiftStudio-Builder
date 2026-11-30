@@ -11,6 +11,6 @@
 - [x] M4.5 static opacity blending approximation (Builder CI #720 and Windows #149).
 - [x] M4.6 static Color view rendering (Builder CI #721 and Windows #150).
 - [x] M4.7 approximate Text lineLimit truncation (Builder CI #723 and Windows #152).
-- [ ] M4.8 Image symbol-name placeholder labels (implementation added; CI pending).
+- [x] M4.8 Image symbol-name placeholder labels (Builder CI #724 tests and Windows Build #153 passed).\n- [ ] Swift completion M4.9 property-wrapper candidates/trigger (@State, @Binding, etc.) (implementation added; CI pending).
 - [ ] M5 optional Apple-runtime preview validation; local Mirror remains approximate and does not execute Swift.
 - Scope caveat: local Mirror does not faithfully represent arbitrary SwiftUI, execute actions, or dynamic code. Source mapping and Apple-runtime validation remain separate.

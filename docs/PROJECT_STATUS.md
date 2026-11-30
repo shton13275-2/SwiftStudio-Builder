@@ -228,3 +228,8 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Static Image symbol-name placeholder display is added in the next batch; CI pending.
 
 - Image symbol-name placeholder batch at SHA f6bf9ac4: Builder CI #724 Python tests passed (186 tests); Windows EXE Build #153 passed GUI smoke, PyInstaller build, launch smoke, and artifact upload. Builder CI #724 Simulator/device pipeline is still in progress.
+
+
+## Property-wrapper completion batch — 2026-11-30
+- Static SwiftUI Color view and Text lineLimit batches verified by Builder CI #721/#723 and Windows Build #150/#152.
+- Property-wrapper completion candidates (@State, @Binding, @StateObject, @ObservedObject, @Environment, @FocusState, @AppStorage, @Published, @ViewBuilder, etc.) and automatic @ trigger added; CI pending.

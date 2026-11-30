@@ -201,3 +201,5 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Static lineLimit approximation verified in Builder CI #723 / Windows #152. Next Image(systemName:) labels preserve and display the symbol name in the placeholder; pending validation.
 
 - Image symbol-name placeholder batch at SHA f6bf9ac4: Builder CI #724 Python tests passed (186 tests); Windows EXE Build #153 passed GUI smoke, PyInstaller build, launch smoke, and artifact upload. Builder CI #724 Simulator/device pipeline is still in progress.
+
+- Mirror Color views and lineLimit are verified (#721/#723, #150/#152). Static completion now supports property-wrapper candidates and auto-popup after @; pending validation. SourceKit-LSP remains blocked by Windows Swift standard-library modules.

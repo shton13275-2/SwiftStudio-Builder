@@ -53,6 +53,21 @@ _GENERAL_ITEMS = (
     ("background", "background", "swiftui"), ("font", "font", "swiftui"),
     ("onTapGesture", "onTapGesture", "swiftui"), ("task", "task", "swiftui"),
 )
+_ATTRIBUTE_ITEMS = (
+    ("@State", "@State", "swiftui"),
+    ("@Binding", "@Binding", "swiftui"),
+    ("@StateObject", "@StateObject", "swiftui"),
+    ("@ObservedObject", "@ObservedObject", "swiftui"),
+    ("@Environment", "@Environment", "swiftui"),
+    ("@EnvironmentObject", "@EnvironmentObject", "swiftui"),
+    ("@FocusState", "@FocusState", "swiftui"),
+    ("@AppStorage", "@AppStorage", "swiftui"),
+    ("@SceneStorage", "@SceneStorage", "swiftui"),
+    ("@Published", "@Published", "swiftui"),
+    ("@ViewBuilder", "@ViewBuilder", "swiftui"),
+    ("@MainActor", "@MainActor", "attribute"),
+)
+
 
 _MEMBER_ITEMS = (
     ("self", "self", "keyword"), ("description", "description", "member"),
@@ -90,7 +105,7 @@ _MEMBER_ITEMS = (
 def completion_candidates(prefix: str, member_context: bool = False, limit: int = 30):
     """Return prefix-filtered fallback candidates; no type-aware inference."""
     prefix = (prefix or "").strip()
-    source = _MEMBER_ITEMS if member_context else _GENERAL_ITEMS
+    source = _ATTRIBUTE_ITEMS if prefix.startswith("@") else _MEMBER_ITEMS if member_context else _GENERAL_ITEMS
     normalized = prefix.casefold()
     results = []
     seen = set()
@@ -156,5 +171,8 @@ def detect_sourcekit_lsp(explicit_path: str | None = None):
 
 def completion_prefix(text_before_cursor: str):
     """Return the current identifier prefix, or empty if cursor isn't after one."""
+    match = re.search(r"@[A-Za-z_][A-Za-z0-9_]*$|@$", text_before_cursor)
+    if match:
+        return match.group(0)
     match = re.search(r"[A-Za-z_][A-Za-z0-9_]*$", text_before_cursor)
     return match.group(0) if match else ""

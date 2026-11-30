@@ -29,6 +29,13 @@ class SwiftCompletionTests(unittest.TestCase):
         for modifier in ("frame()", "foregroundStyle()", "fontWeight()", "cornerRadius()", "onAppear()", "sheet()"):
             self.assertIn(modifier, labels)
 
+    def test_property_wrapper_prefix_and_candidates(self):
+        self.assertEqual(completion_prefix("var value: Int\\n@Sta"), "@Sta")
+        items = completion_candidates("@Sta")
+        self.assertEqual([item.label for item in items], ["@State", "@StateObject"])
+        self.assertEqual(completion_prefix("var value = 1\\n@"), "@")
+        self.assertIn("@Binding", [item.label for item in completion_candidates("@", limit=100)])
+
     def test_empty_prefix_returns_candidates_bounded_by_limit(self):
         items = completion_candidates("", limit=5)
         self.assertEqual(len(items), 5)

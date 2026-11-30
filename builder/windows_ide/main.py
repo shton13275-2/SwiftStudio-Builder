@@ -195,7 +195,7 @@ class SwiftStudioApp:
         if event.keysym == "period":
             self.root.after_idle(lambda: self._show_completion(editor, force=True, member=True))
             return None
-        if event.char and (event.char.isalnum() or event.char == "_"):
+        if event.char and (event.char.isalnum() or event.char in ("_", "@")):
             if self._completion_job:
                 self.root.after_cancel(self._completion_job)
             self._completion_job = self.root.after(280, lambda: self._show_completion(editor))
