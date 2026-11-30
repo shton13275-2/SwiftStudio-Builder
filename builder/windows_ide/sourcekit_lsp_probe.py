@@ -297,7 +297,7 @@ def _write_package_workspace(workspace):
 
 
 def _write_project_completion_fixture(workspace):
-    """Create valid in-package source and cursor positions for project symbol completion."""
+    """Create incomplete editor snippets outside SwiftPM build sources."""
     path = workspace / "CompletionProbe.swift"
     lines = [
         "let probeType: SwiftStudioProbeW",
