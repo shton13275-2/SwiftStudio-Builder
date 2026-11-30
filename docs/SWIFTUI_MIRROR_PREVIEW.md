@@ -9,7 +9,7 @@ Provide an automatically updating, fast Windows-side approximation of SwiftUI la
 
 ## First milestone: parser and static preview foundation
 - A pure-Python, Tk-independent parser module and unit tests.
-- Supported static subset: Text string literals; VStack/HStack with static alignment; ZStack with static alignment (approximate overlays); LazyVStack/LazyHStack; ScrollView with vertical/horizontal scrollbars and dynamic scroll region; Form; Group; Button static labels and label closures (action closures ignored); Spacer; Image placeholder; basic named/hex colors; padding/frame dimensions and alignment/foreground/background/font and multilineTextAlignment/lineLimit parsing. ZStack child sizes are approximate; lineLimit is not faithfully truncated.
+- Supported static subset: Text string literals; VStack/HStack with static alignment; ZStack with static alignment (approximate overlays); LazyVStack/LazyHStack; ScrollView with vertical/horizontal scrollbars and dynamic scroll region; Form; Group; Button static labels and label closures (action closures ignored); Spacer; Image placeholder; basic named/hex colors; directional padding approximations; explicit frame dimensions/alignment and maxWidth/maxHeight: .infinity flexible sizing; foreground/background/font/fontWeight and multilineTextAlignment/lineLimit parsing. ZStack child sizes are approximate; lineLimit is not faithfully truncated.
 - Alignment approximations map `.leading/.trailing/.center` and `.top/.bottom` plus combined ZStack values to Tk anchor placement. Frame alignment is applied when explicitly specified; otherwise stack alignment remains inherited.
 - Preview clearly labels unsupported constructs and parse failures; never silently claims faithful SwiftUI behavior.
 - No execution of user Swift code, closures, expressions, scripts, or project build commands in the local mirror.
@@ -34,3 +34,10 @@ Keep the parser/model separate from UI. Initial normalized nodes are data-only (
 - Unsupported syntax yields explicit diagnostic.
 - Existing IDE tests/build/EXE workflow remain green.
 - Documentation distinguishes local mirror from authentic Apple preview and makes no unmeasured speed claims.
+
+
+## Current batch — flexible layout and modifiers
+- Added static detection of flexible frame(maxWidth: .infinity) and frame(maxHeight: .infinity) requests. Tk children expand within their parent layout as an approximation.
+- Added edge-aware padding for .horizontal, .vertical, .leading, .trailing, .top, and .bottom, with default padding approximated as 10 Tk pixels.
+- Added .fontWeight(.bold/.semibold/.heavy/.black) approximation.
+- The mirror remains static-only. Frame expansion is limited by the Tk parent layout; SwiftUI layout priority, intrinsic sizing, and corner-radius rendering are not implemented.

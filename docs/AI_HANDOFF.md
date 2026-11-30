@@ -113,3 +113,11 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Windows GUI smoke script `builder/windows_ide/validate_swiftui_mirror_gui.py` runs in `windows-exe.yml`; Windows EXE Build #109 passed alignment smoke (VStack leading, HStack bottom, ZStack top-leading, frame trailing), packaging, launch smoke and upload: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46324643895.
 - Builder CI #678 passed unit tests, generated IDE template, integration checks, Swift sample, Simulator app and unsigned device IPA build/package/upload: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46324643932.
 - Safety: no Swift source/actions/closures are executed. Unsupported expressions are diagnosed and skipped as a unit. Dynamic/custom views and many SwiftUI semantics remain unsupported.
+
+
+## Accelerated batch — SwiftUI Mirror (2026-11-30)
+- New static modifier: fontWeight.
+- Helpers: edge-specific padding and flexible frame detection.
+- Renderer: flexible width/height fill approximation, edge-aware padding.
+- Windows GUI smoke: includes flexible-width frame.
+- Awaiting Builder CI and Windows EXE CI verification before considering the batch validated.

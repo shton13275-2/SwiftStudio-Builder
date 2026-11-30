@@ -61,9 +61,10 @@ Builder CI #569 completed successfully, including all configured tests and build
 
 ## Accelerated development workflow\n\n- Added [Accelerated Development](ACCELERATED_DEVELOPMENT.md) policy: batch coherent changes, use tiered verification, parallelize independent work, and prioritize release scope.\n- Builder CI now skips docs-only push changes and runs Python unit tests in a separate parallel job; full build/package job has a 45-minute timeout. Manual dispatch remains available. These workflow changes are pending CI validation.\n\n## Open priorities
 
-1. Verify the latest Builder CI for audit repairs.
-2. Continue SourceKit-LSP diagnosis; retain static completion fallback until actual nonempty completions succeed.
-3. Move remaining synchronous Connect/Submit/Dispatch network actions to workers with progress and safe UI updates. Check Build status/listing and artifact download/inspection are now asynchronous.
+1. Verify latest Builder CI for accelerated-development changes and the current SwiftUI Mirror batch.
+2. Verify latest Windows EXE build and flexible-frame GUI smoke.
+3. Continue SourceKit-LSP diagnosis; retain static completion fallback until actual nonempty completions succeed.
+4. Move remaining synchronous Connect/Submit/Dispatch network actions to workers with progress and safe UI updates. Check Build status/listing and artifact download/inspection are now asynchronous.
 4. Workflow files are now shown in a restricted tree view and prominently flagged in source review; verify CI.
 5. Pin reusable workflow/tool versions or define a versioned release/update policy.
 6. Validate interactive Windows runtime when available.
@@ -126,3 +127,10 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Alignment smoke checks cover VStack leading, HStack bottom, ZStack top-leading and frame trailing. Earlier smoke failures were corrected and the final run passed.
 - Remaining limitations: no true SwiftUI runtime, no Swift code/actions execution, dynamic/custom views unsupported, lineLimit not rendered as actual truncation, ZStack sizes remain Tk approximations.
 - Preview is approximate, not Apple SwiftUI runtime. No Swift code/actions/closures are executed. Remote Simulator validation remains separate and is not run on every edit.
+
+
+## SwiftUI Mirror batch update (2026-11-30)
+- Parser recognizes static fontWeight.
+- Preview renderer approximates flexible frame expansion for maxWidth/maxHeight: .infinity and edge-specific padding.
+- GUI smoke includes flexible-width text and font weight.
+- CI runs for this code batch are pending; no pass is claimed until the results are inspected.

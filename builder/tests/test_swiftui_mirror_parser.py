@@ -133,6 +133,15 @@ class SwiftUIMirrorParserTests(unittest.TestCase):
         """)
         self.assertEqual(result.root.modifiers.get("frameAlignment"), ".trailing")
 
+    def test_flexible_frame_and_font_weight_are_captured(self):
+        result = parse_swiftui_preview("""
+        var body: some View {
+            Text("Flexible").frame(maxWidth: .infinity, maxHeight: .infinity).fontWeight(.bold)
+        }
+        """)
+        self.assertEqual(result.root.modifiers.get("frame"), "maxWidth:.infinity,maxHeight:.infinity")
+        self.assertEqual(result.root.modifiers.get("fontWeight"), ".bold")
+
     def test_text_alignment_modifier_is_captured(self):
         result = parse_swiftui_preview("""
         var body: some View {
