@@ -348,3 +348,8 @@ Static completion remains the editor fallback. Project-defined type/function/mem
 ### Probe #85 update — type completion context
 - Probe #85 validates project function/property/method completion and standard completion; only type completion returned empty candidates. The fixture is in `Sources/App`, so the earlier out-of-target fixture issue is resolved.
 - The type check was queried in a type annotation context; changed it to expression context (`let probeType = SwiftStudioProbeW...`) and adjusted its test offset. Probe commit `a9a08150`, test commit `ff859ca5`. Wait for CI and Windows Probe rerun; C1 must remain incomplete until every check passes.
+
+
+## SourceKit-LSP C1 verification (2026-11-30)
+
+Probe #92 passed on `2098301ff9e0c28958623bfa758599e7f43a9426`. Report shows completion document ready (no wait error), and all eight expected completion checks passed: type expression, annotation, metatype, cast, function, property, method, and `print`. Unit tests and Windows probe job passed; Builder CI #795 and Windows Executable Build #223 also passed. Run/artifact: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46419573702. Readiness wait is successful in this run, but the original failure's root cause is not conclusively established as timing alone. LSP is still not wired into the editor.
