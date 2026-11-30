@@ -100,3 +100,6 @@ Probe #17: installation/tool discovery and probe tests passed; actual typecheck 
 
 - Container foreground inheritance and ScrollView background tint verified in Builder CI #716 / Windows Build #145.
 - Container font/fontWeight inheritance added; pending validation.
+
+- Container font/fontWeight inheritance verified by Builder CI #717 and Windows Build #146.
+- Static opacity blending is the next planned Mirror improvement; not yet implemented.
