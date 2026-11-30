@@ -67,9 +67,9 @@ class SwiftUIMirrorRendererHelperTests(unittest.TestCase):
         result = truncate_lines("one two three four five six", 1, 12)
         self.assertTrue(result.endswith("…"))
         self.assertLessEqual(len(result), 12)
-        self.assertEqual(truncate_lines("one two three four five six", 2, 12).count("\\n"), 1)
+        self.assertEqual(truncate_lines("one two three four five six", 2, 12).count("\n"), 1)
 
-    def test_numeric_modifier_clamps_values(self)
+    def test_numeric_modifier_clamps_values(self):
         self.assertEqual(numeric_modifier("padding(12)", maximum=24), 12)
         self.assertEqual(numeric_modifier("padding(-3)", maximum=24), 0)
 
