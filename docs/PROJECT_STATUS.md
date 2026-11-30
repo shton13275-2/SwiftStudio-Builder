@@ -385,3 +385,10 @@ Suggested rubric: Level 1 = static candidate popup; Level 2 = LSP connection and
 - Windows probe unit tests and real SourceKit-LSP workflow completed successfully. Artifact/report: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46419573702
 - Builder CI #795 and Windows Executable Build #223 also passed for commit `2098301f`.
 - The readiness wait is verified to work in this run, but does not prove the earlier empty result was exclusively caused by a timing race. Editor completion remains static fallback; LSP integration has not yet been implemented.
+
+
+## Completion Stage C2 — indexing preparation diagnosis (2026-11-30)
+- Re-inspected SourceKit-LSP Probe #60: the indexing-preparation build reported exit code 2, but notifications captured only initial build setup and no compiler/linker error. The cause of that historical failure remains unconfirmed.
+- Probe #92 shows the same `--experimental-prepare-for-indexing` target build succeeded (exit code 0; 3.516 seconds), and subsequent indexing command completed (exit 0). Standalone package build, readiness notification and all project completion cases also passed.
+- Added probe-report extraction of indexing-preparation command/exit code/duration and a strict pass gate requiring a captured command and zero exit. Added regression tests for success, failure and missing data. Code commit: `2fe77761`; tests commit: `aa0964e2`.
+- New validation is queued: SourceKit-LSP Probe #93, Builder CI #796, Windows EXE Build #224. C2 remains in progress pending these results and artifact review.
