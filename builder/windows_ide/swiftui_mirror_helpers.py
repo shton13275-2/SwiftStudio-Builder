@@ -11,15 +11,15 @@ def static_color(raw, default):
     if not raw:
         return default
     value = str(raw).strip()
+    rgb = re.search(r"Color\s*\(\s*red\s*:\s*([0-9.]+)\s*,\s*green\s*:\s*([0-9.]+)\s*,\s*blue\s*:\s*([0-9.]+)", value)
+    if rgb:
+        channels = [max(0, min(255, round(float(channel) * 255))) for channel in rgb.groups()]
+        return "#" + "".join(f"{channel:02X}" for channel in channels)
     for name, color in _BASIC_COLORS.items():
         if name in value.lower():
             return default if name == "clear" else color
     if value.startswith("#") and len(value) in (4, 7):
         return value
-    rgb = re.search(r"Color\s*\(\s*red\s*:\s*([0-9.]+)\s*,\s*green\s*:\s*([0-9.]+)\s*,\s*blue\s*:\s*([0-9.]+)", value)
-    if rgb:
-        channels = [max(0, min(255, round(float(channel) * 255))) for channel in rgb.groups()]
-        return "#" + "".join(f"{channel:02X}" for channel in channels)
     return default
 
 import re
