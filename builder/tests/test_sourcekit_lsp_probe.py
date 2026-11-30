@@ -3,11 +3,18 @@ import unittest
 from builder.windows_ide.sourcekit_lsp_probe import (
     send_message, _discover_windows_sdk_roots, _select_windows_sdk_root, _write_package_workspace,
     _extract_failure_lines,
-    _write_lsp_workspace_config, _write_sourcekit_lsp_user_config, _parse_target_triple,
+    _write_lsp_workspace_config, _write_sourcekit_lsp_user_config, _parse_target_triple, _validate_completion_items,
 )
 
 
 class SourceKitLSPProbeTests(unittest.TestCase):
+    def test_completion_quality_requires_expected_standard_library_label(self):
+        good = [{"label": "print(items: Any...)"} , {"label": "private"}]
+        bad = [{"label": "private"}, {"label": "fileprivate"}]
+        self.assertTrue(_validate_completion_items(good)["passed"])
+        self.assertFalse(_validate_completion_items(bad)["passed"])
+        self.assertFalse(_validate_completion_items([])["passed"])
+
     def test_failure_line_extractor_captures_linker_errors_and_bounds_output(self):
         lines = _extract_failure_lines("normal output\nlld-link: error: missing library\nerror: invalid manifest\n" + "\n".join(f"error line {i}" for i in range(60)))
         self.assertLessEqual(len(lines), 40)
