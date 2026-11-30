@@ -170,6 +170,28 @@ class SourceKitLSPProbeTests(unittest.TestCase):
         self.assertTrue(result["resourceDirFlagSupported"])
         self.assertEqual(result["windowsSdkRoots"], [])
 
+    def test_manifest_diagnostic_variants_are_isolated_and_reported(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from builder.windows_ide.sourcekit_lsp_probe import _diagnose_manifest_variants
+
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = Path(tmp)
+            calls = []
+            def fake_run(command, cwd, timeout=30, env=None):
+                calls.append((command, cwd))
+                return {"command": command, "exitCode": 0, "stdout": "{}", "stderr": ""}
+            with patch("builder.windows_ide.sourcekit_lsp_probe._run_diagnostic", side_effect=fake_run):
+                results = _diagnose_manifest_variants(Path("swift.exe"), workspace, env={"TEST": "1"})
+            self.assertEqual(set(results), {"minimal", "library_target", "executable_product"})
+            self.assertEqual(len(calls), 3)
+            for name in results:
+                package = workspace / "manifest-diagnostics" / name / "Package.swift"
+                self.assertTrue(package.is_file())
+                self.assertIn("dump-package", calls[list(results).index(name)][0])
+
+
 
 if __name__ == "__main__":
     unittest.main()
