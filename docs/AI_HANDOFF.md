@@ -161,3 +161,5 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Latest Mirror background rendering changes are at SHA db211a3e. Windows EXE Build #139 passed all steps; Builder CI #710 has 179 unit tests passed and reusable request integration passed, while Xcode Simulator/device pipeline remains in progress.
 
 - Mirror stack/container `.frame(width:height:)`, `.frame(maxWidth: .infinity)`, and container padding are now approximated by the renderer and covered by GUI smoke/parser tests; verification pending.
+
+- Windows EXE Build #141 failed GUI smoke after container sizing/padding was added: ZStack branch did not initialize `pack_anchor` before the shared pack call. Fixed by assigning the ZStack alignment anchor to `pack_anchor` at SHA 410e6286; verification is pending.
