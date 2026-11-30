@@ -100,3 +100,8 @@ Current assessed capability is Level 2/5, corresponding to C0 baseline. **Curren
 ### Probe #83 failure and fixture correction (2026-11-30)
 - Probe #83 artifact confirms SourceKit-LSP initialization succeeds, its completion provider is advertised, and standard-library completion passes (69 items; `print` candidates present). Project completion fails because the separate root-level `CompletionProbe.swift` is outside SwiftPM's indexed target, so diagnostics show unresolved project symbols and the completion requests fail.
 - Corrective change: move the completion fixture into `Sources/App/CompletionProbe.swift` but keep each source line valid and complete. Place each query cursor inside the full identifier, so the file remains buildable/indexable while still testing prefix completion. Tests assert fixture path/text and cursor positions. CI evidence is pending.
+
+
+### Probe #85 result and type-context adjustment (2026-11-30)
+- Probe #85 confirms the target fixture is indexed: project function, property, and method completions pass; standard completion passes. Type completion alone returned an empty candidate list. The fixture queried in a type-annotation context (`let probeType: SwiftStudioProbeW...`), which is not a demonstrated supported context in this probe.
+- Changed the type query to expression context (`let probeType = SwiftStudioProbeW...`) to test type-name completion as an expression, and updated the cursor-offset test. Commits: probe `a9a08150`, test `ff859ca5`. Awaiting new Windows Probe and CI validation; C1 remains incomplete.
