@@ -150,3 +150,5 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Builder CI #703 passed at SHA 8c404b57, all three jobs including Python tests and both unsigned Apple build/package paths.
 - Windows EXE Build #132 passed at SHA 8c404b57 including GUI smoke, PyInstaller package, process launch smoke, and artifact upload.
 - Next batch expands static SwiftUI member completion to insert common modifier calls with parentheses. Test results are pending. Do not overstate static completion as type-aware.
+
+- Swift completion batch: Python unit tests passed in Builder CI #705; full CI #705 and EXE Build #134 were still in progress. Popup width for longer completion labels adjusted at SHA de7b9c5f; latest #706/#135 pending. Probe #19 installation is in progress; do not claim probe outcome.
