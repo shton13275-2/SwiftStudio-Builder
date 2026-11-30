@@ -144,3 +144,9 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - RGB helper regression: Builder CI #701 failed one unit test because named-color substring matching ran before RGB syntax detection (`red` in the `Color(red:)` parameter). Fixed by prioritizing RGB parsing; SHA d5682dfb verification is pending in Builder CI #702 / Windows Build #131.
 
 - Follow-up test failure #702: RGB parsing regex rejected negative component values, falling through to substring color-name matching. Fixed regex for signed decimal RGB components; pending CI #703 and Windows Build #132 at SHA 8c404b57.
+
+
+## Latest verified CI + completion batch (2026-11-30)
+- Builder CI #703 passed at SHA 8c404b57, all three jobs including Python tests and both unsigned Apple build/package paths.
+- Windows EXE Build #132 passed at SHA 8c404b57 including GUI smoke, PyInstaller package, process launch smoke, and artifact upload.
+- Next batch expands static SwiftUI member completion to insert common modifier calls with parentheses. Test results are pending. Do not overstate static completion as type-aware.
