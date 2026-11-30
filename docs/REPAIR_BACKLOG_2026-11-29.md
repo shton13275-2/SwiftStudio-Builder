@@ -122,3 +122,5 @@ Probe #17: installation/tool discovery and probe tests passed; actual typecheck 
 
 - Text lineLimit approximation verified by Builder CI #723 and Windows Build #152.
 - Image symbol-name placeholder labels added; pending validation.
+
+- Image symbol-name placeholder batch at SHA f6bf9ac4: Builder CI #724 Python tests passed (186 tests); Windows EXE Build #153 passed GUI smoke, PyInstaller build, launch smoke, and artifact upload. Builder CI #724 Simulator/device pipeline is still in progress.
