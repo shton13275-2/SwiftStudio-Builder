@@ -1,0 +1,162 @@
+name: Swift Manifest Diagnose (Windows)
+
+# 目的: swift package の Package.swift 評価が
+# "Missing or empty JSON output from manifest compilation" で失敗する原因を切り分ける。
+# 使い方: このファイルを .github/workflows/ に置き、Actions タブから手動実行する。
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - name: Initialize MSVC developer environment
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsInstall = & $vswhere -latest -products * -property installationPath | Select-Object -First 1
+          if (-not $vsInstall) { throw "Visual Studio not found" }
+          $devCmd = Join-Path $vsInstall "Common7\Tools\VsDevCmd.bat"
+          $script = Join-Path $env:TEMP "vsenv.cmd"
+          Set-Content -Path $script -Encoding ASCII -Value "@echo off`r`ncall `"$devCmd`" -arch=x64 -host_arch=x64 >nul`r`nset"
+          $lines = & cmd.exe /d /c $script
+          foreach ($line in $lines) {
+            $i = $line.IndexOf("=")
+            if ($i -le 0) { continue }
+            $name = $line.Substring(0, $i)
+            if (@("PATH","INCLUDE","LIB","LIBPATH") -contains $name) {
+              Add-Content -Path $env:GITHUB_ENV -Value $line
+            }
+          }
+
+      - name: Install Swift Toolchain from WinGet
+        shell: pwsh
+        run: |
+          winget install --id Swift.Toolchain --exact --source winget --accept-package-agreements --accept-source-agreements --silent --disable-interactivity
+          if ($LASTEXITCODE -ne 0) { throw "Swift install failed ($LASTEXITCODE)" }
+
+      - name: Run diagnostics
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $started = Get-Date
+          $report = New-Object System.Text.StringBuilder
+          function Log([string]$text) { [void]$report.AppendLine($text); Write-Host $text }
+
+          # --- Swift の場所を探す（ユーザー単位 / マシン単位の両方） ---
+          $roots = @("$env:LOCALAPPDATA\Programs\Swift", "$env:ProgramFiles\Swift") | Where-Object { Test-Path $_ }
+          $root = $roots | Select-Object -First 1
+          if (-not $root) { throw "Swift install root not found" }
+          $tc  = Get-ChildItem "$root\Toolchains" -Directory | Select-Object -First 1
+          $rt  = Get-ChildItem "$root\Runtimes"   -Directory | Select-Object -First 1
+          $pf  = Get-ChildItem "$root\Platforms"  -Directory | Select-Object -First 1
+          $bin    = "$($tc.FullName)\usr\bin"
+          $rtbin  = "$($rt.FullName)\usr\bin"
+          $sdk    = "$($pf.FullName)\Windows.platform\Developer\SDKs\Windows.sdk"
+          $devlib = "$($pf.FullName)\Windows.platform\Developer\Library"
+          $extra  = @($rtbin) + @(Get-ChildItem "$devlib" -Directory -ErrorAction SilentlyContinue | ForEach-Object { "$($_.FullName)\usr\bin" } | Where-Object { Test-Path $_ })
+          $extraPath = ($extra -join ';')
+          $env:PATH = "$bin;$env:PATH"      # 元の検証と同じ: toolchain の bin だけを PATH に追加
+          $env:SDKROOT = $sdk
+          $swift  = "$bin\swift.exe"
+          $swiftc = "$bin\swiftc.exe"
+          Log "Swift root: $root"
+          Log "Toolchain bin: $bin"
+          Log "Runtimes bin : $rtbin (exists=$(Test-Path $rtbin))"
+          Log "Extra PATH candidates: $extraPath"
+          Log "Default TEMP : $env:TEMP"
+          Log "PATH has Runtimes bin by default: $(($env:PATH -split ';') -contains $rtbin)"
+          Log ""
+          Log "--- toolchain bin: subdirectories ---"
+          Get-ChildItem $bin -Directory -ErrorAction SilentlyContinue | ForEach-Object { Log $_.Name }
+          Log "--- Runtimes bin: first 40 dll ---"
+          Get-ChildItem $rtbin -Filter *.dll -ErrorAction SilentlyContinue | Select-Object -First 40 | ForEach-Object { Log $_.Name }
+          Log ""
+
+          function Hex([int]$code) { '0x{0:X8}' -f [BitConverter]::ToUInt32([BitConverter]::GetBytes($code), 0) }
+
+          # 1コマンドを指定の環境で実行し、終了コード(10進/16進)と出力を記録する
+          function Probe([string]$name, [scriptblock]$body, [hashtable]$envOverride = @{}) {
+            $saved = @{}
+            foreach ($k in $envOverride.Keys) { $saved[$k] = [Environment]::GetEnvironmentVariable($k); [Environment]::SetEnvironmentVariable($k, $envOverride[$k]) }
+            $out = & $body 2>&1 | Out-String
+            $code = $LASTEXITCODE
+            foreach ($k in $saved.Keys) { [Environment]::SetEnvironmentVariable($k, $saved[$k]) }
+            $tail = if ($out.Length -gt 1500) { $out.Substring($out.Length - 1500) } else { $out }
+            Log "[$name] exit=$code ($(Hex $code))"
+            Log ("    output(tail): " + ($tail.Trim() -replace "`r?`n", " | "))
+            return $code
+          }
+
+          function New-Pkg([string]$dir) {
+            New-Item -ItemType Directory -Force -Path $dir | Out-Null
+            Set-Content -Path "$dir\Package.swift" -Encoding utf8 -Value @('// swift-tools-version: 6.0', 'import PackageDescription', 'let package = Package(name: "Probe")')
+            return $dir
+          }
+
+          # ===== A. 普通のSwiftプログラムをexeにして実行できるか =====
+          Log "===== A. hello.exe を作って実行 ====="
+          $work = Join-Path $env:TEMP "swiftdiag-hello"
+          New-Item -ItemType Directory -Force -Path $work | Out-Null
+          Set-Content -Path "$work\hello.swift" -Encoding utf8 -Value 'print("hi")'
+          $c = Probe "A0 compile hello.exe" { & $swiftc -sdk $sdk "$work\hello.swift" -o "$work\hello.exe" }
+          if (Test-Path "$work\hello.exe") {
+            $null = Probe "A1 run hello.exe (default PATH)" { & "$work\hello.exe" }
+            $null = Probe "A2 run hello.exe (+Runtimes/XCTest/Testing bin)" { & "$work\hello.exe" } @{ PATH = "$extraPath;$env:PATH" }
+            $dumpbin = Get-Command dumpbin -ErrorAction SilentlyContinue
+            if ($dumpbin) {
+              Log "--- dumpbin /dependents hello.exe ---"
+              $deps = (& dumpbin /dependents "$work\hello.exe" | Out-String)
+              $dlls = [regex]::Matches($deps, '(?m)^\s+(\S+\.dll)\s*$') | ForEach-Object { $_.Groups[1].Value }
+              foreach ($dll in $dlls) {
+                $dirs = ($env:PATH -split ';') + @("$env:SystemRoot\System32")
+                $hit = $dirs | Where-Object { $_ -and (Test-Path (Join-Path $_ $dll)) } | Select-Object -First 1
+                $inRt = Test-Path (Join-Path $rtbin $dll)
+                Log ("  {0,-28} defaultPATH={1}  inRuntimesBin={2}" -f $dll, $(if ($hit) { "FOUND" } else { "MISSING" }), $inRt)
+              }
+            } else { Log "dumpbin not found" }
+          }
+          Log ""
+
+          # ===== B. Package.swift の評価（swift package dump-package） =====
+          Log "===== B. dump-package の切り分け ====="
+          $pkgDefault = New-Pkg (Join-Path $env:TEMP "swiftdiag-pkg-default")
+          $null = Probe "B0 default env（元の失敗の再現確認）" { & $swift package dump-package --package-path $pkgDefault }
+          $null = Probe "B1 PATH に Runtimes/XCTest/Testing bin を追加" { & $swift package dump-package --package-path $pkgDefault } @{ PATH = "$extraPath;$env:PATH" }
+
+          $longTemp = Join-Path $env:RUNNER_TEMP "swifttemp"
+          New-Item -ItemType Directory -Force -Path $longTemp | Out-Null
+          $pkgLong = New-Pkg (Join-Path $env:RUNNER_TEMP "swiftdiag-pkg-long")
+          $null = Probe "B2 TEMP/TMP を D: ドライブの短縮名なしパスへ" { & $swift package dump-package --package-path $pkgLong } @{ TEMP = $longTemp; TMP = $longTemp }
+
+          $fakeHome = Join-Path $env:TEMP "swiftdiag-home"
+          New-Item -ItemType Directory -Force -Path $fakeHome | Out-Null
+          $null = Probe "B3 USERPROFILE/HOME を一時フォルダへ（元の診断プログラムと同じ設定）" { & $swift package dump-package --package-path $pkgDefault } @{ USERPROFILE = $fakeHome; HOME = $fakeHome }
+
+          $null = Probe "B4 全部入り（PATH追加 + 長いTEMP）" { & $swift package dump-package --package-path $pkgLong } @{ PATH = "$extraPath;$env:PATH"; TEMP = $longTemp; TMP = $longTemp }
+          Log ""
+
+          # ===== C. Windows のクラッシュ記録 =====
+          Log "===== C. アプリケーションイベントログ（この診断中のクラッシュ記録） ====="
+          $events = Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = $started } -ErrorAction SilentlyContinue |
+            Where-Object { $_.ProviderName -in @('Application Error', 'Windows Error Reporting', '.NET Runtime', 'SideBySide') } |
+            Select-Object -First 10
+          if ($events) { foreach ($e in $events) { Log ("[{0}] {1}: {2}" -f $e.TimeCreated, $e.ProviderName, ($e.Message -replace "`r?`n", " ")) } } else { Log "(該当なし)" }
+
+          $path = Join-Path $PWD "swift-manifest-diagnose.txt"
+          $report.ToString() | Set-Content -Path $path -Encoding utf8
+          "## Swift manifest diagnose`n``````n$($report.ToString())`n``````" | Add-Content -Path $env:GITHUB_STEP_SUMMARY
+
+      - name: Upload diagnose report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: swift-manifest-diagnose
+          path: swift-manifest-diagnose.txt
+          if-no-files-found: warn
+          retention-days: 14
