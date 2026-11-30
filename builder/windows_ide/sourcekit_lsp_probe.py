@@ -286,6 +286,14 @@ def _diagnose_manifest_variants(swift, workspace, env=None):
         variant_dir = Path(workspace) / "manifest-diagnostics" / name
         variant_dir.mkdir(parents=True, exist_ok=True)
         (variant_dir / "Package.swift").write_text(manifest, encoding="utf-8")
+        if name == "library_target":
+            source_dir = variant_dir / "Sources" / "Probe"
+            source_dir.mkdir(parents=True, exist_ok=True)
+            (source_dir / "Probe.swift").write_text("public struct Probe {}\\n", encoding="utf-8")
+        elif name == "executable_product":
+            source_dir = variant_dir / "Sources" / "App"
+            source_dir.mkdir(parents=True, exist_ok=True)
+            (source_dir / "main.swift").write_text('print("probe")\\n', encoding="utf-8")
         command = [str(swift), "package", "dump-package", "--package-path", str(variant_dir), "--verbose"]
         results[name] = _run_diagnostic(command, cwd=variant_dir, timeout=90, env=env)
     return results
