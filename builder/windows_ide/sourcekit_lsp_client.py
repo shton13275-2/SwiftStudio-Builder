@@ -1,13 +1,15 @@
 """Thread-safe JSON-RPC client for SourceKit-LSP subprocesses.
 
 The client uses blocking requests at this layer. GUI callers should use a worker
-thread and marshal results back onto the Tk event loop.
+thread and marshal results back onto the Tk event loop. Server stderr and LSP
+log notifications are retained for diagnostics rather than discarded.
 """
 from __future__ import annotations
 
 import json
 import queue
 import subprocess
+import tempfile
 import threading
 from pathlib import Path
 
@@ -28,6 +30,9 @@ class SourceKitLSPClient:
         self._send_lock = threading.Lock()
         self._next_id = 1
         self._opened_documents = {}
+        self.server_messages = []
+        self.stderr_log_path = None
+        self._stderr_handle = None
 
     @staticmethod
     def path_to_uri(path):
@@ -62,6 +67,12 @@ class SourceKitLSPClient:
             raise SourceKitLSPError("Unexpected EOF while reading JSON-RPC body")
         return json.loads(body.decode("utf-8"))
 
+    def _record_server_message(self, message):
+        entry = {"method": message.get("method"), "params": message.get("params")}
+        self.server_messages.append(entry)
+        if len(self.server_messages) > 200:
+            del self.server_messages[:-200]
+
     def _reader(self):
         try:
             while self._process and self._process.stdout:
@@ -74,6 +85,8 @@ class SourceKitLSPClient:
                         waiter = self._pending.get(request_id)
                     if waiter:
                         waiter.put(message)
+                elif message.get("method"):
+                    self._record_server_message(message)
         except Exception as exc:
             with self._pending_lock:
                 waiters = list(self._pending.values())
@@ -123,14 +136,19 @@ class SourceKitLSPClient:
     def _notify(self, method, params):
         self._send({"jsonrpc": "2.0", "method": method, "params": params})
 
-    def start(self, workspace):
+    def start(self, workspace, env=None, log_level="debug", stderr_log_path=None):
         if self._process:
             return
         root = Path(workspace).resolve()
         root_uri = root.as_uri()
+        if stderr_log_path:
+            self.stderr_log_path = str(Path(stderr_log_path).expanduser().resolve())
+        else:
+            self.stderr_log_path = str(Path(tempfile.gettempdir()) / "swiftstudio-sourcekit-lsp.stderr.log")
+        self._stderr_handle = open(self.stderr_log_path, "w", encoding="utf-8")
         self._process = subprocess.Popen(
-            [self.executable], cwd=str(root), stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=0,
+            [self.executable, "--log-level", str(log_level)], cwd=str(root), stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE, stderr=self._stderr_handle, bufsize=0, env=env,
         )
         self._reader_thread = threading.Thread(target=self._reader, daemon=True)
         self._reader_thread.start()
@@ -146,7 +164,7 @@ class SourceKitLSPClient:
                         "completionItem": {"snippetSupport": False},
                     }},
                 },
-                "clientInfo": {"name": "SwiftStudio-Builder", "version": "0.1"},
+                "clientInfo": {"name": "SwiftStudio-Builder", "version": "0.2"},
             }, timeout=max(20.0, self.request_timeout))
             if not result or not result.get("capabilities", {}).get("completionProvider"):
                 raise SourceKitLSPError("Server did not advertise completion support")
@@ -220,6 +238,12 @@ class SourceKitLSPClient:
         finally:
             self._process = None
             self._opened_documents.clear()
+            if self._stderr_handle:
+                try:
+                    self._stderr_handle.close()
+                except OSError:
+                    pass
+                self._stderr_handle = None
 
     def __enter__(self):
         return self
