@@ -13,6 +13,20 @@ class AsyncLSPCompletion:
         before=text[:max(0,min(int(offset),len(text)))]
         line=before.count("\n"); last=before.rsplit("\n",1)[-1]
         return line,len(last.encode("utf-16-le"))//2
+    @staticmethod
+    def map_candidates(raw, limit=50):
+        """Normalize LSP results, discard unusable labels, and deduplicate stably."""
+        mapped=[]; seen=set()
+        for item in raw or ():
+            label=str(item.get("label","")).strip()
+            if not label: continue
+            identity=label.casefold()
+            if identity in seen: continue
+            seen.add(identity)
+            ins=item.get("insertText"); ins=ins if isinstance(ins,str) and ins else label
+            mapped.append(CompletionItem(label,ins,str(item.get("kind") or "lsp"),str(item.get("detail") or "")))
+            if len(mapped)>=max(0,int(limit)): break
+        return mapped
     def request(self,key,path,text,offset,callback):
         key=str(key)
         with self._lock:
@@ -47,12 +61,7 @@ class AsyncLSPCompletion:
                 self._documents[uri]=(ver,text); line,char=self.position_from_offset(text,offset)
                 if not self._valid(key,gen,ev): raise InterruptedError
                 raw=c.completion(uri,line,char,timeout=self.request_timeout,cancel_event=ev)
-            mapped=[]
-            for d in raw:
-                label=str(d.get("label","")).strip()
-                if not label: continue
-                ins=d.get("insertText"); ins=ins if isinstance(ins,str) and ins else label
-                mapped.append(CompletionItem(label,ins,str(d.get("kind") or "lsp"),str(d.get("detail") or "")))
+            mapped=self.map_candidates(raw)
             self._queue.put((key,gen,mapped,None))
         except InterruptedError: return
         except Exception as exc: self._queue.put((key,gen,[],str(exc)))

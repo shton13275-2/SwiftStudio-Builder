@@ -3,6 +3,19 @@ from builder.windows_ide.async_lsp_completion import AsyncLSPCompletion
 class AsyncCompletionTests(unittest.TestCase):
     def test_utf16_column(self):
         self.assertEqual(AsyncLSPCompletion.position_from_offset('😀x',1),(0,2))
+    def test_lsp_candidate_mapping_deduplicates_and_uses_label_for_missing_insert_text(self):
+        mapped=AsyncLSPCompletion.map_candidates([
+            {"label":"Thing","insertText":"Thing()","detail":"type"},
+            {"label":"thing","insertText":"duplicate"},
+            {"label":" ","insertText":"bad"},
+            {"label":"Other"},
+        ])
+        self.assertEqual([i.label for i in mapped],["Thing","Other"])
+        self.assertEqual(mapped[0].insert_text,"Thing()")
+        self.assertEqual(mapped[1].insert_text,"Other")
+    def test_mapping_respects_limit(self):
+        mapped=AsyncLSPCompletion.map_candidates([{"label":f"Item{i}"} for i in range(10)],limit=3)
+        self.assertEqual([i.label for i in mapped],["Item0","Item1","Item2"])
     def test_mapping_and_callback(self):
         class Fake:
             def __init__(self,*a,**k): pass

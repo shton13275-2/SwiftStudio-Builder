@@ -415,3 +415,9 @@ Async SourceKit-LSP completion adapter integrated into Tk editor; static fallbac
 ## C3 callback failure diagnosis and correction — 2026-11-30
 - Builder CI #799 failed `test_mapping_and_callback`. Source inspection confirmed `_valid()` required the stored generation to equal the request generation, but `request()` incremented the generation only in a local variable and never stored it. For a new key, the stored value remained absent, so every first request was rejected as stale before the callback could be delivered.
 - Fixed by storing the new generation under the adapter lock before starting the worker thread. Added a regression assertion that the request generation is registered. This addresses the verified root cause; revalidation is pending.
+
+
+## Completion C3 verification and C4 checkpoint — 2026-12-01
+- Commit `b22dcf64b570e3b2a47edecdc2f371856b76aadc`: Builder CI #800 passed (Python tests, reusable Simulator request check, and Builder experiments including Simulator/unsigned IPA package validations); Windows EXE Build #228 passed (GUI smoke, packaging, process launch smoke and artifact upload). The regression test confirms the request generation is registered before worker dispatch.
+- C3's asynchronous editor wiring is present in the inspected source: debounced requests, immediate static candidates, async LSP update, stale snapshot guard, cancellation, and Tk polling. CI GUI smoke verifies code paths/GUI startup, but does not establish interactive completion on a desktop with the Windows Swift toolchain; C3 live LSP UI remains an explicit limitation.
+- C4 started: normalize LSP candidates by dropping blank labels, stable case-insensitive deduplication, missing insertion text fallback to label, and a bounded 50-item list. Tests are added; CI validation is pending.
