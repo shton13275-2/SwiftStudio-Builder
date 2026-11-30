@@ -17,6 +17,7 @@ struct MirrorSmokeView: View {
             Text("Frame trailing").frame(width: 140, alignment: .trailing)
             Text("Flexible width").frame(maxWidth: .infinity).padding(.horizontal, 12)
             Text("Bold weight").fontWeight(.bold)
+            Text("Half opacity").foregroundStyle(Color.red).opacity(0.5)
             VStack { Text("Inherited bold") }.fontWeight(.bold)
             VStack { Text("Inherited title") }.font(.title2)
             HStack { Text("Sized container") }.frame(width: 180, height: 60).padding(.horizontal, 8)
@@ -28,7 +29,7 @@ struct MirrorSmokeView: View {
             Button(action: { shouldNeverRun() }) { Text("Disabled action") }
             ScrollView(.horizontal) {
                 HStack { Text("Scrollable card").frame(width: 500) }
-            }.background(Color.green)
+            }.background(Color.green).opacity(0.5)
             ZStack(alignment: .topLeading) {
                 Text("Overlay background").frame(width: 180, height: 100).background(Color.blue)
                 Text("Overlay foreground").frame(width: 100, height: 40)
@@ -53,7 +54,7 @@ def run_smoke_test():
         root.update()
         texts = [w.cget("text") for w in _all_widgets(preview.content_frame)
                  if isinstance(w, (tk.Label, tk.Button))]
-        expected = {"Mirror smoke", "Frame trailing", "Flexible width", "Bold weight", "Inherited bold", "Inherited title", "Sized container", "Flexible container", "Left", "Right", "Disabled action", "Scrollable card"}
+        expected = {"Mirror smoke", "Frame trailing", "Flexible width", "Bold weight", "Half opacity", "Inherited bold", "Inherited title", "Sized container", "Flexible container", "Left", "Right", "Disabled action", "Scrollable card"}
         missing = expected - set(texts)
         if missing:
             raise AssertionError(f"Preview widgets missing expected text: {sorted(missing)}")
@@ -65,6 +66,10 @@ def run_smoke_test():
                               if isinstance(w, tk.Label) and w.cget("text") == "Background child")
         if inherited_color.cget("foreground") != "#D94B4B":
             raise AssertionError(f"Container foreground modifier should be inherited by child text, got {inherited_color.cget('foreground')!r}")
+        half_opacity = next(w for w in _all_widgets(preview.content_frame)
+                            if isinstance(w, tk.Label) and w.cget("text") == "Half opacity")
+        if half_opacity.cget("foreground") != "#ECA6A6":
+            raise AssertionError(f"Half opacity should blend red with the light background, got {half_opacity.cget('foreground')!r}")
         sized_label = next(w for w in _all_widgets(preview.content_frame)
                            if isinstance(w, tk.Label) and w.cget("text") == "Sized container")
         sized_frame = sized_label.master
@@ -84,8 +89,8 @@ def run_smoke_test():
             raise AssertionError(f"Horizontal ScrollView should use a horizontal scrollbar; got {scroll_frame._mirror_scrollbar.cget('orient')!r}, node orientation={getattr(scroll_frame, '_mirror_scroll_orientation', 'not stored')!r}.")
         root.update()
         scroll_canvas = scroll_frame._mirror_scroll_canvas
-        if scroll_canvas.cget("background") != "#45A36A":
-            raise AssertionError(f"ScrollView background modifier should tint its canvas, got {scroll_canvas.cget('background')!r}")
+        if scroll_canvas.cget("background") != "#A2D1B4":
+            raise AssertionError(f"ScrollView background with opacity should tint its canvas, got {scroll_canvas.cget('background')!r}")
         scroll_region = scroll_canvas.bbox("all")
         if not scroll_region or scroll_region[2] <= scroll_canvas.winfo_width():
             raise AssertionError(f"Horizontal content should overflow and be scrollable; bbox={scroll_region}, viewport={scroll_canvas.winfo_width()}.")

@@ -9,7 +9,7 @@ except ImportError:
 
 
 try:
-    from .swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex
+    from .swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color
 except ImportError:
     from swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex
 
@@ -98,8 +98,9 @@ class SwiftUIMirrorPreview:
                 orientation = "horizontal"
             else:
                 orientation = "vertical"
-            frame_background = _static_color(node.modifiers.get("background"), bg)
-            frame_foreground = _static_color(node.modifiers.get("foregroundStyle") or node.modifiers.get("foregroundColor"), fg)
+            opacity = opacity_value(node.modifiers.get("opacity"))
+            frame_background = blend_color(_static_color(node.modifiers.get("background"), bg), bg, opacity)
+            frame_foreground = blend_color(_static_color(node.modifiers.get("foregroundStyle") or node.modifiers.get("foregroundColor"), fg), fg, opacity)
             child_font_size, child_font_style = inherited_font_size, inherited_font_style
             if node.modifiers.get("font"):
                 child_font_size, font_bold = font_spec(node.modifiers.get("font"), default_size=inherited_font_size)
@@ -160,8 +161,9 @@ class SwiftUIMirrorPreview:
             return frame
 
         label_text = node.text or ("Button" if node.kind == "Button" else "Image placeholder" if node.kind == "Image" else "")
-        foreground = _static_color(node.modifiers.get("foregroundStyle") or node.modifiers.get("foregroundColor"), fg)
-        background = _static_color(node.modifiers.get("background"), bg)
+        opacity = opacity_value(node.modifiers.get("opacity"))
+        foreground = blend_color(_static_color(node.modifiers.get("foregroundStyle") or node.modifiers.get("foregroundColor"), fg), bg, opacity)
+        background = blend_color(_static_color(node.modifiers.get("background"), bg), bg, opacity)
         font_size, font_style = inherited_font_size, inherited_font_style
         if node.modifiers.get("font"):
             font_size, bold = font_spec(node.modifiers.get("font"), default_size=inherited_font_size)
@@ -198,8 +200,9 @@ class SwiftUIMirrorPreview:
 
     def _render_scroll_view(self, parent, node, bg, fg, inherited_font_size=12, inherited_font_style="normal", pack_widget=True):
         orientation = node.modifiers.get("orientation", "vertical")
-        scroll_bg = _static_color(node.modifiers.get("background"), bg)
-        scroll_fg = _static_color(node.modifiers.get("foregroundStyle") or node.modifiers.get("foregroundColor"), fg)
+        opacity = opacity_value(node.modifiers.get("opacity"))
+        scroll_bg = blend_color(_static_color(node.modifiers.get("background"), bg), bg, opacity)
+        scroll_fg = blend_color(_static_color(node.modifiers.get("foregroundStyle") or node.modifiers.get("foregroundColor"), fg), fg, opacity)
         child_font_size, child_font_style = inherited_font_size, inherited_font_style
         if node.modifiers.get("font"):
             child_font_size, font_bold = font_spec(node.modifiers.get("font"), default_size=inherited_font_size)

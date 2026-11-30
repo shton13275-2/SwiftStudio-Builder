@@ -1,6 +1,6 @@
 import unittest
 
-from builder.windows_ide.swiftui_mirror_helpers import static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor, padding_insets, frame_flex
+from builder.windows_ide.swiftui_mirror_helpers import static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color
 
 
 class SwiftUIMirrorRendererHelperTests(unittest.TestCase):
@@ -52,7 +52,17 @@ class SwiftUIMirrorRendererHelperTests(unittest.TestCase):
         self.assertEqual(frame_flex("maxHeight: .infinity"), {"maxWidth": False, "maxHeight": True})
         self.assertEqual(frame_flex("width: 200"), {"maxWidth": False, "maxHeight": False})
 
-    def test_numeric_modifier_clamps_values(self):
+    def test_opacity_parser_clamps_static_values(self):
+        self.assertEqual(opacity_value("0.5"), 0.5)
+        self.assertEqual(opacity_value("-0.2"), 0.0)
+        self.assertEqual(opacity_value("1.5"), 1.0)
+
+    def test_opacity_blends_hex_colors(self):
+        self.assertEqual(blend_color("#D94B4B", "#FFFFFF", 0.5), "#ECA6A6")
+        self.assertEqual(blend_color("#D94B4B", "#FFFFFF", 0), "#FFFFFF")
+        self.assertEqual(blend_color("#D94B4B", "#FFFFFF", 1), "#D94B4B")
+
+    def test_numeric_modifier_clamps_values(self)
         self.assertEqual(numeric_modifier("padding(12)", maximum=24), 12)
         self.assertEqual(numeric_modifier("padding(-3)", maximum=24), 0)
 

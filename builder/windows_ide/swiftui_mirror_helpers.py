@@ -1,4 +1,5 @@
-"""Pure static-color helpers used by the SwiftUI Mirror renderer."""
+"""Pure color/layout helpers used by the SwiftUI Mirror renderer."""
+import re
 _BASIC_COLORS = {
     "red": "#D94B4B", "blue": "#3977D5", "green": "#45A36A",
     "orange": "#D98A34", "purple": "#8A62C2", "pink": "#D46A9A",
@@ -21,8 +22,6 @@ def static_color(raw, default):
     if value.startswith("#") and len(value) in (4, 7):
         return value
     return default
-
-import re
 
 _FONT_SIZES = {
     "largeTitle": 25, "title": 22, "title2": 20, "title3": 18,
@@ -118,3 +117,33 @@ def frame_flex(raw):
         "maxWidth": bool(re.search(r"maxWidth\s*:\s*\.infinity", value)),
         "maxHeight": bool(re.search(r"maxHeight\s*:\s*\.infinity", value))
     }
+
+def opacity_value(raw, default=1.0):
+    """Parse a static SwiftUI opacity scalar and clamp it to [0, 1]."""
+    if raw in (None, True, "", "None"):
+        return float(default)
+    match = re.search(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)", str(raw))
+    if not match:
+        return float(default)
+    return max(0.0, min(1.0, float(match.group(0))))
+
+
+def blend_color(color, background, opacity=1.0):
+    """Approximate alpha by blending two hex colors into an opaque Tk color."""
+    opacity = max(0.0, min(1.0, float(opacity)))
+    if opacity >= 1.0:
+        return color or background
+    if opacity <= 0.0 or not color:
+        return background
+    def parse(value):
+        value = str(value or "").strip()
+        if value.startswith("#") and len(value) == 4:
+            value = "#" + "".join(ch * 2 for ch in value[1:])
+        if value.startswith("#") and len(value) == 7:
+            return tuple(int(value[i:i + 2], 16) for i in (1, 3, 5))
+        return None
+    src, dest = parse(color), parse(background)
+    if src is None or dest is None:
+        return color
+    channels = [round(s * opacity + d * (1.0 - opacity)) for s, d in zip(src, dest)]
+    return "#" + "".join(f"{channel:02X}" for channel in channels)
