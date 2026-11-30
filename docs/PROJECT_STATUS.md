@@ -152,3 +152,5 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Keep editor completion on the static fallback. Do not integrate LSP results as a reliable completion source until toolchain packaging/import-path issue is resolved and nonempty completion results are verified.
 - LSP transport client now protects request ID allocation and stdin writes against concurrent requests and has a 40-request concurrency regression test. Windows EXE Build #126 and Builder CI #697 passed at code SHA 332d8fbd.
 - SwiftUI Mirror static RGB color helper and regression tests were added after #697; the latest verification runs are pending and not yet claimed.
+
+- Follow-up: Builder CI #701 exposed an RGB parser ordering bug: named-color substring matching intercepted `red` inside `Color(red:...)`. The RGB parser was moved before named-color lookup at SHA d5682dfb; Builder CI #702 and Windows EXE Build #131 are pending.
