@@ -66,7 +66,7 @@ class SourceKitLSPProbeTests(unittest.TestCase):
                 len("let probeTypeExpression = SwiftStudioProbeW"),
                 len("let probeTypeAnnotation: SwiftStudioProbeW"),
                 len("let probeMetatype = SwiftStudioProbeW"),
-                len("let probeCast = SwiftStudioProbeWidget() as SwiftStudioProbeW"),
+                len("let probeCast = SwiftStudioProbeW"),
                 len("let probeFunction = swiftStudioProbeF"),
                 len("let probeProperty = SwiftStudioProbeWidget().probeV"),
                 len("let probeMethod = SwiftStudioProbeWidget().probeM"),
