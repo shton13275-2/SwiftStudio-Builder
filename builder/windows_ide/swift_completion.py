@@ -176,3 +176,8 @@ def completion_prefix(text_before_cursor: str):
         return match.group(0)
     match = re.search(r"[A-Za-z_][A-Za-z0-9_]*$", text_before_cursor)
     return match.group(0) if match else ""
+
+def completion_suffix(text_after_cursor: str):
+    """Return the remainder of the identifier under the cursor, if any."""
+    match = re.match(r"[A-Za-z_][A-Za-z0-9_]*", text_after_cursor or "")
+    return match.group(0) if match else ""
