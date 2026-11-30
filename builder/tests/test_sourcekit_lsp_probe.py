@@ -2,11 +2,18 @@ import unittest
 
 from builder.windows_ide.sourcekit_lsp_probe import (
     send_message, _discover_windows_sdk_roots, _select_windows_sdk_root, _write_package_workspace,
+    _extract_failure_lines,
     _write_lsp_workspace_config, _write_sourcekit_lsp_user_config, _parse_target_triple,
 )
 
 
 class SourceKitLSPProbeTests(unittest.TestCase):
+    def test_failure_line_extractor_captures_linker_errors_and_bounds_output(self):
+        lines = _extract_failure_lines("normal output\nlld-link: error: missing library\nerror: invalid manifest\n" + "\n".join(f"error line {i}" for i in range(60)))
+        self.assertLessEqual(len(lines), 40)
+        self.assertTrue(any("lld-link: error" in line for line in lines))
+        self.assertTrue(any("invalid manifest" in line for line in lines))
+
     def test_json_rpc_message_has_content_length_and_body(self):
         class Sink:
             def __init__(self):
