@@ -279,3 +279,9 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - The verbose SwiftPM output showed the linker invocation using Visual Studio 18 Enterprise and Windows SDK library directories, but the report still did not expose a direct linker diagnostic. This does not prove the cause.
 - Added a workflow step to initialize the MSVC developer environment through `VsDevCmd.bat` and export PATH/INCLUDE/LIB/LIBPATH into later steps; it also reports linker tools and checks common CRT library availability. Commit b024daef. Validation is pending.
 - Continue to keep SourceKit-LSP out of editor completion until real, meaningful completion is verified.
+
+
+### SourceKit-LSP Probe #56 update (2026-11-30)
+- VS environment init fix verified: `vswhere` now works and `VsDevCmd` initialization succeeded. Swift 6.4.3 typecheck passed, LSP initialize passed, completion request returned 71 items.
+- SwiftPM manifest evaluation still fails for minimal, library-target, and executable-product manifests. Root cause remains unconfirmed; the MSVC environment setup alone did not fix it.
+- Next action: improve diagnostic capture to preserve longer SwiftPM/compiler/linker outputs and concise failure lines. Do not integrate LSP completions until the items are validated against normal Swift code.
