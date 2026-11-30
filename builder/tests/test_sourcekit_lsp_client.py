@@ -69,6 +69,24 @@ class SourceKitLSPClientTests(unittest.TestCase):
             with self.assertRaises(SourceKitLSPError):
                 client.change_document("file:///not-open.swift", "", 1)
 
+    def test_server_log_notifications_are_retained_and_bounded(self):
+        client = SourceKitLSPClient("fake")
+        client._record_server_message({
+            "method": "window/logMessage",
+            "params": {"type": 3, "message": "Swift server ready"},
+        })
+        self.assertEqual(client.server_messages[0]["method"], "window/logMessage")
+        self.assertEqual(client.server_messages[0]["params"]["message"], "Swift server ready")
+        for i in range(205):
+            client._record_server_message({"method": "$/logTrace", "params": {"message": str(i)}})
+        self.assertEqual(len(client.server_messages), 200)
+        self.assertEqual(client.server_messages[-1]["params"]["message"], "204")
+
+    def test_client_diagnostic_log_path_is_exposed(self):
+        client = SourceKitLSPClient("fake")
+        self.assertIsNone(client.stderr_log_path)
+        self.assertTrue(hasattr(client, "server_messages"))
+
 
 if __name__ == "__main__":
     unittest.main()
