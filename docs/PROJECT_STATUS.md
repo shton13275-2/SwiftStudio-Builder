@@ -193,3 +193,9 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Builder CI #716 fully passed at SHA 0447b152: 180 Python tests, reusable integration, sample compile, Simulator app/package, unsigned generic-device IPA/package and uploads.
 - Windows EXE Build #145 passed at SHA 0447b152: GUI smoke checks container foreground inheritance, ScrollView background tint, container frame/padding, then standalone EXE, launch smoke and upload.
 - Container font and fontWeight inheritance are now the next Mirror batch; CI pending.
+
+
+## Container font inheritance verified — 2026-11-30
+- Builder CI #717 fully passed at SHA 6ac6b7b1: 180 unit tests, reusable integration, Swift sample, Simulator build/package, unsigned generic-device IPA build/package, uploads.
+- Windows EXE Build #146 fully passed at SHA 6ac6b7b1: GUI smoke verifies inherited container font/fontWeight, container foreground, ScrollView background, frame dimensions/flex/padding, followed by EXE packaging, launch smoke, artifact upload.
+- Next Mirror improvement: static opacity rendering approximation; implementation not yet started.
