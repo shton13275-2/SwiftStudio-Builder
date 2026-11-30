@@ -99,3 +99,11 @@ The Windows EXE workflow's smoke test only verifies that the process remains ali
 - [GitHub Integration API](IDE_INTEGRATION_API.md)
 - [Repository Audit](REPOSITORY_AUDIT_2026-11-29.md)
 - [Repair Backlog](REPAIR_BACKLOG_2026-11-29.md)
+
+
+### SourceKit-LSP diagnostics remediation (2026-11-30; pending CI)
+- Probe now separates valid compiler typecheck from incomplete completion-only source; the latter is no longer used as typecheck input.
+- Minimal Swift Package workspace is generated; `swift build`, clean typecheck, LSP initialize, and completion results are reported separately.
+- Toolchain-matched SDK selection is preferred, with numeric-version fallback; selected SDK is exposed in report and passed via `-sdk`, `SDKROOT`, and workspace SwiftPM configuration.
+- LSP debug stderr and server log notifications are retained. The LSP client diagnostic capture has been improved but is not connected to the editor.
+- CI and real Windows completion outcome are pending. Static fallback remains the active completion path.
