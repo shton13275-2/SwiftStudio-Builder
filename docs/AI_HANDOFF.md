@@ -224,3 +224,9 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Official Windows Swift installation guidance lists Windows SDK 10.0.22621, MSVC x64/x86, and ARM64 components. The workflow's prerequisite list is being aligned with that guidance.
 - The diagnostic inventory is being expanded to check versioned Windows platform SDK paths in addition to compiler/runtime paths. This is a verification step, not an assumption that SDK placement fixes the compiler.
 - SourceKit-LSP remains disabled in editor completion. Static completion stays as fallback until a real, nonempty LSP completion response is confirmed.
+
+
+### SourceKit-LSP Probe #24 finding and next validation (2026-11-30)
+- Probe #24 was fully inspected. Tool installation, LSP initialization and probe tests succeeded; typecheck and completion still failed. Reported module inventory showed only SwiftPM support modules plus runtime DLLs, not target Swift standard-library modules.
+- Installer source review of Swift 6.4.3 confirms that the Windows SDK packages standard-library and other Swift modules under `Platforms/Windows.platform/Developer/SDKs/Windows.sdk/usr/lib/swift/windows`; SDK install root can be separate from the `Swift` toolchain folder. Probe SDK discovery previously only checked `Swift/Platforms`, so it missed the per-user sibling `Programs/Platforms` root.
+- Fix committed pending validation: search both possible `Platforms` roots, support versioned `Windows.platform` subdirectories, report discovered SDK root(s), inventory SDK modules, pass `-sdk` for typecheck, and set `SDKROOT` for SourceKit-LSP. Static completion remains active until verified nonempty LSP completion.

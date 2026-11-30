@@ -255,3 +255,11 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Official Windows Swift installation guidance lists Windows SDK 10.0.22621, MSVC x64/x86, and ARM64 components. The workflow's prerequisite list is being aligned with that guidance.
 - The diagnostic inventory is being expanded to check versioned Windows platform SDK paths in addition to compiler/runtime paths. This is a verification step, not an assumption that SDK placement fixes the compiler.
 - SourceKit-LSP remains disabled in editor completion. Static completion stays as fallback until a real, nonempty LSP completion response is confirmed.
+
+
+## SourceKit-LSP Probe #24 — confirmed SDK discovery gap and correction (2026-11-30)
+- Probe #24 completed: VS prerequisites, Swift 6.4.3 install, SourceKit-LSP initialize and unit tests passed; Swift standard-library typecheck and completion still failed.
+- Verified installer packaging source for Swift 6.4.3: Windows Swift SDK modules are packaged under `Platforms/Windows.platform/Developer/SDKs/Windows.sdk/usr/lib/swift/windows`, including architecture-specific `Swift.swiftmodule` files. The SDK install location is distinct from the toolchain. Official toolchain layout documentation also describes the platform SDK under `Platforms/Windows.platform`.
+- The probe's SDK root discovery had been limited to `Swift/Platforms`, missing the sibling `Programs/Platforms` layout used by per-user installs. Probe now checks both platform root locations, discovers versioned and unversioned Windows.platform SDKs, inventories SDK Swift modules, sets `SDKROOT`, and passes `-sdk` to compiler typecheck when discovered. SourceKit-LSP receives the same SDKROOT environment.
+- Added a regression test for SDK discovery in the sibling Platforms directory. New probe validation pending; do not declare LSP fixed until typecheck passes and completion returns nonempty items.
+- Probe #24 diagnostics: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46334467891

@@ -76,9 +76,9 @@ def wait_response(reader: LSPMessageReader, request_id: int, timeout: float) -> 
     raise TimeoutError("No response for JSON-RPC request id " + str(request_id))
 
 
-def _run_diagnostic(command, cwd, timeout=30):
+def _run_diagnostic(command, cwd, timeout=30, env=None):
     try:
-        result = subprocess.run(command, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+        result = subprocess.run(command, cwd=cwd, capture_output=True, text=True, timeout=timeout, env=env)
         return {"exitCode": result.returncode, "stdout": result.stdout[-6000:], "stderr": result.stderr[-6000:]}
     except Exception as exc:
         return {"error": str(exc)}
@@ -140,6 +140,25 @@ def _inspect_resource_tree(resource_path, import_paths, extra_roots=None):
     }
 
 
+def _discover_windows_sdk_roots(platform_roots):
+    """Find installed Windows Swift SDK roots without assuming a version folder."""
+    sdk_roots = []
+    for platform_root in platform_roots:
+        if not platform_root.is_dir():
+            continue
+        try:
+            for entry in platform_root.iterdir():
+                windows_platform = entry if entry.name.lower() == "windows.platform" else entry / "Windows.platform"
+                if not windows_platform.is_dir():
+                    continue
+                sdk_root = windows_platform / "Developer" / "SDKs" / "Windows.sdk"
+                if sdk_root.is_dir() and sdk_root not in sdk_roots:
+                    sdk_roots.append(sdk_root)
+        except OSError:
+            continue
+    return sdk_roots
+
+
 def _resource_paths(swiftc):
     diagnostics = {
         "targetInfo": _run_diagnostic([str(swiftc), "-print-target-info"], cwd=swiftc.parent),
@@ -155,21 +174,20 @@ def _resource_paths(swiftc):
     if isinstance(runtime_paths, list):
         import_paths.extend(runtime_paths)
 
-    # Windows Swift packages toolchains, runtime DLLs, and platform SDKs separately.
-    # Inspect additional, bounded install roots to avoid a false missing-module report.
+    # Windows toolchains and Windows platform SDKs are packaged separately.
+    # The SDK's standard-library modules live under Platforms\\Windows.platform,
+    # which may be a sibling of the Swift install directory (per-user installs),
+    # not beneath the Swift toolchain itself.
     toolchain_root = swiftc.parent.parent.parent
     swift_vendor_root = toolchain_root.parent.parent
-    platform_root = swift_vendor_root / "Platforms"
+    platform_roots = [swift_vendor_root / "Platforms", swift_vendor_root.parent / "Platforms"]
     extra_roots = [toolchain_root / "usr" / "bin"]
-    if platform_root.is_dir():
-        try:
-            for platform_entry in platform_root.iterdir():
-                windows_platform = platform_entry if platform_entry.name.lower() == "windows.platform" else platform_entry / "Windows.platform"
-                sdk_swift_root = windows_platform / "Developer" / "SDKs" / "Windows.sdk" / "usr" / "lib" / "swift"
-                if sdk_swift_root not in extra_roots:
-                    extra_roots.append(sdk_swift_root)
-        except OSError as exc:
-            diagnostics["platformSdkRootDiscoveryError"] = str(exc)
+    windows_sdk_roots = _discover_windows_sdk_roots(platform_roots)
+    for sdk_root in windows_sdk_roots:
+        sdk_swift_root = sdk_root / "usr" / "lib" / "swift"
+        extra_roots.append(sdk_swift_root)
+    diagnostics["windowsSdkRoots"] = [str(path) for path in windows_sdk_roots]
+    diagnostics["platformSearchRoots"] = [str(path) for path in platform_roots]
     diagnostics["additionalInventoryRoots"] = [str(path) for path in extra_roots]
     diagnostics["resourceTreeInspection"] = _inspect_resource_tree(
         parsed_paths.get("runtimeResourcePath"),
@@ -192,7 +210,7 @@ def run_probe():
         source_text = "import Foundation\nlet greeting = \"hello\"\npri"
         source_path.write_text(source_text, encoding="utf-8")
         compiler_diagnostics = _resource_paths(swiftc)
-        typecheck = _run_diagnostic([str(swiftc), "-typecheck", str(source_path)], cwd=workspace, timeout=45)
+        sdk_roots = compiler_diagnostics.get("windowsSdkRoots", [])\n        probe_env = __import__("os").environ.copy()\n        typecheck_command = [str(swiftc)]\n        if sdk_roots:\n            probe_env["SDKROOT"] = sdk_roots[0]\n            typecheck_command.extend(["-sdk", sdk_roots[0]])\n        typecheck_command.extend(["-typecheck", str(source_path)])\n        typecheck = _run_diagnostic(typecheck_command, cwd=workspace, timeout=45, env=probe_env)
         workspace_uri = Path(workspace).as_uri()
         stderr_path = Path(workspace) / "sourcekit-lsp.stderr.log"
         with stderr_path.open("w", encoding="utf-8") as stderr_log:

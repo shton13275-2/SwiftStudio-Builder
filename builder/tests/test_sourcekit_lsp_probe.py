@@ -1,6 +1,6 @@
 import unittest
 
-from builder.windows_ide.sourcekit_lsp_probe import send_message
+from builder.windows_ide.sourcekit_lsp_probe import send_message, _discover_windows_sdk_roots
 
 
 class SourceKitLSPProbeTests(unittest.TestCase):
@@ -60,7 +60,7 @@ class SourceKitLSPProbeTests(unittest.TestCase):
             candidates = report["standardLibraryCandidates"]
             self.assertTrue(any(item["path"].replace("\\", "/").endswith("windows/x86_64/Swift.swiftmodule") and item["exists"] for item in candidates))
 
-    def test_resource_diagnostics_use_supported_swiftc_commands(self):
+    def test_windows_sdk_discovery_checks_sibling_platforms_directory(self):\n        import tempfile\n        from pathlib import Path\n\n        with tempfile.TemporaryDirectory() as tmp:\n            install_root = Path(tmp) / "Programs" / "Swift"\n            toolchain = install_root / "Toolchains" / "6.4.3+Asserts"\n            toolchain.mkdir(parents=True)\n            platform_root = install_root.parent / "Platforms" / "6.4.3" / "Windows.platform"\n            sdk = platform_root / "Developer" / "SDKs" / "Windows.sdk"\n            swift_modules = sdk / "usr" / "lib" / "swift" / "windows" / "Swift.swiftmodule"\n            swift_modules.mkdir(parents=True)\n            roots = _discover_windows_sdk_roots([install_root / "Platforms", install_root.parent / "Platforms"])\n            self.assertEqual(roots, [sdk])\n\n    def test_resource_diagnostics_use_supported_swiftc_commands(self):
         from pathlib import Path
         from unittest.mock import patch
         from builder.windows_ide.sourcekit_lsp_probe import _resource_paths
@@ -76,7 +76,7 @@ class SourceKitLSPProbeTests(unittest.TestCase):
             result = _resource_paths(Path("swiftc.exe"))
         self.assertEqual(len(seen), 2)
         self.assertNotIn("-print-resource-dir", [arg for command in seen for arg in command])
-        self.assertTrue(result["resourceDirFlagSupported"])
+        self.assertTrue(result["resourceDirFlagSupported"])\n        self.assertEqual(result["windowsSdkRoots"], [])
 
 
 if __name__ == "__main__":
