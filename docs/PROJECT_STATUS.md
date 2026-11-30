@@ -55,7 +55,7 @@ Builder CI #569 completed successfully, including all configured tests and build
 - Interactive Windows GUI behavior and live token/credential handling.
 - Source commit, workflow dispatch, run tracking and artifact retrieval with a live token from Windows.
 - Build from a separate caller repository.
-- SourceKit-LSP nonempty completion and editor integration.
+- SourceKit-LSP completion has verified nonempty project-local results in Probe #92; editor integration remains unverified/not implemented.
 - Full UI responsive behavior during slow network requests.
 - Signed/device installation; this is intentionally excluded.
 
@@ -68,7 +68,7 @@ Builder CI #569 completed successfully, including all configured tests and build
 
 1. Verify latest Builder CI for accelerated-development changes and the current SwiftUI Mirror batch.
 2. Verify latest Windows EXE build and flexible-frame GUI smoke.
-3. Continue SourceKit-LSP diagnosis; retain static completion fallback until actual nonempty completions succeed.
+3. C1 project-symbol completion verification passed in Probe #92. Next: investigate C2 indexing-preparation failure, then C3 editor integration; keep static fallback until integrated.
 4. Workflow files are now shown in a restricted tree view and prominently flagged in source review; verify CI.
 5. Pin reusable workflow/tool versions or define a versioned release/update policy.
 6. Validate interactive Windows runtime when available.
@@ -376,3 +376,12 @@ Suggested rubric: Level 1 = static candidate popup; Level 2 = LSP connection and
 ## Probe #85 result — type completion context (2026-11-30)
 - Probe #85: function, property, and method project completions passed; standard completion passed; type completion returned no items. Unlike #83, the fixture is now in `Sources/App` and indexed, so the remaining failure is isolated to the type query context used by the probe (type annotation prefix).
 - Updated the type fixture to query `SwiftStudioProbeW` in expression context (`let probeType = ...`) and updated test cursor-offset expectation. Probe commit `a9a08150`; test commit `ff859ca5`. New CI validation pending. C1 is still not complete.
+
+
+## SourceKit-LSP C1 verification (2026-11-30)
+
+- Probe #92 passed on commit `2098301ff9e0c28958623bfa758599e7f43a9426`.
+- Report confirms `completionDocumentReady=true`, no wait error, and all 8 completion quality checks passed: project type expression, annotation, metatype, cast, function, property, method, and standard-library `print`.
+- Windows probe unit tests and real SourceKit-LSP workflow completed successfully. Artifact/report: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46419573702
+- Builder CI #795 and Windows Executable Build #223 also passed for commit `2098301f`.
+- The readiness wait is verified to work in this run, but does not prove the earlier empty result was exclusively caused by a timing race. Editor completion remains static fallback; LSP integration has not yet been implemented.
