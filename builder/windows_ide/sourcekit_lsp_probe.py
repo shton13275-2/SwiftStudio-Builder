@@ -300,10 +300,11 @@ def _write_project_completion_fixture(workspace):
     """Create independent LSP queries for project type, function, property and method symbols."""
     path = workspace / "ProjectCompletionProbe.swift"
     cases = [
-        {"name": "type", "line": 0, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
-        {"name": "function", "line": 1, "prefix": "swiftStudioProbeF", "expected": "swiftStudioProbeFunction"},
-        {"name": "property", "line": 2, "prefix": "SwiftStudioProbeWidget().probeV", "expected": "probeValue"},
-        {"name": "method", "line": 3, "prefix": "SwiftStudioProbeWidget().probeM", "expected": "probeMethod"},
+        {"name": "standard", "line": 0, "prefix": "pri", "expected": "print("},
+        {"name": "type", "line": 1, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
+        {"name": "function", "line": 2, "prefix": "swiftStudioProbeF", "expected": "swiftStudioProbeFunction"},
+        {"name": "property", "line": 3, "prefix": "SwiftStudioProbeWidget().probeV", "expected": "probeValue"},
+        {"name": "method", "line": 4, "prefix": "SwiftStudioProbeWidget().probeM", "expected": "probeMethod"},
     ]
     path.write_text("\n".join(case["prefix"] for case in cases) + "\n", encoding="utf-8")
     for case in cases:
@@ -457,13 +458,15 @@ def run_probe():
                         result = response.get("result")
                         items = result.get("items", []) if isinstance(result, dict) else result
                         error = None
-                    quality = _validate_project_completion(items, [case["expected"]])
+                    quality = (_validate_completion_items(items, (case["expected"],))
+                               if case["name"] == "standard"
+                               else _validate_project_completion(items, [case["expected"]]))
                     project_completion_results[case["name"]] = {
                         "prefix": case["prefix"], "expected": case["expected"],
                         "completionError": error, "quality": quality,
                     }
                     completion_request_id += 1
-                completion_items = []
+                completion_items = project_completion_results.get("standard", {}).get("quality", {}).get("labels", [])
                 completion_status = "success" if all(
                     result["quality"]["passed"] for result in project_completion_results.values()
                 ) else "failed"
@@ -505,8 +508,9 @@ def run_probe():
             "projectCompletionCases": project_completion_cases,
             "projectCompletionResults": project_completion_results,
             "projectCompletionQualityPassed": bool(project_completion_results) and all(
-                result["quality"]["passed"] for result in project_completion_results.values()
+                result["quality"]["passed"] for name, result in project_completion_results.items() if name != "standard"
             ),
+            "standardCompletionQualityPassed": project_completion_results.get("standard", {}).get("quality", {}).get("passed", False),
             "lspNotifications": notifications[-100:],
             "sourcekitLspStderrTail": stderr_tail,
         }
@@ -524,8 +528,9 @@ def run_probe():
             typecheck.get("exitCode") == 0
             and package_build.get("exitCode") == 0
             and completion_status == "success"
+            and project_completion_results.get("standard", {}).get("quality", {}).get("passed", False)
             and bool(project_completion_results)
-            and all(result["quality"]["passed"] for result in project_completion_results.values())
+            and all(result["quality"]["passed"] for name, result in project_completion_results.items() if name != "standard")
         )
         if not checks:
             raise RuntimeError("One or more independent Swift/LSP checks failed; see diagnostics report")
