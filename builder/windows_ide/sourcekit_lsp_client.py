@@ -7,6 +7,7 @@ log notifications are retained for diagnostics rather than discarded.
 from __future__ import annotations
 
 import json
+import os
 import queue
 import subprocess
 import tempfile
@@ -144,12 +145,19 @@ class SourceKitLSPClient:
         if stderr_log_path:
             self.stderr_log_path = str(Path(stderr_log_path).expanduser().resolve())
         else:
-            self.stderr_log_path = str(Path(tempfile.gettempdir()) / "swiftstudio-sourcekit-lsp.stderr.log")
+            descriptor, generated_path = tempfile.mkstemp(prefix="swiftstudio-sourcekit-lsp-", suffix=".stderr.log")
+            os.close(descriptor)
+            self.stderr_log_path = generated_path
         self._stderr_handle = open(self.stderr_log_path, "w", encoding="utf-8")
-        self._process = subprocess.Popen(
-            [self.executable, "--log-level", str(log_level)], cwd=str(root), stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE, stderr=self._stderr_handle, bufsize=0, env=env,
-        )
+        try:
+            self._process = subprocess.Popen(
+                [self.executable, "--log-level", str(log_level)], cwd=str(root), stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE, stderr=self._stderr_handle, bufsize=0, env=env,
+            )
+        except Exception:
+            self._stderr_handle.close()
+            self._stderr_handle = None
+            raise
         self._reader_thread = threading.Thread(target=self._reader, daemon=True)
         self._reader_thread.start()
         try:
