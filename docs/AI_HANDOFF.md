@@ -152,3 +152,10 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Next batch expands static SwiftUI member completion to insert common modifier calls with parentheses. Test results are pending. Do not overstate static completion as type-aware.
 
 - Swift completion batch: Builder CI #706 Python tests passed (178 tests). Windows EXE Build #135 passed GUI smoke, packaging, process launch smoke, and artifact upload. Full Builder CI #706 remains pending. Popup width for longer completion labels adjusted at SHA de7b9c5f. Probe #19 installation is in progress; do not claim probe outcome.
+
+
+## Latest verification / current background batch (2026-11-30)
+- Builder CI #706 passed all jobs at SHA de7b9c5f; Python tests: 178, reusable integration, Simulator build/package and unsigned device IPA build/package/upload.
+- Windows EXE Build #135 passed GUI smoke, EXE packaging, process-liveness smoke, and upload.
+- SourceKit-LSP Probe #19 failed again: target Swift standard library modules are missing/undiscoverable from the installed Swift 6.4.3 WinGet package; inventory only found PackageDescription/CompilerPluginSupport/PackagePlugin modules plus runtime DLLs. Keep SourceKit-LSP out of the editor completion path.
+- Latest Mirror background rendering changes are at SHA db211a3e and pending CI #710 / Windows #139.
