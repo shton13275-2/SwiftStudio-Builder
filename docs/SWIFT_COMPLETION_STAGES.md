@@ -91,3 +91,7 @@ Current assessed capability is Level 2/5, corresponding to C0 baseline. **Curren
 - The completion-query fixture is now `CompletionProbe.swift` at the package workspace root, outside `Sources/App`, so incomplete editor snippets are not compiled as SwiftPM build sources.
 - Each completion line intentionally ends at the queried prefix (including type annotation `SwiftStudioProbeW`) to test completion in a realistic incomplete editing state. The package's separate `main.swift` remains valid and is used for build/typecheck checks.
 - Tests assert fixture path isolation, exact fixture text, and cursor offsets. CI must validate this correction; the C1 acceptance remains pending until the real Windows probe returns all expected labels.
+
+
+### Completion insertion fix (2026-11-30)
+- Review found completion insertion only removed the identifier prefix before the cursor. When the cursor was in the middle of a word, the identifier suffix could remain and produce duplicated text. Added suffix detection and replace-the-whole-token behavior; regression tests cover suffix extraction, including property-wrapper identifiers. CI validation pending.
