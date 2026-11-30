@@ -144,3 +144,11 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Python unit-test job for code SHA c1cb6d2e passed (Builder CI #695).
 - Windows GUI smoke test passed, including flexible width and bold fontWeight; standalone EXE build, 8-second launch smoke, and artifact upload passed (Windows Build #124).
 - Builder full experiments and reusable Simulator integration were still in progress at documentation update time. Do not claim full Builder CI success yet.
+
+
+## SourceKit-LSP probe update (2026-11-30)
+- SourceKit-LSP Windows Probe #18 successfully installed and located Swift 6.4.3 tools, and probe unit tests passed.
+- Actual standard-library typecheck and completion failed: Windows target standard-library module could not be loaded. Diagnostics showed runtime DLLs, but no standard-library `Swift.swiftmodule` at checked import paths. LSP initialize advertised capabilities successfully, but completion returned error `Loading the standard library failed`.
+- Keep editor completion on the static fallback. Do not integrate LSP results as a reliable completion source until toolchain packaging/import-path issue is resolved and nonempty completion results are verified.
+- LSP transport client now protects request ID allocation and stdin writes against concurrent requests and has a 40-request concurrency regression test. Windows EXE Build #126 and Builder CI #697 passed at code SHA 332d8fbd.
+- SwiftUI Mirror static RGB color helper and regression tests were added after #697; the latest verification runs are pending and not yet claimed.
