@@ -87,7 +87,7 @@ def run_smoke_test():
             raise AssertionError(f"maxWidth infinity should stretch horizontally, got {flex_text.pack_info()}")
         bold_text = next(w for w in _all_widgets(preview.content_frame)
                          if isinstance(w, tk.Label) and w.cget("text") == "Bold weight")
-        if bold_text.cget("font")[2] != "bold":
+        if "bold" not in str(bold_text.cget("font")).lower():
             raise AssertionError(f"fontWeight bold should use bold font, got {bold_text.cget('font')}")
         trailing_text = next(w for w in _all_widgets(preview.content_frame)
                              if isinstance(w, tk.Label) and w.cget("text") == "Frame trailing")
