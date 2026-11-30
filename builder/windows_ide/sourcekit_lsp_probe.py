@@ -106,12 +106,16 @@ def _inspect_resource_tree(resource_path, import_paths):
         candidates.extend(Path(p) for p in import_paths if isinstance(p, str) and p)
     bases = list(dict.fromkeys(candidates))
     checks = []
+    standard_library_candidates = []
     inventory = []
     for base in bases:
         checks.append({"path": str(base), "exists": base.exists(), "isDirectory": base.is_dir()})
         for rel in ("windows", "windows/x86_64", "windows/x86_64/Swift.swiftmodule", "windows/Swift.swiftmodule"):
             target = base / rel
             checks.append({"path": str(target), "exists": target.exists(), "isDirectory": target.is_dir()})
+        for rel in ("windows/x86_64/Swift.swiftmodule", "windows/Swift.swiftmodule", "Swift.swiftmodule", "x86_64/Swift.swiftmodule"):
+            target = base / rel
+            standard_library_candidates.append({"path": str(target), "exists": target.exists(), "isDirectory": target.is_dir()})
         if base.is_dir():
             try:
                 for item in base.rglob("*"):
@@ -124,14 +128,16 @@ def _inspect_resource_tree(resource_path, import_paths):
                             break
             except OSError as exc:
                 inventory.append("inventory error: " + str(exc))
-    return {"checkedPaths": checks, "moduleFileInventory": inventory, "inventoryTruncated": len(inventory) >= 100}
+    return {"checkedPaths": checks, "standardLibraryCandidates": standard_library_candidates, "moduleFileInventory": inventory, "inventoryTruncated": len(inventory) >= 100}
 
 
 def _resource_paths(swiftc):
     diagnostics = {
         "targetInfo": _run_diagnostic([str(swiftc), "-print-target-info"], cwd=swiftc.parent),
-        "resourceDir": _run_diagnostic([str(swiftc), "-print-resource-dir"], cwd=swiftc.parent),
+        "compilerHelp": _run_diagnostic([str(swiftc), "-help"], cwd=swiftc.parent),
     }
+    help_output = (diagnostics["compilerHelp"].get("stdout", "") + diagnostics["compilerHelp"].get("stderr", ""))
+    diagnostics["resourceDirFlagSupported"] = "-resource-dir" in help_output
     target_info = diagnostics["targetInfo"]
     parsed_paths = _parse_target_info(target_info.get("stdout", "")) if target_info.get("exitCode") == 0 else {}
     diagnostics["parsedTargetInfoPaths"] = parsed_paths

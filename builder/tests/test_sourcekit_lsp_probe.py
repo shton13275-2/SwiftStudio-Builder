@@ -52,6 +52,26 @@ class SourceKitLSPProbeTests(unittest.TestCase):
             report = _inspect_resource_tree(str(base), [str(module_dir)])
             self.assertTrue(any(item["exists"] for item in report["checkedPaths"]))
             self.assertTrue(any("x86_64.swiftmodule" in item for item in report["moduleFileInventory"]))
+            candidates = report["standardLibraryCandidates"]
+            self.assertTrue(any(item["path"].replace("\\", "/").endswith("windows/x86_64/Swift.swiftmodule") and item["exists"] for item in candidates))
+
+    def test_resource_diagnostics_use_supported_swiftc_commands(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        from builder.windows_ide.sourcekit_lsp_probe import _resource_paths
+
+        seen = []
+        def fake_run(command, cwd, timeout=30):
+            seen.append(command)
+            if "-print-target-info" in command:
+                return {"exitCode": 0, "stdout": '{"paths": {}}', "stderr": ""}
+            return {"exitCode": 0, "stdout": "-resource-dir <path>", "stderr": ""}
+
+        with patch("builder.windows_ide.sourcekit_lsp_probe._run_diagnostic", side_effect=fake_run):
+            result = _resource_paths(Path("swiftc.exe"))
+        self.assertEqual(len(seen), 2)
+        self.assertNotIn("-print-resource-dir", [arg for command in seen for arg in command])
+        self.assertTrue(result["resourceDirFlagSupported"])
 
 
 if __name__ == "__main__":

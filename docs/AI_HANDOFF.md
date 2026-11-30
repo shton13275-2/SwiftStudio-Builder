@@ -207,3 +207,9 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Property-wrapper completion batch at SHA 21c3ca99: Builder CI #725 fully passed (187 unit tests, reusable integration, Swift sample, Simulator build/package, unsigned device IPA build/package/upload); Windows EXE Build #154 fully passed (GUI smoke, packaging, launch, upload). SourceKit-LSP Probe #20 is still installing Swift toolchain and has no result yet.
 
 - SourceKit-LSP Windows Probe #20 failed again: WinGet toolchain installed, probe tests passed, LSP initialize succeeded, but Swift stdlib typecheck failed (`unable to load standard library for target x86_64-unknown-windows-msvc`), completion failed with `Loading the standard library failed`, and returned 0 items. Inventory still found only PackageDescription/CompilerPluginSupport/PackagePlugin modules and swiftCore runtime DLLs; no standard-library module interface for the Windows target. Diagnostic artifact: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46331951304/artifacts/15338262548 .
+
+
+### SourceKit-LSP remediation in progress (2026-11-30)
+- Probe #20 evidence: Swift 6.4.3 toolchain install and LSP initialize succeeded, but standard library typecheck failed; completion failed with 0 items. Swift module inventory did not contain the Windows standard-library module.
+- Workflow remediation batch installs/updates the official Windows prerequisites (VS 2022 MSVC x64 + Windows SDK) before Swift and increases timeout. Probe diagnostic fixed an unsupported `swiftc -print-resource-dir` command, reports `-resource-dir` availability, and explicitly inventories Swift module candidates.
+- This is a diagnostic/environment repair attempt. Keep static completion as the fallback until actual LSP completion returns nonempty results and tests/CI confirm it.

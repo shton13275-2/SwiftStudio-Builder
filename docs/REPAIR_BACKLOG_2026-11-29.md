@@ -131,3 +131,9 @@ Probe #17: installation/tool discovery and probe tests passed; actual typecheck 
 - Property-wrapper completion batch at SHA 21c3ca99: Builder CI #725 fully passed (187 unit tests, reusable integration, Swift sample, Simulator build/package, unsigned device IPA build/package/upload); Windows EXE Build #154 fully passed (GUI smoke, packaging, launch, upload). SourceKit-LSP Probe #20 is still installing Swift toolchain and has no result yet.
 
 - SourceKit-LSP Windows Probe #20 failed again: WinGet toolchain installed, probe tests passed, LSP initialize succeeded, but Swift stdlib typecheck failed (`unable to load standard library for target x86_64-unknown-windows-msvc`), completion failed with `Loading the standard library failed`, and returned 0 items. Inventory still found only PackageDescription/CompilerPluginSupport/PackagePlugin modules and swiftCore runtime DLLs; no standard-library module interface for the Windows target. Diagnostic artifact: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46331951304/artifacts/15338262548 .
+
+
+## SourceKit-LSP environment remediation attempt (2026-11-30)
+- [ ] Install/verify official Windows prerequisites in Probe workflow (VS 2022 MSVC x64 and Windows SDK); verify if missing prerequisite setup changes standard-library load result.
+- [x] Probe diagnostics: replace unsupported `swiftc -print-resource-dir` with help output and explicit standard-library candidate paths.
+- [ ] Re-run Probe and inspect typecheck + completion; if module files remain absent after prerequisites, treat as Swift toolchain packaging issue and investigate an alternate toolchain build rather than adding guessed paths.

@@ -22,12 +22,35 @@ concurrency:
 jobs:
   probe-sourcekit-lsp:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Install Swift Windows prerequisites
+        shell: pwsh
+        run: |
+          $vswhere = "$env:ProgramFiles(x86)\Microsoft Visual Studio\Installer\vswhere.exe"
+          $required = @(
+            "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+            "Microsoft.VisualStudio.Component.Windows11SDK.22000"
+          )
+          $vsInstall = $null
+          if (Test-Path $vswhere) {
+            $vsInstall = & $vswhere -latest -products * -version "[17.0,18.0)" -property installationPath | Select-Object -First 1
+          }
+          if ($vsInstall) {
+            $installer = Join-Path "$env:ProgramFiles(x86)\Microsoft Visual Studio\Installer" "vs_installer.exe"
+            & $installer modify --installPath $vsInstall --add $required[0] --add $required[1] --quiet --wait --norestart
+            if ($LASTEXITCODE -ne 0) { throw "Failed to add required Visual Studio components (exit $LASTEXITCODE)" }
+          } else {
+            winget install --id Microsoft.VisualStudio.2022.Community --exact --source winget --accept-package-agreements --accept-source-agreements --silent --disable-interactivity --custom "--add $($required[0]) --add $($required[1]) --quiet --wait --norestart"
+            if ($LASTEXITCODE -ne 0) { throw "Visual Studio 2022 prerequisite installation failed (exit $LASTEXITCODE)" }
+          }
+          Write-Host "Required MSVC x64 and Windows SDK components are installed."
+
       - name: Install Swift Toolchain from WinGet
+
         shell: pwsh
         run: |
           winget install --id Swift.Toolchain --exact --source winget --accept-package-agreements --accept-source-agreements --silent --disable-interactivity
