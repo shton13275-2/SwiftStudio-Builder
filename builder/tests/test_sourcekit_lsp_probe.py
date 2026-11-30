@@ -2,8 +2,9 @@ import unittest
 
 from builder.windows_ide.sourcekit_lsp_probe import (
     send_message, _discover_windows_sdk_roots, _select_windows_sdk_root, _write_package_workspace,
-    _extract_failure_lines,
-    _write_lsp_workspace_config, _write_sourcekit_lsp_user_config, _parse_target_triple, _validate_completion_items,
+    _write_project_completion_fixture, _extract_failure_lines,
+    _write_lsp_workspace_config, _write_sourcekit_lsp_user_config, _parse_target_triple,
+    _validate_completion_items, _validate_project_completion,
 )
 
 
@@ -14,6 +15,45 @@ class SourceKitLSPProbeTests(unittest.TestCase):
         self.assertTrue(_validate_completion_items(good)["passed"])
         self.assertFalse(_validate_completion_items(bad)["passed"])
         self.assertFalse(_validate_completion_items([])["passed"])
+
+    def test_project_completion_quality_requires_exact_normalized_labels(self):
+        good = [
+            {"label": "SwiftStudioProbeWidget"},
+            {"label": "swiftStudioProbeFunction()"},
+            {"label": "probeValue"},
+            {"label": "probeMethod()"},
+        ]
+        result = _validate_project_completion(
+            good, ["SwiftStudioProbeWidget", "swiftStudioProbeFunction", "probeValue", "probeMethod"]
+        )
+        self.assertTrue(result["passed"])
+        self.assertFalse(_validate_project_completion([], ["probeValue"])["passed"])
+        self.assertFalse(_validate_project_completion([{"label": "probeValue"}], ["missingSymbol"])["passed"])
+        # Substring-only matching is intentionally rejected.
+        self.assertFalse(_validate_project_completion([{"label": "probeValueExtra"}], ["probeValue"])["passed"])
+
+    def test_project_completion_fixture_is_deterministic_and_separate_from_build_sources(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = Path(tmp)
+            package, main_source = _write_package_workspace(workspace)
+            fixture, cases = _write_project_completion_fixture(workspace)
+            symbols = workspace / "Sources" / "App" / "ProjectSymbols.swift"
+            self.assertEqual(package.name, "Package.swift")
+            self.assertEqual(main_source.read_text(encoding="utf-8"),
+                           'let widget = swiftStudioProbeFunction()\nprint(widget.probeMethod())\n')
+            self.assertEqual(symbols.read_text(encoding="utf-8"),
+                           "struct SwiftStudioProbeWidget {\n"
+                           "    var probeValue: Int = 7\n"
+                           "    func probeMethod() -> String { \"project-method\" }\n"
+                           "}\n"
+                           "func swiftStudioProbeFunction() -> SwiftStudioProbeWidget { SwiftStudioProbeWidget() }\n")
+            self.assertEqual(fixture.read_text(encoding="utf-8"),
+                             "SwiftStudioProbeW\nswiftStudioProbeF\n"
+                             "SwiftStudioProbeWidget().probeV\nSwiftStudioProbeWidget().probeM\n")
+            self.assertEqual([case["name"] for case in cases], ["type", "function", "property", "method"])
+            self.assertEqual([case["character"] for case in cases], [len(case["prefix"]) for case in cases])
 
     def test_failure_line_extractor_captures_linker_errors_and_bounds_output(self):
         lines = _extract_failure_lines("normal output\nlld-link: error: missing library\nerror: invalid manifest\n" + "\n".join(f"error line {i}" for i in range(60)))
