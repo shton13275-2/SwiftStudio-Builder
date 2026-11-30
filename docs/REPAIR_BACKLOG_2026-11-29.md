@@ -86,3 +86,5 @@ Probe #17: installation/tool discovery and probe tests passed; actual typecheck 
 - Windows EXE Build #135 fully passed: GUI smoke, packaging, launch liveness, upload: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46328836738
 - SourceKit-LSP Probe #19 failed with missing/undiscoverable Windows target standard-library modules; report uploaded: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46328766686
 - Container background rendering added at SHA db211a3e; Windows Build #139 fully passed, Builder CI #710's 179 unit tests and reusable integration passed, and the full Apple build pipeline is still running.
+
+- Container frame/padding implementation batch added after #710; CI validation pending.

@@ -159,3 +159,5 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Windows EXE Build #135 passed GUI smoke, EXE packaging, process-liveness smoke, and upload.
 - SourceKit-LSP Probe #19 failed again: target Swift standard library modules are missing/undiscoverable from the installed Swift 6.4.3 WinGet package; inventory only found PackageDescription/CompilerPluginSupport/PackagePlugin modules plus runtime DLLs. Keep SourceKit-LSP out of the editor completion path.
 - Latest Mirror background rendering changes are at SHA db211a3e. Windows EXE Build #139 passed all steps; Builder CI #710 has 179 unit tests passed and reusable request integration passed, while Xcode Simulator/device pipeline remains in progress.
+
+- Mirror stack/container `.frame(width:height:)`, `.frame(maxWidth: .infinity)`, and container padding are now approximated by the renderer and covered by GUI smoke/parser tests; verification pending.

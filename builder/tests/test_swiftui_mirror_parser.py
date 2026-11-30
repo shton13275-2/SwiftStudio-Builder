@@ -25,6 +25,15 @@ class SwiftUIMirrorParserTests(unittest.TestCase):
         self.assertEqual(result.root.children[1].text, "Tap")
         self.assertEqual(len(result.root.children[2].children), 2)
 
+    def test_container_frame_and_padding_modifiers_are_captured(self):
+        result = parse_swiftui_preview("""
+        var body: some View {
+            HStack { Text("Sized") }.frame(width: 180, height: 60).padding(.horizontal, 8)
+        }
+        """)
+        self.assertEqual(result.root.modifiers.get("frame"), "width:180,height:60")
+        self.assertEqual(result.root.modifiers.get("padding"), ".horizontal,8")
+
     def test_static_container_background_is_parsed(self):
         result = parse_swiftui_preview("""
         var body: some View {
