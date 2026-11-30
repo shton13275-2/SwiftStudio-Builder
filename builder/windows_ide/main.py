@@ -14,7 +14,7 @@ try:
     from .sync_preview import build_sync_preview
     from ..integration.github_actions_client import GitHubActionsClient, GitHubAPIError
     from .artifact_inspection import inspect_artifact_zip
-    from .swift_completion import completion_candidates, completion_prefix, detect_sourcekit_lsp
+    from .swift_completion import completion_candidates, completion_prefix, completion_suffix, detect_sourcekit_lsp
     from .swiftui_mirror_renderer import SwiftUIMirrorPreview
 except ImportError:  # Running this file directly from the repository root
     from project_templates import sanitize_project_name, write_project
@@ -281,9 +281,10 @@ class SwiftStudioApp:
         item = self._completion_items[selected[0]]
         editor = self._completion_editor
         before = editor.get("insert linestart", "insert")
+        after = editor.get("insert", "insert lineend")
         prefix = completion_prefix(before)
-        if prefix:
-            editor.delete(f"insert-{len(prefix)}c", "insert")
+        suffix = completion_suffix(after)
+        editor.delete(f"insert-{len(prefix)}c", f"insert+{len(suffix)}c")
         editor.insert("insert", item.insert_text)
         self._hide_completion()
         self._editor_changed(type("EditorEvent", (), {"widget": editor})())
