@@ -52,7 +52,10 @@ class SourceKitLSPProbeTests(unittest.TestCase):
             self.assertEqual(fixture.name, "CompletionProbe.swift")
             self.assertEqual(fixture.parent.name, "App")
             self.assertEqual(fixture.read_text(encoding="utf-8"),
-                             "let probeType = SwiftStudioProbeWidget()\n"
+                             "let probeTypeExpression = SwiftStudioProbeWidget()\n"
+                             "let probeTypeAnnotation: SwiftStudioProbeWidget = SwiftStudioProbeWidget()\n"
+                             "let probeMetatype = SwiftStudioProbeWidget.self\n"
+                             "let probeCast = SwiftStudioProbeWidget() as SwiftStudioProbeWidget\n"
                              "let probeFunction = swiftStudioProbeFunction()\n"
                              "let probeProperty = SwiftStudioProbeWidget().probeValue\n"
                              "let probeMethod = SwiftStudioProbeWidget().probeMethod()\n"
