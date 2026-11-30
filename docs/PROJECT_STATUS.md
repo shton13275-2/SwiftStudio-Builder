@@ -263,3 +263,12 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - The probe's SDK root discovery had been limited to `Swift/Platforms`, missing the sibling `Programs/Platforms` layout used by per-user installs. Probe now checks both platform root locations, discovers versioned and unversioned Windows.platform SDKs, inventories SDK Swift modules, sets `SDKROOT`, and passes `-sdk` to compiler typecheck when discovered. SourceKit-LSP receives the same SDKROOT environment.
 - Added a regression test for SDK discovery in the sibling Platforms directory. New probe validation pending; do not declare LSP fixed until typecheck passes and completion returns nonempty items.
 - Probe #24 diagnostics: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46334467891
+
+
+## SourceKit-LSP probe correction batch (2026-11-30; CI pending)
+- Probe now type-checks a clean `print("hi")` source file separately from the incomplete `pri` completion file, eliminating the known false typecheck failure.
+- A small Swift Package workspace (`Package.swift`, `Sources/App/main.swift`) is generated for LSP root context; `swift build` is recorded as a separate diagnostic.
+- SDK discovery selects an SDK matching the installed toolchain version when possible; otherwise selection is deterministic by numeric version. The selected SDK is recorded and supplied as `-sdk`, `SDKROOT`, and workspace SwiftPM `sdk` configuration; target triple is explicitly configured.
+- SourceKit-LSP debug stderr and server log notifications are retained in the diagnostic report. Initialize failures now also produce diagnostics.
+- Probe unit tests and client logging tests were added. These code changes are committed but CI and real Windows probe rerun have not yet been verified.
+- LSP transport remains unconnected to editor completion; static fallback remains active.
