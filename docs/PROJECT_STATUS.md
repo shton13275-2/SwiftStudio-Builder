@@ -339,3 +339,11 @@ Suggested rubric: Level 1 = static candidate popup; Level 2 = LSP connection and
 ## Named AI-executable completion stages (2026-11-30)
 - Added [SWIFT_COMPLETION_STAGES.md](SWIFT_COMPLETION_STAGES.md), defining named C0–C5 stages, exact invocation phrases, scope/prerequisites, acceptance criteria, verification and stop-at-stage rules.
 - Current pointer: **C0 baseline complete/reference; next C1 Project Symbol Completion Verification**. The stage plan itself is documentation; C1 work has not yet started.
+
+
+## Completion Stage C1 — Project-symbol verification (in progress, 2026-11-30)
+- Added a deterministic SwiftPM target fixture with a project-defined type, function, property, and method.
+- Completion queries are positioned within valid in-package source tokens; the fixture itself remains valid Swift so the package build gate is preserved.
+- Probe report now records standard-library and four project-symbol completion cases with exact normalized label checks.
+- Unit tests cover fixture contents/cursor positions, exact expected labels, empty candidate lists, missing symbols, and substring false-positive rejection.
+- Verification: latest Windows SourceKit-LSP Probe #73 and Builder CI after commit 93e3d290 are pending; earlier Builder CI #773 failed due a stale fixture assertion after the main source was changed, and that assertion was corrected in commit 93e3d290. No C1 pass is claimed until latest runs and the diagnostic artifact are reviewed.
