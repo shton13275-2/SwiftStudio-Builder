@@ -312,3 +312,11 @@ Static completion remains the editor fallback. Project-defined type/function/mem
 - Before acting on a completion-stage request, read [SWIFT_COMPLETION_STAGES.md](SWIFT_COMPLETION_STAGES.md).
 - Interpret requests like “補完 Stage C1 を実行して” as execute that named stage only. “C1からC3まで” means sequential execution with validation at each stage boundary. “確認して” means audit/evidence review without edits unless asked.
 - Current pointer is C1 — Project Symbol Completion Verification. Do not skip prerequisites, assume tests passed, or advance beyond requested stage. Update docs with verified evidence and stop/report at the boundary.
+
+
+## Completion Stage C1 execution (2026-11-30; verification pending)
+- Probe workspace now contains `SwiftStudioProbeWidget` (property `probeValue`, method `probeMethod()`) and function `swiftStudioProbeFunction()`.
+- Completion requests query standard-library `print`, project type, project function, property, and method. Fixture cursor positions are inside valid in-package Swift source identifiers.
+- Quality gate uses normalized exact labels; empty, missing, and substring-only candidates are rejected by tests.
+- Builder CI #773 revealed one stale expected-main-source test after fixture update; corrected in commit 93e3d290. Latest CI and Windows probe still need inspection before C1 completion.
+- Editor integration is not part of C1. Keep static fallback active.
