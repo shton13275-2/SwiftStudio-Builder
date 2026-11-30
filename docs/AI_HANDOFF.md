@@ -203,3 +203,5 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Image symbol-name placeholder batch at SHA f6bf9ac4: Builder CI #724 Python tests passed (186 tests); Windows EXE Build #153 passed GUI smoke, PyInstaller build, launch smoke, and artifact upload. Builder CI #724 Simulator/device pipeline is still in progress.
 
 - Mirror Color views and lineLimit are verified (#721/#723, #150/#152). Static completion now supports property-wrapper candidates and auto-popup after @; pending validation. SourceKit-LSP remains blocked by Windows Swift standard-library modules.
+
+- Property-wrapper completion batch at SHA 21c3ca99: Builder CI #725 fully passed (187 unit tests, reusable integration, Swift sample, Simulator build/package, unsigned device IPA build/package/upload); Windows EXE Build #154 fully passed (GUI smoke, packaging, launch, upload). SourceKit-LSP Probe #20 is still installing Swift toolchain and has no result yet.
