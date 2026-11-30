@@ -357,3 +357,8 @@ Suggested rubric: Level 1 = static candidate popup; Level 2 = LSP connection and
 ## C1 follow-up verification — test offset correction (2026-11-30)
 - Builder CI #777 Python test job failed on one assertion: expected type-completion cursor offset 33, actual 32. The fixture change shortened the prefix by one character; this is a stale test expectation, not a runtime completion failure. Other CI jobs (Builder experiments and reusable Simulator build check) passed.
 - Corrected expected offset to derive from the updated valid source prefix. Commit `4943af7e`. New runs are pending/in progress; C1 still not complete pending Windows Probe report.
+
+
+## Completion fixture correction — 2026-11-30
+- The probe's completion fixture moved outside SwiftPM's `Sources/App` compilation inputs and now contains intentionally incomplete source prefixes. This separates compiler/build validation from editor completion requests, avoiding a fixture that invalidates the package build merely to request completion.
+- Regression tests verify the incomplete fixture content and cursor positions. Latest validation runs are triggered by the code changes; no results claimed until inspected.
