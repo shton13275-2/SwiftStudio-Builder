@@ -78,4 +78,4 @@ Probe #17: installation/tool discovery and probe tests passed; actual typecheck 
 - Builder CI #703 passed: Python tests, sample compile, Simulator build/package, unsigned generic-device IPA build/package, reusable integration, and uploads. https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46328163902
 - Windows Executable Build #132 passed: Mirror GUI smoke, PyInstaller package, process-liveness smoke, and EXE artifact upload. https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46328163874
 - SourceKit-LSP Windows Probe #18 did not solve standard-library loading; the Windows toolchain layout remains a blocker for actual LSP completions. Probe #19 is underway.
-- SwiftUI Mirror RGB parsing/clamping fix is verified by Builder CI #703. New static member completion expansion and popup-width improvements are pending their own CI runs.
+- SwiftUI Mirror RGB parsing/clamping fix is verified by Builder CI #703. Expanded static member completion passed Python unit tests in Builder CI #706 (178 total); Windows EXE Build #135 passed the GUI smoke and package/liveness/artifact steps. Full Builder CI #706 remains in progress.
