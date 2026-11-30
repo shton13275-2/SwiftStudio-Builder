@@ -286,3 +286,9 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - `swiftc -sdk <detected Windows.sdk> -typecheck TypecheckProbe.swift` returned exit code 0. Standard-library typecheck is therefore successful for the tested source. Module inventory did not find Swift.swiftmodule in the currently inspected paths; further inventory/layout inspection is needed rather than assuming standard library failure.
 - `swift build` failed during manifest evaluation (“Missing or empty JSON output from manifest compilation”). The generated package now includes an explicit executable product. Re-run status remains pending.
 - Current code correction commits include removal of the unsupported LSP flag and isolated logging configuration. CI verification is pending; editor completion is still not integrated.
+
+
+## SourceKit-LSP manifest investigation — 2026-11-30
+- Probe #54 at SHA a88693c2: standard-library typecheck succeeded; LSP initialize succeeded and completion returned 71 items, but SwiftPM build/dump-package and all three manifest variants failed.
+- Verbose manifest compile output showed library search paths for Visual Studio 18 Enterprise and the Windows SDK, but did not reveal a clear underlying linker diagnostic in the artifact. Root cause is still unconfirmed.
+- Follow-up workflow commit b024daef initializes MSVC environment with VsDevCmd.bat, exports compiler environment variables, and logs linker/tool/library checks. CI validation is pending.
