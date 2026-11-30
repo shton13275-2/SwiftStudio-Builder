@@ -142,3 +142,5 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Latest Mirror RGB helper/test batch is still pending CI; do not claim validation before checking the runs.
 
 - RGB helper regression: Builder CI #701 failed one unit test because named-color substring matching ran before RGB syntax detection (`red` in the `Color(red:)` parameter). Fixed by prioritizing RGB parsing; SHA d5682dfb verification is pending in Builder CI #702 / Windows Build #131.
+
+- Follow-up test failure #702: RGB parsing regex rejected negative component values, falling through to substring color-name matching. Fixed regex for signed decimal RGB components; pending CI #703 and Windows Build #132 at SHA 8c404b57.
