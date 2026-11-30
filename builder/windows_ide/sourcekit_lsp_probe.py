@@ -210,7 +210,14 @@ def run_probe():
         source_text = "import Foundation\nlet greeting = \"hello\"\npri"
         source_path.write_text(source_text, encoding="utf-8")
         compiler_diagnostics = _resource_paths(swiftc)
-        sdk_roots = compiler_diagnostics.get("windowsSdkRoots", [])\n        probe_env = __import__("os").environ.copy()\n        typecheck_command = [str(swiftc)]\n        if sdk_roots:\n            probe_env["SDKROOT"] = sdk_roots[0]\n            typecheck_command.extend(["-sdk", sdk_roots[0]])\n        typecheck_command.extend(["-typecheck", str(source_path)])\n        typecheck = _run_diagnostic(typecheck_command, cwd=workspace, timeout=45, env=probe_env)
+        sdk_roots = compiler_diagnostics.get("windowsSdkRoots", [])
+        probe_env = __import__("os").environ.copy()
+        typecheck_command = [str(swiftc)]
+        if sdk_roots:
+            probe_env["SDKROOT"] = sdk_roots[0]
+            typecheck_command.extend(["-sdk", sdk_roots[0]])
+        typecheck_command.extend(["-typecheck", str(source_path)])
+        typecheck = _run_diagnostic(typecheck_command, cwd=workspace, timeout=45, env=probe_env)
         workspace_uri = Path(workspace).as_uri()
         stderr_path = Path(workspace) / "sourcekit-lsp.stderr.log"
         with stderr_path.open("w", encoding="utf-8") as stderr_log:
