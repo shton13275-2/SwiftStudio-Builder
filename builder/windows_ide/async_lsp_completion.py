@@ -75,7 +75,8 @@ class AsyncLSPCompletion:
                 self._documents[uri]=(ver,text); line,char=self.position_from_offset(text,offset)
                 if not self._valid(key,gen,ev): raise InterruptedError
                 raw=c.completion(uri,line,char,timeout=self.request_timeout,cancel_event=ev)
-            prefix=completion_prefix(text[:max(0,min(offset,len(text)))])\n            mapped=self.rank_candidates(self.map_candidates(raw),prefix)
+            prefix=completion_prefix(text[:max(0,min(offset,len(text)))])
+            mapped=self.rank_candidates(self.map_candidates(raw),prefix)
             self._queue.put((key,gen,mapped,None))
         except InterruptedError: return
         except Exception as exc: self._queue.put((key,gen,[],str(exc)))
