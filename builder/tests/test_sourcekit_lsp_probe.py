@@ -172,7 +172,7 @@ class SourceKitLSPProbeTests(unittest.TestCase):
             manifest_text = package.read_text(encoding="utf-8")
             self.assertIn('products: [.executable(name: "App", targets: ["App"])],', manifest_text)
             self.assertTrue(main_source.is_file())
-            self.assertEqual(main_source.read_text(encoding="utf-8"), 'print("hi")\n')
+            self.assertEqual(main_source.read_text(encoding="utf-8"), 'let widget = swiftStudioProbeFunction()\nprint(widget.probeMethod())\n')
             completion = Path(tmp) / "CompletionProbe.swift"
             completion.write_text('let greeting = "hello"\npri', encoding="utf-8")
             self.assertNotEqual(completion, main_source)
