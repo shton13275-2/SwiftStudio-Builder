@@ -247,3 +247,10 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Builder CI #744 is fully successful, including 198 unit tests and configured macOS sample/build/package jobs. Run: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46338388925
 - Builder CI #738 had one test-only assertion failure (`pri` matched the substring in `print`); fixed to exact-source assertion. Latest #744 is green.
 - Windows EXE Build #173 is pending and SourceKit-LSP Probe #41 remains in prerequisite installation. No claim of Windows EXE or real SourceKit completion success until these runs finish.
+
+
+### SourceKit-LSP Probe #41 — confirmed diagnosis (2026-11-30)
+- Probe #41 failed at LSP initialization because installed SourceKit-LSP rejected `--log-level debug` (unknown option). Probe and client launch no longer pass that flag. The probe writes debug logging config into an isolated HOME/USERPROFILE configuration folder, not the permanent runner profile.
+- Clean `swiftc -sdk <Windows.sdk> -typecheck` succeeded (exit 0). That verifies the test's implicit standard library use resolves. The inventory scanner's Swift.swiftmodule paths did not find modules, but the successful compiler check prevents claiming stdlib is missing; inventory path assumptions need follow-up.
+- `swift build` failed during manifest evaluation with “Missing or empty JSON output from manifest compilation.” The generated package now declares an executable product explicitly; the next Windows Probe reruns the independent check.
+- Latest remediation CI has not yet completed; do not claim SourceKit-LSP initialize or useful Swift completion success.
