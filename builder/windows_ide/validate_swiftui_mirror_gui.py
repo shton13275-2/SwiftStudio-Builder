@@ -13,7 +13,7 @@ struct MirrorSmokeView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Mirror smoke").font(.title2)
-            Text("Frame trailing").frame(width: 140, alignment: .trailing)
+            Text("Frame trailing").frame(width: 140, alignment: .trailing)\n            Text("Flexible width").frame(maxWidth: .infinity).padding(.horizontal, 12)\n            Text("Bold weight").fontWeight(.bold)
             HStack(alignment: .bottom) {
                 Text("Left").frame(width: 80)
                 Text("Right").foregroundStyle(Color.blue)
@@ -46,7 +46,7 @@ def run_smoke_test():
         root.update()
         texts = [w.cget("text") for w in _all_widgets(preview.content_frame)
                  if isinstance(w, (tk.Label, tk.Button))]
-        expected = {"Mirror smoke", "Frame trailing", "Left", "Right", "Disabled action", "Scrollable card"}
+        expected = {"Mirror smoke", "Frame trailing", "Flexible width", "Bold weight", "Left", "Right", "Disabled action", "Scrollable card"}
         missing = expected - set(texts)
         if missing:
             raise AssertionError(f"Preview widgets missing expected text: {sorted(missing)}")
