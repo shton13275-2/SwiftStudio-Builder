@@ -278,3 +278,11 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Builder CI #744 passed: 198 Python tests and the configured macOS sample, Simulator, generic-device unsigned IPA and reusable build checks: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46338388925
 - Builder CI #738 previously failed due a test assertion incorrectly treating `pri` as absent from `print`; the assertion was corrected and #744 passed.
 - Windows Executable Build #173 and SourceKit-LSP Windows Probe #41 are still pending/in progress. The Windows probe is currently at prerequisite installation; actual typecheck/build/completion outcome is not yet known.
+
+
+## SourceKit-LSP Probe #41 diagnosis and correction (2026-11-30)
+- Probe #41 completed and failed. Its diagnostics artifact: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46338388869/artifacts/15340324088
+- Exact LSP launch failure: SourceKit-LSP 6.4.3 rejected `--log-level debug` as an unknown option. The probe and LSP client now launch without this CLI argument; debug logging is configured through an isolated home `.sourcekit-lsp/config.json` in the probe, following the official configuration approach.
+- `swiftc -sdk <detected Windows.sdk> -typecheck TypecheckProbe.swift` returned exit code 0. Standard-library typecheck is therefore successful for the tested source. Module inventory did not find Swift.swiftmodule in the currently inspected paths; further inventory/layout inspection is needed rather than assuming standard library failure.
+- `swift build` failed during manifest evaluation (“Missing or empty JSON output from manifest compilation”). The generated package now includes an explicit executable product. Re-run status remains pending.
+- Current code correction commits include removal of the unsupported LSP flag and isolated logging configuration. CI verification is pending; editor completion is still not integrated.
