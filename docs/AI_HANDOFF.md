@@ -260,3 +260,9 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Confirmed: the clean Swift compiler typecheck exits 0; SourceKit-LSP initialize succeeds and completion returns 71 items. The package build remains failed, and the returned completion items have not been verified as meaningful app-code completions.
 - SwiftPM reports manifest evaluation failure: “Missing or empty JSON output from manifest compilation.” Adding an explicit executable product did not remove the failure.
 - Next diagnostic records a separate verbose `swift package dump-package` run to expose manifest compile/run details. Root cause is not yet confirmed.
+
+
+### Probe manifest comparison diagnostics (2026-11-30)
+- Added three isolated SwiftPM manifest evaluation diagnostics (minimal package, library target, executable product) using verbose `swift package dump-package`.
+- These are diagnostic-only and do not change the probe's pass/fail criteria. They are intended to compare which manifest shapes fail and collect evidence before attempting a compatibility workaround.
+- Unit test verifies each variant is generated in a separate directory and each diagnostic is invoked. CI result pending.
