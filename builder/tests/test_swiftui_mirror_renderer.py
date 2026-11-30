@@ -1,6 +1,6 @@
 import unittest
 
-from builder.windows_ide.swiftui_mirror_helpers import static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color
+from builder.windows_ide.swiftui_mirror_helpers import static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines
 
 
 class SwiftUIMirrorRendererHelperTests(unittest.TestCase):
@@ -62,7 +62,14 @@ class SwiftUIMirrorRendererHelperTests(unittest.TestCase):
         self.assertEqual(blend_color("#D94B4B", "#FFFFFF", 0), "#FFFFFF")
         self.assertEqual(blend_color("#D94B4B", "#FFFFFF", 1), "#D94B4B")
 
-    def test_numeric_modifier_clamps_values(self):
+    def test_line_limit_helper_ellipsizes_overflow(self):
+        self.assertEqual(truncate_lines("short text", 1, 12), "short text")
+        result = truncate_lines("one two three four five six", 1, 12)
+        self.assertTrue(result.endswith("…"))
+        self.assertLessEqual(len(result), 12)
+        self.assertEqual(truncate_lines("one two three four five six", 2, 12).count("\\n"), 1)
+
+    def test_numeric_modifier_clamps_values(self)
         self.assertEqual(numeric_modifier("padding(12)", maximum=24), 12)
         self.assertEqual(numeric_modifier("padding(-3)", maximum=24), 0)
 

@@ -210,3 +210,9 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Named and RGB Color views are now added to Mirror parser/renderer, with tests and GUI smoke pending CI.
 
 - Color-view batch at SHA 1d080509: Builder CI #721 Python tests passed (184 tests); Windows GUI smoke passed named Color.blue and RGB Color view rendering. Windows EXE packaging/liveness/artifact steps and full Apple build pipeline are still in progress.
+
+
+## Static Color view verification / text truncation batch — 2026-11-30
+- Builder CI #721 fully passed at SHA 1d080509: 184 Python tests, reusable request integration, sample compile, Simulator build/package, unsigned device IPA build/package and upload.
+- Windows EXE Build #150 fully passed at SHA 1d080509: GUI smoke verifies named and RGB Color views; standalone EXE, launch liveness, and artifact upload passed.
+- Static lineLimit approximation is being added; test and GUI validation pending.

@@ -9,7 +9,7 @@ except ImportError:
 
 
 try:
-    from .swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color
+    from .swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines
 except ImportError:
     from swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color
 
@@ -168,6 +168,10 @@ class SwiftUIMirrorPreview:
         if node.modifiers.get("font"):
             font_size, bold = font_spec(node.modifiers.get("font"), default_size=inherited_font_size)
             font_style = "bold" if bold else "normal"
+        if node.kind == "Text" and node.modifiers.get("lineLimit"):
+            line_count = numeric_modifier(node.modifiers.get("lineLimit"), default=1, maximum=12)
+            max_chars = max(8, round(300 / max(1, font_size * 0.55)))
+            label_text = truncate_lines(label_text, line_count, max_chars)
         frame_alignment = _alignment_anchor(node.modifiers.get("frameAlignment"), "center")
         if node.modifiers.get("fontWeight"):
             weight = str(node.modifiers.get("fontWeight")).lower()

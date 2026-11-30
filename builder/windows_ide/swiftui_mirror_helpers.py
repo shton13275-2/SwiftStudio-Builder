@@ -1,5 +1,6 @@
 """Pure color/layout helpers used by the SwiftUI Mirror renderer."""
 import re
+import textwrap
 _BASIC_COLORS = {
     "red": "#D94B4B", "blue": "#3977D5", "green": "#45A36A",
     "orange": "#D98A34", "purple": "#8A62C2", "pink": "#D46A9A",
@@ -147,3 +148,18 @@ def blend_color(color, background, opacity=1.0):
         return color
     channels = [round(s * opacity + d * (1.0 - opacity)) for s, d in zip(src, dest)]
     return "#" + "".join(f"{channel:02X}" for channel in channels)
+
+
+def truncate_lines(text, line_limit, max_chars):
+    """Approximate static SwiftUI lineLimit by wrapping and adding an ellipsis."""
+    limit = max(1, min(12, int(line_limit)))
+    width = max(1, int(max_chars))
+    wrapped = textwrap.wrap(str(text or ""), width=width, break_long_words=True, break_on_hyphens=False)
+    if len(wrapped) <= limit:
+        return str(text or "")
+    kept = wrapped[:limit]
+    last = kept[-1]
+    if len(last) >= width:
+        last = last[:max(1, width - 1)]
+    kept[-1] = last.rstrip() + "…"
+    return "\n".join(kept)

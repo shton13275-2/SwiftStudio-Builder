@@ -191,3 +191,5 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Mirror now supports static opacity blending (verified in #720/#149); the next batch parses and renders named/RGB Color views. Validation pending.
 
 - Color-view batch at SHA 1d080509: Builder CI #721 Python tests passed (184 tests); Windows GUI smoke passed named Color.blue and RGB Color view rendering. Windows EXE packaging/liveness/artifact steps and full Apple build pipeline are still in progress.
+
+- Static Color views (named/RGB) verified by Builder CI #721 and Windows Build #150. Next Mirror batch approximates Text lineLimit with wrap/truncation/ellipsis; validation pending.

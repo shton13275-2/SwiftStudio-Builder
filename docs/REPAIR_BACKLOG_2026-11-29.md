@@ -112,3 +112,6 @@ Probe #17: installation/tool discovery and probe tests passed; actual typecheck 
 - Named and RGB Color views added; pending tests/GUI validation.
 
 - Color-view batch at SHA 1d080509: Builder CI #721 Python tests passed (184 tests); Windows GUI smoke passed named Color.blue and RGB Color view rendering. Windows EXE packaging/liveness/artifact steps and full Apple build pipeline are still in progress.
+
+- Static Color view support verified in Builder CI #721 and Windows Build #150.
+- Text lineLimit truncation approximation added; pending CI and GUI smoke.

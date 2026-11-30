@@ -57,6 +57,14 @@ class SwiftUIMirrorParserTests(unittest.TestCase):
         self.assertEqual(result.root.kind, "Color")
         self.assertEqual(result.root.modifiers.get("color"), "Color(red:0.2,green:0.5,blue:1.0)")
 
+    def test_line_limit_modifier_is_parsed(self):
+        result = parse_swiftui_preview("""
+        var body: some View {
+            Text("Truncate").lineLimit(1)
+        }
+        """)
+        self.assertEqual(result.root.modifiers.get("lineLimit"), "1")
+
     def test_static_container_background_is_parsed(self):
         result = parse_swiftui_preview("""
         var body: some View {
