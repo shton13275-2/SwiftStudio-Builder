@@ -64,7 +64,6 @@ Builder CI #569 completed successfully, including all configured tests and build
 1. Verify latest Builder CI for accelerated-development changes and the current SwiftUI Mirror batch.
 2. Verify latest Windows EXE build and flexible-frame GUI smoke.
 3. Continue SourceKit-LSP diagnosis; retain static completion fallback until actual nonempty completions succeed.
-4. Move remaining synchronous Connect/Submit/Dispatch network actions to workers with progress and safe UI updates. Check Build status/listing and artifact download/inspection are now asynchronous.
 4. Workflow files are now shown in a restricted tree view and prominently flagged in source review; verify CI.
 5. Pin reusable workflow/tool versions or define a versioned release/update policy.
 6. Validate interactive Windows runtime when available.

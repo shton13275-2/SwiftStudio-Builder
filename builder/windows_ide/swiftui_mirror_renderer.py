@@ -155,7 +155,9 @@ class SwiftUIMirrorPreview:
             alignment = str(node.modifiers.get("multilineTextAlignment", ".leading"))
             justify = "center" if ".center" in alignment else "right" if ".trailing" in alignment else "left"
             widget = tk.Label(parent, text=label_text, background=background, foreground=foreground, font=("Segoe UI", font_size, font_style), anchor=frame_alignment if "frameAlignment" in node.modifiers else getattr(parent, "_mirror_anchor", "w"), justify=justify, wraplength=300)
-        pad_left, pad_top, pad_right, pad_bottom = padding_insets(node.modifiers.get("padding"), default=10, maximum=24)\n        flex = frame_flex(node.modifiers.get("frame"))\n        if node.modifiers.get("fontWeight"):\n            weight = str(node.modifiers.get("fontWeight")).lower()\n            font_style = "bold" if any(item in weight for item in ("bold", "semibold", "heavy", "black")) else "normal"
+        if node.modifiers.get("fontWeight"):
+            weight = str(node.modifiers.get("fontWeight")).lower()
+            font_style = "bold" if any(item in weight for item in ("bold", "semibold", "heavy", "black")) else "normal"
         pack_side = "left" if getattr(parent, "_mirror_orientation", "vertical") == "horizontal" else "top"
         pack_anchor = getattr(parent, "_mirror_anchor", "center")
         spacing = numeric_modifier(getattr(parent, "_mirror_spacing", 6), default=6, maximum=32)
