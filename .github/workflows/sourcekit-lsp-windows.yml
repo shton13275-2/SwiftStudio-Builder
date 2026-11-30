@@ -129,7 +129,38 @@ jobs:
           Write-Host "Swift executable: $swiftPath"
           Write-Host "SourceKit-LSP executable: $lspPath"
           $toolBin = Split-Path -Parent $lspPath
+
+          # Swift Windows executables need runtime DLL directories on PATH.
+          # Manifest compilation also uses XCTest/Testing runtime bins.
+          $runtimeBins = @()
+          foreach ($root in $swiftRoots) {
+            $runtimeRoot = Join-Path $root "Runtimes"
+            if (Test-Path $runtimeRoot) {
+              $runtimeBins += Get-ChildItem -Path $runtimeRoot -Directory -ErrorAction SilentlyContinue |
+                ForEach-Object { Join-Path $_.FullName "usr\bin" } |
+                Where-Object { Test-Path $_ }
+            }
+            $platformRoot = Join-Path $root "Platforms"
+            if (Test-Path $platformRoot) {
+              $runtimeBins += Get-ChildItem -Path $platformRoot -Directory -ErrorAction SilentlyContinue |
+                ForEach-Object {
+                  $libraryRoot = Join-Path $_.FullName "Windows.platform\Developer\Library"
+                  if (Test-Path $libraryRoot) {
+                    Get-ChildItem -Path $libraryRoot -Directory -ErrorAction SilentlyContinue |
+                      ForEach-Object { Join-Path $_.FullName "usr\bin" } |
+                      Where-Object { Test-Path $_ }
+                  }
+                }
+            }
+          }
+          $runtimeBins = @($runtimeBins | Select-Object -Unique)
           Add-Content -Path $env:GITHUB_PATH -Value $toolBin
+          foreach ($runtimeBin in $runtimeBins) {
+            Add-Content -Path $env:GITHUB_PATH -Value $runtimeBin
+          }
+          Write-Host "Swift tool bin: $toolBin"
+          Write-Host "Runtime and developer library PATH entries:"
+          $runtimeBins | ForEach-Object { Write-Host "  $_" }
 
       - name: Run probe unit tests
         run: python -m unittest builder.tests.test_sourcekit_lsp_probe -v
