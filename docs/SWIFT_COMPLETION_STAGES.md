@@ -114,3 +114,8 @@ Current assessed capability is Level 2/5, corresponding to C0 baseline. **Curren
 - Validation of the new C2 instrumentation is pending in SourceKit-LSP Probe #93, Builder CI #796 and Windows EXE Build #224. C2 is not yet marked complete until these runs and artifacts are inspected.
 - Probe #60 artifact: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46356366940
 - Probe #92 artifact: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46419573702
+
+
+### C2 diagnostic parser correction (2026-11-30)
+- Builder CI #797 found the new exit-code regex was over-escaped and parsed `exitCode` as null; this was a test failure in the newly added diagnostic helper, not the Windows LSP run.
+- Corrected the regex in commit `5e6057a5`. Runs SourceKit-LSP Probe #95, Builder CI #798 and Windows EXE Build #226 are pending. C2 remains open until they finish and the probe report is inspected.
