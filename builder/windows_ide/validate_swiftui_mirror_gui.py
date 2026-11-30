@@ -13,6 +13,7 @@ struct MirrorSmokeView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Mirror smoke").font(.title2)
+            VStack { Text("Background child") }.background(Color(red: 0.2, green: 0.5, blue: 1.0))
             Text("Frame trailing").frame(width: 140, alignment: .trailing)
             Text("Flexible width").frame(maxWidth: .infinity).padding(.horizontal, 12)
             Text("Bold weight").fontWeight(.bold)
@@ -52,6 +53,10 @@ def run_smoke_test():
         missing = expected - set(texts)
         if missing:
             raise AssertionError(f"Preview widgets missing expected text: {sorted(missing)}")
+        background_frame = next((w for w in _all_widgets(preview.content_frame)
+                                if isinstance(w, tk.Frame) and w.cget("background") == "#3380FF"), None)
+        if background_frame is None:
+            raise AssertionError("Static RGB background should be applied to a container frame.")
         scroll_frames = [w for w in _all_widgets(preview.content_frame) if hasattr(w, "_mirror_scroll_canvas")]
         if not scroll_frames:
             raise AssertionError("ScrollView should create a scrollable canvas.")
