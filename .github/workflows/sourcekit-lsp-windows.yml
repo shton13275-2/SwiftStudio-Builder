@@ -50,6 +50,43 @@ jobs:
           }
           Write-Host "Required MSVC x64 and Windows SDK components are installed."
 
+      - name: Initialize MSVC developer environment
+        shell: pwsh
+        run: |
+          $vswhere = "$env:ProgramFiles(x86)\Microsoft Visual Studio\Installer\vswhere.exe"
+          if (-not (Test-Path $vswhere)) { throw "vswhere.exe not found" }
+          $vsInstall = & $vswhere -latest -products * -property installationPath | Select-Object -First 1
+          if (-not $vsInstall) { throw "Visual Studio installation not found" }
+          $devCmd = Join-Path $vsInstall "Common7\Tools\VsDevCmd.bat"
+          if (-not (Test-Path $devCmd)) { throw "VsDevCmd.bat not found at $devCmd" }
+          $envScript = Join-Path $env:TEMP "swiftstudio-vsenv.cmd"
+          Set-Content -Path $envScript -Encoding ASCII -Value "@echo off`r`ncall `"$devCmd`" -arch=x64 -host_arch=x64 >nul`r`nif errorlevel 1 exit /b %errorlevel%`r`nset"
+          $envLines = & cmd.exe /d /c $envScript
+          if ($LASTEXITCODE -ne 0) { throw "VsDevCmd environment initialization failed ($LASTEXITCODE)" }
+          $exportNames = @("PATH", "INCLUDE", "LIB", "LIBPATH", "VSCMD_VER", "VSCMD_ARG_TGT_ARCH", "VSCMD_ARG_HOST_ARCH")
+          foreach ($line in $envLines) {
+            $separator = $line.IndexOf("=")
+            if ($separator -le 0) { continue }
+            $name = $line.Substring(0, $separator)
+            if ($exportNames -contains $name) {
+              Add-Content -Path $env:GITHUB_ENV -Value ($line)
+            }
+          }
+          Write-Host "Initialized MSVC developer environment from: $vsInstall"
+          where.exe cl
+          where.exe link
+          $libDirs = $envLines | Where-Object { $_ -like "LIB=*" } | Select-Object -First 1
+          if ($libDirs) {
+            $libValue = $libDirs.Substring(4)
+            foreach ($lib in @("msvcrt.lib", "oldnames.lib", "msvcprt.lib")) {
+              $found = $false
+              foreach ($dir in ($libValue -split ";")) {
+                if ($dir -and (Test-Path (Join-Path $dir $lib))) { $found = $true; break }
+              }
+              Write-Host "$lib available in MSVC LIB environment: $found"
+            }
+          }
+
       - name: Install Swift Toolchain from WinGet
 
         shell: pwsh
