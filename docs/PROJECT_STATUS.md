@@ -233,3 +233,5 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 ## Property-wrapper completion batch — 2026-11-30
 - Static SwiftUI Color view and Text lineLimit batches verified by Builder CI #721/#723 and Windows Build #150/#152.
 - Property-wrapper completion candidates (@State, @Binding, @StateObject, @ObservedObject, @Environment, @FocusState, @AppStorage, @Published, @ViewBuilder, etc.) and automatic @ trigger added; CI pending.
+
+- Property-wrapper completion batch at SHA 21c3ca99: Builder CI #725 fully passed (187 unit tests, reusable integration, Swift sample, Simulator build/package, unsigned device IPA build/package/upload); Windows EXE Build #154 fully passed (GUI smoke, packaging, launch, upload). SourceKit-LSP Probe #20 is still installing Swift toolchain and has no result yet.
