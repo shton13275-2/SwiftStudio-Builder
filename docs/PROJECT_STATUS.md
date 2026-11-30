@@ -226,3 +226,5 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Builder CI #723 fully passed at SHA ca69b99c: 186 tests, reusable request integration, sample compile, Simulator build/package, unsigned device IPA build/package/upload.
 - Windows EXE Build #152 fully passed at SHA ca69b99c: GUI lineLimit smoke, EXE package, launch smoke, upload.
 - Static Image symbol-name placeholder display is added in the next batch; CI pending.
+
+- Image symbol-name placeholder batch at SHA f6bf9ac4: Builder CI #724 Python tests passed (186 tests); Windows EXE Build #153 passed GUI smoke, PyInstaller build, launch smoke, and artifact upload. Builder CI #724 Simulator/device pipeline is still in progress.
