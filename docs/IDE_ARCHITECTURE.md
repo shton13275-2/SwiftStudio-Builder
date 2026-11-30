@@ -112,3 +112,9 @@ The Windows EXE workflow's smoke test only verifies that the process remains ali
 ### Remediation verification update (2026-11-30)
 - Builder CI #744 passed all jobs, including 198 Python tests and the configured Apple build/package checks.
 - Windows EXE Build #173 is pending; SourceKit-LSP Windows Probe #41 has not yet reached the completion test. The actual Windows completion outcome remains unknown.
+
+
+### SourceKit-LSP Probe #41 diagnosis
+- Confirmed launch issue: Swift 6.4.3 SourceKit-LSP rejects `--log-level` CLI flag. The client and probe now omit it; probe logging is configured through isolated user config.
+- Clean Swift typecheck with detected SDK passed. Package build manifest evaluation failed; generated package now declares an executable product and will be retested.
+- Probe rerun is pending. LSP is still not wired into the editor; static completion remains the active fallback.
