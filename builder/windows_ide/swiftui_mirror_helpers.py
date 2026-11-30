@@ -78,3 +78,39 @@ def alignment_anchor(alignment, default="center"):
     if vertical:
         return vertical
     return default
+
+
+def padding_insets(raw, default=10, maximum=24):
+    """Return approximate Tk padding (left, top, right, bottom) for static SwiftUI padding."""
+    value = str(raw or "").strip()
+    if value in ("True", "", "None"):
+        amount = max(0, min(maximum, default))
+        return amount, amount, amount, amount
+    amount_match = re.search(r"(-?\\d+(?:\\.\\d+)?)", value)
+    amount = max(0, min(maximum, round(float(amount_match.group(1))))) if amount_match else default
+    # Recognize edge-only .padding(.horizontal/.vertical/.leading/.trailing/.top/.bottom)
+    edge = re.search(r"\\.([A-Za-z]+)", value)
+    if edge:
+        name = edge.group(1).lower()
+        if name == "horizontal":
+            return amount, 0, amount, 0
+        if name == "vertical":
+            return 0, amount, 0, amount
+        if name == "leading":
+            return amount, 0, 0, 0
+        if name == "trailing":
+            return 0, 0, amount, 0
+        if name == "top":
+            return 0, amount, 0, 0
+        if name == "bottom":
+            return 0, 0, 0, amount
+    return amount, amount, amount, amount
+
+
+def frame_flex(raw):
+    """Detect static maxWidth/maxHeight infinity requests, without evaluating Swift."""
+    value = str(raw or "")
+    return {
+        "maxWidth": bool(re.search(r"maxWidth\\s*:\s*\\.infinity", value)),
+        "maxHeight": bool(re.search(r"maxHeight\\s*:\s*\\.infinity", value)),
+    }
