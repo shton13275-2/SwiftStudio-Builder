@@ -98,7 +98,8 @@ class SwiftUIMirrorPreview:
                 orientation = "horizontal"
             else:
                 orientation = "vertical"
-            frame = tk.Frame(parent, background=bg)
+            frame_background = _static_color(node.modifiers.get("background"), bg)
+            frame = tk.Frame(parent, background=frame_background)
             frame._mirror_orientation = orientation
             frame._mirror_spacing = numeric_modifier(node.modifiers.get("spacing"), default=6, maximum=32)
             if node.kind == "ZStack":
@@ -177,8 +178,9 @@ class SwiftUIMirrorPreview:
 
     def _render_scroll_view(self, parent, node, bg, fg, pack_widget=True):
         orientation = node.modifiers.get("orientation", "vertical")
-        frame = tk.Frame(parent, background=bg)
-        canvas = tk.Canvas(frame, background=bg, highlightthickness=0)
+        scroll_bg = _static_color(node.modifiers.get("background"), bg)
+        frame = tk.Frame(parent, background=scroll_bg)
+        canvas = tk.Canvas(frame, background=scroll_bg, highlightthickness=0)
         scrollbar = ttk.Scrollbar(frame, orient=orientation, command=canvas.xview if orientation == "horizontal" else canvas.yview)
         if orientation == "horizontal":
             canvas.configure(xscrollcommand=scrollbar.set)
@@ -188,7 +190,7 @@ class SwiftUIMirrorPreview:
             canvas.configure(yscrollcommand=scrollbar.set)
             scrollbar.pack(side="right", fill="y")
             canvas.pack(side="left", fill="both", expand=True)
-        inner = tk.Frame(canvas, background=bg)
+        inner = tk.Frame(canvas, background=scroll_bg)
         inner._mirror_orientation = orientation
         inner._mirror_spacing = numeric_modifier(node.modifiers.get("spacing"), default=6, maximum=32)
         window_id = canvas.create_window(0, 0, window=inner, anchor="nw")
@@ -196,7 +198,7 @@ class SwiftUIMirrorPreview:
         canvas.bind("<Configure>", lambda event: canvas.itemconfigure(
             window_id, **({"width": event.width} if orientation == "vertical" else {"height": event.height})))
         for child in node.children:
-            self._render_node(inner, child, bg, fg)
+            self._render_node(inner, child, scroll_bg, fg)
         frame._mirror_scroll_canvas = canvas
         frame._mirror_scrollbar = scrollbar
         frame._mirror_scroll_orientation = orientation
