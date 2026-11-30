@@ -50,9 +50,10 @@ class SourceKitLSPProbeTests(unittest.TestCase):
                            "}\n"
                            "func swiftStudioProbeFunction() -> SwiftStudioProbeWidget { SwiftStudioProbeWidget() }\n")
             self.assertEqual(fixture.read_text(encoding="utf-8"),
-                             "SwiftStudioProbeW\nswiftStudioProbeF\n"
+                             "pri\nSwiftStudioProbeW\nswiftStudioProbeF\n"
                              "SwiftStudioProbeWidget().probeV\nSwiftStudioProbeWidget().probeM\n")
-            self.assertEqual([case["name"] for case in cases], ["type", "function", "property", "method"])
+            self.assertEqual([case["name"] for case in cases], ["standard", "type", "function", "property", "method"])
+            self.assertEqual([case["line"] for case in cases], [0, 1, 2, 3, 4])
             self.assertEqual([case["character"] for case in cases], [len(case["prefix"]) for case in cases])
 
     def test_failure_line_extractor_captures_linker_errors_and_bounds_output(self):
