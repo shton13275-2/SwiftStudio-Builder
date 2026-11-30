@@ -20,7 +20,7 @@ Purpose: establish the current fallback, LSP probe status, and reliable baseline
 Acceptance/evidence: SourceKit-LSP Probe #60 returned 71 candidates; `print(` quality check passed. Static fallback remains active. Index-preparation build exit 2 remains separately unresolved.
 Do not repeat unless baseline evidence becomes stale or a regression requires it.
 
-### C1 — Project Symbol Completion Verification (next)
+### C1 — Project Symbol Completion Verification (complete)
 Purpose: prove that SourceKit-LSP can complete symbols declared in the probe workspace, not merely standard-library entries.
 Tasks:
 1. Inspect the current probe generator, LSP client, test fixture and report format.
@@ -29,7 +29,7 @@ Tasks:
 4. Add unit tests for fixture generation and quality assertions, including negative cases (empty candidates and missing expected symbol).
 5. Run probe tests and the Windows SourceKit-LSP workflow. Inspect actual report/log/artifact; do not treat queued runs as passes.
 6. If probe confirms symbols, record the evidence and identify remaining integration blockers. If it fails, diagnose using captured output and make only focused fixes; repeat verification.
-Acceptance: real Windows probe succeeds with standard-library and project-local symbol assertions, the test suite passes, and the report/artifact proves what was returned. Editor integration is explicitly not part of this stage.
+Verified 2026-11-30: SourceKit-LSP Windows Probe #92 passed on commit `2098301ff9e0c28958623bfa758599e7f43a9426`. The artifact reports `completionDocumentReady=true`, no readiness wait error, and all 8 completion checks passed: type expression, annotation, metatype, cast, function, property, method, and standard-library `print` completion. The probe tests and Windows LSP run passed. Artifact: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46419573702 . This validates the readiness-wait mitigation for this run; it is not proof the original failure was solely a timing race. Editor integration remains outside C1.
 
 ### C2 — Indexing/Project Context Failure Diagnosis
 Purpose: resolve the separate indexing-preparation build failure currently reported with exit code 2.
