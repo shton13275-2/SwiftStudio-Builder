@@ -292,3 +292,9 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Probe #54 at SHA a88693c2: standard-library typecheck succeeded; LSP initialize succeeded and completion returned 71 items, but SwiftPM build/dump-package and all three manifest variants failed.
 - Verbose manifest compile output showed library search paths for Visual Studio 18 Enterprise and the Windows SDK, but did not reveal a clear underlying linker diagnostic in the artifact. Root cause is still unconfirmed.
 - Follow-up workflow commit b024daef initializes MSVC environment with VsDevCmd.bat, exports compiler environment variables, and logs linker/tool/library checks. CI validation is pending.
+
+
+## Probe #56 — MSVC environment confirmed; manifest diagnostics need deeper capture (2026-11-30)
+- Probe #56 at commit `780e5c9f`: Visual Studio 18 Enterprise was detected and `VsDevCmd.bat` initialized; Swift 6.4.3 installed; unit tests passed; compiler typecheck and LSP initialize succeeded; completion returned 71 items.
+- SwiftPM `dump-package`, `build`, and all three minimal manifest variants still report `Missing or empty JSON output from manifest compilation`. MSVC environment is now present, but the underlying manifest executable/link/runtime failure is not yet exposed clearly enough to identify root cause.
+- Next probe update retains longer subprocess output and extracts concise failure lines from compiler/linker output. Completion items are not yet quality-validated or integrated.
