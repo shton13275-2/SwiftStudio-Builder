@@ -103,3 +103,5 @@ Probe #17: installation/tool discovery and probe tests passed; actual typecheck 
 
 - Container font/fontWeight inheritance verified by Builder CI #717 and Windows Build #146.
 - Static opacity blending is the next planned Mirror improvement; not yet implemented.
+
+- Opacity batch initial CI #718 failed due a missing colon in a newly added test; Windows #147 also failed because the smoke script imported that test module. The syntax was corrected at SHA 01df2bde. A follow-up fix corrected expected 50% RGB blend rounding (`#ECA5A5`) and the fallback import list at SHA 16435223. Builder CI #720 / Windows Build #149 are pending.
