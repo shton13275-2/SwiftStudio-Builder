@@ -64,7 +64,7 @@ def run_smoke_test():
         sized_frame = sized_label.master
         if sized_frame.cget("width") != 180 or sized_frame.cget("height") != 60:
             raise AssertionError(f"Container frame dimensions should be respected, got {(sized_frame.cget('width'), sized_frame.cget('height'))}.")
-        if sized_frame.pack_info().get("padx") != (10, 10):
+        if sized_frame.pack_info().get("padx") != 10:
             raise AssertionError(f"Horizontal container padding should include the base margin, got {sized_frame.pack_info()}")
         flex_label = next(w for w in _all_widgets(preview.content_frame)
                           if isinstance(w, tk.Label) and w.cget("text") == "Flexible container")

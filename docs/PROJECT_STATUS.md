@@ -177,3 +177,5 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - SwiftUI Mirror container sizing/padding approximation added at the latest batch (renderer, GUI smoke, parser test). CI validation is pending; no pass claim yet.
 
 - Windows EXE Build #141 failed GUI smoke after container sizing/padding was added: ZStack branch did not initialize `pack_anchor` before the shared pack call. Fixed by assigning the ZStack alignment anchor to `pack_anchor` at SHA 410e6286; verification is pending.
+
+- Windows GUI smoke #143 reached the container sizing checks and failed because Tk reports uniform `padx` as scalar `10`, while the test expected `(10, 10)`. The renderer padding value itself was correct; test assertion is corrected to scalar 10 in the next commit.
