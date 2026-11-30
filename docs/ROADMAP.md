@@ -61,7 +61,7 @@ Read [PROJECT_STATUS.md](PROJECT_STATUS.md) and [AI_HANDOFF.md](AI_HANDOFF.md) f
 - [ ] Live repository validation.
 
 ## Swift editor intelligence
-- [x] Static local fallback candidates and prefix filtering.
+- [x] Static local fallback candidates and prefix filtering.\n- [x] Expanded SwiftUI member modifier fallback candidates with call syntax (CI pending).
 - [x] Popup manual/automatic trigger, keyboard selection, insertion and dismissal.
 - [x] SourceKit-LSP discovery button.
 - [x] JSON-RPC client transport groundwork and unit tests.
