@@ -159,3 +159,10 @@ Probe #17: installation/tool discovery and probe tests passed; actual typecheck 
 - [x] Add regression tests for package/workspace and SDK selection, and notification retention.
 - [ ] Inspect CI and Windows Probe rerun before marking remediation verified.
 - [ ] Keep LSP disconnected from IDE completion until nonempty useful Swift completions are verified.
+
+
+### Remediation verification checkpoint (2026-11-30)
+- [x] Builder CI #744 passed: 198 unit tests and configured macOS build/package checks. Link: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46338388925
+- [x] Correct the false-failure assertion in test_package_workspace_has_separate_valid_build_and_completion_files; the test must compare exact clean-source text, not search for `pri` within `print`.
+- [ ] Windows EXE Build #173 completion.
+- [ ] SourceKit-LSP Probe #41 prerequisite install, toolchain install, typecheck/package-build/completion results, and diagnostics artifact review.
