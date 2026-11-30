@@ -19,7 +19,7 @@ try:
     from .swiftui_mirror_renderer import SwiftUIMirrorPreview
 except ImportError:  # Running this file directly from the repository root
     from project_templates import sanitize_project_name, write_project
-    from editor_helpers import SWIFT_PATTERNS, line_number_text, find_swift_tokens, project_tree_entries
+    from editor_helpers import SWIFT_PATTERNS, line_number_text, find_swift_tokens, project_tree_entries, completion_popup_position
     from credential_store import load_github_token, store_github_token
     from source_submission import collect_submission_files
     from sync_preview import build_sync_preview
