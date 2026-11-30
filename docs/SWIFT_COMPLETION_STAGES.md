@@ -76,3 +76,8 @@ For each requested stage:
 
 ## Current stage pointer
 Current assessed capability is Level 2/5, corresponding to C0 baseline. **Current stage: C1 — Project Symbol Completion Verification (in progress).** Fixture generation, exact-label assertions, and probe requests have been added. Windows SourceKit-LSP Probe and Builder CI verification are pending; do not mark C1 complete until the real report/artifact is inspected.
+
+
+### C1 diagnostic note — Probe #74 (2026-11-30)
+- Artifact inspection: project function/property/method checks passed; type completion returned empty candidates. Standard-library `print(` gate passed (71 items). SwiftPM build failed because the fixture source used a bare type as a value, so the test workspace was not valid Swift.
+- Follow-up fix: type fixture is now `let probeType: SwiftStudioProbeWidget = SwiftStudioProbeWidget()`, placing cursor within the type annotation while preserving valid source; test expectation updated. Probe #75 and Builder CI #776 are pending. This is not a C1 pass; inspect the follow-up artifact and completed CI first.
