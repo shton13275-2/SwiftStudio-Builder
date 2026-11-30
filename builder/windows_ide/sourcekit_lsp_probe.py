@@ -263,6 +263,15 @@ def _write_lsp_workspace_config(workspace, selected_sdk, target_triple="x86_64-u
     return config_path
 
 
+def _write_sourcekit_lsp_user_config(home, log_level="debug"):
+    """Write the global SourceKit-LSP logging config in an isolated probe home."""
+    config_dir = Path(home) / ".sourcekit-lsp"
+    config_dir.mkdir(parents=True, exist_ok=True)
+    config_path = config_dir / "config.json"
+    config_path.write_text(json.dumps({"logging": {"level": log_level}}, indent=2), encoding="utf-8")
+    return config_path
+
+
 def run_probe():
     executable = detect_sourcekit_lsp()
     if not executable:
@@ -282,6 +291,13 @@ def run_probe():
         sdk_roots = compiler_diagnostics.get("windowsSdkRoots", [])
         selected_sdk = compiler_diagnostics.get("selectedWindowsSdkRoot")
         probe_env = __import__("os").environ.copy()
+        lsp_home = workspace / "lsp-home"
+        lsp_home.mkdir()
+        user_config_path = _write_sourcekit_lsp_user_config(lsp_home, "debug")
+        probe_env["HOME"] = str(lsp_home)
+        probe_env["USERPROFILE"] = str(lsp_home)
+        probe_env["HOMEDRIVE"] = str(lsp_home.drive or "C:")
+        probe_env["HOMEPATH"] = str(lsp_home.relative_to(lsp_home.anchor)) if lsp_home.anchor else str(lsp_home)
         typecheck_source = workspace / "TypecheckProbe.swift"
         typecheck_source.write_text('print("hi")\n', encoding="utf-8")
         typecheck_command = [str(swiftc)]
@@ -304,7 +320,7 @@ def run_probe():
         initialize_status = "not attempted"
         with stderr_path.open("w", encoding="utf-8") as stderr_log:
             proc = subprocess.Popen(
-                [executable, "--log-level", "debug"], cwd=workspace, stdin=subprocess.PIPE,
+                [executable], cwd=workspace, stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE, stderr=stderr_log, env=probe_env,
             )
             try:
@@ -372,6 +388,7 @@ def run_probe():
             "swift": str(swift) if swift.is_file() else None,
             "workspacePackage": str(package_path),
             "sourcekitLspWorkspaceConfig": str(lsp_config_path),
+            "sourcekitLspUserConfig": str(user_config_path),
             "compilerResourceDiagnostics": compiler_diagnostics,
             "standardLibraryTypecheck": typecheck,
             "swiftPackageBuild": package_build,
