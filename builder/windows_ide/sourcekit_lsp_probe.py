@@ -86,7 +86,7 @@ def _extract_failure_lines(output):
                 "failed to", "missing or empty json", "invalid manifest", "exit code", "exception")
     selected = [line.strip() for line in str(output or "").splitlines()
                 if any(pattern in line.lower() for pattern in patterns)]
-    return selected[-40]
+    return selected[-40:]
 
 
 def _run_diagnostic(command, cwd, timeout=30, env=None):
