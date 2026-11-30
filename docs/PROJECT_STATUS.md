@@ -59,7 +59,7 @@ Builder CI #569 completed successfully, including all configured tests and build
 - Full UI responsive behavior during slow network requests.
 - Signed/device installation; this is intentionally excluded.
 
-## Open priorities
+## Accelerated development workflow\n\n- Added [Accelerated Development](ACCELERATED_DEVELOPMENT.md) policy: batch coherent changes, use tiered verification, parallelize independent work, and prioritize release scope.\n- Builder CI now skips docs-only push changes and runs Python unit tests in a separate parallel job; full build/package job has a 45-minute timeout. Manual dispatch remains available. These workflow changes are pending CI validation.\n\n## Open priorities
 
 1. Verify the latest Builder CI for audit repairs.
 2. Continue SourceKit-LSP diagnosis; retain static completion fallback until actual nonempty completions succeed.
