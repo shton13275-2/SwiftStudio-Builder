@@ -58,7 +58,7 @@ class SwiftUIMirrorRendererHelperTests(unittest.TestCase):
         self.assertEqual(opacity_value("1.5"), 1.0)
 
     def test_opacity_blends_hex_colors(self):
-        self.assertEqual(blend_color("#D94B4B", "#FFFFFF", 0.5), "#ECA6A6")
+        self.assertEqual(blend_color("#D94B4B", "#FFFFFF", 0.5), "#ECA5A5")
         self.assertEqual(blend_color("#D94B4B", "#FFFFFF", 0), "#FFFFFF")
         self.assertEqual(blend_color("#D94B4B", "#FFFFFF", 1), "#D94B4B")
 

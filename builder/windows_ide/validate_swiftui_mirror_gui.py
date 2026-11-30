@@ -68,7 +68,7 @@ def run_smoke_test():
             raise AssertionError(f"Container foreground modifier should be inherited by child text, got {inherited_color.cget('foreground')!r}")
         half_opacity = next(w for w in _all_widgets(preview.content_frame)
                             if isinstance(w, tk.Label) and w.cget("text") == "Half opacity")
-        if half_opacity.cget("foreground") != "#ECA6A6":
+        if half_opacity.cget("foreground") != "#ECA5A5":
             raise AssertionError(f"Half opacity should blend red with the light background, got {half_opacity.cget('foreground')!r}")
         sized_label = next(w for w in _all_widgets(preview.content_frame)
                            if isinstance(w, tk.Label) and w.cget("text") == "Sized container")
