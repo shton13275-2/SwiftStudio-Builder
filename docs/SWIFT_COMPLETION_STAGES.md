@@ -75,7 +75,7 @@ For each requested stage:
 8. Stop at stage boundary and summarize. Continue only if the user asked for multiple stages or says to continue.
 
 ## Current stage pointer
-Current assessed capability is Level 2/5, corresponding to C0 baseline. **Current stage: C1 — Project Symbol Completion Verification (in progress).** Fixture generation, exact-label assertions, and probe requests have been added. Windows SourceKit-LSP Probe and Builder CI verification are pending; do not mark C1 complete until the real report/artifact is inspected.
+Current assessed capability is Level 2/5, corresponding to C0 baseline. **Current stage: C2 — Indexing/Project Context Failure Diagnosis (in progress).** C1 is verified complete from Probe #92. The current report captures and gates the SourceKit-LSP indexing-preparation command/result; CI verification of the new diagnostic gate is pending.
 
 
 ### C1 diagnostic note — Probe #74 (2026-11-30)
@@ -105,3 +105,12 @@ Current assessed capability is Level 2/5, corresponding to C0 baseline. **Curren
 ### Probe #85 result and type-context adjustment (2026-11-30)
 - Probe #85 confirms the target fixture is indexed: project function, property, and method completions pass; standard completion passes. Type completion alone returned an empty candidate list. The fixture queried in a type-annotation context (`let probeType: SwiftStudioProbeW...`), which is not a demonstrated supported context in this probe.
 - Changed the type query to expression context (`let probeType = SwiftStudioProbeW...`) to test type-name completion as an expression, and updated the cursor-offset test. Commits: probe `a9a08150`, test `ff859ca5`. Awaiting new Windows Probe and CI validation; C1 remains incomplete.
+
+
+## Completion Stage C2 execution — 2026-11-30
+- Inspected Probe #60 and #92 artifacts. In #60, SourceKit-LSP's `--experimental-prepare-for-indexing` build ended with exit code 2 after only initial SwiftPM setup steps; the notification stream did not include the compiler/linker failure details. Root cause for that earlier exit 2 is not established.
+- Probe #92's indexing-preparation command ran the target build and reported `Finished with exit code 0 in 3.5161316 seconds`; subsequent index action also reported exit code 0. The same run's standalone SwiftPM build and project-symbol completion checks passed.
+- Added a structured indexing-preparation summary parser to the probe report (command captured, terminal exit code, duration and status) and made probe acceptance require command capture plus exit code 0. Added unit tests for success, failure and missing diagnostics.
+- Validation of the new C2 instrumentation is pending in SourceKit-LSP Probe #93, Builder CI #796 and Windows EXE Build #224. C2 is not yet marked complete until these runs and artifacts are inspected.
+- Probe #60 artifact: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46356366940
+- Probe #92 artifact: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46419573702
