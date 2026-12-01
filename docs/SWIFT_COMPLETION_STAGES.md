@@ -199,3 +199,7 @@ Current assessed capability remains Level 2/5: LSP completions are proven on the
 
 ## C5 duplicate-count assertion correction — 2026-12-01
 - Two duplicate pairs are intentionally represented (LoadProfile/loadProfile and Apple/apple), so normalization should remove 2 duplicate entries. The previous benchmark assertion incorrectly expected one; CI caught the fixture-accounting error. This is not a production completion regression. Rerun pending.
+
+
+## C5 syntax fix — 2026-12-01
+- CI #812 exposed a missing closing parenthesis in the corrected duplicate-count assertion, causing benchmark test module import failure (SyntaxError). Fixed assertion syntax and clarified fixture comment. CI rerun pending.

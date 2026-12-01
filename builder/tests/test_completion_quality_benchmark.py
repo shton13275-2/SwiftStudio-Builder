@@ -93,8 +93,8 @@ class CompletionQualityBenchmark(unittest.TestCase):
         self.assertEqual(expected_top_hits, case_count)
         self.assertEqual(expected_in_top5_hits, case_count)
         self.assertEqual(insertions_correct, case_count)
-        # Fixture deliberately contains one duplicate; it must be removed.
-        self.assertEqual(total_duplicates_removed, 2
+        # Fixtures contain two deliberate duplicate entries; both must be removed.
+        self.assertEqual(total_duplicates_removed, 2)
         self.assertGreater(total_raw, 0)
 
     def test_processing_latency_report_only(self):
