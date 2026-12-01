@@ -168,14 +168,25 @@ class SwiftStudioApp:
             self._mirror_preview.window.lift()
             self._mirror_preview.schedule_refresh(0)
             return
-        self._mirror_preview = SwiftUIMirrorPreview(
-            self.root,
-            lambda: (self._active_editor().get("1.0", "end-1c")
-                     if self._active_editor() and self._active_data()
-                     and self._active_data()["path"].suffix.lower() == ".swift" else ""),
-            get_project_directory=lambda: (self._active_data()["path"].parent
-                                          if self._active_data() and self._active_data()["path"].suffix.lower() == ".swift" else None),
-        )
+        try:
+            self._mirror_preview = SwiftUIMirrorPreview(
+                self.root,
+                lambda: (self._active_editor().get("1.0", "end-1c")
+                         if self._active_editor() and self._active_data()
+                         and self._active_data()["path"].suffix.lower() == ".swift" else ""),
+                get_project_directory=lambda: (self._active_data()["path"].parent
+                                              if self._active_data() and self._active_data()["path"].suffix.lower() == ".swift" else None),
+            )
+        except Exception as exc:
+            # Clean up any partially-created preview window and report the actual exception.
+            for child in self.root.winfo_children():
+                if isinstance(child, tk.Toplevel) and child.title().startswith("SwiftUI Mirror"):
+                    try:
+                        child.destroy()
+                    except tk.TclError:
+                        pass
+            self._mirror_preview = None
+            messagebox.showerror("SwiftUI Mirror failed to open", f"Preview initialization failed:\\n\\n{exc}")
 
     def _check_sourcekit_lsp(self):
         path = detect_sourcekit_lsp()

@@ -249,3 +249,9 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 ## SwiftUI Mirror Preview — Always-on-top toggle
 - Added an optional checkbox to keep the live preview window above other windows (Tk `-topmost` attribute). Default is off; user can toggle on/off.
 - GUI smoke validator covers both enable and disable transitions. CI verification pending.
+
+
+## SwiftUI Mirror runtime repair (2026-12-01)
+- User-reported Windows screenshot showed the preview window only partially initialized and an empty rendering area.
+- Added exception handling for renderer refresh and preview initialization so errors become visible and partial windows are cleaned up.
+- Windows GUI smoke verification is pending; screenshot diagnosis is user-reported, exact exception not yet known.

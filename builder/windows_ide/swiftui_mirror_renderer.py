@@ -141,31 +141,54 @@ class SwiftUIMirrorPreview:
         if not self.window.winfo_exists():
             return
         self.pending_job = None
-        source = self.get_source() or ""
-        self._image_refs.clear()
-        parsed = parse_swiftui_preview(source)
-        bg = "#1D1D1F" if self.dark else "#FFFFFF"
-        fg = "#F5F5F7" if self.dark else "#111111"
-        self.canvas.itemconfigure(self.phone, fill=bg)
-        self.canvas.itemconfigure(self.status_left, fill="#F5F5F7" if self.dark else "#202020")
-        self.canvas.itemconfigure(self.status_right, fill="#F5F5F7" if self.dark else "#202020")
-        self.canvas.itemconfigure(self.home_indicator, fill="#F5F5F7" if self.dark else "#202020")
-        self.canvas.itemconfigure(self.dynamic_island, fill="#101010")
-        self._resize()
-        if hasattr(self, "content_frame") and self.content_frame.winfo_exists():
-            self.content_frame.destroy()
-        self.content_frame = tk.Frame(self.canvas, background=bg)
-        self.canvas.itemconfigure(self.content_window, window=self.content_frame)
-        self.content_frame.pack_propagate(False)
-        if parsed.root:
-            root_widget = self._render_node(self.content_frame, parsed.root, bg, fg, pack_widget=False)
-            root_widget.pack(fill="both", expand=True)
-            self.status.set("Mirror approximation · auto-refresh · no Swift execution")
-        else:
-            tk.Label(self.content_frame, text="No supported view found", background=bg, foreground=fg).pack(pady=20)
-            self.status.set("Preview unavailable for current source")
-        messages = [d.message for d in parsed.diagnostics]
-        self.diagnostics.set("Warnings: " + "; ".join(messages[:4]) if messages else "No parser warnings for supported syntax.")
+        try:
+            if not self.window.winfo_exists():
+                return
+            self.pending_job = None
+            source = self.get_source() or ""
+            self._image_refs.clear()
+            parsed = parse_swiftui_preview(source)
+            bg = "#1D1D1F" if self.dark else "#FFFFFF"
+            fg = "#F5F5F7" if self.dark else "#111111"
+            self.canvas.itemconfigure(self.phone, fill=bg)
+            self.canvas.itemconfigure(self.status_left, fill="#F5F5F7" if self.dark else "#202020")
+            self.canvas.itemconfigure(self.status_right, fill="#F5F5F7" if self.dark else "#202020")
+            self.canvas.itemconfigure(self.home_indicator, fill="#F5F5F7" if self.dark else "#202020")
+            self.canvas.itemconfigure(self.dynamic_island, fill="#101010")
+            self._resize()
+            if hasattr(self, "content_frame") and self.content_frame.winfo_exists():
+                self.content_frame.destroy()
+            self.content_frame = tk.Frame(self.canvas, background=bg)
+            self.canvas.itemconfigure(self.content_window, window=self.content_frame)
+            self.content_frame.pack_propagate(False)
+            if parsed.root:
+                root_widget = self._render_node(self.content_frame, parsed.root, bg, fg, pack_widget=False)
+                root_widget.pack(fill="both", expand=True)
+                self.status.set("Mirror approximation · auto-refresh · no Swift execution")
+            else:
+                tk.Label(self.content_frame, text="No supported view found", background=bg, foreground=fg).pack(pady=20)
+                self.status.set("Preview unavailable for current source")
+            messages = [d.message for d in parsed.diagnostics]
+            self.diagnostics.set("Warnings: " + "; ".join(messages[:4]) if messages else "No parser warnings for supported syntax.")
+        except Exception as exc:
+            # Keep the preview window usable and expose the failure instead of leaving a blank canvas.
+            try:
+                bg = "#1D1D1F" if self.dark else "#FFFFFF"
+                fg = "#F5F5F7" if self.dark else "#111111"
+                if hasattr(self, "content_frame") and self.content_frame.winfo_exists():
+                    self.content_frame.destroy()
+                self.content_frame = tk.Frame(self.canvas, background=bg)
+                self.canvas.itemconfigure(self.content_window, window=self.content_frame)
+                self.content_frame.pack_propagate(False)
+                tk.Label(
+                    self.content_frame,
+                    text="Preview rendering failed\\n\\n" + str(exc)[:500],
+                    background=bg, foreground=fg, justify="center", wraplength=280,
+                ).pack(expand=True, padx=12, pady=12)
+                self.status.set("Preview rendering error — source remains editable")
+                self.diagnostics.set("Render error: " + str(exc)[:500])
+            except tk.TclError:
+                pass
 
     def _apply_overlay(self, target, node, bg, fg, inherited_font_size=12, inherited_font_style="normal"):
         overlay_node = node.modifiers.get("overlayNode")

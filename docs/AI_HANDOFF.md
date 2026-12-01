@@ -230,3 +230,9 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 
 ## SwiftUI Mirror Preview window enhancement
 - The preview offers a user-controlled **Always on top** checkbox (default off), implemented using Tk's native `-topmost` window attribute. GUI smoke validation checks the toggle transitions.
+
+
+## SwiftUI Mirror runtime error handling
+- A Windows user screenshot reported a partially displayed preview window. The exact exception is not yet captured.
+- Renderer refresh should now show an error placeholder/diagnostic rather than a blank canvas, and initialization errors should be reported with partial-window cleanup.
+- Validate on Windows and do not infer root cause until the surfaced exception is reviewed.

@@ -127,3 +127,9 @@ Keep the parser/model separate from UI. Initial normalized nodes are data-only (
 ## Window behavior — Always on top
 - The local preview window includes an **Always on top** checkbox. When enabled, it requests the Tk/Windows topmost window attribute so the preview stays above other windows. It is off by default and can be switched off at any time.
 - This is a native window-level toggle; it does not change the rendered preview or project source.
+
+
+## Runtime error handling (2026-12-01)
+- If the local renderer throws during refresh, the preview window now shows a readable error placeholder and diagnostic instead of leaving a blank canvas.
+- If preview initialization fails, the IDE removes the partial window and reports the exception in a dialog.
+- The error-handling behavior must be verified in the Windows GUI smoke validator; this is not proof of every real SwiftUI source renders correctly.
