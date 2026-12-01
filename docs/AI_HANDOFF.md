@@ -136,3 +136,12 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Run #46563831100: prerequisite verification succeeded (preinstalled Visual Studio Build Tools and Windows SDK 22621 found), then the Swift install step failed because `winget` was not present on the Windows Server 2022 runner. All later probe steps were skipped. https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46563831100
 - Workflow commit `86e284b` replaces the WinGet-only step with Swift.org's official Swift 6.4.3 x64 Windows installer. It downloads the installer, checks the pinned SHA-256, runs it with quiet/no-restart options, and removes the temporary installer.
 - The fallback is committed but not yet CI-verified. Inspect the next Actions run, especially installer exit status, Swift/sourcekit-lsp discovery, SDKROOT, valid standard-library typecheck, and nonempty live completion. Do not mark C9 complete until both live checks pass. C10 remains blocked.
+
+
+## C9 Windows SourceKit-LSP probe passed (2026-12-01)
+- Run #119 succeeded on workflow commit `86e284b`: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46564578830. All job steps passed.
+- Swift 6.4.3 official Windows installer download and SHA-256 check succeeded; installer exit code was 0. Both `swift.exe` and `sourcekit-lsp.exe` were located.
+- Swift Windows SDK was found under the versioned per-user Swift platform directory and set as `SDKROOT`.
+- SourceKit probe unit tests: 4/4 passed. The valid standard-library typecheck returned exit code 0. SourceKit-LSP initialize and completion both succeeded; `completionItemCount=200`.
+- Together with the already documented mock GUI E2E 10/10, C9's automated acceptance criteria are met. Do not overstate this as validation on the user's own Windows desktop; interactive Windows GUI behavior remains unverified.
+- C10 is unblocked but not started. Follow the C10 definition in the stage plan; keep the distinction between CI probe success and local interactive GUI validation.
