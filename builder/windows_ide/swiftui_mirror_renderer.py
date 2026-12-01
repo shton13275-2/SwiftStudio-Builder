@@ -219,10 +219,10 @@ class SwiftUIMirrorPreview:
         spacing = numeric_modifier(getattr(parent, "_mirror_spacing", 6), default=6, maximum=32)
         dimensions = frame_dimensions(node.modifiers.get("frame"))
         if "width" in dimensions:
-            width_value = dimensions["width"] if node.kind in ("Spacer", "Color") else max(1, round(dimensions["width"] / 7))
+            width_value = dimensions["width"] if node.kind in ("Spacer", "Color", "Rectangle", "RoundedRectangle", "Circle", "Capsule", "Ellipse") else max(1, round(dimensions["width"] / 7))
             widget.configure(width=width_value)
         if "height" in dimensions:
-            height_value = dimensions["height"] if node.kind in ("Spacer", "Color") else max(1, round(dimensions["height"] / 18))
+            height_value = dimensions["height"] if node.kind in ("Spacer", "Color", "Rectangle", "RoundedRectangle", "Circle", "Capsule", "Ellipse") else max(1, round(dimensions["height"] / 18))
             widget.configure(height=height_value)
         fill = "y" if pack_side == "left" else "x"
         if pack_widget:
