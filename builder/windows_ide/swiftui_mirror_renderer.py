@@ -59,7 +59,7 @@ class SwiftUIMirrorPreview:
         self.content_window = self.canvas.create_window(0, 0, anchor="nw")
         self.dynamic_island = self.canvas.create_oval(0, 0, 0, 0, fill="#080808", outline="#1A1A1A", width=1, state="hidden")
         self.island_sensor_ring = self.canvas.create_oval(0, 0, 0, 0, fill="#111111", outline="#242424", width=1, state="hidden")
-        self.island_sensor = self.canvas.create_oval(0, 0, 0, 0, fill="#26394D", outline="", state="hidden"
+        self.island_sensor = self.canvas.create_oval(0, 0, 0, 0, fill="#26394D", outline="", state="hidden")
         self.status_left = self.canvas.create_text(0, 0, text="9:41", anchor="nw", fill="#202020", font=("Segoe UI", 7, "bold"), state="hidden")
         self.status_right = self.canvas.create_text(0, 0, text="●  Wi-Fi  ▰", anchor="ne", fill="#202020", font=("Segoe UI", 7), state="hidden")
         self.home_indicator = self.canvas.create_rectangle(0, 0, 0, 0, fill="#202020", outline="", state="hidden")
