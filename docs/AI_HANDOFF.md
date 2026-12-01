@@ -183,3 +183,6 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 ### Stage 4 smoke fixture correction (2026-12-01)
 - PR #5 Windows Executable Build failed at the GUI smoke fixture: `tk.PhotoImage.save()` is not a supported method.
 - Fixed fixture generation by writing a valid embedded PNG byte fixture (no Tk save API or additional package required). This corrective commit is pushed to `preview-fidelity-image-assets`; inspect the rerun CI before considering Stage 4 verified.
+
+### Second Stage 4 smoke-fixture correction (2026-12-01)
+- The previous correction did not replace the fixture lines; CI log confirmed `PhotoImage.save()` was still called. This has now been corrected directly: the GUI smoke test builds a valid 1×1 RGBA PNG using standard-library `struct` and `zlib`, then writes it as bytes. Verify the new CI run before claiming Stage 4 passes.
