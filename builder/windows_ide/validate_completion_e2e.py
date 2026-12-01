@@ -39,7 +39,7 @@ def run():
         with tempfile.TemporaryDirectory(prefix="swiftstudio-c9-") as tmp:
             project=Path(tmp)/"C9Project"; project.mkdir()
             source=project/"Main.swift"
-            source.write_text("struct LocalWidget {}\\nstruct LocalFunction {}\\n\\npri",encoding="utf-8")
+            source.write_text("struct LocalWidget {}"+chr(10)+"struct LocalFunction {}"+chr(10)+chr(10)+"pri",encoding="utf-8")
             app.open_project_path(project,confirmed=True)
             report["checks"]["project_open"]=app.project_dir==project and bool(app.tree.get_children())
             root_node=app.tree.get_children()[0]
