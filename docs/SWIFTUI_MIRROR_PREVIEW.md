@@ -70,4 +70,4 @@ Keep the parser/model separate from UI. Initial normalized nodes are data-only (
 - Renderer uses a small built-in Unicode mapping for common symbol names; unsupported names show a generic outline glyph. This is not Apple's SF Symbols artwork, font, or renderer and may vary by Windows font.
 - Asset image contents are not loaded in this batch. The preview displays the asset name as a placeholder.
 - Static `.frame(width:height:)` modifiers continue to be captured for image nodes; layout sizing is approximate.
-- Parser and helper tests are added; CI verification is pending.
+- Parser and helper tests are added. Windows GUI smoke initially failed on a label-text expectation; the validator was changed to assert symbol metadata and glyph separately. Follow-up CI is pending.
