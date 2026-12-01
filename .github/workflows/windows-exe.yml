@@ -37,6 +37,9 @@ jobs:
       - name: Run completion snippet GUI smoke test
         run: python builder/windows_ide/validate_completion_gui.py
 
+      - name: Run C9 Windows editor GUI E2E (mock LSP)
+        run: python builder/windows_ide/validate_completion_e2e.py
+
       - name: Build standalone executable
         run: pyinstaller --noconfirm --clean --windowed --onefile --name SwiftStudio --paths . --hidden-import keyring.backends.Windows --collect-submodules keyring builder/windows_ide/launcher.py
 
@@ -51,6 +54,14 @@ jobs:
           }
           Stop-Process -Id $process.Id -Force
           Write-Host "GUI process stayed alive for 8 seconds. Startup smoke test passed."
+
+      - name: Upload C9 GUI validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: c9-windows-editor-e2e-report
+          path: c9_completion_e2e_report.json
+          if-no-files-found: warn
 
       - name: Upload Windows executable
         uses: actions/upload-artifact@v4
