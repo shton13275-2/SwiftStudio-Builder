@@ -186,3 +186,10 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 
 ### Second Stage 4 smoke-fixture correction (2026-12-01)
 - CI on head `7029a62` failed the Windows GUI smoke assertion because the fixture PNG byte literals were double-escaped (the file contained literal `\\x..` text, not binary escape bytes). The fixture now uses proper Python byte escapes (`\\x..`) to generate valid PNG data; commit `ef29870` fixes the test fixture. Re-run both checks and verify before claiming Stage 4 passes.
+
+
+## SwiftUI Mirror Preview Stage 5.3 handoff
+- Working branch/PR: `preview-fidelity-device-safe-area` / PR #6. This branch now also contains Stage 5.3 Spacer expansion; the PR title/body need to be updated to reflect 5.1–5.3.
+- Root preview widget is packed to fill the content viewport. Spacer uses axis-aware pack fill and expansion: VStack vertical, HStack horizontal.
+- GUI smoke sample/assertions added for vertical/horizontal Spacer. Check both Builder CI and Windows EXE GUI smoke; not yet verified.
+- Known limitation: Tk pack is not SwiftUI's proposal-based layout engine; Spacer distribution and nested/fixed sizing may differ.
