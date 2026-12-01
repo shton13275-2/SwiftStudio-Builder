@@ -2,6 +2,8 @@ name: Builder CI
 
 on:
   push:
+    branches: [main, feature/swiftui-mirror-main-integration]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 

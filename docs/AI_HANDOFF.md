@@ -157,3 +157,11 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - One-run latency observations: LSP completion median 47.100 ms / P95 766.437 ms; response normalization median 0.018 ms / P95 0.023 ms. The small sample and slower first request are not a stable baseline; do not create strict timing CI gates.
 - Critical limitation: `SourceKitLSPClient` is still not wired into the Tk editor completion popup. The editor remains on static fallback; live LSP measurements come from a separate Windows probe. Real interactive Windows desktop behavior remains unverified.
 - Detailed report: [C10 Performance & Stability](C10_PERFORMANCE_STABILITY.md).
+
+
+## SwiftUI Mirror Preview
+- Toolbar action: **SwiftUI Mirror**; requires an active `.swift` editor tab.
+- `swiftui_mirror_parser.py` creates data-only nodes and diagnostics; `swiftui_mirror_helpers.py` contains pure layout/color helpers; `swiftui_mirror_renderer.py` renders the supported subset with Tk widgets.
+- Refresh is debounced by 600 ms after editor changes and refreshed on tab changes. Preview uses the active Swift editor content.
+- Do not execute Swift code, closures, expressions, scripts, or project build commands in the local preview. Keep unsupported syntax visible as diagnostics/placeholders and describe rendering as approximate.
+- Tests: `builder/tests/test_swiftui_mirror_parser.py`, `builder/tests/test_swiftui_mirror_renderer.py`; Windows GUI smoke: `builder/windows_ide/validate_swiftui_mirror_gui.py`.

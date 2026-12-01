@@ -1,0 +1,169 @@
+"""Windows Tk smoke test for the SwiftUI Mirror preview window."""
+import tkinter as tk
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from builder.windows_ide.swiftui_mirror_renderer import SwiftUIMirrorPreview
+
+
+SAMPLE = """
+struct MirrorSmokeView: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Mirror smoke").font(.title2)
+            Text("LineLimit smoke test text that is intentionally much longer than a single line width to verify the local preview truncates this string").lineLimit(1)
+            Image(systemName: "star.fill")
+            Color.blue.frame(width: 40, height: 20)
+            Color(red: 0.2, green: 0.5, blue: 1.0).frame(width: 40, height: 20)
+            VStack { Text("Background child") }.background(Color(red: 0.2, green: 0.5, blue: 1.0)).foregroundStyle(Color.red)
+            Text("Frame trailing").frame(width: 140, alignment: .trailing)
+            Text("Flexible width").frame(maxWidth: .infinity).padding(.horizontal, 12)
+            Text("Bold weight").fontWeight(.bold)
+            Text("Half opacity").foregroundStyle(Color.red).opacity(0.5)
+            VStack { Text("Inherited bold") }.fontWeight(.bold)
+            VStack { Text("Inherited title") }.font(.title2)
+            HStack { Text("Sized container") }.frame(width: 180, height: 60).padding(.horizontal, 8)
+            VStack { Text("Flexible container") }.frame(maxWidth: .infinity)
+            HStack(alignment: .bottom) {
+                Text("Left").frame(width: 80)
+                Text("Right").foregroundStyle(Color.blue)
+            }
+            Button(action: { shouldNeverRun() }) { Text("Disabled action") }
+            ScrollView(.horizontal) {
+                HStack { Text("Scrollable card").frame(width: 500) }
+            }.background(Color.green).opacity(0.5)
+            ZStack(alignment: .topLeading) {
+                Text("Overlay background").frame(width: 180, height: 100).background(Color.blue)
+                Text("Overlay foreground").frame(width: 100, height: 40)
+            }
+        }
+    }
+}
+"""
+
+
+def _all_widgets(widget):
+    for child in widget.winfo_children():
+        yield child
+        yield from _all_widgets(child)
+
+
+def run_smoke_test():
+    root = tk.Tk()
+    try:
+        root.withdraw()
+        preview = SwiftUIMirrorPreview(root, lambda: SAMPLE)
+        root.update()
+        texts = [w.cget("text") for w in _all_widgets(preview.content_frame)
+                 if isinstance(w, (tk.Label, tk.Button))]
+        expected = {"Mirror smoke", "Image · star.fill", "Frame trailing", "Flexible width", "Bold weight", "Half opacity", "Inherited bold", "Inherited title", "Sized container", "Flexible container", "Left", "Right", "Disabled action", "Scrollable card"}
+        missing = expected - set(texts)
+        if missing:
+            raise AssertionError(f"Preview widgets missing expected text: {sorted(missing)}")
+        line_limit_label = next(w for w in _all_widgets(preview.content_frame) if isinstance(w, tk.Label) and w.cget("text").startswith("LineLimit smoke"))
+        if not line_limit_label.cget("text").endswith("…") or "\n" in line_limit_label.cget("text"):
+            raise AssertionError(f"lineLimit(1) should truncate to one ellipsized line, got {line_limit_label.cget('text')!r}")
+        color_view_frames = [w for w in _all_widgets(preview.content_frame) if isinstance(w, tk.Frame)]
+        if not any(w.cget("background") == "#3977D5" and w.cget("width") == 40 and w.cget("height") == 20 for w in color_view_frames):
+            raise AssertionError("Color.blue view should render as a sized blue frame.")
+        if not any(w.cget("background") == "#3380FF" and w.cget("width") == 40 and w.cget("height") == 20 for w in color_view_frames):
+            raise AssertionError("Static RGB Color view should render as a sized frame.")
+        background_frame = next((w for w in _all_widgets(preview.content_frame)
+                                if isinstance(w, tk.Frame) and w.cget("background") == "#3380FF"), None)
+        if background_frame is None:
+            raise AssertionError("Static RGB background should be applied to a container frame.")
+        inherited_color = next(w for w in _all_widgets(preview.content_frame)
+                              if isinstance(w, tk.Label) and w.cget("text") == "Background child")
+        if inherited_color.cget("foreground") != "#D94B4B":
+            raise AssertionError(f"Container foreground modifier should be inherited by child text, got {inherited_color.cget('foreground')!r}")
+        half_opacity = next(w for w in _all_widgets(preview.content_frame)
+                            if isinstance(w, tk.Label) and w.cget("text") == "Half opacity")
+        if half_opacity.cget("foreground") != "#ECA5A5":
+            raise AssertionError(f"Half opacity should blend red with the light background, got {half_opacity.cget('foreground')!r}")
+        sized_label = next(w for w in _all_widgets(preview.content_frame)
+                           if isinstance(w, tk.Label) and w.cget("text") == "Sized container")
+        sized_frame = sized_label.master
+        if sized_frame.cget("width") != 180 or sized_frame.cget("height") != 60:
+            raise AssertionError(f"Container frame dimensions should be respected, got {(sized_frame.cget('width'), sized_frame.cget('height'))}.")
+        if sized_frame.pack_info().get("padx") != 10:
+            raise AssertionError(f"Horizontal container padding should include the base margin, got {sized_frame.pack_info()}")
+        flex_label = next(w for w in _all_widgets(preview.content_frame)
+                          if isinstance(w, tk.Label) and w.cget("text") == "Flexible container")
+        if flex_label.master.pack_info().get("fill") != "x":
+            raise AssertionError(f"Flexible container width should stretch, got {flex_label.master.pack_info()}")
+        scroll_frames = [w for w in _all_widgets(preview.content_frame) if hasattr(w, "_mirror_scroll_canvas")]
+        if not scroll_frames:
+            raise AssertionError("ScrollView should create a scrollable canvas.")
+        scroll_frame = scroll_frames[0]
+        if str(scroll_frame._mirror_scrollbar.cget("orient")) != "horizontal":
+            raise AssertionError(f"Horizontal ScrollView should use a horizontal scrollbar; got {scroll_frame._mirror_scrollbar.cget('orient')!r}, node orientation={getattr(scroll_frame, '_mirror_scroll_orientation', 'not stored')!r}.")
+        root.update()
+        scroll_canvas = scroll_frame._mirror_scroll_canvas
+        if scroll_canvas.cget("background") != "#A2D1B4":
+            raise AssertionError(f"ScrollView background with opacity should tint its canvas, got {scroll_canvas.cget('background')!r}")
+        scroll_region = scroll_canvas.bbox("all")
+        if not scroll_region or scroll_region[2] <= scroll_canvas.winfo_width():
+            raise AssertionError(f"Horizontal content should overflow and be scrollable; bbox={scroll_region}, viewport={scroll_canvas.winfo_width()}.")
+        scroll_range = scroll_frame._mirror_scrollbar.get()
+        if scroll_range[1] >= 1.0:
+            raise AssertionError(f"Horizontal scrollbar should have a nontrivial scroll range, got {scroll_range}.")
+        overlay_labels = [w for w in _all_widgets(preview.content_frame)
+                         if isinstance(w, tk.Label) and w.cget("text") in ("Overlay background", "Overlay foreground")]
+        if len(overlay_labels) != 2:
+            raise AssertionError("ZStack should render both overlay layers.")
+        if any(not w.place_info() for w in overlay_labels):
+            raise AssertionError("ZStack children should use aligned place geometry, not sequential pack.")
+        positions = [(w.place_info().get("x"), w.place_info().get("y")) for w in overlay_labels]
+        if positions[0] != positions[1]:
+            raise AssertionError(f"ZStack top-leading layers should align at the same origin; got {positions}")
+        if any(w.place_info().get("x") != "0" or w.place_info().get("y") != "0" for w in overlay_labels):
+            raise AssertionError(f"ZStack top-leading placement should start at origin: {[w.place_info() for w in overlay_labels]}")
+        leading_text = next(w for w in _all_widgets(preview.content_frame)
+                            if isinstance(w, tk.Label) and w.cget("text") == "Mirror smoke")
+        if leading_text.cget("anchor") != "w":
+            raise AssertionError(f"VStack leading alignment should set label anchor west, got {leading_text.cget('anchor')!r}")
+        flex_text = next(w for w in _all_widgets(preview.content_frame)
+                        if isinstance(w, tk.Label) and w.cget("text") == "Flexible width")
+        if flex_text.pack_info().get("fill") != "x":
+            raise AssertionError(f"maxWidth infinity should stretch horizontally, got {flex_text.pack_info()}")
+        bold_text = next(w for w in _all_widgets(preview.content_frame)
+                         if isinstance(w, tk.Label) and w.cget("text") == "Bold weight")
+        if "bold" not in str(bold_text.cget("font")).lower():
+            raise AssertionError(f"fontWeight bold should use bold font, got {bold_text.cget('font')}")
+        inherited_bold = next(w for w in _all_widgets(preview.content_frame)
+                               if isinstance(w, tk.Label) and w.cget("text") == "Inherited bold")
+        if "bold" not in str(inherited_bold.cget("font")).lower():
+            raise AssertionError(f"Container fontWeight should inherit bold, got {inherited_bold.cget('font')!r}")
+        inherited_title = next(w for w in _all_widgets(preview.content_frame)
+                               if isinstance(w, tk.Label) and w.cget("text") == "Inherited title")
+        if "20" not in str(inherited_title.cget("font")):
+            raise AssertionError(f"Container title font should inherit size 20, got {inherited_title.cget('font')!r}")
+        trailing_text = next(w for w in _all_widgets(preview.content_frame)
+                             if isinstance(w, tk.Label) and w.cget("text") == "Frame trailing")
+        if trailing_text.cget("anchor") != "e":
+            raise AssertionError(f"frame alignment trailing should set label anchor east, got {trailing_text.cget('anchor')!r}")
+        hstack_text = next(w for w in _all_widgets(preview.content_frame)
+                           if isinstance(w, tk.Label) and w.cget("text") == "Left")
+        if hstack_text.cget("anchor") != "s":
+            raise AssertionError(f"HStack bottom alignment should set child anchor south, got {hstack_text.cget('anchor')!r}")
+        button = next(w for w in _all_widgets(preview.content_frame)
+                     if isinstance(w, tk.Button) and w.cget("text") == "Disabled action")
+        if button.cget("state") != "disabled":
+            raise AssertionError("Preview action buttons must remain non-interactive.")
+        preview.toggle_theme()
+        root.update()
+        if not preview.dark:
+            raise AssertionError("Dark theme toggle did not change state.")
+        preview.schedule_refresh(0)
+        root.update()
+        print("SwiftUI Mirror GUI smoke passed: nested stacks, static text, disabled Button, VStack/HStack alignment, frame alignment, ZStack top-leading overlay, ScrollView scrollbar, theme toggle, refresh.")
+        preview.close()
+        root.update()
+    finally:
+        root.destroy()
+
+
+if __name__ == "__main__":
+    run_smoke_test()

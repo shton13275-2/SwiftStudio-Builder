@@ -19,6 +19,8 @@ A Windows workflow to create/edit Swift/iOS projects, review and submit source t
 
 ## Current implementation
 
+- SwiftUI Mirror Preview: local static parser and Tk renderer for a documented SwiftUI subset; 600 ms debounced refresh, light/dark theme, unsupported syntax diagnostics. It does not execute Swift or represent Apple's actual SwiftUI runtime.
+
 - Tkinter IDE: project creation/opening, tree, tabs, saving, unsaved prompts, line numbers, basic syntax highlighting.
 - GitHub integration: repository/branch selection, source review and confirmed commits, confirmed cloud dispatch, manual run/job status, selected job logs/diagnostic extraction, artifact list/download/inspection.
 - Auto Track: background polling for a dispatched run.
@@ -175,3 +177,10 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Limitation: the editor still uses static fallback completion; the production SourceKit-LSP client is validated in a separate live Windows probe, not connected to interactive editor completion. The user's own Windows desktop remains unverified.
 - Timing values remain informational; no strict speed threshold is used in CI until reproducible baselines exist.
 - C10 is the final planned evolution stage; later work is maintenance and practical improvements only, not C11+.
+
+
+## SwiftUI Mirror Preview integration (2026-12-01)
+- Added the local SwiftUI Mirror Preview to the Windows IDE toolbar. It opens for the active Swift source tab and refreshes after editor changes with a 600 ms debounce; tab changes trigger immediate refresh.
+- Parser and renderer are intentionally static-only. Swift code, action closures, expressions, and project build commands are not executed. Unsupported syntax is reported as a diagnostic; output is an approximation, not Apple's SwiftUI runtime.
+- Added parser/helper regression tests and a Windows Tk GUI smoke test to the Windows EXE workflow. CI outcome is pending until the new run completes.
+- Interactive behavior on the user's own Windows desktop remains unverified.

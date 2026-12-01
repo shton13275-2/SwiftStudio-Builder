@@ -34,7 +34,8 @@ python builder/windows_ide/main.py
 - Artifact listing, save destination, streaming size cap, overwrite confirmation, ZIP manifest/checksum inspection without extraction.
 - Read-only Sync Preview for additions, updates and conservative deletion candidates (no remote delete or commit action).
 - Static completion popup: Ctrl+Space or typing, prefix filter, Up/Down selection, Tab/Enter insertion, Escape; fallback is not type-aware.
-- SourceKit-LSP executable detection button; LSP client is not integrated into the editor.
+- SourceKit-LSP executable detection and client transport groundwork; see project status for current editor integration state.
+- SwiftUI Mirror Preview: static SwiftUI subset parsed and rendered locally; toolbar action requires an active `.swift` tab. Preview refreshes 600 ms after edits and on tab changes, with light/dark toggle.
 
 ## GitHub connection security
 
@@ -67,3 +68,10 @@ python builder/windows_ide/main.py
 - **Check Swift LSP** only detects whether SourceKit-LSP is found; it does not launch/connect the server.
 - Windows Probe #17: tool install/discovery and probe unit tests passed, but actual typecheck/completion failed with standard-library loading. Diagnostic run: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46264226283
 - Builder CI and Windows EXE CI do not validate the interactive GUI.
+
+
+## SwiftUI Mirror Preview
+
+Use the **SwiftUI Mirror** toolbar action while a Swift source tab is active. The preview is a local, static approximation using a conservative parser and Tk renderer. It updates after edits with a 600 ms debounce and follows the active Swift tab. Unsupported constructs are reported rather than executed.
+
+The mirror never executes Swift code, action closures, dynamic expressions, scripts, or project build commands. It does not reproduce Apple's actual SwiftUI runtime; layout, typography, safe areas, platform controls and dynamic behavior can differ. Use Xcode/Simulator builds for authoritative results. See [SwiftUI Mirror design and supported subset](../../docs/SWIFTUI_MIRROR_PREVIEW.md).

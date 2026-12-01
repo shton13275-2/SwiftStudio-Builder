@@ -1,0 +1,256 @@
+"""Tk renderer for SwiftUI Mirror's safe, static preview subset."""
+import tkinter as tk
+from tkinter import ttk
+
+try:
+    from .swiftui_mirror_parser import PreviewNode, PreviewParseResult, parse_swiftui_preview
+except ImportError:
+    from swiftui_mirror_parser import PreviewNode, PreviewParseResult, parse_swiftui_preview
+
+
+try:
+    from .swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines
+except ImportError:
+    from swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines
+
+
+class SwiftUIMirrorPreview:
+    """Window displaying a safe parse-and-render approximation; no Swift execution."""
+
+    def __init__(self, root, get_source):
+        self.root = root
+        self.get_source = get_source
+        self.window = tk.Toplevel(root)
+        self.window.title("SwiftUI Mirror — Approximate Preview")
+        self.window.geometry("520x720")
+        self.window.minsize(360, 500)
+        self.dark = False
+        self.pending_job = None
+
+        header = ttk.Frame(self.window, padding=(8, 6))
+        header.pack(fill="x")
+        ttk.Label(header, text="SwiftUI Mirror", font=("Segoe UI", 10, "bold")).pack(side="left")
+        ttk.Button(header, text="Toggle Light / Dark", command=self.toggle_theme).pack(side="right")
+        self.status = tk.StringVar(value="Local approximation · Swift is not executed")
+        ttk.Label(self.window, textvariable=self.status, foreground="#777777").pack(fill="x", padx=10)
+
+        center = ttk.Frame(self.window, padding=8)
+        center.pack(fill="both", expand=True)
+        self.canvas = tk.Canvas(center, background="#D9DDE2", highlightthickness=0)
+        self.canvas.pack(fill="both", expand=True)
+        self.phone = self.canvas.create_rectangle(0, 0, 0, 0, fill="#FFFFFF", outline="#555555", width=2)
+        self.content_window = self.canvas.create_window(0, 0, anchor="nw")
+        self.diagnostics = tk.StringVar(value="")
+        ttk.Label(self.window, textvariable=self.diagnostics, wraplength=480, justify="left").pack(fill="x", padx=10, pady=(0, 8))
+        self.canvas.bind("<Configure>", self._resize)
+        self.window.protocol("WM_DELETE_WINDOW", self.close)
+        self.refresh()
+
+    def _resize(self, event=None):
+        width = max(200, min(340, self.canvas.winfo_width() - 40))
+        height = int(width * 1.95)
+        x = (self.canvas.winfo_width() - width) // 2
+        y = max(10, (self.canvas.winfo_height() - height) // 2)
+        self.canvas.coords(self.phone, x, y, x + width, y + height)
+        self.canvas.coords(self.content_window, x + 10, y + 12)
+        self.canvas.itemconfigure(self.content_window, width=width - 20, height=height - 24)
+
+    def toggle_theme(self):
+        self.dark = not self.dark
+        self.refresh()
+
+    def schedule_refresh(self, delay_ms=600):
+        if self.pending_job:
+            try:
+                self.window.after_cancel(self.pending_job)
+            except tk.TclError:
+                pass
+        self.pending_job = self.window.after(delay_ms, self.refresh)
+
+    def refresh(self):
+        if not self.window.winfo_exists():
+            return
+        self.pending_job = None
+        source = self.get_source() or ""
+        parsed = parse_swiftui_preview(source)
+        bg = "#1D1D1F" if self.dark else "#FFFFFF"
+        fg = "#F5F5F7" if self.dark else "#111111"
+        self.canvas.itemconfigure(self.phone, fill=bg)
+        if hasattr(self, "content_frame") and self.content_frame.winfo_exists():
+            self.content_frame.destroy()
+        self.content_frame = tk.Frame(self.canvas, background=bg)
+        self.canvas.itemconfigure(self.content_window, window=self.content_frame)
+        self.content_frame.pack_propagate(False)
+        if parsed.root:
+            self._render_node(self.content_frame, parsed.root, bg, fg)
+            self.status.set("Mirror approximation · auto-refresh · no Swift execution")
+        else:
+            tk.Label(self.content_frame, text="No supported view found", background=bg, foreground=fg).pack(pady=20)
+            self.status.set("Preview unavailable for current source")
+        messages = [d.message for d in parsed.diagnostics]
+        self.diagnostics.set("Warnings: " + "; ".join(messages[:4]) if messages else "No parser warnings for supported syntax.")
+
+    def _render_node(self, parent, node: PreviewNode, bg, fg, pack_widget=True, inherited_font_size=12, inherited_font_style="normal"):
+        if node.kind == "ScrollView":
+            return self._render_scroll_view(parent, node, bg, fg, inherited_font_size, inherited_font_style, pack_widget)
+        if node.kind in ("VStack", "HStack", "ZStack", "LazyVStack", "LazyHStack", "Form", "Group"):
+            if node.kind in ("HStack", "LazyHStack"):
+                orientation = "horizontal"
+            else:
+                orientation = "vertical"
+            opacity = opacity_value(node.modifiers.get("opacity"))
+            frame_background = blend_color(_static_color(node.modifiers.get("background"), bg), bg, opacity)
+            frame_foreground = blend_color(_static_color(node.modifiers.get("foregroundStyle") or node.modifiers.get("foregroundColor"), fg), fg, opacity)
+            child_font_size, child_font_style = inherited_font_size, inherited_font_style
+            if node.modifiers.get("font"):
+                child_font_size, font_bold = font_spec(node.modifiers.get("font"), default_size=inherited_font_size)
+                child_font_style = "bold" if font_bold else "normal"
+            if node.modifiers.get("fontWeight"):
+                weight = str(node.modifiers.get("fontWeight")).lower()
+                child_font_style = "bold" if any(item in weight for item in ("bold", "semibold", "heavy", "black")) else "normal"
+            frame = tk.Frame(parent, background=frame_background)
+            frame._mirror_orientation = orientation
+            frame._mirror_spacing = numeric_modifier(node.modifiers.get("spacing"), default=6, maximum=32)
+            dimensions = frame_dimensions(node.modifiers.get("frame"))
+            flex = frame_flex(node.modifiers.get("frame"))
+            pad_left, pad_top, pad_right, pad_bottom = padding_insets(node.modifiers.get("padding"), default=0, maximum=24)
+            if node.kind == "ZStack":
+                layer_widgets = [self._render_node(frame, child, frame_background, frame_foreground, pack_widget=False, inherited_font_size=child_font_size, inherited_font_style=child_font_style) for child in node.children]
+                frame.update_idletasks()
+                sizes = [(max(1, widget.winfo_reqwidth()), max(1, widget.winfo_reqheight())) for widget in layer_widgets]
+                width = dimensions.get("width", max((size[0] for size in sizes), default=1))
+                height = dimensions.get("height", max((size[1] for size in sizes), default=1))
+                frame.configure(width=width, height=height)
+                frame.pack_propagate(False)
+                anchor = _alignment_anchor(node.modifiers.get("alignment"), "center")
+                pack_anchor = anchor
+                for widget, (child_width, child_height) in zip(layer_widgets, sizes):
+                    if anchor in ("nw", "n", "ne"):
+                        y = 0
+                    elif anchor in ("sw", "s", "se"):
+                        y = height-child_height
+                    else:
+                        y = (height-child_height)//2
+                    if anchor in ("nw", "w", "sw"):
+                        x = 0
+                    elif anchor in ("ne", "e", "se"):
+                        x = width-child_width
+                    else:
+                        x = (width-child_width)//2
+                    widget.place(x=x, y=y)
+            else:
+                alignment = node.modifiers.get("alignment")
+                if orientation == "vertical":
+                    pack_anchor = _alignment_anchor(alignment, "center")
+                    pack_anchor = pack_anchor if pack_anchor in ("w", "center", "e") else "center"
+                else:
+                    pack_anchor = _alignment_anchor(alignment, "center")
+                    pack_anchor = pack_anchor if pack_anchor in ("n", "center", "s") else "center"
+                frame._mirror_anchor = pack_anchor
+                for child in node.children:
+                    self._render_node(frame, child, frame_background, frame_foreground, inherited_font_size=child_font_size, inherited_font_style=child_font_style)
+                frame.update_idletasks()
+                req_width, req_height = frame.winfo_reqwidth(), frame.winfo_reqheight()
+                frame.configure(width=dimensions.get("width", req_width), height=dimensions.get("height", req_height))
+                if dimensions:
+                    frame.pack_propagate(False)
+            if pack_widget:
+                parent_side = "left" if getattr(parent, "_mirror_orientation", "vertical") == "horizontal" else "top"
+                fill = "both" if flex["maxWidth"] and flex["maxHeight"] else "x" if flex["maxWidth"] else "y" if flex["maxHeight"] else None
+                frame.pack(side=parent_side, fill=fill, expand=bool(flex["maxHeight"]), anchor=_alignment_anchor(node.modifiers.get("frameAlignment"), pack_anchor), padx=(2+pad_left, 2+pad_right), pady=(2+pad_top, 2+pad_bottom))
+            return frame
+
+        label_text = node.text or ("Button" if node.kind == "Button" else "Image placeholder" if node.kind == "Image" else "")
+        if node.kind == "Image" and node.text:
+            label_text = f"Image · {node.text}"
+        opacity = opacity_value(node.modifiers.get("opacity"))
+        foreground = blend_color(_static_color(node.modifiers.get("foregroundStyle") or node.modifiers.get("foregroundColor"), fg), bg, opacity)
+        background = blend_color(_static_color(node.modifiers.get("background"), bg), bg, opacity)
+        font_size, font_style = inherited_font_size, inherited_font_style
+        if node.modifiers.get("font"):
+            font_size, bold = font_spec(node.modifiers.get("font"), default_size=inherited_font_size)
+            font_style = "bold" if bold else "normal"
+        if node.kind == "Text" and node.modifiers.get("lineLimit"):
+            line_count = numeric_modifier(node.modifiers.get("lineLimit"), default=1, maximum=12)
+            max_chars = max(8, round(300 / max(1, font_size * 0.55)))
+            label_text = truncate_lines(label_text, line_count, max_chars)
+        frame_alignment = _alignment_anchor(node.modifiers.get("frameAlignment"), "center")
+        if node.modifiers.get("fontWeight"):
+            weight = str(node.modifiers.get("fontWeight")).lower()
+            font_style = "bold" if any(item in weight for item in ("bold", "semibold", "heavy", "black")) else "normal"
+        pad_left, pad_top, pad_right, pad_bottom = padding_insets(node.modifiers.get("padding"), default=10, maximum=24)
+        flex = frame_flex(node.modifiers.get("frame"))
+        if node.kind == "Color":
+            color_fill = blend_color(_static_color(node.modifiers.get("color"), bg), bg, opacity)
+            widget = tk.Frame(parent, background=color_fill, width=24, height=24)
+            widget.pack_propagate(False)
+        elif node.kind == "Button":
+            widget = tk.Button(parent, text=label_text, relief="groove", background=background, foreground=foreground, font=("Segoe UI", font_size, font_style), state="disabled", anchor=frame_alignment if "frameAlignment" in node.modifiers else getattr(parent, "_mirror_anchor", "center"))
+        elif node.kind == "Spacer":
+            orientation = getattr(parent, "_mirror_orientation", "vertical")
+            widget = tk.Frame(parent, background=bg, width=18 if orientation == "horizontal" else 2, height=2 if orientation == "horizontal" else 8)
+        else:
+            alignment = str(node.modifiers.get("multilineTextAlignment", ".leading"))
+            justify = "center" if ".center" in alignment else "right" if ".trailing" in alignment else "left"
+            widget = tk.Label(parent, text=label_text, background=background, foreground=foreground, font=("Segoe UI", font_size, font_style), anchor=frame_alignment if "frameAlignment" in node.modifiers else getattr(parent, "_mirror_anchor", "w"), justify=justify, wraplength=300)
+        pack_side = "left" if getattr(parent, "_mirror_orientation", "vertical") == "horizontal" else "top"
+        pack_anchor = getattr(parent, "_mirror_anchor", "center")
+        spacing = numeric_modifier(getattr(parent, "_mirror_spacing", 6), default=6, maximum=32)
+        dimensions = frame_dimensions(node.modifiers.get("frame"))
+        if "width" in dimensions:
+            width_value = dimensions["width"] if node.kind in ("Spacer", "Color") else max(1, round(dimensions["width"] / 7))
+            widget.configure(width=width_value)
+        if "height" in dimensions:
+            height_value = dimensions["height"] if node.kind in ("Spacer", "Color") else max(1, round(dimensions["height"] / 18))
+            widget.configure(height=height_value)
+        fill = "y" if pack_side == "left" else "x"
+        if pack_widget:
+            widget.pack(side=pack_side, fill=("both" if flex["maxWidth"] and flex["maxHeight"] else "x" if flex["maxWidth"] else "y" if flex["maxHeight"] else fill), expand=bool(flex["maxHeight"]), anchor=pack_anchor, padx=(spacing // 2 + pad_left, spacing // 2 + pad_right), pady=(spacing // 2 + pad_top, spacing // 2 + pad_bottom))
+        return widget
+
+    def _render_scroll_view(self, parent, node, bg, fg, inherited_font_size=12, inherited_font_style="normal", pack_widget=True):
+        orientation = node.modifiers.get("orientation", "vertical")
+        opacity = opacity_value(node.modifiers.get("opacity"))
+        scroll_bg = blend_color(_static_color(node.modifiers.get("background"), bg), bg, opacity)
+        scroll_fg = blend_color(_static_color(node.modifiers.get("foregroundStyle") or node.modifiers.get("foregroundColor"), fg), fg, opacity)
+        child_font_size, child_font_style = inherited_font_size, inherited_font_style
+        if node.modifiers.get("font"):
+            child_font_size, font_bold = font_spec(node.modifiers.get("font"), default_size=inherited_font_size)
+            child_font_style = "bold" if font_bold else "normal"
+        if node.modifiers.get("fontWeight"):
+            weight = str(node.modifiers.get("fontWeight")).lower()
+            child_font_style = "bold" if any(item in weight for item in ("bold", "semibold", "heavy", "black")) else "normal"
+        frame = tk.Frame(parent, background=scroll_bg)
+        canvas = tk.Canvas(frame, background=scroll_bg, highlightthickness=0)
+        scrollbar = ttk.Scrollbar(frame, orient=orientation, command=canvas.xview if orientation == "horizontal" else canvas.yview)
+        if orientation == "horizontal":
+            canvas.configure(xscrollcommand=scrollbar.set)
+            scrollbar.pack(side="bottom", fill="x")
+            canvas.pack(side="top", fill="both", expand=True)
+        else:
+            canvas.configure(yscrollcommand=scrollbar.set)
+            scrollbar.pack(side="right", fill="y")
+            canvas.pack(side="left", fill="both", expand=True)
+        inner = tk.Frame(canvas, background=scroll_bg)
+        inner._mirror_orientation = orientation
+        inner._mirror_spacing = numeric_modifier(node.modifiers.get("spacing"), default=6, maximum=32)
+        window_id = canvas.create_window(0, 0, window=inner, anchor="nw")
+        inner.bind("<Configure>", lambda _event: canvas.configure(scrollregion=canvas.bbox("all")))
+        canvas.bind("<Configure>", lambda event: canvas.itemconfigure(
+            window_id, **({"width": event.width} if orientation == "vertical" else {"height": event.height})))
+        for child in node.children:
+            self._render_node(inner, child, scroll_bg, scroll_fg, inherited_font_size=child_font_size, inherited_font_style=child_font_style)
+        frame._mirror_scroll_canvas = canvas
+        frame._mirror_scrollbar = scrollbar
+        frame._mirror_scroll_orientation = orientation
+        if pack_widget:
+            frame.pack(fill="both", expand=True, padx=2, pady=2)
+        return frame
+
+    def close(self):
+        if self.pending_job:
+            try:
+                self.window.after_cancel(self.pending_job)
+            except tk.TclError:
+                pass
+        self.window.destroy()

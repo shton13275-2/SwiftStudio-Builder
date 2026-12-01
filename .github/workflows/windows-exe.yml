@@ -2,11 +2,13 @@ name: Windows Executable Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/swiftui-mirror-main-integration]
     paths:
       - "builder/**"
       - "requirements-build-windows.txt"
       - ".github/workflows/windows-exe.yml"
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -30,6 +32,9 @@ jobs:
 
       - name: Install packaging dependencies
         run: python -m pip install --upgrade pip && pip install -r requirements-build-windows.txt
+
+      - name: Smoke-test SwiftUI Mirror GUI
+        run: python builder/windows_ide/validate_swiftui_mirror_gui.py
 
       - name: Build standalone executable
         run: pyinstaller --noconfirm --clean --windowed --onefile --name SwiftStudio --paths . --hidden-import keyring.backends.Windows --collect-submodules keyring builder/windows_ide/launcher.py

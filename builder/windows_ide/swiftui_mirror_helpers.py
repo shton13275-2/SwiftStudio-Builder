@@ -1,0 +1,165 @@
+"""Pure color/layout helpers used by the SwiftUI Mirror renderer."""
+import re
+import textwrap
+_BASIC_COLORS = {
+    "red": "#D94B4B", "blue": "#3977D5", "green": "#45A36A",
+    "orange": "#D98A34", "purple": "#8A62C2", "pink": "#D46A9A",
+    "yellow": "#D6B53C", "black": "#111111", "white": "#FFFFFF",
+    "gray": "#808080", "grey": "#808080", "clear": "",
+}
+
+
+def static_color(raw, default):
+    if not raw:
+        return default
+    value = str(raw).strip()
+    rgb = re.search(r"Color\s*\(\s*red\s*:\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+))\s*,\s*green\s*:\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+))\s*,\s*blue\s*:\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+))", value)
+    if rgb:
+        channels = [max(0, min(255, round(float(channel) * 255))) for channel in rgb.groups()]
+        return "#" + "".join(f"{channel:02X}" for channel in channels)
+    for name, color in _BASIC_COLORS.items():
+        if name in value.lower():
+            return default if name == "clear" else color
+    if value.startswith("#") and len(value) in (4, 7):
+        return value
+    return default
+
+_FONT_SIZES = {
+    "largeTitle": 25, "title": 22, "title2": 20, "title3": 18,
+    "headline": 15, "body": 13, "callout": 13, "subheadline": 12,
+    "footnote": 11, "caption": 10, "caption2": 9,
+}
+
+
+def font_spec(raw, default_size=12):
+    """Map common static SwiftUI font presets into approximate Tk font values."""
+    value = str(raw or "")
+    size = default_size
+    bold = False
+    for name in sorted(_FONT_SIZES, key=len, reverse=True):
+        preset_size = _FONT_SIZES[name]
+        if f".{name}" in value:
+            size = preset_size
+            bold = name in ("title", "title2", "title3", "headline", "largeTitle")
+            break
+    match = re.search(r"size\s*:\s*(\d+(?:\.\d+)?)", value)
+    if match:
+        size = max(8, min(48, round(float(match.group(1)))))
+    if ".bold" in value or ".semibold" in value or ".heavy" in value:
+        bold = True
+    return size, bold
+
+
+def frame_dimensions(raw):
+    """Extract explicit numeric width/height from a static .frame modifier."""
+    value = str(raw or "")
+    result = {}
+    for key in ("width", "height"):
+        match = re.search(rf"\b{key}\s*:\s*(\d+(?:\.\d+)?)", value)
+        if match:
+            result[key] = max(1, min(500, round(float(match.group(1)))))
+    return result
+
+
+def numeric_modifier(raw, default=0, minimum=0, maximum=48):
+    match = re.search(r"(-?\d+(?:\.\d+)?)", str(raw or ""))
+    if not match:
+        return default
+    return max(minimum, min(maximum, round(float(match.group(1)))))
+
+
+def alignment_anchor(alignment, default="center"):
+    """Translate static SwiftUI alignment names into Tk anchor values."""
+    value = str(alignment or "").lower()
+    horizontal = "w" if "leading" in value else "e" if "trailing" in value else ""
+    vertical = "n" if "top" in value else "s" if "bottom" in value else ""
+    if value in (".leading", ".trailing", ".center"):
+        return {".leading": "w", ".trailing": "e", ".center": "center"}.get(value, default)
+    if horizontal and vertical:
+        return vertical + horizontal
+    if horizontal:
+        return horizontal
+    if vertical:
+        return vertical
+    return default
+
+
+def padding_insets(raw, default=10, maximum=24):
+    """Return approximate Tk padding (left, top, right, bottom) for static SwiftUI padding."""
+    value = str(raw or "").strip()
+    if value in ("True", "", "None"):
+        amount = max(0, min(maximum, default))
+        return amount, amount, amount, amount
+    amount_match = re.search(r"(-?\d+(?:\.\d+)?)", value)
+    amount = max(0, min(maximum, round(float(amount_match.group(1))))) if amount_match else default
+    # Recognize edge-only .padding(.horizontal/.vertical/.leading/.trailing/.top/.bottom)
+    edge = re.search(r"\.([A-Za-z]+)", value)
+    if edge:
+        name = edge.group(1).lower()
+        if name == "horizontal":
+            return amount, 0, amount, 0
+        if name == "vertical":
+            return 0, amount, 0, amount
+        if name == "leading":
+            return amount, 0, 0, 0
+        if name == "trailing":
+            return 0, 0, amount, 0
+        if name == "top":
+            return 0, amount, 0, 0
+        if name == "bottom":
+            return 0, 0, 0, amount
+    return amount, amount, amount, amount
+
+
+def frame_flex(raw):
+    """Detect static maxWidth/maxHeight infinity requests, without evaluating Swift."""
+    value = str(raw or "")
+    return {
+        "maxWidth": bool(re.search(r"maxWidth\s*:\s*\.infinity", value)),
+        "maxHeight": bool(re.search(r"maxHeight\s*:\s*\.infinity", value))
+    }
+
+def opacity_value(raw, default=1.0):
+    """Parse a static SwiftUI opacity scalar and clamp it to [0, 1]."""
+    if raw in (None, True, "", "None"):
+        return float(default)
+    match = re.search(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)", str(raw))
+    if not match:
+        return float(default)
+    return max(0.0, min(1.0, float(match.group(0))))
+
+
+def blend_color(color, background, opacity=1.0):
+    """Approximate alpha by blending two hex colors into an opaque Tk color."""
+    opacity = max(0.0, min(1.0, float(opacity)))
+    if opacity >= 1.0:
+        return color or background
+    if opacity <= 0.0 or not color:
+        return background
+    def parse(value):
+        value = str(value or "").strip()
+        if value.startswith("#") and len(value) == 4:
+            value = "#" + "".join(ch * 2 for ch in value[1:])
+        if value.startswith("#") and len(value) == 7:
+            return tuple(int(value[i:i + 2], 16) for i in (1, 3, 5))
+        return None
+    src, dest = parse(color), parse(background)
+    if src is None or dest is None:
+        return color
+    channels = [round(s * opacity + d * (1.0 - opacity)) for s, d in zip(src, dest)]
+    return "#" + "".join(f"{channel:02X}" for channel in channels)
+
+
+def truncate_lines(text, line_limit, max_chars):
+    """Approximate static SwiftUI lineLimit by wrapping and adding an ellipsis."""
+    limit = max(1, min(12, int(line_limit)))
+    width = max(1, int(max_chars))
+    wrapped = textwrap.wrap(str(text or ""), width=width, break_long_words=True, break_on_hyphens=False)
+    if len(wrapped) <= limit:
+        return str(text or "")
+    kept = wrapped[:limit]
+    last = kept[-1]
+    if len(last) >= width:
+        last = last[:max(1, width - 1)]
+    kept[-1] = last.rstrip() + "…"
+    return "\n".join(kept)
