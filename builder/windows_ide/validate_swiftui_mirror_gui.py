@@ -16,6 +16,14 @@ struct MirrorSmokeView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Mirror smoke").font(.title2)
+            VStack(alignment: .trailing, spacing: 4) {
+                Text("Stack alignment trailing")
+                Text("Stack alignment trailing child")
+            }.frame(width: 150, height: 48)
+            HStack(alignment: .bottom, spacing: 8) {
+                Text("Stack alignment top")
+                Text("Stack alignment bottom")
+            }.frame(height: 36)
             VStack {
                 Text("Spacer vertical start")
                 Spacer()
@@ -105,7 +113,7 @@ def run_smoke_test():
         preview._resize()
         texts = [w.cget("text") for w in _all_widgets(preview.content_frame)
                  if isinstance(w, (tk.Label, tk.Button))]
-        expected = {"Mirror smoke", "Spacer vertical start", "Spacer vertical end", "Spacer horizontal start", "Spacer horizontal end", "Frame trailing", "Flexible width", "Bold weight", "Half opacity", "Inherited bold", "Inherited title", "Sized container", "Flexible container", "Left", "Right", "Disabled action", "Scrollable card", "Overlay base", "Badge", "Clip shape sample"}
+        expected = {"Mirror smoke", "Spacer vertical start", "Spacer vertical end", "Spacer horizontal start", "Spacer horizontal end", "Stack alignment trailing", "Stack alignment trailing child", "Stack alignment top", "Stack alignment bottom", "Frame trailing", "Flexible width", "Bold weight", "Half opacity", "Inherited bold", "Inherited title", "Sized container", "Flexible container", "Left", "Right", "Disabled action", "Scrollable card", "Overlay base", "Badge", "Clip shape sample"}
         missing = expected - set(texts)
         if missing:
             raise AssertionError(f"Preview widgets missing expected text: {sorted(missing)}")
@@ -117,6 +125,14 @@ def run_smoke_test():
         horizontal_spacer = next(w for w in horizontal_end.master.winfo_children() if isinstance(w, tk.Frame) and w is not horizontal_end)
         if horizontal_spacer.pack_info().get("expand") != 1 or horizontal_spacer.pack_info().get("fill") != "x":
             raise AssertionError(f"HStack Spacer should expand horizontally, got {horizontal_spacer.pack_info()}")
+        trailing_stack = next(w for w in _all_widgets(preview.content_frame) if isinstance(w, tk.Frame) and getattr(w, "_mirror_orientation", None) == "vertical" and any(isinstance(c, tk.Label) and c.cget("text") == "Stack alignment trailing" for c in w.winfo_children()))
+        trailing_child = next(c for c in trailing_stack.winfo_children() if isinstance(c, tk.Label) and c.cget("text") == "Stack alignment trailing")
+        if trailing_child.pack_info().get("anchor") != "e":
+            raise AssertionError(f"VStack trailing alignment should use east anchor, got {trailing_child.pack_info()}")
+        bottom_stack = next(w for w in _all_widgets(preview.content_frame) if isinstance(w, tk.Frame) and getattr(w, "_mirror_orientation", None) == "horizontal" and any(isinstance(c, tk.Label) and c.cget("text") == "Stack alignment top" for c in w.winfo_children()))
+        bottom_child = next(c for c in bottom_stack.winfo_children() if isinstance(c, tk.Label) and c.cget("text") == "Stack alignment top")
+        if bottom_child.pack_info().get("anchor") != "s":
+            raise AssertionError(f"HStack bottom alignment should use south anchor, got {bottom_child.pack_info()}")
         image_widget = next((w for w in _all_widgets(preview.content_frame)
                              if isinstance(w, tk.Label) and getattr(w, "_mirror_asset_placeholder", None) == "smokeAsset"
                              and getattr(w, "_mirror_asset_path", None)), None)
