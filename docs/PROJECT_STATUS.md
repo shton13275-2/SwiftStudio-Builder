@@ -191,3 +191,10 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Parser and renderer are intentionally static-only. Swift code, action closures, expressions, and project build commands are not executed. Unsupported syntax is reported as a diagnostic; output is an approximation, not Apple's SwiftUI runtime.
 - Added parser/helper regression tests and a Windows Tk GUI smoke test to the Windows EXE workflow. CI outcome is pending until the new run completes.
 - Interactive behavior on the user's own Windows desktop remains unverified.
+
+
+## SwiftUI Mirror Preview — Stage 3 merged; Stage 4 underway (2026-12-01)
+- Stage 3 PR #4 was merged to `main` as `ae0045a4c7bc707b22c438d1a56642b576b3fe47`.
+- Both PR-head checks passed before merge: Builder CI and Windows Executable Build.
+- Stage 3 static image asset names remain placeholders; symbol glyphs are Unicode stand-ins, not Apple's SF Symbols.
+- Stage 4 branch `preview-fidelity-image-assets` adds project-local PNG/GIF/PPM/PGM resolution, including asset-catalog image-set filenames, and actual Tk image display. CI is pending; this is not yet verified or merged.
