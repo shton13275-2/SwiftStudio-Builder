@@ -146,6 +146,13 @@ def _resource_paths(swiftc):
     return diagnostics
 
 
+def _probe_source_texts():
+    """Return separate valid compiler input and intentionally incomplete completion input."""
+    typecheck_text = "import Foundation\\nlet greeting = \\\"hello\\\"\\nprint(greeting)\\n"
+    completion_text = "import Foundation\\nlet greeting = \\\"hello\\\"\\npri"
+    return typecheck_text, completion_text
+
+
 def run_probe():
     executable = detect_sourcekit_lsp()
     if not executable:
