@@ -130,3 +130,10 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Updated the probe workflow to install Visual Studio 2022 Community with the documented MSVC x64/x86, ARM64, and Windows SDK 22621 components before Swift; timeout is 60 minutes.
 - Added a step to locate the Swift Windows SDK at the documented install path and set `SDKROOT` for later steps when found.
 - This is a corrective environment change, not yet verified successful: inspect the new Actions run for dependency installation, SDKROOT detection, typecheck, and nonempty completion. C9 remains incomplete until both checks pass; GUI/device checks remain separate.
+
+
+## C9 SDK path correction (2026-12-01)
+- Follow-up review of the official Windows toolset layout confirms Swift components are vendor-scoped beneath the install root. The previous workflow omitted the system-wide vendor directory `%ProgramFiles%\\Swift\\Platforms\\Windows.platform\\Developer\\SDKs\\Windows.sdk` from its candidate list.
+- Corrected SDK detection to include system-wide and per-user vendor-scoped paths, plus legacy/unvendor-scoped candidates; added a bounded recursive fallback under known platform roots.
+- SDK detection now fails the workflow immediately with path diagnostics if `Windows.sdk` is not found instead of proceeding with an unset SDKROOT.
+- Commit `ad90084` contains the workflow correction. CI result has not yet been verified; C9 is still incomplete. C10 remains blocked.
