@@ -89,7 +89,7 @@ def run_smoke_test():
         # Build a valid 1x1 RGBA PNG using only the standard library.
         def png_chunk(kind, payload):
             return (struct.pack(">I", len(payload)) + kind + payload
-                    + struct.pack(">I", zlib.crc32(kind + payload) & 0xFFFFFFFF)
+                    + struct.pack(">I", zlib.crc32(kind + payload) & 0xFFFFFFFF))
 
         png_data = (b"\x89PNG\r\n\x1a\n"
                     + png_chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0))
