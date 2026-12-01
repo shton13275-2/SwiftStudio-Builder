@@ -27,7 +27,7 @@ class AsyncCompletionTests(unittest.TestCase):
         text, ranges, final = parse_lsp_snippet("func ${1:name}(${2:arg}: ${3:Type}) { ${0} }")
         self.assertEqual(text, "func name(arg: Type) {  }")
         self.assertEqual(ranges, [(1,5,9),(2,10,13),(3,15,19)])
-        self.assertEqual(final,22)
+        self.assertEqual(final,23)
 
     def test_snippet_choices_escaping_multiline_and_unicode_offsets(self):
         from builder.windows_ide.swift_completion import parse_lsp_snippet
