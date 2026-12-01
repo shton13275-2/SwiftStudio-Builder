@@ -119,3 +119,11 @@ A milestone is complete only after implementation, tests, documentation, and rel
 - Run #46563831100 verified the preinstalled MSVC and Windows SDK checks but failed because `winget` was not available; Swift installation and all probe steps after it were skipped.
 - Commit `86e284b` changes the workflow to download the official Swift 6.4.3 x64 Windows installer, verify its SHA-256, and run it quietly without relying on WinGet.
 - The fallback awaits a new Actions run. C9 remains in progress until successful standard-library typecheck and nonempty live SourceKit-LSP completion are recorded. C10 remains blocked.
+
+
+## C9 completion evidence (2026-12-01)
+- **Passed:** SourceKit-LSP Windows Probe Run #119: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46564578830
+- Official Swift 6.4.3 installer SHA-256 verified and installed successfully; Swift and SourceKit-LSP found; Swift Windows SDK detected and exported as SDKROOT.
+- Probe unit tests 4/4 passed; Windows standard-library `swiftc -typecheck` exit code 0; live SourceKit-LSP completion request succeeded with 200 items.
+- Previously recorded Windows GUI mock E2E: 10/10 passed. C9 automated acceptance criteria are met. Interactive GUI validation on a real Windows desktop remains outstanding as a separate limitation.
+- C10 is unblocked; it has not been started.
