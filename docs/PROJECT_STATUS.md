@@ -17,7 +17,16 @@ Last updated: 2026-11-29
 
 A Windows workflow to create/edit Swift/iOS projects, review and submit source to a GitHub repository, dispatch a remote macOS Xcode build, track runs, inspect logs, and download Simulator or unsigned device artifacts.
 
-## SwiftUI Mirror fidelity follow-up (2026-12-01)\n- PR #2 branch adds static shape nodes (Rectangle, RoundedRectangle, Circle, Capsule, Ellipse, Divider), static fill/stroke colors, shape background and opacity blending.\n- Windows GUI smoke checks explicit shape dimensions, drawing, and background-opacity blend.\n- PR #2 is not merged. Its first Windows smoke run failed from a syntax error introduced in the renderer; that syntax and an escaped-newline issue in the smoke fixture were corrected. Latest CI must be checked before claiming success.\n- Static mirror still does not execute Swift or match SwiftUI runtime layout/behavior.\n\n## Current implementation
+## SwiftUI Mirror fidelity follow-up (2026-12-01)
+
+- PR #2 static-shapes batch is merged to `main` (merge commit `0836ba2`); both Builder CI and Windows EXE build passed on PR head `f47e75b`.
+- The merged batch supports Rectangle, RoundedRectangle, Circle, Capsule, Ellipse, Divider, static fill/stroke, background color and opacity blending.
+- Current branch `preview-fidelity-overlay-clipping` begins the next batch: static `.overlay` closure parsing and aligned Tk overlay rendering, plus `.clipShape` shape capture with an explicit diagnostic because pixel clipping of Tk widgets is not implemented.
+- Parser/unit tests passed in Builder CI #46574237175; Windows GUI smoke, EXE packaging, and startup smoke passed in Windows Executable Build #46574237193.
+- PR #3 remains open and unmerged; the feature branch is validated, but the docs-only verification update is now the latest commit and its PR checks are being refreshed.
+- Preview remains a static approximation and never executes Swift or matches Apple's runtime.
+
+## Current implementation
 
 - SwiftUI Mirror Preview: local static parser and Tk renderer for a documented SwiftUI subset; 600 ms debounced refresh, light/dark theme, unsupported syntax diagnostics. It does not execute Swift or represent Apple's actual SwiftUI runtime.
 

@@ -55,3 +55,11 @@ Keep the parser/model separate from UI. Initial normalized nodes are data-only (
 - Windows GUI smoke passed for flexible width and fontWeight in Windows EXE Build #124.
 - Standalone EXE packaging, launch smoke, and artifact upload passed.
 - Full Builder CI remains in progress; static preview fidelity remains approximate.
+
+
+
+## Fidelity batch 2 — Overlay and clipping support (2026-12-01)
+- Parser captures static `.overlay { ... }` and `.overlay(alignment: ...)` closures as data-only child nodes; the Swift action/runtime is never evaluated.
+- Renderer places the static overlay as a separate Tk widget layer at common alignment positions. This is a layout approximation, not native SwiftUI compositing.
+- `.clipShape(...)` is captured for the basic static shapes (Rectangle, RoundedRectangle, Circle, Capsule, Ellipse), but actual non-rectangular pixel clipping of Tk child widgets is not implemented. The parser emits an explicit diagnostic so the preview does not imply that masking occurred.
+- Windows GUI smoke for an aligned badge overlay and the clipShape limitation warning passed in Windows Executable Build #46574237193. Parser/unit tests and the complete Builder CI passed in #46574237175.

@@ -40,7 +40,7 @@ _TOKEN_RE = re.compile(
 SUPPORTED_CONTAINERS = {"VStack", "HStack", "ZStack", "LazyVStack", "LazyHStack", "ScrollView", "Form", "Group"}
 SUPPORTED_LEAF = {"Text", "Button", "Spacer", "Image", "Color", "Rectangle", "RoundedRectangle", "Circle", "Capsule", "Ellipse", "Divider"}
 SUPPORTED_MODIFIERS = {"padding", "frame", "background", "foregroundStyle",
-                       "foregroundColor", "font", "fontWeight", "cornerRadius", "opacity", "multilineTextAlignment", "lineLimit", "fill", "stroke", "strokeBorder"}
+                       "foregroundColor", "font", "fontWeight", "cornerRadius", "opacity", "multilineTextAlignment", "lineLimit", "fill", "stroke", "strokeBorder", "overlay", "clipShape"}
 
 
 def _lex(source: str):
@@ -288,6 +288,7 @@ class _Parser:
                     self.skip_group("(", ")")
                 continue
             value = None
+            raw = ""
             if self.peek("("):
                 group = self.skip_group("(", ")")
                 raw = "".join(t[1] for t in group)
@@ -300,6 +301,32 @@ class _Parser:
                     alignment = re.search(r"alignment\s*:\s*(\.[A-Za-z]+)", raw)
                     if alignment:
                         node.modifiers["frameAlignment"] = alignment.group(1)
+            if mod_name == "overlay":
+                alignment = re.search(r"alignment\s*:\s*(\.[A-Za-z]+)", raw)
+                if alignment:
+                    node.modifiers["overlayAlignment"] = alignment.group(1)
+                if self.peek("{"):
+                    overlay_tokens = self.skip_group("{", "}")
+                    overlay_parser = _Parser(overlay_tokens)
+                    overlay_node = overlay_parser.parse_node()
+                    self.diagnostics.extend(overlay_parser.diagnostics)
+                    if overlay_node:
+                        node.modifiers["overlayNode"] = overlay_node
+                    else:
+                        self.diagnostics.append(PreviewDiagnostic("Overlay closure has no supported static view."))
+                else:
+                    self.diagnostics.append(PreviewDiagnostic("Overlay requires a supported static closure; no overlay rendered."))
+                node.source_end = self.tokens[max(0, self.i - 1)][3] if self.i else node.source_end
+                continue
+            if mod_name == "clipShape":
+                node.modifiers["clipShape"] = raw or True
+                shape_name = raw.split("(", 1)[0].strip()
+                if shape_name not in {"Circle", "Capsule", "Rectangle", "Ellipse", "RoundedRectangle"}:
+                    self.diagnostics.append(PreviewDiagnostic("clipShape supports only static basic shapes; unsupported shape is not applied."))
+                else:
+                    self.diagnostics.append(PreviewDiagnostic("clipShape is parsed, but Tk widgets cannot be pixel-clipped to non-rectangular shapes; only layout bounds are retained."))
+                node.source_end = self.tokens[max(0, self.i - 1)][3] if self.i else node.source_end
+                continue
             node.modifiers[mod_name] = value if value is not None else True
             node.source_end = self.tokens[max(0, self.i - 1)][3]
         return node

@@ -90,6 +90,23 @@ class SwiftUIMirrorPreview:
         messages = [d.message for d in parsed.diagnostics]
         self.diagnostics.set("Warnings: " + "; ".join(messages[:4]) if messages else "No parser warnings for supported syntax.")
 
+    def _apply_overlay(self, target, node, bg, fg, inherited_font_size=12, inherited_font_style="normal"):
+        overlay_node = node.modifiers.get("overlayNode")
+        if not isinstance(overlay_node, PreviewNode):
+            return
+        overlay = self._render_node(
+            target, overlay_node, bg, fg, pack_widget=False,
+            inherited_font_size=inherited_font_size,
+            inherited_font_style=inherited_font_style,
+        )
+        target.update_idletasks()
+        overlay.update_idletasks()
+        alignment = node.modifiers.get("overlayAlignment", ".center")
+        anchor = _alignment_anchor(alignment, "center")
+        relx = 0.0 if anchor in ("nw", "w", "sw") else 1.0 if anchor in ("ne", "e", "se") else 0.5
+        rely = 0.0 if anchor in ("nw", "n", "ne") else 1.0 if anchor in ("sw", "s", "se") else 0.5
+        overlay.place(in_=target, relx=relx, rely=rely, anchor=anchor)
+
     def _render_node(self, parent, node: PreviewNode, bg, fg, pack_widget=True, inherited_font_size=12, inherited_font_style="normal"):
         if node.kind == "ScrollView":
             return self._render_scroll_view(parent, node, bg, fg, inherited_font_size, inherited_font_style, pack_widget)
@@ -158,6 +175,7 @@ class SwiftUIMirrorPreview:
                 parent_side = "left" if getattr(parent, "_mirror_orientation", "vertical") == "horizontal" else "top"
                 fill = "both" if flex["maxWidth"] and flex["maxHeight"] else "x" if flex["maxWidth"] else "y" if flex["maxHeight"] else None
                 frame.pack(side=parent_side, fill=fill, expand=bool(flex["maxHeight"]), anchor=_alignment_anchor(node.modifiers.get("frameAlignment"), pack_anchor), padx=(2+pad_left, 2+pad_right), pady=(2+pad_top, 2+pad_bottom))
+            self._apply_overlay(frame, node, frame_background, frame_foreground, child_font_size, child_font_style)
             return frame
 
         dimensions = frame_dimensions(node.modifiers.get("frame"))
@@ -232,6 +250,7 @@ class SwiftUIMirrorPreview:
         fill = "y" if pack_side == "left" else "x"
         if pack_widget:
             widget.pack(side=pack_side, fill=("both" if flex["maxWidth"] and flex["maxHeight"] else "x" if flex["maxWidth"] else "y" if flex["maxHeight"] else fill), expand=bool(flex["maxHeight"]), anchor=pack_anchor, padx=(spacing // 2 + pad_left, spacing // 2 + pad_right), pady=(spacing // 2 + pad_top, spacing // 2 + pad_bottom))
+        self._apply_overlay(widget, node, background, foreground, font_size, font_style)
         return widget
 
     def _render_scroll_view(self, parent, node, bg, fg, inherited_font_size=12, inherited_font_style="normal", pack_widget=True):
@@ -271,6 +290,7 @@ class SwiftUIMirrorPreview:
         frame._mirror_scroll_orientation = orientation
         if pack_widget:
             frame.pack(fill="both", expand=True, padx=2, pady=2)
+        self._apply_overlay(frame, node, scroll_bg, scroll_fg, child_font_size, child_font_style)
         return frame
 
     def close(self):

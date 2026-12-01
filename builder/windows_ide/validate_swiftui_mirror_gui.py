@@ -25,6 +25,10 @@ struct MirrorSmokeView: View {
             Text("Flexible width").frame(maxWidth: .infinity).padding(.horizontal, 12)
             Text("Bold weight").fontWeight(.bold)
             Text("Half opacity").foregroundStyle(Color.red).opacity(0.5)
+            Text("Overlay base").frame(width: 120, height: 40).overlay(alignment: .topTrailing) {
+                Text("Badge").frame(width: 30, height: 20).background(Color.red)
+            }
+            Text("Clip shape sample").clipShape(Circle())
             VStack { Text("Inherited bold") }.fontWeight(.bold)
             VStack { Text("Inherited title") }.font(.title2)
             HStack { Text("Sized container") }.frame(width: 180, height: 60).padding(.horizontal, 8)
@@ -61,10 +65,17 @@ def run_smoke_test():
         root.update()
         texts = [w.cget("text") for w in _all_widgets(preview.content_frame)
                  if isinstance(w, (tk.Label, tk.Button))]
-        expected = {"Mirror smoke", "Image · star.fill", "Frame trailing", "Flexible width", "Bold weight", "Half opacity", "Inherited bold", "Inherited title", "Sized container", "Flexible container", "Left", "Right", "Disabled action", "Scrollable card"}
+        expected = {"Mirror smoke", "Image · star.fill", "Frame trailing", "Flexible width", "Bold weight", "Half opacity", "Inherited bold", "Inherited title", "Sized container", "Flexible container", "Left", "Right", "Disabled action", "Scrollable card", "Overlay base", "Badge", "Clip shape sample"}
         missing = expected - set(texts)
         if missing:
             raise AssertionError(f"Preview widgets missing expected text: {sorted(missing)}")
+        badge_label = next(w for w in _all_widgets(preview.content_frame)
+                           if isinstance(w, tk.Label) and w.cget("text") == "Badge")
+        if not badge_label.place_info():
+            raise AssertionError("Overlay badge should be placed as an independent layer over its base view.")
+        clip_warning = preview.diagnostics.get()
+        if "cannot be pixel-clipped" not in clip_warning:
+            raise AssertionError(f"clipShape limitation should be explicitly reported, got {clip_warning!r}")
         line_limit_label = next(w for w in _all_widgets(preview.content_frame) if isinstance(w, tk.Label) and w.cget("text").startswith("LineLimit smoke"))
         if not line_limit_label.cget("text").endswith("…") or "\n" in line_limit_label.cget("text"):
             raise AssertionError(f"lineLimit(1) should truncate to one ellipsized line, got {line_limit_label.cget('text')!r}")

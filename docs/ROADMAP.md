@@ -32,13 +32,30 @@ Read [PROJECT_STATUS.md](PROJECT_STATUS.md) and [AI_HANDOFF.md](AI_HANDOFF.md) f
 - [ ] Live dispatch/build against a separate caller repository with a real token.
 - [ ] Full interactive Windows runtime validation.
 
-## SwiftUI Mirror Preview fidelity follow-up (PR #2, validation pending)
+## SwiftUI Mirror Preview fidelity
+
+### Batch 1 — Static shapes (merged 2026-12-01)
 - [x] Parse common static shapes and Divider.
 - [x] Draw shapes using Tk Canvas and preserve explicit dimensions.
 - [x] Static fill/stroke, background color, and opacity blending.
-- [x] GUI smoke assertions for shape drawing and background opacity.
-- [ ] Verify latest Actions runs and merge only after green.
-- [ ] Next: improve overlay/clip and image/SF Symbols handling, with safe unsupported-syntax diagnostics.
+- [x] Parser tests and Windows GUI smoke assertions.
+- [x] PR #2 merged to main: https://github.com/shton13275-2/SwiftStudio-Builder/pull/2
+- [x] Builder CI and Windows EXE build passed for commit f47e75b before merge.
+
+### Batch 2 — Overlay and clipping (implementation under review)
+- [x] Parse static overlay closures and common alignment values.
+- [x] Render overlay widgets as aligned layers in the Tk approximation.
+- [x] Parse basic clipShape shape expressions and report the pixel-clipping limitation explicitly.
+- [x] Add parser and Windows GUI smoke assertions.
+- [x] Builder CI #46574237175 passed (unit tests, sample builds, reusable Simulator build, unsigned IPA validation).
+- [x] Windows Executable Build #46574237193 passed, including the overlay GUI smoke, EXE packaging, and startup smoke.
+- [ ] Merge PR #3 into main.
+
+### Remaining fidelity priorities
+- [ ] Image and SF Symbols rendering.
+- [ ] Preview device dimensions and Safe Area.
+- [ ] Spacer/layout behavior and alignment refinement.
+- [ ] Keep approximation boundaries and unsupported-syntax diagnostics explicit.
 
 ## Windows IDE prototype and standalone EXE (implemented; interactive validation pending)
 - [x] Tkinter editor, starter project, tree, tabs, save/dirty prompts, line numbers, basic highlighting.

@@ -165,3 +165,10 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Refresh is debounced by 600 ms after editor changes and refreshed on tab changes. Preview uses the active Swift editor content.
 - Do not execute Swift code, closures, expressions, scripts, or project build commands in the local preview. Keep unsupported syntax visible as diagnostics/placeholders and describe rendering as approximate.
 - Tests: `builder/tests/test_swiftui_mirror_parser.py`, `builder/tests/test_swiftui_mirror_renderer.py`; Windows GUI smoke: `builder/windows_ide/validate_swiftui_mirror_gui.py`.
+
+
+## SwiftUI Mirror Preview — current fidelity work (2026-12-01)
+- Static-shape PR #2 is merged to main (merge commit 0836ba2); Builder CI and Windows EXE checks passed on its PR head.
+- Active follow-up branch: `preview-fidelity-overlay-clipping`. This batch parses and renders static overlay closures with alignment; clipShape parsing is intentionally diagnostic-only because Tk child widgets are not pixel-masked.
+- Parser tests passed in Builder CI #46574237175. Windows GUI smoke, EXE build, and 8-second startup smoke passed in Windows Executable Build #46574237193. The PR remains open; check the latest docs-only commit's Actions before merging.
+- Follow [SWIFTUI_MIRROR_PREVIEW.md](SWIFTUI_MIRROR_PREVIEW.md) and [ROADMAP.md](ROADMAP.md) for limitations and priorities.
