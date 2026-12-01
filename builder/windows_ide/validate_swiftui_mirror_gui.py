@@ -75,11 +75,6 @@ def run_smoke_test():
             raise AssertionError("system-symbol preview should retain the parsed symbol name star.fill.")
         if getattr(symbol_label, "_mirror_symbol_glyph", None) != "★":
             raise AssertionError("star.fill should map to the expected Unicode stand-in glyph.")
-        if symbol_label is None:
-            raise AssertionError("system-symbol preview should retain the parsed symbol name star.fill.")
-        if getattr(symbol_label, "_mirror_symbol_glyph", None) != "★":
-            raise AssertionError("star.fill should map to the expected Unicode stand-in glyph.")
-            raise AssertionError(f"Preview widgets missing expected text: {sorted(missing)}")
         badge_label = next(w for w in _all_widgets(preview.content_frame)
                            if isinstance(w, tk.Label) and w.cget("text") == "Badge")
         if not badge_label.place_info():
