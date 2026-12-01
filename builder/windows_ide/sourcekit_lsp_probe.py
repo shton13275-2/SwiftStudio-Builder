@@ -162,11 +162,13 @@ def run_probe():
         raise RuntimeError("swiftc.exe not found next to SourceKit-LSP: " + str(swiftc))
 
     with tempfile.TemporaryDirectory(prefix="swiftstudio-lsp-probe-") as workspace:
+        typecheck_path = Path(workspace) / "StandardLibraryProbe.swift"
         source_path = Path(workspace) / "CompletionProbe.swift"
-        source_text = "import Foundation\nlet greeting = \"hello\"\npri"
+        typecheck_text, source_text = _probe_source_texts()
+        typecheck_path.write_text(typecheck_text, encoding="utf-8")
         source_path.write_text(source_text, encoding="utf-8")
         compiler_diagnostics = _resource_paths(swiftc)
-        typecheck = _run_diagnostic([str(swiftc), "-typecheck", str(source_path)], cwd=workspace, timeout=45)
+        typecheck = _run_diagnostic([str(swiftc), "-typecheck", str(typecheck_path)], cwd=workspace, timeout=45)
         workspace_uri = Path(workspace).as_uri()
         stderr_path = Path(workspace) / "sourcekit-lsp.stderr.log"
         with stderr_path.open("w", encoding="utf-8") as stderr_log:
