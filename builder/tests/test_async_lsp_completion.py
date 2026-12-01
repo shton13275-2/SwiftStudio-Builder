@@ -37,6 +37,14 @@ class AsyncCompletionTests(unittest.TestCase):
         self.assertEqual(ranges[1], (2,6,9))
         self.assertEqual(final,10)
 
+
+    def test_identifier_replacement_boundaries_preserve_unicode_neighbors(self):
+        from builder.windows_ide.swift_completion import completion_prefix, completion_suffix
+        before = "😀 value"
+        after = "Value😀"
+        self.assertEqual(completion_prefix(before), "value")
+        self.assertEqual(completion_suffix(after), "Value")
+
     def test_prefix_ranking_prefers_case_sensitive_then_case_insensitive_then_substring(self):
         raw=[
             {"label":"PrintValue"},

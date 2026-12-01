@@ -47,6 +47,7 @@ class SwiftStudioApp:
         self._snippet_marks = []
         self._snippet_index = 0
         self._snippet_editor = None
+        self._snippet_final_mark = None
         self._lsp_completion = None
         self._lsp_request_key = None
         self._completion_snapshot = None
@@ -217,7 +218,10 @@ class SwiftStudioApp:
 
     def _completion_key_press(self, event):
         if event.keysym == "Tab" and self._snippet_marks:
-            self._snippet_next()
+            if event.state & 0x1:
+                self._snippet_previous()
+            else:
+                self._snippet_next()
             return "break"
         if not self._completion_popup or not self._completion_list:
             return None
@@ -334,6 +338,10 @@ class SwiftStudioApp:
                 self._snippet_marks.append((number, start_mark, end_mark))
             self._snippet_marks.sort(key=lambda entry: entry[0])
             self._snippet_index = 0
+            if item.snippet_final_cursor is not None:
+                self._snippet_final_mark = f"swiftstudio_snippet_final_{id(editor)}"
+                editor.mark_set(self._snippet_final_mark, f"{start_index}+{item.snippet_final_cursor}c")
+                editor.mark_gravity(self._snippet_final_mark, "left")
             self._snippet_select_current()
         elif item.snippet_final_cursor is not None:
             editor.mark_set("insert", f"{start_index}+{item.snippet_final_cursor}c")
@@ -353,6 +361,10 @@ class SwiftStudioApp:
         self._snippet_marks = []
         self._snippet_index = 0
         self._snippet_editor = None
+        if editor and self._snippet_final_mark:
+            try: editor.mark_unset(self._snippet_final_mark)
+            except tk.TclError: pass
+        self._snippet_final_mark = None
 
     def _snippet_select_current(self):
         if not self._snippet_editor or not self._snippet_marks: return
@@ -375,6 +387,8 @@ class SwiftStudioApp:
             if editor:
                 editor.tag_remove("swiftstudio_snippet_active", "1.0", "end")
                 editor.tag_remove("sel", "1.0", "end")
+                if self._snippet_final_mark:
+                    editor.mark_set("insert", self._snippet_final_mark)
             return False
         self._snippet_select_current()
         return True
