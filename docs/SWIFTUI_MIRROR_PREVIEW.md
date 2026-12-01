@@ -160,3 +160,7 @@ Keep the parser/model separate from UI. Initial normalized nodes are data-only (
 
 ## GUI smoke fixture lifetime correction
 - The render-error recovery test re-renders the preview, so the temporary asset directory must remain alive for the entire smoke test. Changed asset tempdir lifetime from constructor-only scope to test scope to avoid false image-load failures.
+
+
+## GUI smoke fixture indentation correction
+- Reworked the test setup block to ensure the PNG fixture is created once and the temporary directory persists through all recovery checks.

@@ -259,3 +259,5 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Launch exception dialog now uses readable line breaks.
 
 - Smoke PNG fixture now persists for the whole GUI test, including forced-render-error recovery and normal rerender, to prevent false asset loading failures.
+
+- GUI smoke setup fixed so the temporary PNG fixture is available throughout the test.
