@@ -217,3 +217,10 @@ A milestone is complete only after implementation, tests, documentation, and rel
 - [x] Windows GUI smoke assertions for both axis directions.
 - [ ] Verify Builder CI and Windows EXE GUI smoke on PR head.
 - Limitations: Tk pack expansion is an approximation; SwiftUI's proposal/response layout algorithm is not replicated.
+
+
+### Stage 5.4 — Stack alignment verification (implemented; CI pending)
+- [x] GUI fixture verifies VStack trailing alignment.
+- [x] GUI fixture verifies HStack bottom alignment.
+- [ ] CI confirms GUI assertions on Windows.
+- Limitation: alignment guides and custom alignment IDs are not modeled.
