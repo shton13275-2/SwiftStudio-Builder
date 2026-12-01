@@ -68,8 +68,13 @@ def run_smoke_test():
         expected = {"Mirror smoke", "Frame trailing", "Flexible width", "Bold weight", "Half opacity", "Inherited bold", "Inherited title", "Sized container", "Flexible container", "Left", "Right", "Disabled action", "Scrollable card", "Overlay base", "Badge", "Clip shape sample"}
         missing = expected - set(texts)
         if missing:
+            raise AssertionError(f"Preview widgets missing expected text: {sorted(missing)}")
         symbol_label = next((w for w in _all_widgets(preview.content_frame)
                              if isinstance(w, tk.Label) and getattr(w, "_mirror_symbol_name", None) == "star.fill"), None)
+        if symbol_label is None:
+            raise AssertionError("system-symbol preview should retain the parsed symbol name star.fill.")
+        if getattr(symbol_label, "_mirror_symbol_glyph", None) != "★":
+            raise AssertionError("star.fill should map to the expected Unicode stand-in glyph.")
         if symbol_label is None:
             raise AssertionError("system-symbol preview should retain the parsed symbol name star.fill.")
         if getattr(symbol_label, "_mirror_symbol_glyph", None) != "★":
