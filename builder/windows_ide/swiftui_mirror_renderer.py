@@ -9,7 +9,7 @@ except ImportError:
 
 
 try:
-    from .swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph as _symbol_glyph, resolve_image_asset as _resolve_image_asset
+    from .swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph as _symbol_glyph, resolve_image_asset as _resolve_image_asset, device_preview_geometry as _device_preview_geometry, DEVICE_PRESETS as _DEVICE_PRESETS, device_preview_geometry as _device_preview_geometry, DEVICE_PRESETS as _DEVICE_PRESETS
 except ImportError:
     from swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph as _symbol_glyph, resolve_image_asset as _resolve_image_asset
 
@@ -35,6 +35,18 @@ class SwiftUIMirrorPreview:
         header.pack(fill="x")
         ttk.Label(header, text="SwiftUI Mirror", font=("Segoe UI", 10, "bold")).pack(side="left")
         ttk.Button(header, text="Toggle Light / Dark", command=self.toggle_theme).pack(side="right")
+        device_controls = ttk.Frame(self.window, padding=(8, 2))
+        device_controls.pack(fill="x")
+        ttk.Label(device_controls, text="Device").pack(side="left")
+        self.device_name = tk.StringVar(value="iPhone 16 (393 × 852)")
+        self.device_selector = ttk.Combobox(device_controls, textvariable=self.device_name,
+                                           values=tuple(_DEVICE_PRESETS), state="readonly", width=25)
+        self.device_selector.pack(side="left", padx=(6, 12))
+        self.device_selector.bind("<<ComboboxSelected>>", self._device_changed)
+        self.safe_area_enabled = tk.BooleanVar(value=True)
+        self.safe_area_toggle = ttk.Checkbutton(device_controls, text="Safe Area", variable=self.safe_area_enabled,
+                                                command=self._resize)
+        self.safe_area_toggle.pack(side="left")
         self.status = tk.StringVar(value="Local approximation · Swift is not executed")
         ttk.Label(self.window, textvariable=self.status, foreground="#777777").pack(fill="x", padx=10)
 
@@ -43,21 +55,51 @@ class SwiftUIMirrorPreview:
         self.canvas = tk.Canvas(center, background="#D9DDE2", highlightthickness=0)
         self.canvas.pack(fill="both", expand=True)
         self.phone = self.canvas.create_rectangle(0, 0, 0, 0, fill="#FFFFFF", outline="#555555", width=2)
+        self.safe_area_outline = self.canvas.create_rectangle(0, 0, 0, 0, outline="#E49B45", dash=(3, 3), width=1, state="hidden")
         self.content_window = self.canvas.create_window(0, 0, anchor="nw")
+        self.dynamic_island = self.canvas.create_oval(0, 0, 0, 0, fill="#101010", outline="", state="hidden")
+        self.status_left = self.canvas.create_text(0, 0, text="9:41", anchor="nw", fill="#202020", font=("Segoe UI", 7, "bold"), state="hidden")
+        self.status_right = self.canvas.create_text(0, 0, text="●  Wi-Fi  ▰", anchor="ne", fill="#202020", font=("Segoe UI", 7), state="hidden")
+        self.home_indicator = self.canvas.create_rectangle(0, 0, 0, 0, fill="#202020", outline="", state="hidden")
         self.diagnostics = tk.StringVar(value="")
         ttk.Label(self.window, textvariable=self.diagnostics, wraplength=480, justify="left").pack(fill="x", padx=10, pady=(0, 8))
         self.canvas.bind("<Configure>", self._resize)
         self.window.protocol("WM_DELETE_WINDOW", self.close)
         self.refresh()
 
+    def _device_changed(self, event=None):
+        self._resize()
+
     def _resize(self, event=None):
-        width = max(200, min(340, self.canvas.winfo_width() - 40))
-        height = int(width * 1.95)
-        x = (self.canvas.winfo_width() - width) // 2
-        y = max(10, (self.canvas.winfo_height() - height) // 2)
+        geometry = _device_preview_geometry(self.canvas.winfo_width(), self.canvas.winfo_height(), self.device_name.get())
+        x, y, width, height, scale = geometry["x"], geometry["y"], geometry["width"], geometry["height"], geometry["scale"]
         self.canvas.coords(self.phone, x, y, x + width, y + height)
-        self.canvas.coords(self.content_window, x + 10, y + 12)
-        self.canvas.itemconfigure(self.content_window, width=width - 20, height=height - 24)
+        margin_x = round(8 * scale)
+        top_inset = geometry["safe_top"] if self.safe_area_enabled.get() else 0
+        bottom_inset = geometry["safe_bottom"] if self.safe_area_enabled.get() else 0
+        content_x, content_y = x + margin_x, y + top_inset + round(8 * scale)
+        content_width = max(1, width - 2 * margin_x)
+        content_height = max(1, height - top_inset - bottom_inset - round(16 * scale))
+        self.canvas.coords(self.content_window, content_x, content_y)
+        self.canvas.itemconfigure(self.content_window, width=content_width, height=content_height)
+        self.canvas.coords(self.safe_area_outline, x + margin_x, y + top_inset, x + width - margin_x, y + height - bottom_inset)
+        self.canvas.itemconfigure(self.safe_area_outline, state="normal" if self.safe_area_enabled.get() else "hidden")
+        if geometry["dynamic_island"]:
+            iw, ih = geometry["island_width"], geometry["island_height"]
+            ix, iy = x + (width - iw) // 2, y + geometry["island_top"]
+            self.canvas.coords(self.dynamic_island, ix, iy, ix + iw, iy + ih)
+            self.canvas.itemconfigure(self.dynamic_island, state="normal")
+            self.canvas.coords(self.status_left, x + round(22 * scale), y + round(15 * scale))
+            self.canvas.coords(self.status_right, x + width - round(22 * scale), y + round(15 * scale))
+            self.canvas.itemconfigure(self.status_left, state="normal")
+            self.canvas.itemconfigure(self.status_right, state="normal")
+        else:
+            for item in (self.dynamic_island, self.status_left, self.status_right):
+                self.canvas.itemconfigure(item, state="hidden")
+        indicator_width, indicator_height = round(108 * scale), max(2, round(4 * scale))
+        indicator_x, indicator_y = x + (width - indicator_width) // 2, y + height - round(12 * scale)
+        self.canvas.coords(self.home_indicator, indicator_x, indicator_y, indicator_x + indicator_width, indicator_y + indicator_height)
+        self.canvas.itemconfigure(self.home_indicator, state="normal")
 
     def toggle_theme(self):
         self.dark = not self.dark
@@ -81,6 +123,11 @@ class SwiftUIMirrorPreview:
         bg = "#1D1D1F" if self.dark else "#FFFFFF"
         fg = "#F5F5F7" if self.dark else "#111111"
         self.canvas.itemconfigure(self.phone, fill=bg)
+        self.canvas.itemconfigure(self.status_left, fill="#F5F5F7" if self.dark else "#202020")
+        self.canvas.itemconfigure(self.status_right, fill="#F5F5F7" if self.dark else "#202020")
+        self.canvas.itemconfigure(self.home_indicator, fill="#F5F5F7" if self.dark else "#202020")
+        self.canvas.itemconfigure(self.dynamic_island, fill="#101010")
+        self._resize()
         if hasattr(self, "content_frame") and self.content_frame.winfo_exists():
             self.content_frame.destroy()
         self.content_frame = tk.Frame(self.canvas, background=bg)
