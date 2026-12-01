@@ -9,22 +9,35 @@ import json
 import queue
 import subprocess
 import threading
+import time
 from pathlib import Path
+
+try:
+    from .completion_metrics import CompletionMetrics
+except ImportError:
+    from completion_metrics import CompletionMetrics
 
 
 class SourceKitLSPError(RuntimeError):
     pass
 
 
+class SourceKitLSPCancelled(SourceKitLSPError):
+    pass
+
+
 class SourceKitLSPClient:
-    def __init__(self, executable: str, request_timeout: float = 10.0):
+    def __init__(self, executable: str, request_timeout: float = 10.0, metrics=None):
         self.executable = executable
         self.request_timeout = float(request_timeout)
         self._process = None
         self._reader_thread = None
         self._pending = {}
         self._pending_lock = threading.Lock()
+        self._write_lock = threading.Lock()
+        self._id_lock = threading.Lock()
         self._next_id = 1
+        self.metrics = metrics if metrics is not None else CompletionMetrics()
         self._opened_documents = {}
 
     @staticmethod
@@ -90,23 +103,41 @@ class SourceKitLSPClient:
         if not self._process or not self._process.stdin or self._process.poll() is not None:
             raise SourceKitLSPError("SourceKit-LSP process is not running")
         try:
-            self._process.stdin.write(self._encode(message))
-            self._process.stdin.flush()
+            with self._write_lock:
+                self._process.stdin.write(self._encode(message))
+                self._process.stdin.flush()
         except OSError as exc:
             raise SourceKitLSPError("Failed to write to SourceKit-LSP") from exc
 
-    def _request(self, method, params, timeout=None):
-        request_id = self._next_id
-        self._next_id += 1
+    def _request(self, method, params, timeout=None, cancel_event=None):
+        with self._id_lock:
+            request_id = self._next_id
+            self._next_id += 1
         waiter = queue.Queue(maxsize=1)
         with self._pending_lock:
             self._pending[request_id] = waiter
+        started = time.perf_counter()
+        request_timeout = self.request_timeout if timeout is None else max(0.0, float(timeout))
+        deadline = started + request_timeout
         try:
             self._send({"jsonrpc": "2.0", "id": request_id, "method": method, "params": params})
-            response = waiter.get(timeout=self.request_timeout if timeout is None else timeout)
-        except queue.Empty as exc:
-            raise TimeoutError("SourceKit-LSP request timed out: " + method) from exc
+            while True:
+                if cancel_event is not None and cancel_event.is_set():
+                    try:
+                        self._notify("$/cancelRequest", {"id": request_id})
+                    except SourceKitLSPError:
+                        pass
+                    raise SourceKitLSPCancelled("SourceKit-LSP request cancelled: " + method)
+                remaining = deadline - time.perf_counter()
+                if remaining <= 0:
+                    raise TimeoutError("SourceKit-LSP request timed out: " + method)
+                try:
+                    response = waiter.get(timeout=min(0.05, remaining))
+                    break
+                except queue.Empty:
+                    continue
         finally:
+            self.metrics.record("lsp_request", (time.perf_counter() - started) * 1000)
             with self._pending_lock:
                 self._pending.pop(request_id, None)
         if response.get("error"):
@@ -168,20 +199,24 @@ class SourceKitLSPClient:
         })
         self._opened_documents[uri] = version
 
-    def completion(self, uri, line, character, timeout=None):
+    def completion(self, uri, line, character, timeout=None, cancel_event=None):
+        started = time.perf_counter()
         result = self._request("textDocument/completion", {
             "textDocument": {"uri": uri},
             "position": {"line": int(line), "character": int(character)},
-        }, timeout=timeout)
-        if result is None:
-            return []
-        if isinstance(result, list):
-            items = result
-        elif isinstance(result, dict):
-            items = result.get("items", [])
-        else:
-            raise SourceKitLSPError("Unexpected completion response shape")
-        return [item for item in items if isinstance(item, dict) and item.get("label")]
+        }, timeout=timeout, cancel_event=cancel_event)
+        try:
+            if result is None:
+                return []
+            if isinstance(result, list):
+                items = result
+            elif isinstance(result, dict):
+                items = result.get("items", [])
+            else:
+                raise SourceKitLSPError("Unexpected completion response shape")
+            return [item for item in items if isinstance(item, dict) and item.get("label")]
+        finally:
+            self.metrics.record("completion_normalize", (time.perf_counter() - started) * 1000)
 
     def stop(self):
         process = self._process
