@@ -1,9 +1,15 @@
 import unittest
 
-from builder.windows_ide.sourcekit_lsp_probe import send_message
+from builder.windows_ide.sourcekit_lsp_probe import send_message, _probe_source_texts
 
 
 class SourceKitLSPProbeTests(unittest.TestCase):
+    def test_typecheck_source_is_valid_separate_from_incomplete_completion_source(self):
+        typecheck_source, completion_source = _probe_source_texts()
+        self.assertIn("print(greeting)", typecheck_source)
+        self.assertNotIn("\\npri", typecheck_source)
+        self.assertTrue(completion_source.endswith("\\npri"))
+
     def test_json_rpc_message_has_content_length_and_body(self):
         class Sink:
             def __init__(self):
