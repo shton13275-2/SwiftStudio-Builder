@@ -184,3 +184,49 @@ _SYMBOL_GLYPHS = {
 def symbol_glyph(name):
     """Return a Unicode stand-in, not an Apple SF Symbols glyph."""
     return _SYMBOL_GLYPHS.get(name, "◇")
+
+def resolve_image_asset(project_directory, asset_name):
+    """Resolve a static asset name to a local PNG/GIF/PPM/PGM file safely."""
+    import json
+    from pathlib import Path
+
+    name = str(asset_name or "").strip()
+    if not name or name in (".", "..") or "/" in name or "\\" in name:
+        return None
+    root = Path(project_directory).expanduser().resolve()
+    if not root.is_dir():
+        return None
+    supported = {".png", ".gif", ".ppm", ".pgm"}
+    candidates = []
+    for directory in (root, root / "Assets", root / "Resources", root / "Images", root / "Resources" / "Images"):
+        for ext in supported:
+            candidates.append(directory / (name + ext))
+    try:
+        catalogs = [p for p in root.rglob("*.xcassets") if p.is_dir()][:30]
+    except OSError:
+        catalogs = []
+    for catalog in catalogs:
+        try:
+            sets = list(catalog.rglob(name + ".imageset"))[:20]
+        except OSError:
+            sets = []
+        for image_set in sets:
+            try:
+                metadata = json.loads((image_set / "Contents.json").read_text(encoding="utf-8"))
+                for item in metadata.get("images", []):
+                    filename = item.get("filename")
+                    if not isinstance(filename, str) or not filename:
+                        continue
+                    candidate = (image_set / filename).resolve()
+                    if candidate.is_relative_to(image_set.resolve()) and candidate.suffix.lower() in supported:
+                        candidates.append(candidate)
+            except (OSError, ValueError, TypeError):
+                continue
+    for candidate in candidates:
+        try:
+            resolved = candidate.resolve()
+            if resolved.is_relative_to(root) and resolved.is_file() and resolved.suffix.lower() in supported:
+                return str(resolved)
+        except (OSError, ValueError):
+            continue
+    return None
