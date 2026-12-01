@@ -199,3 +199,6 @@ A milestone is complete only after implementation, tests, documentation, and rel
 - [x] Add helper tests and Windows GUI smoke fixture that verifies actual PNG loading.
 - [ ] Run Builder CI and Windows Executable Build; review failures and merge only after both pass.
 - Limitations: no JPEG/WebP in this batch, no precise SwiftUI image resizing/aspect mode, and no dynamic image expression execution.
+
+### Batch 4 CI fixture correction
+- The first Windows GUI smoke attempt failed because the test fixture incorrectly called `PhotoImage.save()`. Fixture generation now writes a small valid PNG byte payload directly. CI verification is pending; keep the merge gate requiring both Builder CI and Windows Executable Build to pass.
