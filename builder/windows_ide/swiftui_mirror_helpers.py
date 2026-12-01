@@ -9,6 +9,33 @@ _BASIC_COLORS = {
 }
 
 
+DEVICE_PRESETS = {
+    "Generic iPhone (390 × 844)": {"width": 390, "height": 844, "safe_top": 0, "safe_bottom": 0, "dynamic_island": False},
+    "iPhone 16 (393 × 852)": {"width": 393, "height": 852, "safe_top": 59, "safe_bottom": 34, "dynamic_island": True},
+    "iPhone 16 Plus (430 × 932)": {"width": 430, "height": 932, "safe_top": 59, "safe_bottom": 34, "dynamic_island": True},
+}
+
+
+def device_preview_geometry(canvas_width, canvas_height, preset_name):
+    """Fit logical device dimensions in a Tk canvas; return scaled display and safe-area geometry."""
+    preset = DEVICE_PRESETS.get(preset_name, DEVICE_PRESETS["Generic iPhone (390 × 844)"])
+    logical_width, logical_height = preset["width"], preset["height"]
+    available_width = max(120, int(canvas_width) - 30)
+    available_height = max(160, int(canvas_height) - 30)
+    scale = min(340 / logical_width, available_width / logical_width, available_height / logical_height)
+    width, height = max(1, round(logical_width * scale)), max(1, round(logical_height * scale))
+    x, y = (int(canvas_width) - width) // 2, (int(canvas_height) - height) // 2
+    return {
+        "x": x, "y": y, "width": width, "height": height, "scale": scale,
+        "logical_width": logical_width, "logical_height": logical_height,
+        "safe_top": round(preset["safe_top"] * scale), "safe_bottom": round(preset["safe_bottom"] * scale),
+        "island_width": round(125 * scale) if preset["dynamic_island"] else 0,
+        "island_height": round(37 * scale) if preset["dynamic_island"] else 0,
+        "island_top": round(11.3 * scale) if preset["dynamic_island"] else 0,
+        "dynamic_island": preset["dynamic_island"],
+    }
+
+
 def static_color(raw, default):
     if not raw:
         return default
