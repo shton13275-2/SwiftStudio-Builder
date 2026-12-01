@@ -512,5 +512,5 @@ Async SourceKit-LSP completion adapter integrated into Tk editor; static fallbac
 ## Swift completion C9 — partial, scripted Windows GUI checks passed
 - Added a Windows Tk GUI E2E harness that opens a test project/file, checks static fallback popup, simulates an LSP startup failure, verifies recovery through a deterministic mock LSP and local-symbol candidates, and exercises Up/Down/Return popup interactions.
 - Windows Executable Build #262 passed all 10 scripted checks (project open, file open, static popup, injected LSP failure, mock local symbols/recovery, Up/Down, acceptance, client recreation, fallback preservation). Report artifact confirms real_sourcekit_lsp=null on runner. Run: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46555517120
-- Builder CI #834 is still in progress at this update.
+- Builder CI #834 passed (Python unit tests, Builder experiments, reusable Simulator build check).
 - Real SourceKit-LSP completion and manual Windows desktop interaction are not covered by the scripted mock harness; C9 remains partial/blocked for those items.

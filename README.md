@@ -162,4 +162,4 @@ Snippet placeholders now retain offsets and final cursor, with Tab/Shift+Tab nav
 
 
 ## Swift completion C9 — partial (CI pending)
-Added a Windows Tk GUI E2E harness for project/file open, static fallback popup, simulated LSP failure/recovery, mock local-symbol candidates, popup navigation and acceptance. Windows Executable Build #262 passed all 10 scripted checks and uploaded scenario JSON. The report says no SourceKit-LSP executable was detected on the runner. Real SourceKit-LSP completion and manual desktop interaction remain unverified. Builder CI #834 is still in progress.
+Added a Windows Tk GUI E2E harness for project/file open, static fallback popup, simulated LSP failure/recovery, mock local-symbol candidates, popup navigation and acceptance. Windows Executable Build #262 passed all 10 scripted checks and uploaded scenario JSON. The report says no SourceKit-LSP executable was detected on the runner. Real SourceKit-LSP completion and manual desktop interaction remain unverified. Builder CI #834 passed (tests, experiments, reusable Simulator check).

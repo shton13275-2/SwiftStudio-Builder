@@ -268,3 +268,10 @@ Execute only the stage explicitly requested, and validate it before proceeding. 
 - Scenarios scripted: open project tree and Swift file; static fallback popup; injected LSP startup failure; recovery with mock LSP; project-local symbol candidates; popup Up/Down; Return acceptance; client recreation after failure. JSON report is uploaded as a workflow artifact.
 - Scope limitation: the test uses a deterministic mock LSP for repeatability. Toolchain discovery is recorded, but this harness does not exercise the real SourceKit-LSP process. Manual Windows desktop testing remains unavailable here.
 - Windows Executable Build #262 passed: all 10 scripted checks are true; the JSON artifact reports real_sourcekit_lsp=null (not found on runner). Report artifact c9-windows-editor-e2e-report is attached to run #262. Builder CI #834 is still in progress at this update. C9 acceptance is not complete because real SourceKit-LSP and manual desktop scenarios remain blocked.
+
+
+### C9 execution record — partial (2026-12-01)
+- Windows Executable Build #262 passed. All 10 scripted GUI checks were true: project open, Swift file open, static fallback popup, first mocked LSP failure observed, mock LSP recovery, project-local candidate labels, popup Down/Up, Return acceptance, client recreation, static fallback retained.
+- Report artifact: c9-windows-editor-e2e-report on run #262. Report explicitly recorded real_sourcekit_lsp=null (toolchain not found on hosted Windows runner).
+- Builder CI #834 passed (Python tests, Builder experiments and reusable Simulator build check).
+- Remaining C9 blockers: real SourceKit-LSP integration on Windows and manual desktop interaction with supported installed Swift toolchain. C9 remains partial; C10 is not started.
