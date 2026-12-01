@@ -13,7 +13,7 @@ def run():
     path = Path("SnippetSmoke.swift")
     tab = app._create_editor_tab(path)
     editor = app.editors[str(path)]["editor"]
-    editor.insert("1.0", "func na")
+    editor.insert("1.0", "na")
     editor.mark_set("insert", "end-1c")
 
     listing = tk.Listbox(root)
@@ -24,16 +24,16 @@ def run():
     app._completion_items = [
         CompletionItem(
             "function snippet",
-            "func name(arg: Type) {  }",
+            "name(arg: Type) {  }",
             "snippet",
             "",
-            ((1, 5, 9), (2, 10, 13), (3, 15, 19)),
-            22,
+            ((1, 0, 4), (2, 5, 8), (3, 10, 14)),
+            18,
         )
     ]
     app._insert_completion()
     content = editor.get("1.0", "end-1c")
-    if content != "func name(arg: Type) {  }":
+    if content != "name(arg: Type) {  }":
         raise AssertionError(f"completion insertion text mismatch: {content!r}")
     selected = editor.get("sel.first", "sel.last")
     if selected != "name":
@@ -51,7 +51,7 @@ def run():
     app._snippet_next()
     if app._snippet_marks:
         raise AssertionError("snippet navigation did not exit after final Tab")
-    if editor.index("insert") != "1.23":
+    if editor.index("insert") != "1.18":
         raise AssertionError(f"final cursor placement mismatch: {editor.index('insert')}")
     root.destroy()
     print("Completion snippet GUI smoke passed: insertion, placeholder selection, forward/back navigation and $0 cursor.")
