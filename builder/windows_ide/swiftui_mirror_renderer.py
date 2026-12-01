@@ -160,7 +160,8 @@ class SwiftUIMirrorPreview:
                 frame.pack(side=parent_side, fill=fill, expand=bool(flex["maxHeight"]), anchor=_alignment_anchor(node.modifiers.get("frameAlignment"), pack_anchor), padx=(2+pad_left, 2+pad_right), pady=(2+pad_top, 2+pad_bottom))
             return frame
 
-        dimensions = frame_dimensions(node.modifiers.get("frame"))\n        label_text = node.text or ("Button" if node.kind == "Button" else "Image placeholder" if node.kind == "Image" else "")
+        dimensions = frame_dimensions(node.modifiers.get("frame"))
+        label_text = node.text or ("Button" if node.kind == "Button" else "Image placeholder" if node.kind == "Image" else "")
         if node.kind == "Image" and node.text:
             label_text = f"Image · {node.text}"
         opacity = opacity_value(node.modifiers.get("opacity"))
