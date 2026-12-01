@@ -90,3 +90,11 @@ A milestone is complete only after implementation, tests, documentation, and rel
 ## Completion stage tracking (2026-12-01)
 - C9: In progress. Windows GUI mock E2E 10/10; SourceKit-LSP Windows probe is still required. Probe now separates valid typecheck input from the incomplete completion input; latest CI is pending verification.
 - C10: Not started. Do not begin until C9 acceptance evidence is reviewed.
+
+
+## C9 Windows SourceKit-LSP prerequisite repair (2026-12-01)
+- Verified the previous live probe failed: Swift compiler could not load the Windows standard library and SourceKit-LSP returned 0 completion items.
+- The Windows runner image was Windows Server 2025 / `windows-2025-vs2026`; the probe installed Swift Toolchain but did not explicitly install Swift.org's documented Windows platform dependencies.
+- Updated the probe workflow to install Visual Studio 2022 Community with the documented MSVC x64/x86, ARM64, and Windows SDK 22621 components before Swift; timeout is 60 minutes.
+- Added a step to locate the Swift Windows SDK at the documented install path and set `SDKROOT` for later steps when found.
+- This is a corrective environment change, not yet verified successful: inspect the new Actions run for dependency installation, SDKROOT detection, typecheck, and nonempty completion. C9 remains incomplete until both checks pass; GUI/device checks remain separate.
