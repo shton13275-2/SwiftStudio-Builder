@@ -1,0 +1,50 @@
+# SwiftUI Mirror — Live Preview Design
+
+## Goal
+Provide an automatically updating, fast Windows-side approximation of SwiftUI layout while editing. It is explicitly a **mirror/approximation**, not Apple's SwiftUI runtime and not a substitute for Xcode/Simulator validation.
+
+## Two preview modes
+1. **Mirror (local, fast):** Parse a supported subset of SwiftUI declarative syntax into a normalized view tree and render that tree locally. Updates are debounced after edits and only changed tree nodes are refreshed when safe.
+2. **Apple-runtime validation (remote):** Optional Simulator-based preview through macOS/Xcode workflows. This mode is slower and validates actual Apple rendering; it must not be described as instant.
+
+## First milestone: parser and static preview foundation
+- A pure-Python, Tk-independent parser module and unit tests.
+- Supported static subset: Text string literals; VStack/HStack with static alignment; ZStack with static alignment (approximate overlays); LazyVStack/LazyHStack; ScrollView with vertical/horizontal scrollbars and dynamic scroll region; Form; Group; Button static labels and label closures (action closures ignored); Spacer; Image placeholder; basic named/hex colors; directional padding approximations; explicit frame dimensions/alignment and maxWidth/maxHeight: .infinity flexible sizing; foreground/background/font/fontWeight and multilineTextAlignment/lineLimit parsing. ZStack child sizes are approximate; lineLimit is not faithfully truncated.
+- Alignment approximations map `.leading/.trailing/.center` and `.top/.bottom` plus combined ZStack values to Tk anchor placement. Frame alignment is applied when explicitly specified; otherwise stack alignment remains inherited.
+- Preview clearly labels unsupported constructs and parse failures; never silently claims faithful SwiftUI behavior.
+- No execution of user Swift code, closures, expressions, scripts, or project build commands in the local mirror.
+- Parser handles balanced braces/parentheses and string/comment boundaries; if unsupported or ambiguous syntax is encountered, emits a diagnostic and safely falls back to an explanatory placeholder instead of inventing output.
+- Update scheduling uses debounce (initial target 500–700 ms), cancels superseded render work, and applies results only on Tk main thread.
+- Device canvas uses an iPhone-like portrait proportion, centers and scales to fit, and has a light/dark toggle. Static font presets, frame dimensions and stack spacing have basic approximation support.
+
+## Rendering approach
+Keep the parser/model separate from UI. Initial normalized nodes are data-only (kind, text/label, children, modifiers, source span, warnings). Tk renderer maps nodes to widgets. Pure helper tests must not import Tkinter because the macOS CI Python environment may not ship `_tkinter`. Layout approximations are documented: SwiftUI spacing, font metrics, dynamic type, safe-area, navigation, state, animations, and platform controls may differ.
+
+## Milestones
+- [x] M0 design/spec (this document).
+- [x] M1 parser/model + unit tests for supported subset and failure cases (initial subset).
+- [x] M2 standalone Tk renderer + helper tests (interactive widget behavior still needs Windows validation).
+- [x] M3 editor toolbar integration and 600 ms debounced auto-refresh, preview status and theme toggle.
+- [ ] M4 improve supported subset/modifiers and source-to-preview selection.
+- [ ] M5 optional remote Apple Simulator validation flow; do not use Actions on every keystroke.
+
+## Acceptance criteria for M1/M2
+- Pure parser tests cover nesting, strings containing delimiters, comments, modifiers, malformed input and unsupported syntax.
+- Rendering input is deterministic model data; no Swift code execution.
+- Unsupported syntax yields explicit diagnostic.
+- Existing IDE tests/build/EXE workflow remain green.
+- Documentation distinguishes local mirror from authentic Apple preview and makes no unmeasured speed claims.
+
+
+## Current batch — flexible layout and modifiers
+- Added static detection of flexible frame(maxWidth: .infinity) and frame(maxHeight: .infinity) requests. Tk children expand within their parent layout as an approximation.
+- Added edge-aware padding for .horizontal, .vertical, .leading, .trailing, .top, and .bottom, with default padding approximated as 10 Tk pixels.
+- Added .fontWeight(.bold/.semibold/.heavy/.black) approximation.
+- The mirror remains static-only. Frame expansion is limited by the Tk parent layout; SwiftUI layout priority, intrinsic sizing, and corner-radius rendering are not implemented.
+
+
+## Verification update (2026-11-30)
+- Python unit tests passed in Builder CI #695.
+- Windows GUI smoke passed for flexible width and fontWeight in Windows EXE Build #124.
+- Standalone EXE packaging, launch smoke, and artifact upload passed.
+- Full Builder CI remains in progress; static preview fidelity remains approximate.
