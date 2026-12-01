@@ -22,7 +22,8 @@ A Windows workflow to create/edit Swift/iOS projects, review and submit source t
 - PR #2 static-shapes batch is merged to `main` (merge commit `0836ba2`); both Builder CI and Windows EXE build passed on PR head `f47e75b`.
 - The merged batch supports Rectangle, RoundedRectangle, Circle, Capsule, Ellipse, Divider, static fill/stroke, background color and opacity blending.
 - Current branch `preview-fidelity-overlay-clipping` begins the next batch: static `.overlay` closure parsing and aligned Tk overlay rendering, plus `.clipShape` shape capture with an explicit diagnostic because pixel clipping of Tk widgets is not implemented.
-- New parser and GUI smoke tests have been added for the overlay and clipShape warning; checks are pending.
+- Parser/unit tests passed in Builder CI #46574237175; Windows GUI smoke, EXE packaging, and startup smoke passed in Windows Executable Build #46574237193.
+- PR #3 remains open and unmerged; the feature branch is validated, but the docs-only verification update is now the latest commit and its PR checks are being refreshed.
 - Preview remains a static approximation and never executes Swift or matches Apple's runtime.
 
 ## Current implementation
