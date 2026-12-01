@@ -18,6 +18,7 @@ try:
     from .artifact_inspection import inspect_artifact_zip
     from .swift_completion import completion_candidates, completion_prefix, detect_sourcekit_lsp
     from .completion_metrics import CompletionMetrics, CompletionRequestGate
+    from .swiftui_mirror_renderer import SwiftUIMirrorPreview
 except ImportError:  # Running this file directly from the repository root
     from project_templates import sanitize_project_name, write_project
     from editor_helpers import SWIFT_PATTERNS, line_number_text, find_swift_tokens, project_tree_entries
@@ -28,6 +29,7 @@ except ImportError:  # Running this file directly from the repository root
     from builder.windows_ide.artifact_inspection import inspect_artifact_zip
     from builder.windows_ide.swift_completion import completion_candidates, completion_prefix, detect_sourcekit_lsp
     from builder.windows_ide.completion_metrics import CompletionMetrics, CompletionRequestGate
+    from builder.windows_ide.swiftui_mirror_renderer import SwiftUIMirrorPreview
 
 
 class SwiftStudioApp:
@@ -46,6 +48,7 @@ class SwiftStudioApp:
         self._completion_job = None
         self._completion_metrics = CompletionMetrics(max_samples=500)
         self._completion_gate = CompletionRequestGate()
+        self._mirror_preview = None
         self.root.protocol("WM_DELETE_WINDOW", self._on_window_close)
         self.github_client = None
         self.github_repository = None
@@ -76,6 +79,7 @@ class SwiftStudioApp:
         ttk.Button(toolbar, text="Check Swift LSP", command=self._check_sourcekit_lsp).pack(side="left", padx=3)
         ttk.Button(toolbar, text="Completion Metrics", command=self._show_completion_metrics).pack(side="left", padx=3)
         ttk.Button(toolbar, text="Export Metrics", command=self._export_completion_metrics).pack(side="left", padx=3)
+        ttk.Button(toolbar, text="SwiftUI Mirror", command=self._open_swiftui_mirror).pack(side="left", padx=3)
 
         split = ttk.Panedwindow(self.root, orient="horizontal")
         split.pack(fill="both", expand=True)
@@ -153,6 +157,23 @@ class SwiftStudioApp:
         }
         self.notebook.select(tab)
         return editor
+
+    def _open_swiftui_mirror(self):
+        editor = self._active_editor()
+        data = self._editor_data(editor) if editor else None
+        if not data or data["path"].suffix.lower() != ".swift":
+            messagebox.showinfo("SwiftUI Mirror", "Open or select a Swift source tab first.")
+            return
+        if self._mirror_preview and self._mirror_preview.window.winfo_exists():
+            self._mirror_preview.window.lift()
+            self._mirror_preview.schedule_refresh(0)
+            return
+        self._mirror_preview = SwiftUIMirrorPreview(
+            self.root,
+            lambda: (self._active_editor().get("1.0", "end-1c")
+                     if self._active_editor() and self._active_data()
+                     and self._active_data()["path"].suffix.lower() == ".swift" else "")
+        )
 
     def _check_sourcekit_lsp(self):
         path = detect_sourcekit_lsp()
@@ -373,6 +394,8 @@ class SwiftStudioApp:
             data["dirty"] = current != data["saved_content"]
             self._refresh_tab_title(data)
         self._update_cursor_status(event)
+        if self._mirror_preview and self._mirror_preview.window.winfo_exists():
+            self._mirror_preview.schedule_refresh(600)
         if editor in self._highlight_jobs:
             self.root.after_cancel(self._highlight_jobs[editor])
         self._highlight_jobs[editor] = self.root.after(120, lambda: self._highlight_swift(editor))
@@ -414,8 +437,12 @@ class SwiftStudioApp:
             marker = " (modified)" if data["dirty"] else ""
             self.status_var.set(f"Editing: {data['path']}{marker}")
             self._update_cursor_status()
+            if self._mirror_preview and self._mirror_preview.window.winfo_exists():
+                self._mirror_preview.schedule_refresh(0)
         else:
             self.current_file = None
+            if self._mirror_preview and self._mirror_preview.window.winfo_exists():
+                self._mirror_preview.schedule_refresh(0)
             self.status_var.set("No file open")
             self.cursor_var.set("Ln 1, Col 1")
 
@@ -474,6 +501,12 @@ class SwiftStudioApp:
 
     def _on_window_close(self):
         if self._confirm_all_dirty():
+            if self._mirror_preview:
+                try:
+                    self._mirror_preview.close()
+                except tk.TclError:
+                    pass
+                self._mirror_preview = None
             self._stop_cloud_tracking()
             self.root.destroy()
 
