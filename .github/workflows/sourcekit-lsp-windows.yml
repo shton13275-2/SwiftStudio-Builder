@@ -20,10 +20,19 @@ concurrency:
 jobs:
   probe-sourcekit-lsp:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Install Swift Windows platform dependencies
+        shell: pwsh
+        run: |
+          # Swift.org documents Visual Studio 2022 C++ x64/x86 build tools and Windows SDK as prerequisites.
+          winget install --id Microsoft.VisualStudio.2022.Community --exact --force --custom "--add Microsoft.VisualStudio.Component.Windows11SDK.22621 --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 --add Microsoft.VisualStudio.Component.VC.Tools.ARM64" --source winget --accept-package-agreements --accept-source-agreements --silent --disable-interactivity
+          if ($LASTEXITCODE -ne 0) {
+            throw "Swift Windows dependencies installation failed with exit code $LASTEXITCODE"
+          }
 
       - name: Install Swift Toolchain from WinGet
         shell: pwsh
@@ -67,6 +76,21 @@ jobs:
           Write-Host "SourceKit-LSP executable: $lspPath"
           $toolBin = Split-Path -Parent $lspPath
           Add-Content -Path $env:GITHUB_PATH -Value $toolBin
+
+      - name: Locate Swift Windows SDK and configure SDKROOT
+        shell: pwsh
+        run: |
+          $sdkRoots = @(
+            "$env:ProgramFiles\Platforms\Windows.platform\Developer\SDKs\Windows.sdk",
+            "$env:LOCALAPPDATA\Programs\Swift\Platforms\Windows.platform\Developer\SDKs\Windows.sdk"
+          )
+          $sdk = $sdkRoots | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if ($sdk) {
+            Write-Host "Swift Windows SDK: $sdk"
+            Add-Content -Path $env:GITHUB_ENV -Value "SDKROOT=$sdk"
+          } else {
+            Write-Host "Swift Windows SDK was not found in expected installation roots; diagnostics will capture the missing SDK."
+          }
 
       - name: Run probe unit tests
         run: python -m unittest builder.tests.test_sourcekit_lsp_probe -v
