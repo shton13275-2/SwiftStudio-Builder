@@ -223,6 +223,21 @@ class _Parser:
                     has_button_arguments = True
                     button_args = self.skip_group("(", ")")
                     text, button_argument_label = self.parse_button_arguments(button_args)
+                elif name == "Image":
+                    image_args = self.skip_group("(", ")")
+                    system_name_index = next((i for i, token in enumerate(image_args) if token[1] == "systemName"), None)
+                    symbol_literal = next((token[1] for token in image_args[system_name_index + 1:] if token[0] == "string"), None) if system_name_index is not None else None
+                    image_literal = next((token[1] for token in image_args if token[0] == "string"), None)
+                    if symbol_literal:
+                        container_modifiers["imageSource"] = "systemSymbol"
+                        container_modifiers["imageName"] = _unquote(symbol_literal)
+                        text = container_modifiers["imageName"]
+                    elif image_literal:
+                        container_modifiers["imageSource"] = "asset"
+                        container_modifiers["imageName"] = _unquote(image_literal)
+                        text = container_modifiers["imageName"]
+                    else:
+                        self.diagnostics.append(PreviewDiagnostic("Image requires a static asset name or systemName; dynamic image is not rendered."))
                 else:
                     text = self.string_arg()
         if name in SUPPORTED_CONTAINERS:
