@@ -152,3 +152,12 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Replaced the WinGet-only Swift installation step with the official Swift 6.4.3 Windows x64 installer, downloaded from download.swift.org, SHA-256 verified before execution, then installed quietly. This avoids depending on WinGet availability on the hosted runner.
 - The official installer URL and current stable version are documented by Swift.org. The SHA-256 used by the workflow matches the value published in the official Swift 6.4.3 Windows container image metadata.
 - New workflow commit: 86e284b. This change has not yet been validated by a subsequent Actions run. C9 remains incomplete until Windows `swiftc -typecheck` succeeds and the live SourceKit-LSP completion request returns nonempty candidates; C10 remains blocked.
+
+
+## C9 Windows SourceKit-LSP probe — passed (2026-12-01)
+- SourceKit-LSP Windows Probe Run #119 succeeded: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46564578830 (workflow commit `86e284b`). All 9 job steps completed successfully.
+- Official Swift 6.4.3 Windows installer downloaded successfully; SHA-256 verification passed; quiet installer exited with code 0. Swift and SourceKit-LSP executables were both discovered.
+- Swift Windows SDK was detected at the versioned per-user path `%LOCALAPPDATA%\\Programs\\Swift\\Platforms\\6.4.3\\Windows.platform\\Developer\\SDKs\\Windows.sdk` and exported as `SDKROOT`.
+- Probe unit tests: 4/4 passed. Live standard-library typecheck: exit code 0. SourceKit-LSP initialize and completion request succeeded with 200 completion items (nonempty).
+- Combined with the previously recorded Windows GUI mock E2E result (10/10), C9's CI/probe acceptance checks are satisfied. This does not prove interactive GUI behavior on the user's own Windows PC; that remains a separate manual validation item. C10 is now unblocked but has not been started.
+- Swift installation step duration in this run was approximately 70 seconds (02:54:37–02:55:47 UTC); full workflow duration was approximately 110 seconds (02:54:27–02:56:17 UTC). These are observations from this run, not a benchmark across multiple runs.
