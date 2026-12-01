@@ -16,6 +16,16 @@ struct MirrorSmokeView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Mirror smoke").font(.title2)
+            VStack {
+                Text("Spacer vertical start")
+                Spacer()
+                Text("Spacer vertical end")
+            }.frame(height: 90)
+            HStack {
+                Text("Spacer horizontal start")
+                Spacer()
+                Text("Spacer horizontal end")
+            }.frame(width: 180)
             Text("LineLimit smoke test text that is intentionally much longer than a single line width to verify the local preview truncates this string").lineLimit(1)
             Image(systemName: "star.fill")
             Image("smokeAsset")
@@ -95,10 +105,18 @@ def run_smoke_test():
         preview._resize()
         texts = [w.cget("text") for w in _all_widgets(preview.content_frame)
                  if isinstance(w, (tk.Label, tk.Button))]
-        expected = {"Mirror smoke", "Frame trailing", "Flexible width", "Bold weight", "Half opacity", "Inherited bold", "Inherited title", "Sized container", "Flexible container", "Left", "Right", "Disabled action", "Scrollable card", "Overlay base", "Badge", "Clip shape sample"}
+        expected = {"Mirror smoke", "Spacer vertical start", "Spacer vertical end", "Spacer horizontal start", "Spacer horizontal end", "Frame trailing", "Flexible width", "Bold weight", "Half opacity", "Inherited bold", "Inherited title", "Sized container", "Flexible container", "Left", "Right", "Disabled action", "Scrollable card", "Overlay base", "Badge", "Clip shape sample"}
         missing = expected - set(texts)
         if missing:
             raise AssertionError(f"Preview widgets missing expected text: {sorted(missing)}")
+        vertical_end = next(w for w in _all_widgets(preview.content_frame) if isinstance(w, tk.Label) and w.cget("text") == "Spacer vertical end")
+        vertical_spacer = next(w for w in vertical_end.master.winfo_children() if isinstance(w, tk.Frame) and w is not vertical_end)
+        if vertical_spacer.pack_info().get("expand") != 1 or vertical_spacer.pack_info().get("fill") != "y":
+            raise AssertionError(f"VStack Spacer should expand vertically, got {vertical_spacer.pack_info()}")
+        horizontal_end = next(w for w in _all_widgets(preview.content_frame) if isinstance(w, tk.Label) and w.cget("text") == "Spacer horizontal end")
+        horizontal_spacer = next(w for w in horizontal_end.master.winfo_children() if isinstance(w, tk.Frame) and w is not horizontal_end)
+        if horizontal_spacer.pack_info().get("expand") != 1 or horizontal_spacer.pack_info().get("fill") != "x":
+            raise AssertionError(f"HStack Spacer should expand horizontally, got {horizontal_spacer.pack_info()}")
         image_widget = next((w for w in _all_widgets(preview.content_frame)
                              if isinstance(w, tk.Label) and getattr(w, "_mirror_asset_placeholder", None) == "smokeAsset"
                              and getattr(w, "_mirror_asset_path", None)), None)
