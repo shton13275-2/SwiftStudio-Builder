@@ -201,3 +201,6 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 ### Stage 4 Windows smoke-test repair (2026-12-01)
 - PR #5 Windows Executable Build failed in the GUI smoke fixture because Tk `PhotoImage` has no `save()` method; failure was in test fixture generation, not a confirmed renderer defect.
 - Replaced fixture generation with a dependency-free embedded 1×1 PNG written as bytes. CI is rerunning; Stage 4 remains unverified until both checks pass.
+
+### Second Stage 4 smoke-fixture correction (2026-12-01)
+- The previous correction did not replace the fixture lines; CI log confirmed `PhotoImage.save()` was still called. This has now been corrected directly: the GUI smoke test builds a valid 1×1 RGBA PNG using standard-library `struct` and `zlib`, then writes it as bytes. Verify the new CI run before claiming Stage 4 passes.
