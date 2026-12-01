@@ -252,6 +252,31 @@ class SwiftUIMirrorParserTests(unittest.TestCase):
         self.assertEqual(result.root.modifiers.get("background"), "Color.red")
         self.assertEqual(result.root.modifiers.get("opacity"), "0.5")
 
+    def test_static_overlay_closure_and_alignment_are_parsed_without_execution(self):
+        result = parse_swiftui_preview("""
+        var body: some View {
+            Text("Base").overlay(alignment: .topTrailing) {
+                Text("Badge").background(Color.red)
+            }
+        }
+        """)
+        self.assertEqual(result.root.text, "Base")
+        self.assertEqual(result.root.modifiers.get("overlayAlignment"), ".topTrailing")
+        overlay = result.root.modifiers.get("overlayNode")
+        self.assertIsNotNone(overlay)
+        self.assertEqual(overlay.kind, "Text")
+        self.assertEqual(overlay.text, "Badge")
+        self.assertEqual(overlay.modifiers.get("background"), "Color.red")
+
+    def test_clipshape_static_shape_is_captured_and_warns_about_mask_limit(self):
+        result = parse_swiftui_preview("""
+        var body: some View {
+            Text("Clipped").clipShape(RoundedRectangle(cornerRadius: 12))
+        }
+        """)
+        self.assertEqual(result.root.modifiers.get("clipShape"), "RoundedRectangle(cornerRadius:12)")
+        self.assertTrue(any("cannot be pixel-clipped" in item.message for item in result.diagnostics))
+
     def test_missing_body_is_diagnostic(self):
         result = parse_swiftui_preview('struct EmptyView {}')
         self.assertIsNone(result.root)
