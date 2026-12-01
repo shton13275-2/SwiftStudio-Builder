@@ -94,7 +94,7 @@ class CompletionQualityBenchmark(unittest.TestCase):
         self.assertEqual(expected_in_top5_hits, case_count)
         self.assertEqual(insertions_correct, case_count)
         # Fixture deliberately contains one duplicate; it must be removed.
-        self.assertEqual(total_duplicates_removed, 1)
+        self.assertEqual(total_duplicates_removed, 2
         self.assertGreater(total_raw, 0)
 
     def test_processing_latency_report_only(self):
@@ -112,3 +112,4 @@ class CompletionQualityBenchmark(unittest.TestCase):
             f"{per_iteration_ms:.4f} ms/iteration; timing is report-only."
         )
         self.assertGreaterEqual(elapsed_ms, 0)
+

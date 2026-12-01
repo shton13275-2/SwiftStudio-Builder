@@ -195,3 +195,7 @@ Current assessed capability remains Level 2/5: LSP completions are proven on the
 ## C5 first CI failure diagnosis — 2026-12-01
 - Builder CI #810 failed only the synthetic snippet fixture: test input had an unnecessary backslash before the snippet placeholder, so the expected snippet expansion was not exercised. The benchmark timing test completed and reported about 0.053 ms per fixture-set iteration on that runner (report-only; not a production/LSP latency measurement).
 - Correct the fixture string and rerun CI; C5 remains pending.
+
+
+## C5 duplicate-count assertion correction — 2026-12-01
+- Two duplicate pairs are intentionally represented (LoadProfile/loadProfile and Apple/apple), so normalization should remove 2 duplicate entries. The previous benchmark assertion incorrectly expected one; CI caught the fixture-accounting error. This is not a production completion regression. Rerun pending.
