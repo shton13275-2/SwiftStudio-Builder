@@ -3,7 +3,7 @@ import tempfile
 import json
 from pathlib import Path
 
-from builder.windows_ide.swiftui_mirror_helpers import static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph, resolve_image_asset, DEVICE_PRESETS, device_preview_geometry, adaptive_text_wrap_width
+from builder.windows_ide.swiftui_mirror_helpers import static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph, resolve_image_asset, DEVICE_PRESETS, device_preview_geometry, adaptive_text_wrap_width, capsule_polygon_points
 
 
 class SwiftUIMirrorRendererHelperTests(unittest.TestCase):
@@ -26,6 +26,15 @@ class SwiftUIMirrorRendererHelperTests(unittest.TestCase):
         self.assertAlmostEqual(geometry["width"] / geometry["height"], 393 / 852, places=2)
         self.assertEqual(geometry["safe_top"], round(59 * geometry["scale"]))
         self.assertEqual(geometry["safe_bottom"], round(34 * geometry["scale"]))
+
+    def test_dynamic_island_capsule_geometry(self):
+        points = capsule_polygon_points(10, 20, 120, 36)
+        self.assertEqual(len(points), 52)
+        xs, ys = points[0::2], points[1::2]
+        self.assertAlmostEqual(min(xs), 10, places=4)
+        self.assertAlmostEqual(max(xs), 130, places=4)
+        self.assertAlmostEqual(min(ys), 20, places=4)
+        self.assertAlmostEqual(max(ys), 56, places=4)
 
     def test_adaptive_text_wrap_width_tracks_container(self):
         self.assertEqual(adaptive_text_wrap_width(250), 234)

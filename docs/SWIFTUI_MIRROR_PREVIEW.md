@@ -115,3 +115,10 @@ Keep the parser/model separate from UI. Initial normalized nodes are data-only (
 - Added a small camera/sensor detail to iPhone presets, scaled with the viewport; generic preset hides it.
 - Added helper geometry checks and GUI smoke assertions for sensor visibility.
 - Still a Tk approximation: it does not emulate live Dynamic Island activities, animations, or iOS status-bar behavior.
+
+
+## Dynamic Island shape refinement
+- Replaced the ellipse with a smooth capsule outline (rounded ends, elongated pill silhouette).
+- Moved the camera/lens detail to the left end of the capsule.
+- Added geometry unit tests and a GUI smoke assertion for the capsule renderer.
+- This remains a Tk approximation, not native iOS rendering.

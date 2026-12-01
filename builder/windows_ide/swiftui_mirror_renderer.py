@@ -9,7 +9,7 @@ except ImportError:
 
 
 try:
-    from .swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph as _symbol_glyph, resolve_image_asset as _resolve_image_asset, device_preview_geometry as _device_preview_geometry, DEVICE_PRESETS as _DEVICE_PRESETS
+    from .swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph as _symbol_glyph, resolve_image_asset as _resolve_image_asset, device_preview_geometry as _device_preview_geometry, DEVICE_PRESETS as _DEVICE_PRESETS, capsule_polygon_points as _capsule_polygon_points
 except ImportError:
     from swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph as _symbol_glyph, resolve_image_asset as _resolve_image_asset, device_preview_geometry as _device_preview_geometry, DEVICE_PRESETS as _DEVICE_PRESETS
 
@@ -57,7 +57,7 @@ class SwiftUIMirrorPreview:
         self.phone = self.canvas.create_rectangle(0, 0, 0, 0, fill="#FFFFFF", outline="#555555", width=2)
         self.safe_area_outline = self.canvas.create_rectangle(0, 0, 0, 0, outline="#E49B45", dash=(3, 3), width=1, state="hidden")
         self.content_window = self.canvas.create_window(0, 0, anchor="nw")
-        self.dynamic_island = self.canvas.create_oval(0, 0, 0, 0, fill="#080808", outline="#1A1A1A", width=1, state="hidden")
+        self.dynamic_island = self.canvas.create_polygon(0, 0, 0, 0, smooth=True, splinesteps=24, fill="#080808", outline="#1A1A1A", width=1, state="hidden")
         self.island_sensor_ring = self.canvas.create_oval(0, 0, 0, 0, fill="#111111", outline="#242424", width=1, state="hidden")
         self.island_sensor = self.canvas.create_oval(0, 0, 0, 0, fill="#26394D", outline="", state="hidden")
         self.status_left = self.canvas.create_text(0, 0, text="9:41", anchor="nw", fill="#202020", font=("Segoe UI", 7, "bold"), state="hidden")
@@ -89,11 +89,11 @@ class SwiftUIMirrorPreview:
         if geometry["dynamic_island"]:
             iw, ih = geometry["island_width"], geometry["island_height"]
             ix, iy = x + (width - iw) // 2, y + geometry["island_top"]
-            self.canvas.coords(self.dynamic_island, ix, iy, ix + iw, iy + ih)
+            self.canvas.coords(self.dynamic_island, *_capsule_polygon_points(ix, iy, iw, ih))
             self.canvas.itemconfigure(self.dynamic_island, state="normal")
             sensor_size = geometry["island_sensor_size"]
             sensor_inner = geometry["island_sensor_inner_size"]
-            sensor_x = ix + iw - round(17 * scale)
+            sensor_x = ix + round(17 * scale)
             sensor_y = iy + (ih - sensor_size) // 2
             self.canvas.coords(self.island_sensor_ring, sensor_x - sensor_size // 2, sensor_y - sensor_size // 2, sensor_x + sensor_size // 2, sensor_y + sensor_size // 2)
             self.canvas.coords(self.island_sensor, sensor_x - sensor_inner // 2, sensor_y - sensor_inner // 2, sensor_x + sensor_inner // 2, sensor_y + sensor_inner // 2)

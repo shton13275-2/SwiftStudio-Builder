@@ -98,6 +98,8 @@ def run_smoke_test():
         root.update()
         if preview.device_name.get() != "iPhone 16 (393 × 852)" or not preview.safe_area_enabled.get():
             raise AssertionError("Default preview should select iPhone 16 and Safe Area.")
+        if preview.canvas.type(preview.dynamic_island) != "polygon":
+            raise AssertionError("Dynamic Island should use a capsule polygon shape.")
         if preview.canvas.itemcget(preview.dynamic_island, "state") != "normal":
             raise AssertionError("iPhone 16 preset should show Dynamic Island.")
         if preview.canvas.itemcget(preview.island_sensor, "state") != "normal":

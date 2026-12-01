@@ -1,5 +1,6 @@
 """Pure color/layout helpers used by the SwiftUI Mirror renderer."""
 import re
+import math
 import textwrap
 _BASIC_COLORS = {
     "red": "#D94B4B", "blue": "#3977D5", "green": "#45A36A",
@@ -177,6 +178,23 @@ def blend_color(color, background, opacity=1.0):
         return color
     channels = [round(s * opacity + d * (1.0 - opacity)) for s, d in zip(src, dest)]
     return "#" + "".join(f"{channel:02X}" for channel in channels)
+
+
+def capsule_polygon_points(x, y, width, height, segments=12):
+    """Return polygon points for a smooth capsule with rounded ends."""
+    width, height = max(1.0, float(width)), max(1.0, float(height))
+    radius = min(height / 2.0, width / 2.0)
+    left_center, right_center = x + radius, x + width - radius
+    points = []
+    for step in range(segments + 1):
+        angle = math.radians(-90 + 180 * step / segments)
+        points.extend((right_center + radius * math.cos(angle),
+                       y + height / 2 + radius * math.sin(angle)))
+    for step in range(segments + 1):
+        angle = math.radians(90 + 180 * step / segments)
+        points.extend((left_center + radius * math.cos(angle),
+                       y + height / 2 + radius * math.sin(angle)))
+    return points
 
 
 def adaptive_text_wrap_width(container_width, horizontal_padding=16, minimum=80, maximum=300):
