@@ -96,3 +96,8 @@ Keep the parser/model separate from UI. Initial normalized nodes are data-only (
 - Static `Spacer()` nodes expand along their parent stack's main axis: vertical in VStack/LazyVStack, horizontal in HStack/LazyHStack. Multiple spacers share available pack expansion approximately.
 - GUI smoke coverage checks vertical and horizontal Spacer fill/expand configuration.
 - This remains Tk pack geometry, not SwiftUI layout negotiation. Flexible spacing, alignment, intrinsic sizes, and nested frames can differ from native SwiftUI.
+
+
+## Stage 5.4 — Stack alignment coverage (implemented; CI pending)
+- The renderer's existing cross-axis alignment mapping is now covered by Windows GUI smoke: `VStack(alignment: .trailing)` anchors children to the right, and `HStack(alignment: .bottom)` anchors children to the bottom.
+- This is Tk pack-anchor behavior; SwiftUI alignment guides and custom alignment IDs are not supported.
