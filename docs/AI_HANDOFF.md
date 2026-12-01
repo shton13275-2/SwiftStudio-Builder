@@ -414,3 +414,9 @@ Branch `feature/swiftui-mirror-preview`: async LSP completion integration added;
 - C4.5 changes transient LSP failure recovery: failed session is discarded and cached document sync state cleared; a later request can recreate SourceKit-LSP. UI logs failures and keeps static completion fallback visible.
 - Recovery test added for startup failure followed by successful retry. CI is pending.
 - Continue on `feature/swiftui-mirror-preview`; do not switch to main. Next after C4.5 is verified: C5 quality/reliability benchmark.
+
+
+## Swift completion handoff — C5 benchmark (2026-12-01; CI pending)
+- C4.5 session-recovery implementation is on the branch; its CI verification was reported green at commit c79805cd (Builder CI #809 and Windows EXE #237).
+- C5 adds a deterministic synthetic fixture benchmark for candidate mapping/ranking and insertion. It gates correctness but reports processing timing only; it does not benchmark live LSP latency or establish real-world semantic accuracy.
+- Check CI on the latest commit and inspect job logs. If tests fail, diagnose/fix. Only after verification should C5 be marked complete. Continue using feature/swiftui-mirror-preview, not main.

@@ -446,3 +446,10 @@ Async SourceKit-LSP completion adapter integrated into Tk editor; static fallbac
 - C4.5 implemented transient SourceKit-LSP session reset on startup/request errors, clearing cached document state so subsequent completion requests can retry. The editor logs LSP failures while retaining static fallback candidates.
 - Recovery regression test covers startup failure followed by a fresh successful session. CI validation pending.
 - Current completion stage: C4.5; C5 benchmark/reliability gate remains planned.
+
+
+## Swift completion C5 — benchmark implementation (2026-12-01; verification pending)
+- Added synthetic correctness cases for ranking, candidate deduplication, insertion fallback, and snippet text.
+- Fixture gates require 5/5 top-rank expected labels, 5/5 top-five presence, and 5/5 insertion expectations. One known duplicate must be removed.
+- 1,000-iteration mapping/ranking timing is report-only and explicitly not an LSP round-trip benchmark.
+- CI pending; stage C5 not yet marked complete.

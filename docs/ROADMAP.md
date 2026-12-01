@@ -14,3 +14,7 @@
 - [x] M4.8 Image symbol-name placeholder labels (Builder CI #724 tests and Windows Build #153 passed).\n- [x] Swift completion M4.9 property-wrapper candidates/trigger (@State, @Binding, etc.) (Builder CI #725 and Windows Build #154 passed).
 - [ ] M5 optional Apple-runtime preview validation; local Mirror remains approximate and does not execute Swift.
 - Scope caveat: local Mirror does not faithfully represent arbitrary SwiftUI, execute actions, or dynamic code. Source mapping and Apple-runtime validation remain separate.
+
+
+## Swift code completion (2026-12-01)
+- [ ] C5 synthetic completion quality benchmark implementation and CI verification (in progress). It measures fixture ranking/insertion correctness; processing time is report-only. Live LSP latency and semantic quality across real Swift projects remain unmeasured.

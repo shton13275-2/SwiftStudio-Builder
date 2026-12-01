@@ -183,3 +183,10 @@ Current assessed capability remains Level 2/5: LSP completions are proven on the
 - Current request failure still returns an error result; editor keeps its already displayed static candidates and logs that static fallback remains active.
 - Added a recovery regression test: first initialization fails, next request creates a new client and returns candidates.
 - CI validation pending.
+
+
+## C5 — Completion quality benchmark (implementation; CI pending)
+- Added a deterministic synthetic fixture benchmark in `builder/tests/test_completion_quality_benchmark.py` covering exact-case prefix, case-insensitive prefix, substring fallback, duplicate elimination, safe insertion fallback, and snippet expansion.
+- Correctness gates require 5/5 expected candidates at rank 1 and in top 5, 5/5 expected insertions, case-insensitive uniqueness, and exactly one deliberately injected duplicate removed.
+- A 1,000-iteration processing-time sample is printed as report-only. Timing is not a CI threshold because shared runner timing varies; the fixtures measure mapping/ranking only, not SourceKit-LSP request latency or real Swift project semantic accuracy.
+- Builder CI and Windows EXE validation pending. C5 is not complete until runs are inspected and documentation updated with evidence.
