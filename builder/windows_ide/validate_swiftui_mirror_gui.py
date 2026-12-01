@@ -17,7 +17,7 @@ struct MirrorSmokeView: View {
             Image(systemName: "star.fill")
             Color.blue.frame(width: 40, height: 20)
             Color(red: 0.2, green: 0.5, blue: 1.0).frame(width: 40, height: 20)
-            RoundedRectangle(cornerRadius: 14).fill(Color.blue).frame(width: 120, height: 60)\n            Circle().stroke(Color.red, lineWidth: 3).frame(width: 44, height: 44)\n            Divider()
+            RoundedRectangle(cornerRadius: 14).fill(Color.blue).background(Color.red).opacity(0.5).frame(width: 120, height: 60)\n            Circle().stroke(Color.red, lineWidth: 3).frame(width: 44, height: 44)\n            Divider()
             VStack { Text("Background child") }.background(Color(red: 0.2, green: 0.5, blue: 1.0)).foregroundStyle(Color.red)
             Text("Frame trailing").frame(width: 140, alignment: .trailing)
             Text("Flexible width").frame(maxWidth: .infinity).padding(.horizontal, 12)
@@ -149,6 +149,14 @@ def run_smoke_test():
                            if isinstance(w, tk.Label) and w.cget("text") == "Left")
         if hstack_text.cget("anchor") != "s":
             raise AssertionError(f"HStack bottom alignment should set child anchor south, got {hstack_text.cget('anchor')!r}")
+        shape_canvases = [w for w in _all_widgets(preview.content_frame) if isinstance(w, tk.Canvas) and w.find_all()]
+        if len(shape_canvases) < 2:
+            raise AssertionError("Static shape nodes should draw on Canvas widgets.")
+        rounded_shape = next((w for w in shape_canvases if w.cget("width") == 120 and w.cget("height") == 60), None)
+        if rounded_shape is None or rounded_shape.find_all() != (1,):
+            raise AssertionError("RoundedRectangle should preserve explicit size and draw one shape.")
+        if rounded_shape.cget("background") != "#ECA5A5":
+            raise AssertionError("Shape background opacity should blend with the preview theme.")
         button = next(w for w in _all_widgets(preview.content_frame)
                      if isinstance(w, tk.Button) and w.cget("text") == "Disabled action")
         if button.cget("state") != "disabled":
