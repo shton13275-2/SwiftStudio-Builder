@@ -46,12 +46,33 @@ jobs:
             Write-Host "Windows SDK 22621 present."
           }
 
-      - name: Install Swift Toolchain from WinGet
+      - name: Install Swift Toolchain from official installer
         shell: pwsh
         run: |
-          winget install --id Swift.Toolchain --exact --source winget --accept-package-agreements --accept-source-agreements --silent --disable-interactivity
-          if ($LASTEXITCODE -ne 0) {
-            throw "Swift Toolchain installation failed with exit code $LASTEXITCODE"
+          $ErrorActionPreference = "Stop"
+          $ProgressPreference = "SilentlyContinue"
+          $installerPath = Join-Path $env:RUNNER_TEMP "swift-6.4.3-RELEASE-windows10.exe"
+          $installerUrl = "https://download.swift.org/swift-6.4.3-release/windows10/swift-6.4.3-RELEASE/swift-6.4.3-RELEASE-windows10.exe"
+          $expectedSha256 = "A4F1369833F77DE28DBAC998C8DEBE1C1D6044410DC6380238AE61A0D7CE5F77"
+
+          try {
+            Write-Host "Downloading official Swift 6.4.3 Windows installer..."
+            Invoke-WebRequest -Uri $installerUrl -OutFile $installerPath
+
+            $actualSha256 = (Get-FileHash -LiteralPath $installerPath -Algorithm SHA256).Hash
+            if ($actualSha256 -ne $expectedSha256) {
+              throw "Swift installer SHA256 mismatch. Expected $expectedSha256, got $actualSha256"
+            }
+            Write-Host "Swift installer SHA256 verified."
+
+            $process = Start-Process -FilePath $installerPath -ArgumentList @("/quiet", "/norestart") -Wait -PassThru -NoNewWindow
+            if ($process.ExitCode -notin @(0, 3010)) {
+              throw "Swift Toolchain installation failed with exit code $($process.ExitCode)"
+            }
+            Write-Host "Swift Toolchain installer completed with exit code $($process.ExitCode)."
+          }
+          finally {
+            Remove-Item -LiteralPath $installerPath -Force -ErrorAction SilentlyContinue
           }
 
       - name: Locate and report Swift tools
