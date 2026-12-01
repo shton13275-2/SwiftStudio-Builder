@@ -154,7 +154,7 @@ def run_smoke_test():
         shape_canvases = [w for w in _all_widgets(preview.content_frame) if isinstance(w, tk.Canvas) and w.find_all()]
         if len(shape_canvases) < 2:
             raise AssertionError("Static shape nodes should draw on Canvas widgets.")
-        rounded_shape = next((w for w in shape_canvases if w.cget("width") == 120 and w.cget("height") == 60), None)
+        rounded_shape = next((w for w in shape_canvases if str(w.cget("width")) == "120" and str(w.cget("height")) == "60"), None)
         if rounded_shape is None or rounded_shape.find_all() != (1,):
             raise AssertionError("RoundedRectangle should preserve explicit size and draw one shape.")
         if rounded_shape.cget("background") != "#ECA5A5":
