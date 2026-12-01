@@ -198,11 +198,14 @@ class SwiftUIMirrorPreview:
             coords = (inset, inset, max(inset + 1, shape_width - inset), max(inset + 1, shape_height - inset))
             if node.kind in ("Circle", "Ellipse"):
                 widget.create_oval(*coords, fill=fill_color, outline=stroke_color, width=stroke_width if stroke_color else 0)
-            elif node.kind == "RoundedRectangle":
-                radius = numeric_modifier(node.modifiers.get("cornerRadius"), default=12, maximum=64)
-                widget.create_roundrect(*coords, radius=radius, fill=fill_color, outline=stroke_color, width=stroke_width if stroke_color else 0)
-            elif node.kind == "Capsule":
-                widget.create_roundrect(*coords, radius=min(shape_width, shape_height) // 2, fill=fill_color, outline=stroke_color, width=stroke_width if stroke_color else 0)
+            elif node.kind in ("RoundedRectangle", "Capsule"):
+                radius = numeric_modifier(node.modifiers.get("cornerRadius"), default=12, maximum=64) if node.kind == "RoundedRectangle" else min(shape_width, shape_height) // 2
+                radius = min(radius, max(1, min(shape_width, shape_height) // 2))
+                left, top, right, bottom = coords
+                points = (left + radius, top, right - radius, top, right, top + radius,
+                          right, bottom - radius, right - radius, bottom, left + radius, bottom,
+                          left, bottom - radius, left, top + radius)
+                widget.create_polygon(*points, smooth=True, fill=fill_color, outline=stroke_color, width=stroke_width if stroke_color else 0)
             else:
                 widget.create_rectangle(*coords, fill=fill_color, outline=stroke_color, width=stroke_width if stroke_color else 0)
         elif node.kind == "Divider":
