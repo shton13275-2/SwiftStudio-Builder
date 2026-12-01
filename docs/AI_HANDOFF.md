@@ -193,3 +193,9 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Root preview widget is packed to fill the content viewport. Spacer uses axis-aware pack fill and expansion: VStack vertical, HStack horizontal.
 - GUI smoke sample/assertions added for vertical/horizontal Spacer. Check both Builder CI and Windows EXE GUI smoke; not yet verified.
 - Known limitation: Tk pack is not SwiftUI's proposal-based layout engine; Spacer distribution and nested/fixed sizing may differ.
+
+
+## SwiftUI Mirror Preview Stage 5.4 handoff
+- PR #6 branch now includes 5.4 stack-alignment smoke checks: VStack trailing => east anchor; HStack bottom => south anchor.
+- Renderer alignment behavior existed; this stage adds regression coverage rather than a new algorithm. CI pending.
+- Custom alignment guides remain unsupported.
