@@ -244,3 +244,8 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Stage 5.1–5.4, text-wrap adaptation, and Dynamic Island refinement passed Builder CI and Windows EXE Build on commit `6c8cea5`.
 - Fixed the direct-script import fallback to include the Dynamic Island capsule polygon helper, preventing a missing-name error when renderer imports are not package-relative.
 - PR remains open; Windows GUI/manual validation of the latest Dynamic Island rendering is still needed.
+
+
+## SwiftUI Mirror Preview — Always-on-top toggle
+- Added an optional checkbox to keep the live preview window above other windows (Tk `-topmost` attribute). Default is off; user can toggle on/off.
+- GUI smoke validator covers both enable and disable transitions. CI verification pending.

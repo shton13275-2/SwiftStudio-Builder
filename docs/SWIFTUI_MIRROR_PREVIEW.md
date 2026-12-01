@@ -122,3 +122,8 @@ Keep the parser/model separate from UI. Initial normalized nodes are data-only (
 - Moved the camera/lens detail to the left end of the capsule.
 - Added geometry unit tests and a GUI smoke assertion for the capsule renderer.
 - This remains a Tk approximation, not native iOS rendering.
+
+
+## Window behavior — Always on top
+- The local preview window includes an **Always on top** checkbox. When enabled, it requests the Tk/Windows topmost window attribute so the preview stays above other windows. It is off by default and can be switched off at any time.
+- This is a native window-level toggle; it does not change the rendered preview or project source.

@@ -226,3 +226,7 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - CI is green for `6c8cea5` on Builder CI and Windows Executable Build.
 - The direct-import fallback now imports the capsule polygon helper used by the Dynamic Island drawing path.
 - Keep PR #6 unmerged until user review and Windows visual validation; preview is an approximation, not Swift execution.
+
+
+## SwiftUI Mirror Preview window enhancement
+- The preview offers a user-controlled **Always on top** checkbox (default off), implemented using Tk's native `-topmost` window attribute. GUI smoke validation checks the toggle transitions.

@@ -34,6 +34,12 @@ class SwiftUIMirrorPreview:
         header = ttk.Frame(self.window, padding=(8, 6))
         header.pack(fill="x")
         ttk.Label(header, text="SwiftUI Mirror", font=("Segoe UI", 10, "bold")).pack(side="left")
+        self.always_on_top = tk.BooleanVar(value=False)
+        self.always_on_top_toggle = ttk.Checkbutton(
+            header, text="Always on top", variable=self.always_on_top,
+            command=self._toggle_always_on_top,
+        )
+        self.always_on_top_toggle.pack(side="right", padx=(8, 10))
         ttk.Button(header, text="Toggle Light / Dark", command=self.toggle_theme).pack(side="right")
         device_controls = ttk.Frame(self.window, padding=(8, 2))
         device_controls.pack(fill="x")

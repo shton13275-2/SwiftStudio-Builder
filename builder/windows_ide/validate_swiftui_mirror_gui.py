@@ -98,6 +98,16 @@ def run_smoke_test():
         root.update()
         if preview.device_name.get() != "iPhone 16 (393 × 852)" or not preview.safe_area_enabled.get():
             raise AssertionError("Default preview should select iPhone 16 and Safe Area.")
+        if preview.window.attributes("-topmost"):
+            raise AssertionError("Always-on-top should be disabled by default.")
+        preview.always_on_top.set(True)
+        preview._toggle_always_on_top()
+        if not preview.window.attributes("-topmost"):
+            raise AssertionError("Always-on-top toggle should enable the topmost window attribute.")
+        preview.always_on_top.set(False)
+        preview._toggle_always_on_top()
+        if preview.window.attributes("-topmost"):
+            raise AssertionError("Always-on-top toggle should disable the topmost window attribute.")
         if preview.canvas.type(preview.dynamic_island) != "polygon":
             raise AssertionError("Dynamic Island should use a capsule polygon shape.")
         if preview.canvas.itemcget(preview.dynamic_island, "state") != "normal":
