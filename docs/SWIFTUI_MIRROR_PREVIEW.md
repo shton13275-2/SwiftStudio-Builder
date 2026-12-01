@@ -71,3 +71,11 @@ Keep the parser/model separate from UI. Initial normalized nodes are data-only (
 - Asset image contents are not loaded in this batch. The preview displays the asset name as a placeholder.
 - Static `.frame(width:height:)` modifiers continue to be captured for image nodes; layout sizing is approximate.
 - Parser and helper tests are added. Windows GUI smoke initially failed on a label-text expectation; the validator was changed to assert symbol metadata and glyph separately. Follow-up CI is pending.
+
+
+## Stage 4 — local static asset image loading (branch `preview-fidelity-image-assets`)
+- `Image("assetName")` looks for a local file with that name in the opened Swift file's directory and common resource directories (`Assets`, `Resources`, `Images`, `Resources/Images`), and for image-set filenames inside `.xcassets` catalogs.
+- Supported file formats in this batch: PNG, GIF, PPM and PGM, matching Tk `PhotoImage` support. JPEG/WebP are not included.
+- Actual image widgets are shown when a matching supported file is found. Otherwise a named placeholder remains. Large images are downsized by integer subsampling to stay within preview bounds; this does not upscale small images or preserve precise SwiftUI sizing.
+- Asset lookup accepts only simple asset names, not path strings, and resolved files must remain within the opened project directory. Dynamic expressions remain unsupported and are never executed.
+- Added pure helper tests for resource-directory lookup, asset-catalog `Contents.json`, missing names and path rejection, plus Windows GUI smoke coverage for a real temporary PNG. CI is pending.
