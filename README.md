@@ -158,4 +158,4 @@ Snippet placeholder parsing retains editable ranges and cursor position. Complet
 
 
 ## Swift completion C8 verified
-Snippet placeholders now retain offsets and final cursor, with Tab/Shift+Tab navigation. Unit tests passed (225 tests); Windows GUI smoke covers replacement, placeholder selection, navigation and cursor placement. Windows Executable Build #260 passed. Builder CI #832 Python tests and reusable Simulator check passed; full Builder experiment job is still pending. C9 live editor validation is next.
+Snippet placeholders now retain offsets and final cursor, with Tab/Shift+Tab navigation. Unit tests passed (225 tests); Windows GUI smoke covers replacement, placeholder selection, navigation and cursor placement. Windows Executable Build #260 passed. Builder CI #832 fully passed, including experiments, reusable Simulator build, unsigned Simulator/device IPA package validation and uploads. C9 live editor validation is next.

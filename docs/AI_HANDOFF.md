@@ -478,4 +478,4 @@ Branch `feature/swiftui-mirror-preview`: async LSP completion integration added;
 ### Swift completion C8 — verified (2026-12-01)
 - Snippet mapping now preserves placeholder offsets and $0 final cursor. Acceptance supports Tab and Shift+Tab navigation; plain text cursor placement is explicit.
 - 225 Python tests passed in Builder CI #831. Windows Executable Build #260 passed the added snippet Tk GUI smoke (prefix replacement, placeholder selections, forward/reverse navigation, final cursor), Mirror GUI smoke, EXE packaging, launch liveness and artifact upload.
-- Builder CI #832 Python tests and reusable Simulator check passed; full Builder experiment pipeline is pending. Scripted GUI validation is distinct from manual interactive Windows desktop validation. C9 is next.
+- Builder CI #832 fully passed, including the Builder experiments, reusable Simulator build check, unsigned Simulator and device IPA build/package validation and uploads. Scripted GUI validation is distinct from manual interactive Windows desktop validation. C9 is next.

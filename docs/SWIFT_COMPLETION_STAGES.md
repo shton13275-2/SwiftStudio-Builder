@@ -257,3 +257,9 @@ Execute only the stage explicitly requested, and validate it before proceeding. 
 - Acceptance inserts completion text, selects placeholder 1, supports Tab forward and Shift-Tab backward, and exits navigation on Tab after the final placeholder. $0 is honored when no selectable placeholder exists.
 - Completion insertion explicitly positions the cursor after plain-text candidates. Prefix/suffix replacement logic remains in place.
 - Tests cover nested placeholders, choices, Unicode and multiline offsets. CI and interactive GUI validation pending; C8 remains in progress.
+
+
+### C8 verification details
+- Windows Executable Build #259 initially failed because the new GUI smoke script did not add the repository root to Python import search path; corrected and re-run in #260, which passed. This was test-script setup, not the editor implementation.
+- Builder CI #832: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46550299529
+- Windows Executable Build #260: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46550299729
