@@ -140,3 +140,13 @@ A milestone is complete only after implementation, tests, documentation, and rel
 - The editor still uses static fallback completion; SourceKit-LSP transport is exercised by a separate live Windows probe and is not connected to interactive editor completion. Real desktop validation remains outstanding.
 - No strict timing CI threshold until comparable repeated measurements establish reproducible baselines.
 - C10 is the final planned evolution stage. After C10, maintenance and practical improvements only; no C11+ stage is planned.
+
+
+## SwiftUI Mirror Preview (2026-12-01)
+- [x] Static parser/model and regression tests for the supported SwiftUI subset.
+- [x] Tkinter renderer, light/dark theme toggle, diagnostics and approximate device canvas.
+- [x] IDE toolbar integration for the active Swift tab, 600 ms debounced editor refresh and tab-switch refresh.
+- [x] Windows GUI smoke test added to the Windows executable workflow (CI verification pending).
+- [ ] Verify the new Builder CI and Windows GUI smoke run on the integration branch.
+- [ ] Interactive validation on the user's Windows desktop when available.
+- Scope: no Swift execution; unsupported/dynamic syntax is not rendered faithfully. This is a local approximation, not Apple's SwiftUI runtime.
