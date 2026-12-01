@@ -42,17 +42,24 @@ Read [PROJECT_STATUS.md](PROJECT_STATUS.md) and [AI_HANDOFF.md](AI_HANDOFF.md) f
 - [x] PR #2 merged to main: https://github.com/shton13275-2/SwiftStudio-Builder/pull/2
 - [x] Builder CI and Windows EXE build passed for commit f47e75b before merge.
 
-### Batch 2 — Overlay and clipping (implementation under review)
+### Batch 2 — Overlay and clipping (merged 2026-12-01)
 - [x] Parse static overlay closures and common alignment values.
 - [x] Render overlay widgets as aligned layers in the Tk approximation.
 - [x] Parse basic clipShape shape expressions and report the pixel-clipping limitation explicitly.
 - [x] Add parser and Windows GUI smoke assertions.
 - [x] Builder CI #46574237175 passed (unit tests, sample builds, reusable Simulator build, unsigned IPA validation).
 - [x] Windows Executable Build #46574237193 passed, including the overlay GUI smoke, EXE packaging, and startup smoke.
-- [ ] Merge PR #3 into main.
+- [x] PR #3 merged into main (merge commit `8969cd51ae862c2bbc2c0d184e516b1fd462d7ca`).
+
+### Batch 3 — Images and system-symbol stand-ins (in progress)
+- [x] Parse static `Image("asset-name")` and `Image(systemName: "...")` requests.
+- [x] Render common symbol names with portable Unicode approximations and generic fallback glyph.
+- [x] Keep asset images as named placeholders; do not load files in this batch.
+- [x] Add parser/helper regression tests.
+- [ ] Verify Builder CI and Windows GUI smoke before merge.
 
 ### Remaining fidelity priorities
-- [ ] Image and SF Symbols rendering.
+- [ ] Actual asset loading and image sizing.
 - [ ] Preview device dimensions and Safe Area.
 - [ ] Spacer/layout behavior and alignment refinement.
 - [ ] Keep approximation boundaries and unsupported-syntax diagnostics explicit.

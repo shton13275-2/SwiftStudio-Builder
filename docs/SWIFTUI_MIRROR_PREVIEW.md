@@ -63,3 +63,11 @@ Keep the parser/model separate from UI. Initial normalized nodes are data-only (
 - Renderer places the static overlay as a separate Tk widget layer at common alignment positions. This is a layout approximation, not native SwiftUI compositing.
 - `.clipShape(...)` is captured for the basic static shapes (Rectangle, RoundedRectangle, Circle, Capsule, Ellipse), but actual non-rectangular pixel clipping of Tk child widgets is not implemented. The parser emits an explicit diagnostic so the preview does not imply that masking occurred.
 - Windows GUI smoke for an aligned badge overlay and the clipShape limitation warning passed in Windows Executable Build #46574237193. Parser/unit tests and the complete Builder CI passed in #46574237175.
+
+
+## Fidelity batch 3 — Images and system-symbol stand-ins (2026-12-01)
+- Parser records static `Image("asset-name")` as an asset placeholder and `Image(systemName: "symbol")` as a system-symbol request. Dynamic image values are not evaluated.
+- Renderer uses a small built-in Unicode mapping for common symbol names; unsupported names show a generic outline glyph. This is not Apple's SF Symbols artwork, font, or renderer and may vary by Windows font.
+- Asset image contents are not loaded in this batch. The preview displays the asset name as a placeholder.
+- Static `.frame(width:height:)` modifiers continue to be captured for image nodes; layout sizing is approximate.
+- Parser and helper tests are added. Windows GUI smoke initially failed on a label-text expectation; the validator was changed to assert symbol metadata and glyph separately. Follow-up CI is pending.

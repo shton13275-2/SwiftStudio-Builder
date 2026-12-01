@@ -9,9 +9,11 @@ except ImportError:
 
 
 try:
-    from .swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines
+    from .swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph as _symbol_glyph
 except ImportError:
     from swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines
+
+
 
 
 class SwiftUIMirrorPreview:
@@ -203,6 +205,21 @@ class SwiftUIMirrorPreview:
             color_fill = blend_color(_static_color(node.modifiers.get("color"), bg), bg, opacity)
             widget = tk.Frame(parent, background=color_fill, width=24, height=24)
             widget.pack_propagate(False)
+        elif node.kind == "Image":
+            source_type = node.modifiers.get("imageSource", "asset")
+            image_name = node.modifiers.get("imageName", node.text or "Image")
+            if source_type == "systemSymbol":
+                label_text = f"Image · {image_name} {_symbol_glyph(image_name)}"
+                widget = tk.Label(parent, text=label_text, background=background, foreground=foreground,
+                                 font=("Segoe UI Symbol", max(20, font_size + 8), font_style))
+                widget._mirror_symbol_name = image_name
+                widget._mirror_symbol_glyph = _symbol_glyph(image_name)
+            else:
+                label_text = f"Asset image\n{image_name}"
+                widget = tk.Label(parent, text=label_text, background=background, foreground=foreground,
+                                 font=("Segoe UI", font_size, font_style), anchor="center", justify="center",
+                                 wraplength=180)
+                widget._mirror_asset_placeholder = image_name
         elif node.kind == "Button":
             widget = tk.Button(parent, text=label_text, relief="groove", background=background, foreground=foreground, font=("Segoe UI", font_size, font_style), state="disabled", anchor=frame_alignment if "frameAlignment" in node.modifiers else getattr(parent, "_mirror_anchor", "center"))
         elif node.kind in ("Rectangle", "RoundedRectangle", "Circle", "Capsule", "Ellipse"):

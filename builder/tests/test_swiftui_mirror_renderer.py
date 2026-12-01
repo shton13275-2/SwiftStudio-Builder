@@ -1,6 +1,6 @@
 import unittest
 
-from builder.windows_ide.swiftui_mirror_helpers import static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines
+from builder.windows_ide.swiftui_mirror_helpers import static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph
 
 
 class SwiftUIMirrorRendererHelperTests(unittest.TestCase):
@@ -68,6 +68,12 @@ class SwiftUIMirrorRendererHelperTests(unittest.TestCase):
         self.assertTrue(result.endswith("…"))
         self.assertLessEqual(len(result), 12)
         self.assertEqual(truncate_lines("one two three four five six", 2, 12).count("\n"), 1)
+
+    def test_symbol_glyph_known_and_unknown_fallbacks(self):
+        self.assertEqual(symbol_glyph("star.fill"), "★")
+        self.assertEqual(symbol_glyph("heart.fill"), "♥")
+        self.assertEqual(symbol_glyph("checkmark"), "✓")
+        self.assertEqual(symbol_glyph("unsupported.symbol"), "◇")
 
     def test_numeric_modifier_clamps_values(self):
         self.assertEqual(numeric_modifier("padding(12)", maximum=24), 12)

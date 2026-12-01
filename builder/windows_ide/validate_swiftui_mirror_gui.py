@@ -65,10 +65,16 @@ def run_smoke_test():
         root.update()
         texts = [w.cget("text") for w in _all_widgets(preview.content_frame)
                  if isinstance(w, (tk.Label, tk.Button))]
-        expected = {"Mirror smoke", "Image · star.fill", "Frame trailing", "Flexible width", "Bold weight", "Half opacity", "Inherited bold", "Inherited title", "Sized container", "Flexible container", "Left", "Right", "Disabled action", "Scrollable card", "Overlay base", "Badge", "Clip shape sample"}
+        expected = {"Mirror smoke", "Frame trailing", "Flexible width", "Bold weight", "Half opacity", "Inherited bold", "Inherited title", "Sized container", "Flexible container", "Left", "Right", "Disabled action", "Scrollable card", "Overlay base", "Badge", "Clip shape sample"}
         missing = expected - set(texts)
         if missing:
             raise AssertionError(f"Preview widgets missing expected text: {sorted(missing)}")
+        symbol_label = next((w for w in _all_widgets(preview.content_frame)
+                             if isinstance(w, tk.Label) and getattr(w, "_mirror_symbol_name", None) == "star.fill"), None)
+        if symbol_label is None:
+            raise AssertionError("system-symbol preview should retain the parsed symbol name star.fill.")
+        if getattr(symbol_label, "_mirror_symbol_glyph", None) != "★":
+            raise AssertionError("star.fill should map to the expected Unicode stand-in glyph.")
         badge_label = next(w for w in _all_widgets(preview.content_frame)
                            if isinstance(w, tk.Label) and w.cget("text") == "Badge")
         if not badge_label.place_info():
@@ -180,7 +186,7 @@ def run_smoke_test():
             raise AssertionError("Dark theme toggle did not change state.")
         preview.schedule_refresh(0)
         root.update()
-        print("SwiftUI Mirror GUI smoke passed: static shape primitives (rounded rectangle, circle, divider), nested stacks, static text, disabled Button, alignments, ZStack, ScrollView, theme toggle, refresh.")
+        print("SwiftUI Mirror GUI smoke passed: image symbol glyph/name, static shape primitives, nested stacks, static text, disabled Button, alignments, ZStack, ScrollView, theme toggle, refresh.")
         preview.close()
         root.update()
     finally:

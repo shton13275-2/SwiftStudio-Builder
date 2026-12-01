@@ -19,12 +19,10 @@ A Windows workflow to create/edit Swift/iOS projects, review and submit source t
 
 ## SwiftUI Mirror fidelity follow-up (2026-12-01)
 
-- PR #2 static-shapes batch is merged to `main` (merge commit `0836ba2`); both Builder CI and Windows EXE build passed on PR head `f47e75b`.
-- The merged batch supports Rectangle, RoundedRectangle, Circle, Capsule, Ellipse, Divider, static fill/stroke, background color and opacity blending.
-- Current branch `preview-fidelity-overlay-clipping` begins the next batch: static `.overlay` closure parsing and aligned Tk overlay rendering, plus `.clipShape` shape capture with an explicit diagnostic because pixel clipping of Tk widgets is not implemented.
-- Parser/unit tests passed in Builder CI #46574237175; Windows GUI smoke, EXE packaging, and startup smoke passed in Windows Executable Build #46574237193.
-- PR #3 remains open and unmerged; the feature branch is validated, but the docs-only verification update is now the latest commit and its PR checks are being refreshed.
-- Preview remains a static approximation and never executes Swift or matches Apple's runtime.
+- PR #2 static shapes merged to `main` (merge commit `0836ba2`); shapes, fill/stroke, background and opacity support are included.
+- PR #3 overlay/clipping merged to `main` (merge commit `8969cd51ae862c2bbc2c0d184e516b1fd462d7ca`). It adds static overlay parsing/alignment rendering and clipShape diagnostics; Tk does not pixel-mask child widgets.
+- Batch 3 branch `preview-fidelity-images-symbols` is in progress: static image asset-name placeholders and common SF Symbol name-to-Unicode approximations. Actual asset files and Apple's SF Symbols artwork are not rendered.
+- Windows GUI smoke initially failed because it expected the symbol glyph appended to the label text. The validator was corrected to check the stored symbol name/glyph metadata instead of a display string; follow-up CI is pending. Preview remains static-only and does not execute Swift or match Apple's runtime.
 
 ## Current implementation
 
