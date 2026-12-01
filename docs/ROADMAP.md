@@ -209,3 +209,11 @@ A milestone is complete only after implementation, tests, documentation, and rel
 
 ### Stage 4 smoke-test follow-up (2026-12-01)
 - Latest Windows GUI smoke run failed because PNG fixture byte literals were double-escaped and wrote text instead of binary PNG bytes. Corrected the fixture source to use normal Python byte escapes in commit `ef29870`; rerun CI before declaring Stage 4 verified.
+
+
+### Stage 5.3 — Spacer and layout-axis behavior (implemented; CI pending)
+- [x] Preview root fills the selected device content viewport.
+- [x] Static Spacer expands on its parent stack's main axis (VStack vertical; HStack horizontal).
+- [x] Windows GUI smoke assertions for both axis directions.
+- [ ] Verify Builder CI and Windows EXE GUI smoke on PR head.
+- Limitations: Tk pack expansion is an approximation; SwiftUI's proposal/response layout algorithm is not replicated.
