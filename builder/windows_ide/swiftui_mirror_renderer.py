@@ -134,7 +134,8 @@ class SwiftUIMirrorPreview:
         self.canvas.itemconfigure(self.content_window, window=self.content_frame)
         self.content_frame.pack_propagate(False)
         if parsed.root:
-            self._render_node(self.content_frame, parsed.root, bg, fg)
+            root_widget = self._render_node(self.content_frame, parsed.root, bg, fg, pack_widget=False)
+            root_widget.pack(fill="both", expand=True)
             self.status.set("Mirror approximation · auto-refresh · no Swift execution")
         else:
             tk.Label(self.content_frame, text="No supported view found", background=bg, foreground=fg).pack(pady=20)
@@ -336,8 +337,10 @@ class SwiftUIMirrorPreview:
             height_value = dimensions["height"] if node.kind in ("Spacer", "Color", "Rectangle", "RoundedRectangle", "Circle", "Capsule", "Ellipse") else max(1, round(dimensions["height"] / 18))
             widget.configure(height=height_value)
         fill = "y" if pack_side == "left" else "x"
+        spacer_expand = node.kind == "Spacer"
+        spacer_fill = "x" if pack_side == "left" else "y"
         if pack_widget:
-            widget.pack(side=pack_side, fill=("both" if flex["maxWidth"] and flex["maxHeight"] else "x" if flex["maxWidth"] else "y" if flex["maxHeight"] else fill), expand=bool(flex["maxHeight"]), anchor=pack_anchor, padx=(spacing // 2 + pad_left, spacing // 2 + pad_right), pady=(spacing // 2 + pad_top, spacing // 2 + pad_bottom))
+            widget.pack(side=pack_side, fill=(spacer_fill if spacer_expand else "both" if flex["maxWidth"] and flex["maxHeight"] else "x" if flex["maxWidth"] else "y" if flex["maxHeight"] else fill), expand=(spacer_expand or bool(flex["maxHeight"])), anchor=pack_anchor, padx=(spacing // 2 + pad_left, spacing // 2 + pad_right), pady=(spacing // 2 + pad_top, spacing // 2 + pad_bottom))
         self._apply_overlay(widget, node, background, foreground, font_size, font_style)
         return widget
 
