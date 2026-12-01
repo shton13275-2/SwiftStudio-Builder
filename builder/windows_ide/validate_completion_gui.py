@@ -1,7 +1,9 @@
 """Windows Tk GUI smoke coverage for completion snippet acceptance/navigation."""
 from pathlib import Path
+import sys
 import tkinter as tk
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from builder.windows_ide.main import SwiftStudioApp
 from builder.windows_ide.swift_completion import CompletionItem
 
