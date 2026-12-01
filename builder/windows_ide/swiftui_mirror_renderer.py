@@ -209,10 +209,11 @@ class SwiftUIMirrorPreview:
             source_type = node.modifiers.get("imageSource", "asset")
             image_name = node.modifiers.get("imageName", node.text or "Image")
             if source_type == "systemSymbol":
-                label_text = _symbol_glyph(image_name)
+                label_text = f"Image · {image_name} {_symbol_glyph(image_name)}"
                 widget = tk.Label(parent, text=label_text, background=background, foreground=foreground,
                                  font=("Segoe UI Symbol", max(20, font_size + 8), font_style))
                 widget._mirror_symbol_name = image_name
+                widget._mirror_symbol_glyph = _symbol_glyph(image_name)
             else:
                 label_text = f"Asset image\n{image_name}"
                 widget = tk.Label(parent, text=label_text, background=background, foreground=foreground,
