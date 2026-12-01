@@ -277,6 +277,29 @@ class SwiftUIMirrorParserTests(unittest.TestCase):
         self.assertEqual(result.root.modifiers.get("clipShape"), "RoundedRectangle(cornerRadius:12)")
         self.assertTrue(any("cannot be pixel-clipped" in item.message for item in result.diagnostics))
 
+    def test_image_asset_name_is_parsed_as_static_placeholder(self):
+        result = parse_swiftui_preview('''
+        var body: some View {
+            Image("logo")
+        }
+        ''')
+        self.assertEqual(result.root.kind, "Image")
+        self.assertEqual(result.root.text, "logo")
+        self.assertEqual(result.root.modifiers.get("imageSource"), "asset")
+        self.assertEqual(result.root.modifiers.get("imageName"), "logo")
+
+    def test_system_symbol_name_is_parsed_without_runtime_lookup(self):
+        result = parse_swiftui_preview('''
+        var body: some View {
+            Image(systemName: "star.fill").frame(width: 24, height: 24)
+        }
+        ''')
+        self.assertEqual(result.root.kind, "Image")
+        self.assertEqual(result.root.text, "star.fill")
+        self.assertEqual(result.root.modifiers.get("imageSource"), "systemSymbol")
+        self.assertEqual(result.root.modifiers.get("imageName"), "star.fill")
+        self.assertEqual(result.root.modifiers.get("frame"), "width:24,height:24")
+
     def test_missing_body_is_diagnostic(self):
         result = parse_swiftui_preview('struct EmptyView {}')
         self.assertIsNone(result.root)
