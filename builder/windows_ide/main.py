@@ -216,7 +216,7 @@ class SwiftStudioApp:
         return None
 
     def _completion_key_press(self, event):
-        if event.keysym == "Tab" and self._snippet_marks:
+        if event.keysym == "Tab" and self._snippet_marks and event.widget is self._snippet_editor:
             if event.state & 0x1:
                 self._snippet_previous()
             else:
