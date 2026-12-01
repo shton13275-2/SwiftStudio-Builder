@@ -161,3 +161,16 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Probe unit tests: 4/4 passed. Live standard-library typecheck: exit code 0. SourceKit-LSP initialize and completion request succeeded with 200 completion items (nonempty).
 - Combined with the previously recorded Windows GUI mock E2E result (10/10), C9's CI/probe acceptance checks are satisfied. This does not prove interactive GUI behavior on the user's own Windows PC; that remains a separate manual validation item. C10 is now unblocked but has not been started.
 - Swift installation step duration in this run was approximately 70 seconds (02:54:37–02:55:47 UTC); full workflow duration was approximately 110 seconds (02:54:27–02:56:17 UTC). These are observations from this run, not a benchmark across multiple runs.
+
+
+## C10 — Performance & Stability (2026-12-01)
+- C10 has started and is **in progress**; it is not yet complete.
+- Added `CompletionMetrics` with bounded samples and median/P95/min/max summaries.
+- The Windows IDE now reports debounce, fallback candidate ranking, and completion-popup rendering timings, and uses a generation gate to reject stale scheduled callbacks.
+- SourceKit-LSP client now serializes writes, synchronizes request IDs, supports cancellation notifications, cleans up timed-out requests, and records request/normalization timings.
+- Added C10 regression tests. Builder CI #869 passed: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46566010094
+- Windows SourceKit-LSP Probe #120 passed the C10 client/metrics/probe unit-test step. Final live-probe result still needs review: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46566010308
+- Important limitation: the SourceKit-LSP client remains transport groundwork and is not connected to the editor completion popup. The editor still uses static fallback completion; therefore no end-to-end editor LSP latency has been measured.
+- Interactive Windows desktop validation remains outstanding. Do not mark C10 complete until LSP/editor integration and remaining validation are addressed.
+- Timing values remain informational; no strict speed threshold is used in CI until reproducible baselines exist.
+- C10 is the final planned evolution stage; later work is maintenance and practical improvements only, not C11+.
