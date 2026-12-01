@@ -9,32 +9,12 @@ except ImportError:
 
 
 try:
-    from .swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines
+    from .swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph as _symbol_glyph
 except ImportError:
     from swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines
 
 
 
-
-_SYMBOL_GLYPHS = {
-    "star": "★", "star.fill": "★", "heart": "♡", "heart.fill": "♥",
-    "plus": "+", "minus": "−", "xmark": "×", "checkmark": "✓",
-    "chevron.left": "‹", "chevron.right": "›", "chevron.up": "⌃", "chevron.down": "⌄",
-    "magnifyingglass": "⌕", "person": "♙", "person.fill": "♟",
-    "house": "⌂", "house.fill": "⌂", "bell": "♧", "bell.fill": "♧",
-    "gear": "⚙", "gearshape": "⚙", "gearshape.fill": "⚙",
-    "trash": "⌫", "trash.fill": "⌫", "pencil": "✎", "square.and.arrow.up": "↑",
-    "play.fill": "▶", "pause.fill": "Ⅱ", "stop.fill": "■",
-    "circle": "○", "circle.fill": "●", "square": "□", "square.fill": "■",
-    "sun.max": "☼", "moon": "☾", "moon.fill": "☾", "cloud": "☁",
-    "wifi": "⌁", "battery.100": "▱", "lock": "▣", "lock.fill": "▣",
-    "globe": "◎", "paperplane": "➤", "paperplane.fill": "➤",
-}
-
-
-def _symbol_glyph(name):
-    """Return a Unicode stand-in; this is not an Apple SF Symbols renderer."""
-    return _SYMBOL_GLYPHS.get(name, "◇")
 
 class SwiftUIMirrorPreview:
     """Window displaying a safe parse-and-render approximation; no Swift execution."""
