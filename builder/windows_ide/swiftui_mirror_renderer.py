@@ -9,9 +9,9 @@ except ImportError:
 
 
 try:
-    from .swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph as _symbol_glyph
+    from .swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph as _symbol_glyph, resolve_image_asset as _resolve_image_asset
 except ImportError:
-    from swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines
+    from swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph as _symbol_glyph, resolve_image_asset as _resolve_image_asset
 
 
 
@@ -19,9 +19,11 @@ except ImportError:
 class SwiftUIMirrorPreview:
     """Window displaying a safe parse-and-render approximation; no Swift execution."""
 
-    def __init__(self, root, get_source):
+    def __init__(self, root, get_source, get_project_directory=None):
         self.root = root
         self.get_source = get_source
+        self.get_project_directory = get_project_directory or (lambda: None)
+        self._image_refs = {}
         self.window = tk.Toplevel(root)
         self.window.title("SwiftUI Mirror — Approximate Preview")
         self.window.geometry("520x720")
@@ -74,6 +76,7 @@ class SwiftUIMirrorPreview:
             return
         self.pending_job = None
         source = self.get_source() or ""
+        self._image_refs.clear()
         parsed = parse_swiftui_preview(source)
         bg = "#1D1D1F" if self.dark else "#FFFFFF"
         fg = "#F5F5F7" if self.dark else "#111111"
@@ -215,11 +218,32 @@ class SwiftUIMirrorPreview:
                 widget._mirror_symbol_name = image_name
                 widget._mirror_symbol_glyph = _symbol_glyph(image_name)
             else:
-                label_text = f"Asset image\n{image_name}"
-                widget = tk.Label(parent, text=label_text, background=background, foreground=foreground,
-                                 font=("Segoe UI", font_size, font_style), anchor="center", justify="center",
-                                 wraplength=180)
-                widget._mirror_asset_placeholder = image_name
+                project_dir = self.get_project_directory()
+                resolved_asset = _resolve_image_asset(project_dir, image_name) if project_dir else None
+                photo = None
+                if resolved_asset:
+                    try:
+                        photo = tk.PhotoImage(master=parent, file=resolved_asset)
+                        max_width = dimensions.get("width", 280)
+                        max_height = dimensions.get("height", 280)
+                        scale = max(1, (photo.width() + max_width - 1) // max_width,
+                                   (photo.height() + max_height - 1) // max_height)
+                        if scale > 1:
+                            photo = photo.subsample(scale, scale)
+                    except (tk.TclError, OSError):
+                        photo = None
+                if photo is not None:
+                    widget = tk.Label(parent, image=photo, background=background, borderwidth=0)
+                    widget._mirror_asset_placeholder = image_name
+                    widget._mirror_asset_path = resolved_asset
+                    widget._mirror_image = photo
+                    self._image_refs[id(widget)] = photo
+                else:
+                    label_text = f"Asset image\n{image_name}"
+                    widget = tk.Label(parent, text=label_text, background=background, foreground=foreground,
+                                     font=("Segoe UI", font_size, font_style), anchor="center", justify="center",
+                                     wraplength=180)
+                    widget._mirror_asset_placeholder = image_name
         elif node.kind == "Button":
             widget = tk.Button(parent, text=label_text, relief="groove", background=background, foreground=foreground, font=("Segoe UI", font_size, font_style), state="disabled", anchor=frame_alignment if "frameAlignment" in node.modifiers else getattr(parent, "_mirror_anchor", "center"))
         elif node.kind in ("Rectangle", "RoundedRectangle", "Circle", "Capsule", "Ellipse"):

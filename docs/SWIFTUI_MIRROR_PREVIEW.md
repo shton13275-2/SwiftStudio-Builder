@@ -71,3 +71,21 @@ Keep the parser/model separate from UI. Initial normalized nodes are data-only (
 - Asset image contents are not loaded in this batch. The preview displays the asset name as a placeholder.
 - Static `.frame(width:height:)` modifiers continue to be captured for image nodes; layout sizing is approximate.
 - Parser and helper tests are added. Windows GUI smoke initially failed on a label-text expectation; the validator was changed to assert symbol metadata and glyph separately. Follow-up CI is pending.
+
+
+## Stage 4 — local static asset image loading (branch `preview-fidelity-image-assets`)
+- `Image("assetName")` looks for a local file with that name in the opened Swift file's directory and common resource directories (`Assets`, `Resources`, `Images`, `Resources/Images`), and for image-set filenames inside `.xcassets` catalogs.
+- Supported file formats in this batch: PNG, GIF, PPM and PGM, matching Tk `PhotoImage` support. JPEG/WebP are not included.
+- Actual image widgets are shown when a matching supported file is found. Otherwise a named placeholder remains. Large images are downsized by integer subsampling to stay within preview bounds; this does not upscale small images or preserve precise SwiftUI sizing.
+- Asset lookup accepts only simple asset names, not path strings, and resolved files must remain within the opened project directory. Dynamic expressions remain unsupported and are never executed.
+- Added pure helper tests for resource-directory lookup, asset-catalog `Contents.json`, missing names and path rejection, plus Windows GUI smoke coverage for a real temporary PNG. CI is pending.
+
+### Stage 4 CI fixture fix (2026-12-01)
+- First Windows GUI smoke run failed in fixture setup (`PhotoImage.save` is unavailable). The smoke fixture now writes a valid tiny PNG directly from embedded bytes, without extra dependencies. Rerun CI; Stage 4 remains pending until verified.
+
+### Second Stage 4 smoke-fixture correction (2026-12-01)
+- The previous correction did not replace the fixture lines; CI log confirmed `PhotoImage.save()` was still called. This has now been corrected directly: the GUI smoke test builds a valid 1×1 RGBA PNG using standard-library `struct` and `zlib`, then writes it as bytes. Verify the new CI run before claiming Stage 4 passes.
+
+
+### Stage 4 smoke-test follow-up (2026-12-01)
+- Latest Windows GUI smoke run failed because PNG fixture byte literals were double-escaped and wrote text instead of binary PNG bytes. Corrected the fixture source to use normal Python byte escapes in commit `ef29870`; rerun CI before declaring Stage 4 verified.

@@ -191,3 +191,16 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Parser and renderer are intentionally static-only. Swift code, action closures, expressions, and project build commands are not executed. Unsupported syntax is reported as a diagnostic; output is an approximation, not Apple's SwiftUI runtime.
 - Added parser/helper regression tests and a Windows Tk GUI smoke test to the Windows EXE workflow. CI outcome is pending until the new run completes.
 - Interactive behavior on the user's own Windows desktop remains unverified.
+
+
+## SwiftUI Mirror Preview — Stage 3 merged; Stage 4 underway (2026-12-01)
+- Stage 3 PR #4 was merged to `main` as `ae0045a4c7bc707b22c438d1a56642b576b3fe47`.
+- Both PR-head checks passed before merge: Builder CI and Windows Executable Build.
+- Stage 3 static image asset names remain placeholders; symbol glyphs are Unicode stand-ins, not Apple's SF Symbols.
+- Stage 4 branch `preview-fidelity-image-assets` adds project-local PNG/GIF/PPM/PGM resolution, including asset-catalog image-set filenames, and actual Tk image display. CI is pending; this is not yet verified or merged.
+### Stage 4 Windows smoke-test repair (2026-12-01)
+- PR #5 Windows Executable Build failed in the GUI smoke fixture because Tk `PhotoImage` has no `save()` method; failure was in test fixture generation, not a confirmed renderer defect.
+- Replaced fixture generation with a dependency-free embedded 1×1 PNG written as bytes. CI is rerunning; Stage 4 remains unverified until both checks pass.
+
+### Second Stage 4 smoke-fixture correction (2026-12-01)
+- CI on head `7029a62` failed the Windows GUI smoke assertion because the fixture PNG byte literals were double-escaped (the file contained literal `\\x..` text, not binary escape bytes). The fixture now uses proper Python byte escapes (`\\x..`) to generate valid PNG data; commit `ef29870` fixes the test fixture. Re-run both checks and verify before claiming Stage 4 passes.

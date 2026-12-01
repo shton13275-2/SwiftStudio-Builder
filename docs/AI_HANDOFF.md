@@ -172,3 +172,17 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Overlay/clipping PR #3 merged into main (merge commit `8969cd51ae862c2bbc2c0d184e516b1fd462d7ca`). Overlay closure children render as aligned Tk layers; clipShape pixel masking is unsupported and diagnosed.
 - Batch 3 branch `preview-fidelity-images-symbols`: static image asset names are placeholders; common `systemName` values are represented by portable Unicode stand-ins and unknown symbols use a generic glyph. This is not Apple's SF Symbols rendering. CI verification is pending.
 - Keep static preview restrictions: never execute Swift, closures, or dynamic expressions. Update `docs/SWIFTUI_MIRROR_PREVIEW.md` and `docs/ROADMAP.md` with each batch and confirmed evidence.
+
+
+## SwiftUI Mirror Preview Stage 4 — current branch (2026-12-01)
+- Stage 3 PR #4 merged to main; merge commit `ae0045a4c7bc707b22c438d1a56642b576b3fe47`; its Builder CI and Windows Executable Build both passed on PR head.
+- Stage 4 branch: `preview-fidelity-image-assets`. Adds safe static asset lookup from the active Swift file's directory, common resource folders, and `.xcassets` image sets. Currently supports Tk's PNG/GIF/PPM/PGM formats. The preview holds Tk image references to prevent garbage collection and downsizes large images by integer subsampling. No upscaling or dynamic image expressions.
+- Resolver rejects asset names with path separators and requires resolved files to remain under the project directory. JPEG and other formats are not supported in this batch.
+- Added resolver unit tests and Windows GUI smoke fixture for actual PNG loading. Await CI; do not mark Stage 4 complete before checks pass.
+
+### Stage 4 smoke fixture correction (2026-12-01)
+- PR #5 Windows Executable Build failed at the GUI smoke fixture: `tk.PhotoImage.save()` is not a supported method.
+- Fixed fixture generation by writing a valid embedded PNG byte fixture (no Tk save API or additional package required). This corrective commit is pushed to `preview-fidelity-image-assets`; inspect the rerun CI before considering Stage 4 verified.
+
+### Second Stage 4 smoke-fixture correction (2026-12-01)
+- CI on head `7029a62` failed the Windows GUI smoke assertion because the fixture PNG byte literals were double-escaped (the file contained literal `\\x..` text, not binary escape bytes). The fixture now uses proper Python byte escapes (`\\x..`) to generate valid PNG data; commit `ef29870` fixes the test fixture. Re-run both checks and verify before claiming Stage 4 passes.

@@ -172,7 +172,9 @@ class SwiftStudioApp:
             self.root,
             lambda: (self._active_editor().get("1.0", "end-1c")
                      if self._active_editor() and self._active_data()
-                     and self._active_data()["path"].suffix.lower() == ".swift" else "")
+                     and self._active_data()["path"].suffix.lower() == ".swift" else ""),
+            get_project_directory=lambda: (self._active_data()["path"].parent
+                                          if self._active_data() and self._active_data()["path"].suffix.lower() == ".swift" else None),
         )
 
     def _check_sourcekit_lsp(self):

@@ -1,6 +1,9 @@
 import unittest
+import tempfile
+import json
+from pathlib import Path
 
-from builder.windows_ide.swiftui_mirror_helpers import static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph
+from builder.windows_ide.swiftui_mirror_helpers import static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph, resolve_image_asset
 
 
 class SwiftUIMirrorRendererHelperTests(unittest.TestCase):
@@ -74,6 +77,30 @@ class SwiftUIMirrorRendererHelperTests(unittest.TestCase):
         self.assertEqual(symbol_glyph("heart.fill"), "♥")
         self.assertEqual(symbol_glyph("checkmark"), "✓")
         self.assertEqual(symbol_glyph("unsupported.symbol"), "◇")
+
+
+    def test_resolve_asset_file_in_resource_directory(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            image = root / "Resources" / "Images" / "badge.png"
+            image.parent.mkdir(parents=True)
+            image.write_bytes(b"fixture")
+            self.assertEqual(resolve_image_asset(root, "badge"), str(image.resolve()))
+            self.assertIsNone(resolve_image_asset(root, "../badge"))
+            self.assertIsNone(resolve_image_asset(root, "not-found"))
+
+    def test_resolve_asset_catalog_imageset_filename(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            imageset = root / "Assets.xcassets" / "Logo.imageset"
+            imageset.mkdir(parents=True)
+            image = imageset / "logo.png"
+            image.write_bytes(b"fixture")
+            (imageset / "Contents.json").write_text(json.dumps({
+                "images": [{"filename": "logo.png", "idiom": "universal"}],
+                "info": {"version": 1, "author": "xcode"}
+            }), encoding="utf-8")
+            self.assertEqual(resolve_image_asset(root, "Logo"), str(image.resolve()))
 
     def test_numeric_modifier_clamps_values(self):
         self.assertEqual(numeric_modifier("padding(12)", maximum=24), 12)
