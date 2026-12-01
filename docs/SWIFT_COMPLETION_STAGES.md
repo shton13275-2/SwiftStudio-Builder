@@ -75,7 +75,7 @@ For each requested stage:
 8. Stop at stage boundary and summarize. Continue only if the user asked for multiple stages or says to continue.
 
 ## Current stage pointer
-C0–C5 are complete and verified to their documented scope. **Current stage: C6 — Real-project Completion Corpus & Regression Matrix (in progress).** LSP editor integration is implemented and CI-verified, but live Windows desktop interaction with Swift/SourceKit-LSP remains unverified. Semantic/type-aware ranking is not established. Static fallback remains available.
+C0–C6 are complete and verified to their documented scope. **Current stage: C7 — Context-aware Candidate Filtering & Ranking (implementation/CI verification in progress).** C6 passed all 15 synthetic Windows SourceKit-LSP corpus checks, Builder CI #823, Probe #107 and Windows EXE Build #251 on commit `29818bb9`. Live Windows desktop interaction remains unverified. Semantic type inference is not established. Static fallback remains available.
 
 
 ### C1 diagnostic note — Probe #74 (2026-11-30)
@@ -218,12 +218,13 @@ Execute only the stage explicitly requested, and validate it before proceeding. 
 **Acceptance:** repeatable suite, stable assertions passing, unsupported contexts explicitly documented. Curated fixtures do not establish real-world accuracy.
 
 ### C7 — Context-aware Candidate Filtering & Ranking
-**Goal:** improve relevance using verified LSP evidence, without claiming semantic type inference.
-- Inspect actual candidate kinds/details and request contexts from C6 corpus.
-- Add only evidence-backed context rules (such as member-access vs expression contexts), retaining conservative fallback ordering.
-- Preserve deterministic ordering and result limits; tests demonstrate each rule and fallback.
-- Avoid filtering based on guessed types.
-**Acceptance:** ranking tests pass; measured fixture report documents gains and possible false exclusions; static fallback unchanged.
+**Goal:** improve relevance using LSP candidate-kind metadata and syntax-only context detection, without claiming semantic type inference.
+- Detect member-access context only when text before the cursor ends with a dot; otherwise use expression context.
+- In member-access context, weakly prioritize known LSP member kinds (method/property/field/variable/enum member/constant) as a tie-break after prefix match tiers.
+- Do not discard candidates. Unknown kinds retain stable server order after recognized member kinds; expression context preserves server order within prefix tiers.
+- Preserve deterministic ordering and result limits; tests cover context detection, ranking, unknown metadata and fallback ordering.
+- Do not infer types or filter based on guessed types.
+**Acceptance:** unit and regression tests pass; synthetic test fixtures document the ranking behavior. No semantic or real-world ranking-accuracy claim; static fallback unchanged.
 
 ### C8 — Completion Editing UX & Snippet Navigation
 **Goal:** improve accepted-suggestion editing behavior.

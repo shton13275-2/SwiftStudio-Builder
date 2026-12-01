@@ -37,9 +37,43 @@ class AsyncCompletionTests(unittest.TestCase):
         mapped=AsyncLSPCompletion.map_candidates([{"label":"B"},{"label":"A"},{"label":"C"}])
         self.assertEqual([i.label for i in AsyncLSPCompletion.rank_candidates(mapped)],["B","A","C"])
 
+    def test_context_detection_only_identifies_trailing_dot_member_access(self):
+        self.assertEqual(AsyncLSPCompletion.detect_context("value."), "member_access")
+        self.assertEqual(AsyncLSPCompletion.detect_context("value.  "), "member_access")
+        self.assertEqual(AsyncLSPCompletion.detect_context("value"), "expression")
+        self.assertEqual(AsyncLSPCompletion.detect_context("value + "), "expression")
+
+    def test_member_access_weakly_ranks_lsp_member_kinds_and_keeps_prefix_priority(self):
+        raw=[{"label":"alphaType","kind":22},{"label":"alphaMethod","kind":2},{"label":"alphaProperty","kind":10},{"label":"alphaField","kind":5},{"label":"alphaUnknown","kind":999}]
+        mapped=AsyncLSPCompletion.map_candidates(raw)
+        member=AsyncLSPCompletion.rank_candidates(mapped,"alpha",context="member_access")
+        self.assertEqual([i.label for i in member],["alphaMethod","alphaProperty","alphaField","alphaType","alphaUnknown"])
+        expression=AsyncLSPCompletion.rank_candidates(mapped,"alpha",context="expression")
+        self.assertEqual([i.label for i in expression],["alphaType","alphaMethod","alphaProperty","alphaField","alphaUnknown"])
+
     def test_mapping_respects_limit(self):
         mapped=AsyncLSPCompletion.map_candidates([{"label":f"Item{i}"} for i in range(10)],limit=3)
         self.assertEqual([i.label for i in mapped],["Item0","Item1","Item2"])
+    def test_request_uses_member_access_context_for_ranking(self):
+        class Fake:
+            def __init__(self,*a,**k): pass
+            def start(self,w): pass
+            def path_to_uri(self,p): return "file:///f.swift"
+            def open_document(self,*a,**k): pass
+            def completion(self,*a,**k): return [{"label":"ThingType","kind":22},{"label":"memberMethod","kind":2}]
+            def stop(self): pass
+        manager=AsyncLSPCompletion("x",".",client_factory=Fake)
+        event=threading.Event(); results=[]
+        manager.request("key","f.swift","value.",6,lambda items,error:(results.append((items,error)),event.set()))
+        deadline=time.monotonic()+1.5
+        while not event.is_set() and time.monotonic()<deadline:
+            for callback,items,error,*_ in manager.poll(): callback(items,error)
+            event.wait(.01)
+        self.assertTrue(event.is_set())
+        self.assertIsNone(results[0][1])
+        self.assertEqual([i.label for i in results[0][0]],["memberMethod","ThingType"])
+        manager.shutdown()
+
     def test_mapping_and_callback(self):
         class Fake:
             def __init__(self,*a,**k): pass

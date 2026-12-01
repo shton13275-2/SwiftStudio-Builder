@@ -451,3 +451,11 @@ Branch `feature/swiftui-mirror-preview`: async LSP completion integration added;
 - The C6 corpus is synthetic and does not prove real-world semantic completion accuracy.
 - Next requested stage is C7 Context-aware Candidate Filtering & Ranking. Continue on `feature/swiftui-mirror-preview` and execute only the requested stage.
 - CI evidence: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46546986649 ; https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46546986280 ; https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46546986220
+
+
+## Swift completion C7 — in progress (2026-12-01)
+- Branch: `feature/swiftui-mirror-preview`; starting head `3e181136b1fec3b3123069231f6893a02a694528` (C6 docs completion commit).
+- C6 verified: 15 synthetic Windows LSP completion assertions passed in Probe #107; Builder CI #823 and Windows EXE Build #251 passed at `29818bb9`.
+- C7 adds syntax-only member-access context detection and weak LSP-kind ranking as tie-break after prefix ranking. No candidate filtering/type inference; unknown kinds remain, expression context keeps server ordering within prefix tiers.
+- Regression tests cover context detection, rank tiers, unknown kinds, and request-flow context. Validate Python tests, Builder CI, Windows EXE CI and inspect results before declaring C7 complete.
+- Next stage after C7 is C8; stop at C7 unless explicitly asked to continue.

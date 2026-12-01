@@ -31,17 +31,30 @@ class AsyncLSPCompletion:
             if len(mapped)>=max(0,int(limit)): break
         return mapped
     @staticmethod
-    def rank_candidates(items, prefix="", limit=50):
-        """Prioritize stable prefix matches without disturbing server order within a tier."""
+    def detect_context(text_before_cursor):
+        """Detect only syntactic member-access context; do not guess expression types."""
+        return "member_access" if str(text_before_cursor or "").rstrip().endswith(".") else "expression"
+
+    @staticmethod
+    def rank_candidates(items, prefix="", limit=50, context="expression"):
+        """Rank prefix matches first; member LSP kinds are a weak member-access tie-breaker."""
         prefix=str(prefix or "")
         folded=prefix.casefold()
-        def tier(item):
+        # LSP CompletionItemKind: method/property/field/variable/enum-member/constant/function/constructor.
+        # Only use metadata as a tie-breaker; unknown kinds and expression context retain server order.
+        member_kind_priority={2:0, 10:1, 5:2, 6:3, 20:4, 21:5, 3:6, 4:7}
+        def prefix_tier(item):
             label=item.label
             if prefix and label.startswith(prefix): return 0
             if folded and label.casefold().startswith(folded): return 1
             if folded and folded in label.casefold(): return 2
             return 3
-        ranked=sorted(enumerate(items or ()),key=lambda pair:(tier(pair[1]),pair[0]))
+        def member_tier(item):
+            if context != "member_access": return 0
+            try: kind=int(item.kind)
+            except (TypeError, ValueError): return 99
+            return member_kind_priority.get(kind,99)
+        ranked=sorted(enumerate(items or ()),key=lambda pair:(prefix_tier(pair[1]),member_tier(pair[1]),pair[0]))
         return [item for _,item in ranked[:max(0,int(limit))]]
 
     def request(self,key,path,text,offset,callback):
@@ -89,8 +102,10 @@ class AsyncLSPCompletion:
                 self._documents[uri]=(ver,text); line,char=self.position_from_offset(text,offset)
                 if not self._valid(key,gen,ev): raise InterruptedError
                 raw=c.completion(uri,line,char,timeout=self.request_timeout,cancel_event=ev)
-            prefix=completion_prefix(text[:max(0,min(offset,len(text)))])
-            mapped=self.rank_candidates(self.map_candidates(raw),prefix)
+            before_cursor=text[:max(0,min(offset,len(text)))]
+            prefix=completion_prefix(before_cursor)
+            context=self.detect_context(before_cursor)
+            mapped=self.rank_candidates(self.map_candidates(raw),prefix,context=context)
             self._queue.put((key,gen,mapped,None))
         except InterruptedError: return
         except Exception as exc:

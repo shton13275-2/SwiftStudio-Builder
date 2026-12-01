@@ -487,3 +487,9 @@ Async SourceKit-LSP completion adapter integrated into Tk editor; static fallbac
 - The test corpus confirms its selected contexts, not general semantic accuracy across arbitrary Swift projects.
 - Next planned stage: **C7 — Context-aware Candidate Filtering & Ranking**.
 - Evidence: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46546986649 ; https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46546986280 ; https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46546986220
+
+
+## Swift completion C7 — implementation in progress (2026-12-01)
+- Added syntax-only member-access context detection (cursor preceded by a dot) and a conservative LSP-kind tie-break ranking for member-access context only. Prefix tiers remain primary; unknown candidate kinds are retained; expression context preserves server order within prefix tiers. This does not perform type inference or remove candidates.
+- Added regression tests for context detection, metadata-based ranking, prefix priority, stable expression ordering, and request-path context propagation.
+- C7 validation pending CI. C6 verified by Builder CI #823, Windows Probe #107, Windows Build #251 at `29818bb9`.
