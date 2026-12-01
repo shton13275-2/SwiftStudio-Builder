@@ -86,3 +86,7 @@ A milestone is complete only after implementation, tests, documentation, and rel
 - [Repository Audit](REPOSITORY_AUDIT_2026-11-29.md)
 - [Repair Backlog](REPAIR_BACKLOG_2026-11-29.md)
 - [Documentation index](README.md)
+
+## Completion stage tracking (2026-12-01)
+- C9: In progress. Windows GUI mock E2E 10/10; SourceKit-LSP Windows probe is still required. Probe now separates valid typecheck input from the incomplete completion input; latest CI is pending verification.
+- C10: Not started. Do not begin until C9 acceptance evidence is reviewed.
