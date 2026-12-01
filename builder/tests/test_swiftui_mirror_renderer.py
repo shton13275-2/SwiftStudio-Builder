@@ -12,6 +12,11 @@ class SwiftUIMirrorRendererHelperTests(unittest.TestCase):
         self.assertEqual(DEVICE_PRESETS["iPhone 16 (393 × 852)"]["height"], 852)
         self.assertEqual(DEVICE_PRESETS["iPhone 16 (393 × 852)"]["safe_top"], 59)
         self.assertEqual(DEVICE_PRESETS["iPhone 16 (393 × 852)"]["safe_bottom"], 34)
+        geometry = device_preview_geometry(400, 600, "iPhone 16 (393 × 852)")
+        self.assertGreater(geometry["island_sensor_size"], geometry["island_sensor_inner_size")
+        self.assertGreater(geometry["island_sensor_inner_size"], 0)
+        generic = device_preview_geometry(400, 600, "Generic iPhone (390 × 844)")
+        self.assertEqual(generic["island_sensor_size"], 0)
         self.assertEqual(DEVICE_PRESETS["Generic iPhone (390 × 844)"]["safe_top"], 0)
 
     def test_geometry_fits_canvas_and_keeps_device_ratio(self):

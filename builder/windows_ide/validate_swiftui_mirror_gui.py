@@ -100,10 +100,14 @@ def run_smoke_test():
             raise AssertionError("Default preview should select iPhone 16 and Safe Area.")
         if preview.canvas.itemcget(preview.dynamic_island, "state") != "normal":
             raise AssertionError("iPhone 16 preset should show Dynamic Island.")
+        if preview.canvas.itemcget(preview.island_sensor, "state") != "normal":
+            raise AssertionError("iPhone preset should show camera sensor detail.")
         preview.device_name.set("Generic iPhone (390 × 844)")
         preview._resize()
         if preview.canvas.itemcget(preview.dynamic_island, "state") != "hidden":
             raise AssertionError("Generic device preset should not show Dynamic Island.")
+        if preview.canvas.itemcget(preview.island_sensor, "state") != "hidden":
+            raise AssertionError("Generic preset should hide Dynamic Island sensor detail.")
         preview.device_name.set("iPhone 16 (393 × 852)")
         preview.safe_area_enabled.set(False)
         preview._resize()

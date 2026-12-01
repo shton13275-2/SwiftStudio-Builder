@@ -223,3 +223,10 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Confirmed renderer cause: Text Labels used a fixed `wraplength=300` instead of the available parent width.
 - Text and placeholder/system-symbol labels now calculate wraplength from their parent width and update when the parent resizes. The local preview remains a Tk approximation; native SwiftUI text metrics are not reproduced.
 - Added helper tests and a Windows GUI smoke assertion for width adaptation. CI/device validation is pending.
+
+
+## Dynamic Island visual refinement (2026-12-01)
+- Refined the island pill with a dark fill and subtle outline.
+- Added a small camera/sensor detail to iPhone presets, scaled with the viewport; generic preset hides it.
+- Added helper geometry checks and GUI smoke assertions for sensor visibility.
+- Still a Tk approximation: it does not emulate live Dynamic Island activities, animations, or iOS status-bar behavior.

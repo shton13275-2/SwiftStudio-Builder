@@ -57,7 +57,9 @@ class SwiftUIMirrorPreview:
         self.phone = self.canvas.create_rectangle(0, 0, 0, 0, fill="#FFFFFF", outline="#555555", width=2)
         self.safe_area_outline = self.canvas.create_rectangle(0, 0, 0, 0, outline="#E49B45", dash=(3, 3), width=1, state="hidden")
         self.content_window = self.canvas.create_window(0, 0, anchor="nw")
-        self.dynamic_island = self.canvas.create_oval(0, 0, 0, 0, fill="#101010", outline="", state="hidden")
+        self.dynamic_island = self.canvas.create_oval(0, 0, 0, 0, fill="#080808", outline="#1A1A1A", width=1, state="hidden")
+        self.island_sensor_ring = self.canvas.create_oval(0, 0, 0, 0, fill="#111111", outline="#242424", width=1, state="hidden")
+        self.island_sensor = self.canvas.create_oval(0, 0, 0, 0, fill="#26394D", outline="", state="hidden"
         self.status_left = self.canvas.create_text(0, 0, text="9:41", anchor="nw", fill="#202020", font=("Segoe UI", 7, "bold"), state="hidden")
         self.status_right = self.canvas.create_text(0, 0, text="●  Wi-Fi  ▰", anchor="ne", fill="#202020", font=("Segoe UI", 7), state="hidden")
         self.home_indicator = self.canvas.create_rectangle(0, 0, 0, 0, fill="#202020", outline="", state="hidden")
@@ -89,12 +91,20 @@ class SwiftUIMirrorPreview:
             ix, iy = x + (width - iw) // 2, y + geometry["island_top"]
             self.canvas.coords(self.dynamic_island, ix, iy, ix + iw, iy + ih)
             self.canvas.itemconfigure(self.dynamic_island, state="normal")
+            sensor_size = geometry["island_sensor_size"]
+            sensor_inner = geometry["island_sensor_inner_size"]
+            sensor_x = ix + iw - round(17 * scale)
+            sensor_y = iy + (ih - sensor_size) // 2
+            self.canvas.coords(self.island_sensor_ring, sensor_x - sensor_size // 2, sensor_y - sensor_size // 2, sensor_x + sensor_size // 2, sensor_y + sensor_size // 2)
+            self.canvas.coords(self.island_sensor, sensor_x - sensor_inner // 2, sensor_y - sensor_inner // 2, sensor_x + sensor_inner // 2, sensor_y + sensor_inner // 2)
+            self.canvas.itemconfigure(self.island_sensor_ring, state="normal")
+            self.canvas.itemconfigure(self.island_sensor, state="normal")
             self.canvas.coords(self.status_left, x + round(22 * scale), y + round(15 * scale))
             self.canvas.coords(self.status_right, x + width - round(22 * scale), y + round(15 * scale))
             self.canvas.itemconfigure(self.status_left, state="normal")
             self.canvas.itemconfigure(self.status_right, state="normal")
         else:
-            for item in (self.dynamic_island, self.status_left, self.status_right):
+            for item in (self.dynamic_island, self.island_sensor_ring, self.island_sensor, self.status_left, self.status_right):
                 self.canvas.itemconfigure(item, state="hidden")
         indicator_width, indicator_height = round(108 * scale), max(2, round(4 * scale))
         indicator_x, indicator_y = x + (width - indicator_width) // 2, y + height - round(12 * scale)

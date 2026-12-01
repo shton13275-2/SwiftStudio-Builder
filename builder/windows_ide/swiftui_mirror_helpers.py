@@ -31,6 +31,8 @@ def device_preview_geometry(canvas_width, canvas_height, preset_name):
         "safe_top": round(preset["safe_top"] * scale), "safe_bottom": round(preset["safe_bottom"] * scale),
         "island_width": round(125 * scale) if preset["dynamic_island"] else 0,
         "island_height": round(37 * scale) if preset["dynamic_island"] else 0,
+        "island_sensor_size": round(10 * scale) if preset["dynamic_island"] else 0,
+        "island_sensor_inner_size": max(2, round(4 * scale)) if preset["dynamic_island"] else 0,
         "island_top": round(11.3 * scale) if preset["dynamic_island"] else 0,
         "dynamic_island": preset["dynamic_island"],
     }
