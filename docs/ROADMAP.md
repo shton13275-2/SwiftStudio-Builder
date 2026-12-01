@@ -205,3 +205,7 @@ A milestone is complete only after implementation, tests, documentation, and rel
 
 ### Second Stage 4 smoke-fixture correction (2026-12-01)
 - The previous correction did not replace the fixture lines; CI log confirmed `PhotoImage.save()` was still called. This has now been corrected directly: the GUI smoke test builds a valid 1×1 RGBA PNG using standard-library `struct` and `zlib`, then writes it as bytes. Verify the new CI run before claiming Stage 4 passes.
+
+
+### Stage 4 smoke-test follow-up (2026-12-01)
+- Latest Windows GUI smoke run failed because PNG fixture byte literals were double-escaped and wrote text instead of binary PNG bytes. Corrected the fixture source to use normal Python byte escapes in commit `ef29870`; rerun CI before declaring Stage 4 verified.
