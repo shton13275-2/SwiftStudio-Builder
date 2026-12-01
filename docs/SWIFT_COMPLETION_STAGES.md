@@ -209,7 +209,7 @@ C0–C5 are complete and verified to their documented scope. **Current stage: C6
 Execute only the stage explicitly requested, and validate it before proceeding. Preserve static fallback; do not claim semantic/type-aware or live desktop behavior without evidence.
 
 ### C6 — Real-project Completion Corpus & Regression Matrix
-**Latest probe:** all 15 completion quality assertions passed. Package build/index preparation failed because synthetic global symbols lacked Swift 6.4 concurrency-safe `Sendable` declarations. Fixture adjusted accordingly; rerun pending.
+**C6 verified (2026-12-01):** Windows SourceKit-LSP Probe #107 passed all 15 corpus checks; Builder CI #823 and Windows Executable Build #251 also passed on commit `29818bb9`. The synthetic corpus and deterministic regression checks are verified. This does not establish broad real-world Swift completion accuracy.
 **Goal:** extend synthetic-only tests into reproducible realistic Swift editing contexts.
 - Create an original small Swift fixture project (no copied project code) with structs/classes/enums, protocols/extensions, generics, imports, members, and closures. SwiftUI contexts are excluded from this Windows probe unless module support is confirmed.
 - Define completion contexts and expected candidates for valid editor snapshots: expression/type, annotation, metatype, cast, function, property, method, standard library, generic, protocol, extension member, closure symbol, class, enum type and enum case.
@@ -248,4 +248,4 @@ Execute only the stage explicitly requested, and validate it before proceeding. 
 - Document requirements, capabilities, limitations and regression checklist.
 **Acceptance:** stability tests pass, measurements are reproducible and scoped honestly, release readiness and remaining gaps documented.
 
-**Next:** C6. C5 was verified at commit 8c25bbf9 by Builder CI #813 and Windows Build #241. C6 is planned only; not started.
+**Next:** C7 — Context-aware Candidate Filtering & Ranking. C6 completed and verified on commit `29818bb9`; Builder CI #823, SourceKit-LSP Windows Probe #107, and Windows Executable Build #251 passed.

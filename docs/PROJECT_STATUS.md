@@ -479,3 +479,11 @@ Async SourceKit-LSP completion adapter integrated into Tk editor; static fallbac
 - C5 synthetic completion benchmark passed fixture gates. Timing is report-only and does not measure live LSP round-trip or real-world semantic completion quality.
 - Links: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46542573026 and https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46542572929.
 - **Next planned stage: C6 — Real-project Completion Corpus & Regression Matrix.** C6 has not started.
+
+
+## Completion C6 verification — 2026-12-01
+- C6 corpus extended to 15 synthetic Swift completion contexts; the Windows SourceKit-LSP Probe #107 passed.
+- Builder CI #823 and Windows Executable Build #251 also passed on commit `29818bb9`.
+- The test corpus confirms its selected contexts, not general semantic accuracy across arbitrary Swift projects.
+- Next planned stage: **C7 — Context-aware Candidate Filtering & Ranking**.
+- Evidence: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46546986649 ; https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46546986280 ; https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46546986220

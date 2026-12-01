@@ -444,3 +444,10 @@ Branch `feature/swiftui-mirror-preview`: async LSP completion integration added;
 - C5 synthetic completion benchmark passed fixture gates. Timing is report-only and does not measure live LSP round-trip or real-world semantic completion quality.
 - Links: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46542573026 and https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46542572929.
 - **Next planned stage: C6 — Real-project Completion Corpus & Regression Matrix.** C6 has not started.
+
+
+## Completion stage handoff — C6 verified (2026-12-01)
+- C6 completed on commit `29818bb9`: 15 Windows SourceKit-LSP corpus assertions passed in Probe #107; Builder CI #823 and Windows Build #251 passed.
+- The C6 corpus is synthetic and does not prove real-world semantic completion accuracy.
+- Next requested stage is C7 Context-aware Candidate Filtering & Ranking. Continue on `feature/swiftui-mirror-preview` and execute only the requested stage.
+- CI evidence: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46546986649 ; https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46546986280 ; https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46546986220
