@@ -202,3 +202,6 @@ A milestone is complete only after implementation, tests, documentation, and rel
 
 ### Batch 4 CI fixture correction
 - The first Windows GUI smoke attempt failed because the test fixture incorrectly called `PhotoImage.save()`. Fixture generation now writes a small valid PNG byte payload directly. CI verification is pending; keep the merge gate requiring both Builder CI and Windows Executable Build to pass.
+
+### Second Stage 4 smoke-fixture correction (2026-12-01)
+- The previous correction did not replace the fixture lines; CI log confirmed `PhotoImage.save()` was still called. This has now been corrected directly: the GUI smoke test builds a valid 1×1 RGBA PNG using standard-library `struct` and `zlib`, then writes it as bytes. Verify the new CI run before claiming Stage 4 passes.
