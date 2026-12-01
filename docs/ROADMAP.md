@@ -105,3 +105,11 @@ A milestone is complete only after implementation, tests, documentation, and rel
 - Corrected SDK detection to include system-wide and per-user vendor-scoped paths, plus legacy/unvendor-scoped candidates; added a bounded recursive fallback under known platform roots.
 - SDK detection now fails the workflow immediately with path diagnostics if `Windows.sdk` is not found instead of proceeding with an unset SDKROOT.
 - Commit `ad90084` contains the workflow correction. CI result has not yet been verified; C9 is still incomplete. C10 remains blocked.
+
+
+## C9 Windows workflow speed improvement (2026-12-01)
+- Switched SourceKit-LSP probe runner from `windows-latest` (Windows Server 2025 / VS 2026 image) to `windows-2022`, whose official runner image documentation lists Visual Studio 2022 Build Tools, MSVC x64/x86, and Windows SDK 22621 preinstalled.
+- Removed the workflow's WinGet installation of Visual Studio Community with `--force`; this was a large, redundant install step on the selected runner image.
+- Added a fast prerequisite verification step using `vswhere` and checking the Windows SDK include directory. It fails if MSVC is absent; SDK versions are logged if the 22621 path is not found.
+- Swift.Toolchain install via WinGet is retained because the Swift compiler and SourceKit-LSP are still required. This should reduce setup time; actual timing and the C9 probe result are not yet verified.
+- Workflow optimization commit: `b9632d9`. C9 remains incomplete; C10 remains blocked.
