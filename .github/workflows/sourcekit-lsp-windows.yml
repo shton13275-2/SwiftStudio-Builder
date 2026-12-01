@@ -5,8 +5,12 @@ on:
     branches: [main]
     paths:
       - "builder/windows_ide/swift_completion.py"
+      - "builder/windows_ide/sourcekit_lsp_client.py"
+      - "builder/windows_ide/completion_metrics.py"
       - "builder/windows_ide/sourcekit_lsp_probe.py"
       - "builder/tests/test_sourcekit_lsp_probe.py"
+      - "builder/tests/test_sourcekit_lsp_client.py"
+      - "builder/tests/test_completion_metrics.py"
       - ".github/workflows/sourcekit-lsp-windows.yml"
   workflow_dispatch:
 
@@ -153,8 +157,8 @@ jobs:
           Add-Content -Path $env:GITHUB_ENV -Value "SDKROOT=$sdk"
           Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "Swift Windows SDK detected: `$sdk"
 
-      - name: Run probe unit tests
-        run: python -m unittest builder.tests.test_sourcekit_lsp_probe -v
+      - name: Run SourceKit-LSP client and completion stability tests
+        run: python -m unittest builder.tests.test_sourcekit_lsp_client builder.tests.test_completion_metrics builder.tests.test_sourcekit_lsp_probe -v
 
       - name: Initialize SourceKit-LSP and verify completion capability
         run: python -m builder.windows_ide.sourcekit_lsp_probe
