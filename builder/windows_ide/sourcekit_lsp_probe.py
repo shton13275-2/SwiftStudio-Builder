@@ -148,8 +148,8 @@ def _resource_paths(swiftc):
 
 def _probe_source_texts():
     """Return separate valid compiler input and intentionally incomplete completion input."""
-    typecheck_text = "import Foundation\\nlet greeting = \\\"hello\\\"\\nprint(greeting)\\n"
-    completion_text = "import Foundation\\nlet greeting = \\\"hello\\\"\\npri"
+    typecheck_text = "import Foundation\nlet greeting = \"hello\"\nprint(greeting)\n"
+    completion_text = "import Foundation\nlet greeting = \"hello\"\npri"
     return typecheck_text, completion_text
 
 
