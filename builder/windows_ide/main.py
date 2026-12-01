@@ -149,7 +149,6 @@ class SwiftStudioApp:
         editor.bind("<KeyRelease>", self._completion_key_release, add="+")
         editor.bind("<Control-space>", self._completion_manual, add="+")
         editor.bind("<KeyPress>", self._completion_key_press, add="+")
-        editor.bind("<Shift-Tab>", self._snippet_previous, add="+")
         editor.bind("<ButtonRelease-1>", self._update_cursor_status)
         editor.bind("<MouseWheel>", self._mousewheel_sync)
         self.notebook.add(tab, text=self._display_tab_name(path))
@@ -383,12 +382,13 @@ class SwiftStudioApp:
         self._snippet_index += 1
         if self._snippet_index >= len(self._snippet_marks):
             editor = self._snippet_editor
+            final_mark = self._snippet_final_mark
+            if editor and final_mark:
+                editor.mark_set("insert", final_mark)
             self._clear_snippet_marks()
             if editor:
                 editor.tag_remove("swiftstudio_snippet_active", "1.0", "end")
                 editor.tag_remove("sel", "1.0", "end")
-                if self._snippet_final_mark:
-                    editor.mark_set("insert", self._snippet_final_mark)
             return False
         self._snippet_select_current()
         return True
