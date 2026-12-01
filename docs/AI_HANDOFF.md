@@ -31,7 +31,7 @@ The user is a beginner and prefers direct repo edits and complete outcomes over 
 - Artifact list/download, overwrite confirmation, streaming size cap and ZIP metadata/checksum inspection.
 - Auto Track background polling.
 - Read-only Sync Preview (add/update/deletion candidates; no remote delete action).
-- SourceKit-LSP async integration with static fallback, normalization/ranking and popup UX; C0–C5 verified, C6 corpus expansion in progress.
+- SourceKit-LSP async integration with static fallback, normalization/ranking and popup UX; C0–C6 verified, C7 context-aware ranking implementation awaiting CI validation.
 
 ## Verification and current blockers
 
@@ -443,7 +443,7 @@ Branch `feature/swiftui-mirror-preview`: async LSP completion integration added;
 - Windows workflow: GUI smoke, standalone EXE packaging, launch smoke and artifact upload passed.
 - C5 synthetic completion benchmark passed fixture gates. Timing is report-only and does not measure live LSP round-trip or real-world semantic completion quality.
 - Links: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46542573026 and https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46542572929.
-- **Next planned stage: C6 — Real-project Completion Corpus & Regression Matrix.** C6 has not started.
+- **Next planned stage: C7 — Context-aware Candidate Filtering & Ranking.** C6 is verified.
 
 
 ## Completion stage handoff — C6 verified (2026-12-01)

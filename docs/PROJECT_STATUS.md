@@ -24,7 +24,7 @@ A Windows workflow to create/edit Swift/iOS projects, review and submit source t
 - Auto Track: background polling for a dispatched run.
 - Sync Preview: read-only additions, updates, and conservative deletion candidates; remote deletion/commit action does not exist.
 - Submission: allowlisted text and bounded binary assets, generated/credential filters, review warnings and explicit confirmation.
-- Completion: SourceKit-LSP async integration, static fallback, candidate normalization/ranking and popup UX. C0–C5 verified; C6 corpus expansion is in progress. Live Windows desktop interaction remains unverified.
+- Completion: SourceKit-LSP async integration, static fallback, candidate normalization/ranking and popup UX. C0–C6 verified; C7 context-aware ranking implemented with CI validation pending. Live Windows desktop interaction remains unverified.
 - Cloud targets: iOS Simulator ZIP and generic iOS-device unsigned IPA.
 - Standalone EXE: PyInstaller one-file/windowed package.
 
@@ -59,10 +59,9 @@ Builder CI #569 completed successfully, including all configured tests and build
 - Full UI responsive behavior during slow network requests.
 - Signed/device installation; this is intentionally excluded.
 
-## Swift completion C6 — in progress
-- Expanded the Windows SourceKit-LSP probe corpus to 15 completion contexts across standard/project symbols, generic types, protocol, extension member, closure, class, enum type and enum case; a separate SwiftPM source declares the symbols and the query file includes explicit `import Swift`.
-- Deterministic tests assert generated source, context names, line/cursor offsets and case count. C6 acceptance remains pending Builder CI and the Windows probe report.
-- SwiftUI module completion is not in this Windows corpus; no claim of semantic/type-aware completion or live Windows desktop validation.
+## Swift completion C6 — verified
+- Windows SourceKit-LSP Probe #107 passed the 15-context synthetic corpus. Builder CI #823 and Windows Executable Build #251 passed on commit `29818bb9`.
+- SwiftUI module completion is not in this Windows corpus; these fixture results do not establish general real-project semantic accuracy or live desktop validation.
 
 ## Accelerated development workflow
 
@@ -73,7 +72,7 @@ Builder CI #569 completed successfully, including all configured tests and build
 
 1. Verify latest Builder CI for accelerated-development changes and the current SwiftUI Mirror batch.
 2. Verify latest Windows EXE build and flexible-frame GUI smoke.
-3. Swift completion C0–C5 are complete. C6 probe #106: all 15 completion checks passed, but package build/indexing failed due Swift 6.4 concurrency safety (`Sendable`) errors in synthetic global declarations. Fixture fix committed, rerun pending. The Windows probe checks a synthetic package; live desktop LSP completion remains unverified.
+3. Swift completion: C6 is verified; C7 context-aware ranking is implemented and CI validation is in progress. The Windows probe checks a synthetic package; live desktop LSP completion remains unverified.
 4. Workflow files are now shown in a restricted tree view and prominently flagged in source review; verify CI.
 5. Pin reusable workflow/tool versions or define a versioned release/update policy.
 6. Validate interactive Windows runtime when available.
@@ -342,7 +341,7 @@ Suggested rubric: Level 1 = static candidate popup; Level 2 = LSP connection and
 
 
 ## Named AI-executable completion stages (2026-11-30)
-- Added [SWIFT_COMPLETION_STAGES.md](SWIFT_COMPLETION_STAGES.md), defining named C0–C5 stages, exact invocation phrases, scope/prerequisites, acceptance criteria, verification and stop-at-stage rules.
+- Added [SWIFT_COMPLETION_STAGES.md](SWIFT_COMPLETION_STAGES.md), defining named stages C0–C10, exact invocation phrases, scope/prerequisites, acceptance criteria, verification and stop-at-stage rules.
 - Current pointer: **C0 baseline complete/reference; next C1 Project Symbol Completion Verification**. The stage plan itself is documentation; C1 work has not yet started.
 
 
@@ -478,7 +477,7 @@ Async SourceKit-LSP completion adapter integrated into Tk editor; static fallbac
 - Windows workflow: GUI smoke, standalone EXE packaging, launch smoke and artifact upload passed.
 - C5 synthetic completion benchmark passed fixture gates. Timing is report-only and does not measure live LSP round-trip or real-world semantic completion quality.
 - Links: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46542573026 and https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46542572929.
-- **Next planned stage: C6 — Real-project Completion Corpus & Regression Matrix.** C6 has not started.
+- **Next planned stage: C7 — Context-aware Candidate Filtering & Ranking.** C6 has been verified.
 
 
 ## Completion C6 verification — 2026-12-01
