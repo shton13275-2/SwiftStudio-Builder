@@ -237,3 +237,10 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Moved the camera/lens detail to the left end of the capsule.
 - Added geometry unit tests and a GUI smoke assertion for the capsule renderer.
 - This remains a Tk approximation, not native iOS rendering.
+
+
+## Latest PR #6 CI / portability fix (2026-12-01)
+
+- Stage 5.1–5.4, text-wrap adaptation, and Dynamic Island refinement passed Builder CI and Windows EXE Build on commit `6c8cea5`.
+- Fixed the direct-script import fallback to include the Dynamic Island capsule polygon helper, preventing a missing-name error when renderer imports are not package-relative.
+- PR remains open; Windows GUI/manual validation of the latest Dynamic Island rendering is still needed.

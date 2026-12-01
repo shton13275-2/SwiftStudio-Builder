@@ -245,3 +245,9 @@ A milestone is complete only after implementation, tests, documentation, and rel
 - Moved the camera/lens detail to the left end of the capsule.
 - Added geometry unit tests and a GUI smoke assertion for the capsule renderer.
 - This remains a Tk approximation, not native iOS rendering.
+
+
+## SwiftUI Mirror Preview follow-up (PR #6)
+- Stage 5.1–5.4, adaptive text wrapping, and Dynamic Island silhouette refinement are implemented; automated CI passed on `6c8cea5`.
+- Fixed direct-import fallback helper import after reviewing portability path.
+- Manual Windows visual confirmation remains; next practical fidelity candidate is frame sizing/constraints, not a new C-stage milestone.

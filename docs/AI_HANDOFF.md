@@ -220,3 +220,9 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Moved the camera/lens detail to the left end of the capsule.
 - Added geometry unit tests and a GUI smoke assertion for the capsule renderer.
 - This remains a Tk approximation, not native iOS rendering.
+
+
+## Latest follow-up (PR #6, 2026-12-01)
+- CI is green for `6c8cea5` on Builder CI and Windows Executable Build.
+- The direct-import fallback now imports the capsule polygon helper used by the Dynamic Island drawing path.
+- Keep PR #6 unmerged until user review and Windows visual validation; preview is an approximation, not Swift execution.
