@@ -38,9 +38,9 @@ _TOKEN_RE = re.compile(
     re.MULTILINE,
 )
 SUPPORTED_CONTAINERS = {"VStack", "HStack", "ZStack", "LazyVStack", "LazyHStack", "ScrollView", "Form", "Group"}
-SUPPORTED_LEAF = {"Text", "Button", "Spacer", "Image", "Color"}
+SUPPORTED_LEAF = {"Text", "Button", "Spacer", "Image", "Color", "Rectangle", "RoundedRectangle", "Circle", "Capsule", "Ellipse", "Divider"}
 SUPPORTED_MODIFIERS = {"padding", "frame", "background", "foregroundStyle",
-                       "foregroundColor", "font", "fontWeight", "cornerRadius", "opacity", "multilineTextAlignment", "lineLimit"}
+                       "foregroundColor", "font", "fontWeight", "cornerRadius", "opacity", "multilineTextAlignment", "lineLimit", "fill", "stroke", "strokeBorder"}
 
 
 def _lex(source: str):
