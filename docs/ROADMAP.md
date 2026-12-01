@@ -113,3 +113,9 @@ A milestone is complete only after implementation, tests, documentation, and rel
 - Added a fast prerequisite verification step using `vswhere` and checking the Windows SDK include directory. It fails if MSVC is absent; SDK versions are logged if the 22621 path is not found.
 - Swift.Toolchain install via WinGet is retained because the Swift compiler and SourceKit-LSP are still required. This should reduce setup time; actual timing and the C9 probe result are not yet verified.
 - Workflow optimization commit: `b9632d9`. C9 remains incomplete; C10 remains blocked.
+
+
+## C9 Windows runner installer fallback (2026-12-01)
+- Run #46563831100 verified the preinstalled MSVC and Windows SDK checks but failed because `winget` was not available; Swift installation and all probe steps after it were skipped.
+- Commit `86e284b` changes the workflow to download the official Swift 6.4.3 x64 Windows installer, verify its SHA-256, and run it quietly without relying on WinGet.
+- The fallback awaits a new Actions run. C9 remains in progress until successful standard-library typecheck and nonempty live SourceKit-LSP completion are recorded. C10 remains blocked.
