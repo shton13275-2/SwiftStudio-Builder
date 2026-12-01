@@ -211,3 +211,8 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - VStack/LazyVStack Spacer expands vertically; HStack/LazyHStack Spacer expands horizontally.
 - Added GUI smoke fixtures/assertions for both directions. CI has not yet verified this update.
 - PR #6 now includes stages 5.1, 5.2, and 5.3; do not merge before both configured checks pass.
+
+
+## SwiftUI Mirror Preview Stage 5.4 (2026-12-01)
+- Added Windows GUI smoke coverage for trailing cross-axis alignment in VStack and bottom cross-axis alignment in HStack. The renderer already maps these to Tk east/south anchors; assertions now verify the actual rendered widget pack configuration.
+- CI verification pending.
