@@ -9,6 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from builder.windows_ide.swiftui_mirror_renderer import SwiftUIMirrorPreview
+from builder.windows_ide.swiftui_mirror_helpers import adaptive_text_wrap_width
 
 
 SAMPLE = """
@@ -145,11 +146,15 @@ def run_smoke_test():
         preview.safe_area_enabled.set(True)
         preview._resize()
         root_text = next(w for w in _all_widgets(preview.content_frame) if isinstance(w, tk.Label) and w.cget("text") == "Mirror smoke")
-        if root_text.cget("wraplength") > root_text.master.winfo_width():
-            raise AssertionError("Text wraplength should adapt to its parent viewport width.")
+        parent_width = root_text.master.winfo_width()
+        expected_wrap = adaptive_text_wrap_width(parent_width)
+        if root_text.cget("wraplength") != expected_wrap:
+            raise AssertionError(f"Text wraplength should use the shared adaptive helper: expected {expected_wrap}, got {root_text.cget('wraplength')}.")
         root_text = next(w for w in _all_widgets(preview.content_frame) if isinstance(w, tk.Label) and w.cget("text") == "Mirror smoke")
-        if root_text.cget("wraplength") > root_text.master.winfo_width():
-            raise AssertionError("Text wraplength should adapt to its parent viewport width.")
+        parent_width = root_text.master.winfo_width()
+        expected_wrap = adaptive_text_wrap_width(parent_width)
+        if root_text.cget("wraplength") != expected_wrap:
+            raise AssertionError(f"Text wraplength should use the shared adaptive helper: expected {expected_wrap}, got {root_text.cget('wraplength')}.")
         texts = [w.cget("text") for w in _all_widgets(preview.content_frame)
                  if isinstance(w, (tk.Label, tk.Button))]
         expected = {"Mirror smoke", "Spacer vertical start", "Spacer vertical end", "Spacer horizontal start", "Spacer horizontal end", "Stack alignment trailing", "Stack alignment trailing child", "Stack alignment top", "Stack alignment bottom", "Frame trailing", "Flexible width", "Bold weight", "Half opacity", "Inherited bold", "Inherited title", "Sized container", "Flexible container", "Left", "Right", "Disabled action", "Scrollable card", "Overlay base", "Badge", "Clip shape sample"}

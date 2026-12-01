@@ -272,3 +272,7 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 ## PR #6 robustness audit — launch failure cleanup (2026-12-01)
 - Added guarded preview-window reuse and constructor exception handling in the IDE. A failed initialization cleans partial Toplevels, clears the stale object, and reports the exception rather than propagating to the IDE.
 - Verification pending on latest PR head.
+
+
+## GUI smoke test correction
+- CI runs the Tk smoke test with a withdrawn root, so initial parent viewport widths can be unrealized (1 px). Corrected the wrap assertion to compare with the shared adaptive helper rather than incorrectly requiring wraplength to be <= current mapped width.

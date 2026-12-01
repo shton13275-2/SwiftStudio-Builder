@@ -251,3 +251,7 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 
 ## SwiftUI Mirror launch path audit
 - Launch path now handles stale/destroyed preview references and constructor exceptions. It destroys partial preview Toplevels and shows the initialization error. Verify latest CI.
+
+
+## GUI smoke wrap assertion
+- The smoke test root is withdrawn; widths may not be mapped yet. Compare wraplength to helper result, not raw width limit, then rerun Windows GUI smoke.

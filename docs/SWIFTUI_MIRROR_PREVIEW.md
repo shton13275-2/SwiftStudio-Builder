@@ -150,3 +150,7 @@ Keep the parser/model separate from UI. Initial normalized nodes are data-only (
 - Preview initialization is wrapped at the IDE launch point. If construction fails, the IDE removes any partially created SwiftUI Mirror Toplevel, clears the stale preview reference, and shows the exception dialog.
 - Reopening a preview also handles a stale/destroyed window reference.
 - CI pending.
+
+
+## GUI smoke test layout caveat
+- The CI GUI smoke intentionally withdraws the root window; widget widths can remain at 1 px before mapping. Text wrap assertions now compare against the shared helper output instead of assuming a realized viewport width, while unit tests verify actual width calculations.
