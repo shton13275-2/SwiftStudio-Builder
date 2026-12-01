@@ -203,4 +203,4 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Replaced fixture generation with a dependency-free embedded 1×1 PNG written as bytes. CI is rerunning; Stage 4 remains unverified until both checks pass.
 
 ### Second Stage 4 smoke-fixture correction (2026-12-01)
-- The previous correction did not replace the fixture lines; CI log confirmed `PhotoImage.save()` was still called. This has now been corrected directly: the GUI smoke test builds a valid 1×1 RGBA PNG using standard-library `struct` and `zlib`, then writes it as bytes. Verify the new CI run before claiming Stage 4 passes.
+- CI on head `7029a62` failed the Windows GUI smoke assertion because the fixture PNG byte literals were double-escaped (the file contained literal `\\x..` text, not binary escape bytes). The fixture now uses proper Python byte escapes (`\\x..`) to generate valid PNG data; commit `ef29870` fixes the test fixture. Re-run both checks and verify before claiming Stage 4 passes.
