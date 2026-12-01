@@ -137,7 +137,12 @@ class SourceKitLSPClient:
                 except queue.Empty:
                     continue
         finally:
-            self.metrics.record("lsp_request", (time.perf_counter() - started) * 1000)
+            stage = {
+                "initialize": "lsp_initialize",
+                "shutdown": "lsp_shutdown",
+                "textDocument/completion": "lsp_completion_request",
+            }.get(method, "lsp_request")
+            self.metrics.record(stage, (time.perf_counter() - started) * 1000)
             with self._pending_lock:
                 self._pending.pop(request_id, None)
         if response.get("error"):
@@ -200,11 +205,11 @@ class SourceKitLSPClient:
         self._opened_documents[uri] = version
 
     def completion(self, uri, line, character, timeout=None, cancel_event=None):
-        started = time.perf_counter()
         result = self._request("textDocument/completion", {
             "textDocument": {"uri": uri},
             "position": {"line": int(line), "character": int(character)},
         }, timeout=timeout, cancel_event=cancel_event)
+        normalization_started = time.perf_counter()
         try:
             if result is None:
                 return []
@@ -216,7 +221,7 @@ class SourceKitLSPClient:
                 raise SourceKitLSPError("Unexpected completion response shape")
             return [item for item in items if isinstance(item, dict) and item.get("label")]
         finally:
-            self.metrics.record("completion_normalize", (time.perf_counter() - started) * 1000)
+            self.metrics.record("completion_normalize", (time.perf_counter() - normalization_started) * 1000)
 
     def stop(self):
         process = self._process
