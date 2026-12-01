@@ -17,7 +17,7 @@ Last updated: 2026-11-29
 
 A Windows workflow to create/edit Swift/iOS projects, review and submit source to a GitHub repository, dispatch a remote macOS Xcode build, track runs, inspect logs, and download Simulator or unsigned device artifacts.
 
-## Current implementation
+## SwiftUI Mirror fidelity follow-up (2026-12-01)\n- PR #2 branch adds static shape nodes (Rectangle, RoundedRectangle, Circle, Capsule, Ellipse, Divider), static fill/stroke colors, shape background and opacity blending.\n- Windows GUI smoke checks explicit shape dimensions, drawing, and background-opacity blend.\n- PR #2 is not merged. Its first Windows smoke run failed from a syntax error introduced in the renderer; that syntax and an escaped-newline issue in the smoke fixture were corrected. Latest CI must be checked before claiming success.\n- Static mirror still does not execute Swift or match SwiftUI runtime layout/behavior.\n\n## Current implementation
 
 - SwiftUI Mirror Preview: local static parser and Tk renderer for a documented SwiftUI subset; 600 ms debounced refresh, light/dark theme, unsupported syntax diagnostics. It does not execute Swift or represent Apple's actual SwiftUI runtime.
 
@@ -179,7 +179,7 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - C10 is the final planned evolution stage; later work is maintenance and practical improvements only, not C11+.
 
 
-## SwiftUI Mirror Preview integration (2026-12-01)
+## SwiftUI Mirror Preview fidelity update (2026-12-01)\n- Working branch `preview-fidelity-shapes`: parser/renderer added static `Rectangle`, `RoundedRectangle`, `Circle`, `Capsule`, `Ellipse`, and `Divider` nodes plus `.fill`, `.stroke`, and `.strokeBorder` static color support.\n- Windows GUI smoke test extended to check shape drawing and size handling. CI has not yet run for this branch; do not report this batch as verified until its checks complete.\n- No Swift execution; unsupported modifiers and non-static values remain approximations/diagnostics.\n\n## SwiftUI Mirror Preview integration (2026-12-01)
 - Added the local SwiftUI Mirror Preview to the Windows IDE toolbar. It opens for the active Swift source tab and refreshes after editor changes with a 600 ms debounce; tab changes trigger immediate refresh.
 - Parser and renderer are intentionally static-only. Swift code, action closures, expressions, and project build commands are not executed. Unsupported syntax is reported as a diagnostic; output is an approximation, not Apple's SwiftUI runtime.
 - Added parser/helper regression tests and a Windows Tk GUI smoke test to the Windows EXE workflow. CI outcome is pending until the new run completes.

@@ -43,6 +43,13 @@ Keep the parser/model separate from UI. Initial normalized nodes are data-only (
 - The mirror remains static-only. Frame expansion is limited by the Tk parent layout; SwiftUI layout priority, intrinsic sizing, and corner-radius rendering are not implemented.
 
 
+## Fidelity improvement batch — static shape primitives (2026-12-01)
+- Added parser support for `Rectangle`, `RoundedRectangle(cornerRadius:)`, `Circle`, `Capsule`, `Ellipse`, and `Divider`.
+- Added static `.fill(Color...)`, `.stroke(Color..., lineWidth:)`, and `.strokeBorder(...)` modifier capture.
+- Tk Canvas draws the supported shape types with explicit pixel dimensions and approximate rounded corners; Divider is a thin separator.
+- Shape rendering is still approximate: no SwiftUI stroke placement, adaptive colors, gradients, clipping, shadows, animation, layout negotiation, or dynamic content. Unsupported modifiers are diagnosed.
+- Shapes support static background color and opacity blending; Windows GUI smoke asserts drawing, explicit dimensions, and blending. Actions validation is pending.
+
 ## Verification update (2026-11-30)
 - Python unit tests passed in Builder CI #695.
 - Windows GUI smoke passed for flexible width and fontWeight in Windows EXE Build #124.

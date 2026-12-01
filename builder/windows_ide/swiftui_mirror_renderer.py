@@ -160,6 +160,7 @@ class SwiftUIMirrorPreview:
                 frame.pack(side=parent_side, fill=fill, expand=bool(flex["maxHeight"]), anchor=_alignment_anchor(node.modifiers.get("frameAlignment"), pack_anchor), padx=(2+pad_left, 2+pad_right), pady=(2+pad_top, 2+pad_bottom))
             return frame
 
+        dimensions = frame_dimensions(node.modifiers.get("frame"))
         label_text = node.text or ("Button" if node.kind == "Button" else "Image placeholder" if node.kind == "Image" else "")
         if node.kind == "Image" and node.text:
             label_text = f"Image · {node.text}"
@@ -186,6 +187,31 @@ class SwiftUIMirrorPreview:
             widget.pack_propagate(False)
         elif node.kind == "Button":
             widget = tk.Button(parent, text=label_text, relief="groove", background=background, foreground=foreground, font=("Segoe UI", font_size, font_style), state="disabled", anchor=frame_alignment if "frameAlignment" in node.modifiers else getattr(parent, "_mirror_anchor", "center"))
+        elif node.kind in ("Rectangle", "RoundedRectangle", "Circle", "Capsule", "Ellipse"):
+            shape_width = dimensions.get("width", 100)
+            shape_height = dimensions.get("height", 100)
+            shape_background = blend_color(_static_color(node.modifiers.get("background"), bg), bg, opacity_value(node.modifiers.get("opacity")))
+            widget = tk.Canvas(parent, width=shape_width, height=shape_height, background=shape_background, highlightthickness=0)
+            fill_color = _static_color(node.modifiers.get("fill"), "")
+            stroke_raw = node.modifiers.get("stroke") or node.modifiers.get("strokeBorder")
+            stroke_color = _static_color(stroke_raw, "")
+            stroke_width = numeric_modifier(stroke_raw, default=1, maximum=12)
+            inset = max(1, stroke_width // 2)
+            coords = (inset, inset, max(inset + 1, shape_width - inset), max(inset + 1, shape_height - inset))
+            if node.kind in ("Circle", "Ellipse"):
+                widget.create_oval(*coords, fill=fill_color, outline=stroke_color, width=stroke_width if stroke_color else 0)
+            elif node.kind in ("RoundedRectangle", "Capsule"):
+                radius = numeric_modifier(node.modifiers.get("cornerRadius"), default=12, maximum=64) if node.kind == "RoundedRectangle" else min(shape_width, shape_height) // 2
+                radius = min(radius, max(1, min(shape_width, shape_height) // 2))
+                left, top, right, bottom = coords
+                points = (left + radius, top, right - radius, top, right, top + radius,
+                          right, bottom - radius, right - radius, bottom, left + radius, bottom,
+                          left, bottom - radius, left, top + radius)
+                widget.create_polygon(*points, smooth=True, fill=fill_color, outline=stroke_color, width=stroke_width if stroke_color else 0)
+            else:
+                widget.create_rectangle(*coords, fill=fill_color, outline=stroke_color, width=stroke_width if stroke_color else 0)
+        elif node.kind == "Divider":
+            widget = tk.Frame(parent, background="#8A8A8A", height=1, width=100)
         elif node.kind == "Spacer":
             orientation = getattr(parent, "_mirror_orientation", "vertical")
             widget = tk.Frame(parent, background=bg, width=18 if orientation == "horizontal" else 2, height=2 if orientation == "horizontal" else 8)
@@ -198,10 +224,10 @@ class SwiftUIMirrorPreview:
         spacing = numeric_modifier(getattr(parent, "_mirror_spacing", 6), default=6, maximum=32)
         dimensions = frame_dimensions(node.modifiers.get("frame"))
         if "width" in dimensions:
-            width_value = dimensions["width"] if node.kind in ("Spacer", "Color") else max(1, round(dimensions["width"] / 7))
+            width_value = dimensions["width"] if node.kind in ("Spacer", "Color", "Rectangle", "RoundedRectangle", "Circle", "Capsule", "Ellipse") else max(1, round(dimensions["width"] / 7))
             widget.configure(width=width_value)
         if "height" in dimensions:
-            height_value = dimensions["height"] if node.kind in ("Spacer", "Color") else max(1, round(dimensions["height"] / 18))
+            height_value = dimensions["height"] if node.kind in ("Spacer", "Color", "Rectangle", "RoundedRectangle", "Circle", "Capsule", "Ellipse") else max(1, round(dimensions["height"] / 18))
             widget.configure(height=height_value)
         fill = "y" if pack_side == "left" else "x"
         if pack_widget:

@@ -221,6 +221,37 @@ class SwiftUIMirrorParserTests(unittest.TestCase):
         self.assertEqual(scroll.modifiers.get("orientation"), "horizontal")
         self.assertEqual(scroll.children[0].kind, "HStack")
 
+    def test_static_shapes_and_divider_are_parsed(self):
+        result = parse_swiftui_preview("""
+        var body: some View {
+            VStack {
+                RoundedRectangle(cornerRadius: 14).fill(Color.blue).frame(width: 120, height: 60)
+                Circle().stroke(Color.red, lineWidth: 3).frame(width: 44, height: 44)
+                Capsule().fill(Color.green)
+                Rectangle().fill(Color.orange)
+                Ellipse().fill(Color.purple)
+                Divider()
+            }
+        }
+        """)
+        self.assertEqual([node.kind for node in result.root.children],
+                         ["RoundedRectangle", "Circle", "Capsule", "Rectangle", "Ellipse", "Divider"])
+        rounded = result.root.children[0]
+        self.assertEqual(rounded.modifiers.get("cornerRadius"), "14")
+        self.assertEqual(rounded.modifiers.get("fill"), "Color.blue")
+        self.assertEqual(rounded.modifiers.get("frame"), "width:120,height:60")
+        circle = result.root.children[1]
+        self.assertEqual(circle.modifiers.get("stroke"), "Color.red,lineWidth:3")
+
+    def test_shape_background_and_opacity_modifiers_are_parsed(self):
+        result = parse_swiftui_preview("""
+        var body: some View {
+            RoundedRectangle(cornerRadius: 8).fill(Color.blue).background(Color.red).opacity(0.5)
+        }
+        """)
+        self.assertEqual(result.root.modifiers.get("background"), "Color.red")
+        self.assertEqual(result.root.modifiers.get("opacity"), "0.5")
+
     def test_missing_body_is_diagnostic(self):
         result = parse_swiftui_preview('struct EmptyView {}')
         self.assertIsNone(result.root)

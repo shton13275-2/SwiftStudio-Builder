@@ -38,9 +38,9 @@ _TOKEN_RE = re.compile(
     re.MULTILINE,
 )
 SUPPORTED_CONTAINERS = {"VStack", "HStack", "ZStack", "LazyVStack", "LazyHStack", "ScrollView", "Form", "Group"}
-SUPPORTED_LEAF = {"Text", "Button", "Spacer", "Image", "Color"}
+SUPPORTED_LEAF = {"Text", "Button", "Spacer", "Image", "Color", "Rectangle", "RoundedRectangle", "Circle", "Capsule", "Ellipse", "Divider"}
 SUPPORTED_MODIFIERS = {"padding", "frame", "background", "foregroundStyle",
-                       "foregroundColor", "font", "fontWeight", "cornerRadius", "opacity", "multilineTextAlignment", "lineLimit"}
+                       "foregroundColor", "font", "fontWeight", "cornerRadius", "opacity", "multilineTextAlignment", "lineLimit", "fill", "stroke", "strokeBorder"}
 
 
 def _lex(source: str):
@@ -200,7 +200,13 @@ class _Parser:
                 else:
                     self.diagnostics.append(PreviewDiagnostic("Color view requires a static color name."))
         elif self.peek("("):
-            if name in SUPPORTED_CONTAINERS:
+            if name == "RoundedRectangle":
+                args = self.skip_group("(", ")")
+                raw_args = "".join(token[1] for token in args)
+                radius = re.search(r"cornerRadius\s*:\s*(\d+(?:\.\d+)?)", raw_args)
+                if radius:
+                    container_modifiers["cornerRadius"] = radius.group(1)
+            elif name in SUPPORTED_CONTAINERS:
                 args = self.skip_group("(", ")")
                 raw_args = "".join(token[1] for token in args)
                 spacing = re.search(r"spacing\s*:\s*(\d+(?:\.\d+)?)", raw_args)

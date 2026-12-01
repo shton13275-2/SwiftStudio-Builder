@@ -32,6 +32,14 @@ Read [PROJECT_STATUS.md](PROJECT_STATUS.md) and [AI_HANDOFF.md](AI_HANDOFF.md) f
 - [ ] Live dispatch/build against a separate caller repository with a real token.
 - [ ] Full interactive Windows runtime validation.
 
+## SwiftUI Mirror Preview fidelity follow-up (PR #2, validation pending)
+- [x] Parse common static shapes and Divider.
+- [x] Draw shapes using Tk Canvas and preserve explicit dimensions.
+- [x] Static fill/stroke, background color, and opacity blending.
+- [x] GUI smoke assertions for shape drawing and background opacity.
+- [ ] Verify latest Actions runs and merge only after green.
+- [ ] Next: improve overlay/clip and image/SF Symbols handling, with safe unsupported-syntax diagnostics.
+
 ## Windows IDE prototype and standalone EXE (implemented; interactive validation pending)
 - [x] Tkinter editor, starter project, tree, tabs, save/dirty prompts, line numbers, basic highlighting.
 - [x] GitHub workflow integration and artifact UI.
@@ -141,6 +149,13 @@ A milestone is complete only after implementation, tests, documentation, and rel
 - No strict timing CI threshold until comparable repeated measurements establish reproducible baselines.
 - C10 is the final planned evolution stage. After C10, maintenance and practical improvements only; no C11+ stage is planned.
 
+
+## SwiftUI Mirror Preview fidelity follow-up
+- [x] Static shape node parsing for Rectangle, RoundedRectangle, Circle, Capsule, Ellipse and Divider.
+- [x] Static fill/stroke color capture and Tk Canvas drawing.
+- [x] Windows GUI smoke test coverage added.
+- [ ] Validate branch CI before merging.
+- [ ] Interactive Windows desktop validation remains pending.
 
 ## SwiftUI Mirror Preview (2026-12-01)
 - [x] Static parser/model and regression tests for the supported SwiftUI subset.
