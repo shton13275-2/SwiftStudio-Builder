@@ -79,3 +79,6 @@ Keep the parser/model separate from UI. Initial normalized nodes are data-only (
 - Actual image widgets are shown when a matching supported file is found. Otherwise a named placeholder remains. Large images are downsized by integer subsampling to stay within preview bounds; this does not upscale small images or preserve precise SwiftUI sizing.
 - Asset lookup accepts only simple asset names, not path strings, and resolved files must remain within the opened project directory. Dynamic expressions remain unsupported and are never executed.
 - Added pure helper tests for resource-directory lookup, asset-catalog `Contents.json`, missing names and path rejection, plus Windows GUI smoke coverage for a real temporary PNG. CI is pending.
+
+### Stage 4 CI fixture fix (2026-12-01)
+- First Windows GUI smoke run failed in fixture setup (`PhotoImage.save` is unavailable). The smoke fixture now writes a valid tiny PNG directly from embedded bytes, without extra dependencies. Rerun CI; Stage 4 remains pending until verified.
