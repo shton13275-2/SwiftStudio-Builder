@@ -24,7 +24,7 @@ A Windows workflow to create/edit Swift/iOS projects, review and submit source t
 - Auto Track: background polling for a dispatched run.
 - Sync Preview: read-only additions, updates, and conservative deletion candidates; remote deletion/commit action does not exist.
 - Submission: allowlisted text and bounded binary assets, generated/credential filters, review warnings and explicit confirmation.
-- Completion: SourceKit-LSP async integration, static fallback, candidate normalization/ranking and popup UX. C0–C8 verified; C9 Live Windows Editor E2E validation in progress. Live Windows desktop interaction remains unverified.
+- Completion: SourceKit-LSP async integration, static fallback, candidate normalization/ranking and popup UX. C0–C8 verified; C9 Live Windows Editor E2E validation partial (10 Windows GUI runner checks passed; real SourceKit-LSP unavailable). Live Windows desktop interaction remains unverified.
 - Cloud targets: iOS Simulator ZIP and generic iOS-device unsigned IPA.
 - Standalone EXE: PyInstaller one-file/windowed package.
 
@@ -509,7 +509,8 @@ Async SourceKit-LSP completion adapter integrated into Tk editor; static fallbac
 - C8 is verified within editor parser and scripted Windows GUI scope; manual Windows desktop validation and real semantic SourceKit-LSP completion remain unverified. C9 is next.
 
 
-## Swift completion C9 — partial, CI pending
+## Swift completion C9 — partial, scripted Windows GUI checks passed
 - Added a Windows Tk GUI E2E harness that opens a test project/file, checks static fallback popup, simulates an LSP startup failure, verifies recovery through a deterministic mock LSP and local-symbol candidates, and exercises Up/Down/Return popup interactions.
-- Workflow uploads JSON scenario report. CI run is pending at documentation update.
+- Windows Executable Build #262 passed all 10 scripted checks (project open, file open, static popup, injected LSP failure, mock local symbols/recovery, Up/Down, acceptance, client recreation, fallback preservation). Report artifact confirms real_sourcekit_lsp=null on runner. Run: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46555517120
+- Builder CI #834 is still in progress at this update.
 - Real SourceKit-LSP completion and manual Windows desktop interaction are not covered by the scripted mock harness; C9 remains partial/blocked for those items.
