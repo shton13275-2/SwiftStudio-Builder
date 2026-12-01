@@ -1,6 +1,8 @@
 """Early Windows UI prototype for SwiftStudio (Tkinter)."""
 from pathlib import Path
+import json
 import os
+import time
 import uuid
 import threading
 import tkinter as tk
@@ -15,6 +17,7 @@ try:
     from ..integration.github_actions_client import GitHubActionsClient, GitHubAPIError
     from .artifact_inspection import inspect_artifact_zip
     from .swift_completion import completion_candidates, completion_prefix, detect_sourcekit_lsp
+    from .completion_metrics import CompletionMetrics, CompletionRequestGate
 except ImportError:  # Running this file directly from the repository root
     from project_templates import sanitize_project_name, write_project
     from editor_helpers import SWIFT_PATTERNS, line_number_text, find_swift_tokens, project_tree_entries
@@ -24,6 +27,7 @@ except ImportError:  # Running this file directly from the repository root
     from builder.integration.github_actions_client import GitHubActionsClient, GitHubAPIError
     from builder.windows_ide.artifact_inspection import inspect_artifact_zip
     from builder.windows_ide.swift_completion import completion_candidates, completion_prefix, detect_sourcekit_lsp
+    from builder.windows_ide.completion_metrics import CompletionMetrics, CompletionRequestGate
 
 
 class SwiftStudioApp:
@@ -40,6 +44,8 @@ class SwiftStudioApp:
         self._completion_items = []
         self._completion_editor = None
         self._completion_job = None
+        self._completion_metrics = CompletionMetrics(max_samples=500)
+        self._completion_gate = CompletionRequestGate()
         self.root.protocol("WM_DELETE_WINDOW", self._on_window_close)
         self.github_client = None
         self.github_repository = None
@@ -68,6 +74,7 @@ class SwiftStudioApp:
         self.cloud_track_button = ttk.Button(toolbar, text="Auto Track", command=self.toggle_cloud_tracking)
         self.cloud_track_button.pack(side="left", padx=3)
         ttk.Button(toolbar, text="Check Swift LSP", command=self._check_sourcekit_lsp).pack(side="left", padx=3)
+        ttk.Button(toolbar, text="Completion Metrics", command=self._show_completion_metrics).pack(side="left", padx=3)
 
         split = ttk.Panedwindow(self.root, orient="horizontal")
         split.pack(fill="both", expand=True)
@@ -164,7 +171,8 @@ class SwiftStudioApp:
     def _completion_manual(self, event=None):
         editor = event.widget if event and isinstance(event.widget, tk.Text) else self._active_editor()
         if editor:
-            self._show_completion(editor, force=True)
+            generation = self._completion_gate.begin()
+            self._show_completion(editor, force=True, generation=generation, scheduled_at=time.perf_counter())
         return "break"
 
     def _completion_key_release(self, event):
@@ -172,15 +180,28 @@ class SwiftStudioApp:
         if event.keysym in ("Shift_L", "Shift_R", "Control_L", "Control_R", "Alt_L", "Alt_R",
                             "Left", "Right", "Up", "Down", "Home", "End", "Escape", "Return", "Tab"):
             return None
+        scheduled_at = time.perf_counter()
         if event.keysym == "period":
-            self.root.after_idle(lambda: self._show_completion(editor, force=True, member=True))
+            generation = self._completion_gate.begin()
+            self.root.after_idle(lambda: self._show_completion(
+                editor, force=True, member=True, generation=generation, scheduled_at=scheduled_at
+            ))
             return None
         if event.char and (event.char.isalnum() or event.char == "_"):
             if self._completion_job:
-                self.root.after_cancel(self._completion_job)
-            self._completion_job = self.root.after(280, lambda: self._show_completion(editor))
+                try:
+                    self.root.after_cancel(self._completion_job)
+                except tk.TclError:
+                    pass
+            generation = self._completion_gate.begin()
+            self._completion_job = self.root.after(280, lambda: self._show_completion(
+                editor, generation=generation, scheduled_at=scheduled_at
+            ))
         elif event.keysym == "BackSpace":
-            self.root.after_idle(lambda: self._show_completion(editor))
+            generation = self._completion_gate.begin()
+            self.root.after_idle(lambda: self._show_completion(
+                editor, generation=generation, scheduled_at=scheduled_at
+            ))
         else:
             self._hide_completion()
         return None
@@ -206,8 +227,12 @@ class SwiftStudioApp:
             return "break"
         return None
 
-    def _show_completion(self, editor, force=False, member=False):
+    def _show_completion(self, editor, force=False, member=False, generation=None, scheduled_at=None):
         self._completion_job = None
+        if generation is not None and not self._completion_gate.is_current(generation):
+            return
+        if scheduled_at is not None:
+            self._completion_metrics.record("debounce", (time.perf_counter() - scheduled_at) * 1000)
         if not editor.winfo_exists():
             return
         data = self._editor_data(editor)
@@ -222,7 +247,9 @@ class SwiftStudioApp:
         if not member:
             prefix_start = len(before) - len(prefix)
             member = before[:prefix_start].rstrip().endswith(".")
+        ranking_started = time.perf_counter()
         items = completion_candidates(prefix, member_context=member, limit=25)
+        self._completion_metrics.record("candidate_ranking", (time.perf_counter() - ranking_started) * 1000)
         if not items:
             self._hide_completion()
             return
@@ -236,6 +263,7 @@ class SwiftStudioApp:
             listing.pack(fill="both", expand=True)
             listing.bind("<Double-Button-1>", lambda _e: self._insert_completion())
             self._completion_popup, self._completion_list = popup, listing
+        render_started = time.perf_counter()
         listing = self._completion_list
         listing.delete(0, "end")
         for item in items:
@@ -250,6 +278,22 @@ class SwiftStudioApp:
             x, y, _width, height = bbox
             self._completion_popup.geometry(f"+{editor.winfo_rootx()+x}+{editor.winfo_rooty()+y+height}")
         self._completion_popup.deiconify()
+        self._completion_metrics.record("ui_render", (time.perf_counter() - render_started) * 1000)
+
+    def _show_completion_metrics(self):
+        report = self._completion_metrics.snapshot()
+        stages = report.get("stages", {})
+        if not stages:
+            messagebox.showinfo("Completion Metrics", "No completion timing samples have been recorded yet.")
+            return
+        lines = ["Completion timing report (milliseconds)", "", "Stage | Count | Median | P95 | Min | Max"]
+        for name, values in stages.items():
+            lines.append(
+                f"{name} | {values['count']} | {values['median_ms']} | {values['p95_ms']} | "
+                f"{values['min_ms']} | {values['max_ms']}"
+            )
+        lines.extend(["", "Measurements are local observations, not CI pass/fail thresholds."])
+        messagebox.showinfo("Completion Metrics", "\n".join(lines))
 
     def _insert_completion(self):
         if not self._completion_editor or not self._completion_list:
@@ -269,6 +313,7 @@ class SwiftStudioApp:
         self._update_cursor_status()
 
     def _hide_completion(self):
+        self._completion_gate.cancel()
         if self._completion_popup and self._completion_popup.winfo_exists():
             self._completion_popup.withdraw()
         self._completion_items = []
