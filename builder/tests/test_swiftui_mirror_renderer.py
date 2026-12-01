@@ -3,10 +3,25 @@ import tempfile
 import json
 from pathlib import Path
 
-from builder.windows_ide.swiftui_mirror_helpers import static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph, resolve_image_asset
+from builder.windows_ide.swiftui_mirror_helpers import static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph, resolve_image_asset, DEVICE_PRESETS, device_preview_geometry
 
 
 class SwiftUIMirrorRendererHelperTests(unittest.TestCase):
+    def test_device_preset_data_and_safe_area_insets(self):
+        self.assertEqual(DEVICE_PRESETS["iPhone 16 (393 × 852)"]["width"], 393)
+        self.assertEqual(DEVICE_PRESETS["iPhone 16 (393 × 852)"]["height"], 852)
+        self.assertEqual(DEVICE_PRESETS["iPhone 16 (393 × 852)"]["safe_top"], 59)
+        self.assertEqual(DEVICE_PRESETS["iPhone 16 (393 × 852)"]["safe_bottom"], 34)
+        self.assertEqual(DEVICE_PRESETS["Generic iPhone (390 × 844)"]["safe_top"], 0)
+
+    def test_geometry_fits_canvas_and_keeps_device_ratio(self):
+        geometry = device_preview_geometry(400, 600, "iPhone 16 (393 × 852)")
+        self.assertLessEqual(geometry["width"], 370)
+        self.assertLessEqual(geometry["height"], 570)
+        self.assertAlmostEqual(geometry["width"] / geometry["height"], 393 / 852, places=2)
+        self.assertEqual(geometry["safe_top"], round(59 * geometry["scale"]))
+        self.assertEqual(geometry["safe_bottom"], round(34 * geometry["scale"]))
+
     def test_alignment_anchor_conversion(self):
         self.assertEqual(alignment_anchor(".leading"), "w")
         self.assertEqual(alignment_anchor(".trailing"), "e")
