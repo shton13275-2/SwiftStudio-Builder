@@ -75,6 +75,43 @@ class SourceKitLSPClientTests(unittest.TestCase):
         self.assertEqual(len(set(ids)), 12)
         self.assertEqual(errors, [])
 
+    def test_empty_completion_result_returns_no_candidates(self):
+        client = SourceKitLSPClient("fake")
+        with patch.object(client, "_request", side_effect=[None, {"items": []}]):
+            self.assertEqual(client.completion("file:///sample.swift", 0, 3), [])
+            self.assertEqual(client.completion("file:///sample.swift", 0, 3), [])
+        self.assertEqual(client.metrics.snapshot()["stages"]["completion_normalize"]["count"], 2)
+
+    def test_invalid_completion_response_shape_is_rejected(self):
+        client = SourceKitLSPClient("fake")
+        with patch.object(client, "_request", return_value="not-a-completion-list"):
+            with self.assertRaises(SourceKitLSPError):
+                client.completion("file:///sample.swift", 0, 3)
+
+    def test_request_can_recover_after_timeout(self):
+        client = SourceKitLSPClient("fake", request_timeout=0.001)
+        calls = {"count": 0}
+        def respond(message):
+            calls["count"] += 1
+            if calls["count"] == 1:
+                return
+            waiter = client._pending[message["id"]]
+            waiter.put({"jsonrpc": "2.0", "id": message["id"], "result": {"ok": True}})
+        with patch.object(client, "_send", side_effect=respond):
+            with self.assertRaises(TimeoutError):
+                client._request("test", {})
+            self.assertEqual(client._request("test", {}, timeout=1), {"ok": True})
+        self.assertEqual(client._pending, {})
+
+    def test_server_error_response_is_reported(self):
+        client = SourceKitLSPClient("fake")
+        def fail(message):
+            waiter = client._pending[message["id"]]
+            waiter.put({"jsonrpc": "2.0", "id": message["id"], "error": {"message": "server failure"}})
+        with patch.object(client, "_send", side_effect=fail):
+            with self.assertRaisesRegex(SourceKitLSPError, "server failure"):
+                client._request("textDocument/completion", {})
+
     def test_open_then_change_requires_monotonic_versions(self):
         client = SourceKitLSPClient("fake")
         with patch.object(client, "_notify"):
