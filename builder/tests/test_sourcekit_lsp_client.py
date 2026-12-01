@@ -1,9 +1,12 @@
 import io
 import json
+import threading
 import unittest
 from unittest.mock import patch
 
-from builder.windows_ide.sourcekit_lsp_client import SourceKitLSPClient, SourceKitLSPError
+from builder.windows_ide.sourcekit_lsp_client import (
+    SourceKitLSPCancelled, SourceKitLSPClient, SourceKitLSPError,
+)
 
 
 class SourceKitLSPClientTests(unittest.TestCase):
@@ -30,6 +33,47 @@ class SourceKitLSPClientTests(unittest.TestCase):
             self.assertEqual(client.completion("file:///sample.swift", 0, 3), [{"label": "print"}])
         with patch.object(client, "_request", return_value={"items": [{"label": "private"}]}):
             self.assertEqual(client.completion("file:///sample.swift", 0, 3), [{"label": "private"}])
+
+    def test_cancelled_request_sends_lsp_cancel_and_cleans_pending_state(self):
+        client = SourceKitLSPClient("fake")
+        cancelled = threading.Event()
+        cancelled.set()
+        sent = []
+        with patch.object(client, "_send", side_effect=lambda message: sent.append(message)):
+            with self.assertRaises(SourceKitLSPCancelled):
+                client._request("textDocument/completion", {}, cancel_event=cancelled)
+        self.assertEqual(sent[1]["method"], "$/cancelRequest")
+        self.assertEqual(client._pending, {})
+        self.assertEqual(client.metrics.snapshot()["stages"]["lsp_request"]["count"], 1)
+
+    def test_timed_out_request_is_removed_from_pending_map(self):
+        client = SourceKitLSPClient("fake", request_timeout=0.001)
+        with patch.object(client, "_send"):
+            with self.assertRaises(TimeoutError):
+                client._request("textDocument/completion", {})
+        self.assertEqual(client._pending, {})
+
+    def test_request_ids_remain_unique_across_threads(self):
+        client = SourceKitLSPClient("fake", request_timeout=0.001)
+        sent = []
+        errors = []
+        def run_request():
+            try:
+                client._request("test", {}, timeout=0.001)
+            except TimeoutError:
+                pass
+            except Exception as exc:
+                errors.append(exc)
+        with patch.object(client, "_send", side_effect=lambda message: sent.append(message)):
+            threads = [threading.Thread(target=run_request) for _ in range(12)]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+        ids = [message["id"] for message in sent]
+        self.assertEqual(len(ids), 12)
+        self.assertEqual(len(set(ids)), 12)
+        self.assertEqual(errors, [])
 
     def test_open_then_change_requires_monotonic_versions(self):
         client = SourceKitLSPClient("fake")
