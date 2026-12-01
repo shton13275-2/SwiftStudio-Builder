@@ -369,7 +369,7 @@ def _write_project_completion_fixture(workspace):
         "let probeClosure = swiftStudioProbeClosure(1)",
         "let probeClass = SwiftStudioProbeController()",
         "let probeEnumType = SwiftStudioProbeMode.ready",
-        "let probeEnumCase = SwiftStudioProbeMode.r",
+        "let probeEnumCase = SwiftStudioProbeMode.ready",
     ]
     cases = [
         {"name": "type_expression", "line": 1, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
