@@ -127,3 +127,14 @@ A milestone is complete only after implementation, tests, documentation, and rel
 - Probe unit tests 4/4 passed; Windows standard-library `swiftc -typecheck` exit code 0; live SourceKit-LSP completion request succeeded with 200 items.
 - Previously recorded Windows GUI mock E2E: 10/10 passed. C9 automated acceptance criteria are met. Interactive GUI validation on a real Windows desktop remains outstanding as a separate limitation.
 - C10 is unblocked; it has not been started.
+
+
+## C10 — Performance & Stability (2026-12-01)
+- **In progress; not complete.** See [C10 Performance & Stability](C10_PERFORMANCE_STABILITY.md).
+- Added bounded per-stage latency metrics with median/P95/min/max and a Completion Metrics view for debounce, fallback candidate ranking, and UI rendering.
+- Added a generation gate to discard stale scheduled completion callbacks.
+- Hardened SourceKit-LSP transport with serialized writes, synchronized request IDs, cancellation notification, timeout cleanup, and request/normalization timing.
+- Added metrics and client stability regression tests; Builder CI #869 passed. Windows SourceKit-LSP Probe #120 passed its C10 unit-test step; live probe conclusion is pending review.
+- Remaining: connect the LSP client to editor completion so LSP latency and cancellation are exercised end-to-end; review final Windows probe; interactive Windows desktop validation remains a separate manual check.
+- No strict timing CI threshold until comparable repeated measurements establish reproducible baselines.
+- C10 is the final planned evolution stage. After C10, maintenance and practical improvements only; no C11+ stage is planned.
