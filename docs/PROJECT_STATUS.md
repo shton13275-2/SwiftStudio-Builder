@@ -145,3 +145,10 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Added a fast prerequisite verification step using `vswhere` and checking the Windows SDK include directory. It fails if MSVC is absent; SDK versions are logged if the 22621 path is not found.
 - Swift.Toolchain install via WinGet is retained because the Swift compiler and SourceKit-LSP are still required. This should reduce setup time; actual timing and the C9 probe result are not yet verified.
 - Workflow optimization commit: `b9632d9`. C9 remains incomplete; C10 remains blocked.
+
+
+## C9 WinGet absence and installer fallback (2026-12-01)
+- Actions run #46563831100 failed before tool discovery: the Windows Server 2022 runner had no `winget` command. The preinstalled MSVC and Windows SDK checks both passed; Swift installation failed with “The term 'winget' is not recognized”. Later probe steps were skipped. Run: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46563831100
+- Replaced the WinGet-only Swift installation step with the official Swift 6.4.3 Windows x64 installer, downloaded from download.swift.org, SHA-256 verified before execution, then installed quietly. This avoids depending on WinGet availability on the hosted runner.
+- The official installer URL and current stable version are documented by Swift.org. The SHA-256 used by the workflow matches the value published in the official Swift 6.4.3 Windows container image metadata.
+- New workflow commit: 86e284b. This change has not yet been validated by a subsequent Actions run. C9 remains incomplete until Windows `swiftc -typecheck` succeeds and the live SourceKit-LSP completion request returns nonempty candidates; C10 remains blocked.
