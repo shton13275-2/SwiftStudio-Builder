@@ -82,9 +82,10 @@ def _all_widgets(widget):
 
 def run_smoke_test():
     root = tk.Tk()
+    asset_temp = tempfile.TemporaryDirectory()
+    asset_root = asset_temp.name
     try:
         root.withdraw()
-        with tempfile.TemporaryDirectory() as asset_root:
             # Build a valid 1x1 RGBA PNG using only the standard library.
             def png_chunk(kind, payload):
                 return (struct.pack(">I", len(payload)) + kind + payload
@@ -94,8 +95,8 @@ def run_smoke_test():
                         + png_chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0))
                         + png_chunk(b"IDAT", zlib.compress(b"\x00\x33\x66\xcc\xff"))
                         + png_chunk(b"IEND", b""))
-            (Path(asset_root) / "smokeAsset.png").write_bytes(png_data)
-            preview = SwiftUIMirrorPreview(root, lambda: SAMPLE, lambda: asset_root)
+        (Path(asset_root) / "smokeAsset.png").write_bytes(png_data)
+        preview = SwiftUIMirrorPreview(root, lambda: SAMPLE, lambda: asset_root)
         root.update()
         if preview.device_name.get() != "iPhone 16 (393 × 852)" or not preview.safe_area_enabled.get():
             raise AssertionError("Default preview should select iPhone 16 and Safe Area.")
@@ -302,7 +303,9 @@ def run_smoke_test():
         print("SwiftUI Mirror GUI smoke passed: device presets, Safe Area, Dynamic Island/status UI, adaptive Text wrapping, images/symbols, shapes, stacks, text, disabled Button, alignment, ZStack, ScrollView, theme toggle, refresh.")
         preview.close()
         root.update()
+        asset_temp.cleanup()
     finally:
+        asset_temp.cleanup()
         root.destroy()
 
 

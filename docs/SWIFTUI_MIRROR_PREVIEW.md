@@ -156,3 +156,7 @@ Keep the parser/model separate from UI. Initial normalized nodes are data-only (
 - The CI GUI smoke intentionally withdraws the root window; widget widths can remain at 1 px before mapping. Text wrap assertions now compare against the shared helper output instead of assuming a realized viewport width, while unit tests verify actual width calculations.
 
 - Corrected the launch-error dialog's newline formatting so the exception appears on separate lines rather than as escaped characters.
+
+
+## GUI smoke fixture lifetime correction
+- The render-error recovery test re-renders the preview, so the temporary asset directory must remain alive for the entire smoke test. Changed asset tempdir lifetime from constructor-only scope to test scope to avoid false image-load failures.

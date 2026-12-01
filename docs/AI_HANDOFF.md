@@ -257,3 +257,5 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - The smoke test root is withdrawn; widths may not be mapped yet. Compare wraplength to helper result, not raw width limit, then rerun Windows GUI smoke.
 
 - Launch exception dialog now uses readable line breaks.
+
+- Smoke PNG fixture now persists for the whole GUI test, including forced-render-error recovery and normal rerender, to prevent false asset loading failures.
