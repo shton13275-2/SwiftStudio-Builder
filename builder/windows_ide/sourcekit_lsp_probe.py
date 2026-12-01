@@ -372,10 +372,10 @@ def _write_project_completion_fixture(workspace):
         "let probeEnumCase = SwiftStudioProbeMode.r",
     ]
     cases = [
-        {"name": "type_expression", "line": 4, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
-        {"name": "type_annotation", "line": 1, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
-        {"name": "type_metatype", "line": 2, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
-        {"name": "type_cast", "line": 3, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
+        {"name": "type_expression", "line": 1, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
+        {"name": "type_annotation", "line": 2, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
+        {"name": "type_metatype", "line": 3, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
+        {"name": "type_cast", "line": 4, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
         {"name": "function", "line": 5, "prefix": "swiftStudioProbeF", "expected": "swiftStudioProbeFunction"},
         {"name": "property", "line": 6, "prefix": "SwiftStudioProbeWidget().probeV", "expected": "probeValue"},
         {"name": "method", "line": 7, "prefix": "SwiftStudioProbeWidget().probeM", "expected": "probeMethod"},
