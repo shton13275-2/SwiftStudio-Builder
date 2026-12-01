@@ -243,6 +243,15 @@ class SwiftUIMirrorParserTests(unittest.TestCase):
         circle = result.root.children[1]
         self.assertEqual(circle.modifiers.get("stroke"), "Color.red,lineWidth:3")
 
+    def test_shape_background_and_opacity_modifiers_are_parsed(self):
+        result = parse_swiftui_preview("""
+        var body: some View {
+            RoundedRectangle(cornerRadius: 8).fill(Color.blue).background(Color.red).opacity(0.5)
+        }
+        """)
+        self.assertEqual(result.root.modifiers.get("background"), "Color.red")
+        self.assertEqual(result.root.modifiers.get("opacity"), "0.5")
+
     def test_missing_body_is_diagnostic(self):
         result = parse_swiftui_preview('struct EmptyView {}')
         self.assertIsNone(result.root)
