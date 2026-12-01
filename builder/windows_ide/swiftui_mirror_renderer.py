@@ -190,7 +190,7 @@ class SwiftUIMirrorPreview:
         elif node.kind in ("Rectangle", "RoundedRectangle", "Circle", "Capsule", "Ellipse"):
             shape_width = dimensions.get("width", 100)
             shape_height = dimensions.get("height", 100)
-            widget = tk.Canvas(parent, width=shape_width, height=shape_height, background=bg, highlightthickness=0)
+            shape_background = blend_color(_static_color(node.modifiers.get("background"), bg), bg, opacity_value(node.modifiers.get("opacity")))\n            widget = tk.Canvas(parent, width=shape_width, height=shape_height, background=shape_background, highlightthickness=0)
             fill_color = _static_color(node.modifiers.get("fill"), "")
             stroke_raw = node.modifiers.get("stroke") or node.modifiers.get("strokeBorder")
             stroke_color = _static_color(stroke_raw, "")
