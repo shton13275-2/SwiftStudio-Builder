@@ -145,3 +145,12 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - SourceKit probe unit tests: 4/4 passed. The valid standard-library typecheck returned exit code 0. SourceKit-LSP initialize and completion both succeeded; `completionItemCount=200`.
 - Together with the already documented mock GUI E2E 10/10, C9's automated acceptance criteria are met. Do not overstate this as validation on the user's own Windows desktop; interactive Windows GUI behavior remains unverified.
 - C10 is unblocked but not started. Follow the C10 definition in the stage plan; keep the distinction between CI probe success and local interactive GUI validation.
+
+
+## C10 — Performance & Stability (2026-12-01)
+- C10 is the final planned completion-quality stage. Do not create a C11+ stage; after C10, keep work to maintenance and practical improvements.
+- Current work adds bounded per-stage completion metrics (median/P95/min/max), a UI timing report, stale debounce-generation protection, serialized SourceKit-LSP writes, synchronized request IDs, cancellation notification, timeout cleanup, and regression tests.
+- Builder CI #869 passed. Windows SourceKit-LSP Probe #120 passed its C10 client/metrics/probe test step; inspect the final run conclusion before relying on the live probe.
+- Critical limitation: `SourceKitLSPClient` is still not wired into the Tk editor completion popup. The popup remains static fallback. Do not claim end-to-end LSP latency or real editor LSP cancellation has been verified.
+- Real interactive Windows desktop behavior remains unverified. Keep timing informational rather than a strict CI gate until comparable repeated measurements establish reproducibility.
+- Detailed stage report: [C10 Performance & Stability](C10_PERFORMANCE_STABILITY.md).
