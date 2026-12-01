@@ -24,7 +24,7 @@ A Windows workflow to create/edit Swift/iOS projects, review and submit source t
 - Auto Track: background polling for a dispatched run.
 - Sync Preview: read-only additions, updates, and conservative deletion candidates; remote deletion/commit action does not exist.
 - Submission: allowlisted text and bounded binary assets, generated/credential filters, review warnings and explicit confirmation.
-- Completion: SourceKit-LSP async integration, static fallback, candidate normalization/ranking and popup UX. C0–C7 verified; next C8 editing UX and snippet navigation. Live Windows desktop interaction remains unverified.
+- Completion: SourceKit-LSP async integration, static fallback, candidate normalization/ranking and popup UX. C0–C8 verified; C9 Live Windows Editor E2E validation in progress. Live Windows desktop interaction remains unverified.
 - Cloud targets: iOS Simulator ZIP and generic iOS-device unsigned IPA.
 - Standalone EXE: PyInstaller one-file/windowed package.
 
@@ -507,3 +507,9 @@ Async SourceKit-LSP completion adapter integrated into Tk editor; static fallbac
 - Snippet parser returns expanded text, placeholder ranges and explicit final cursor. Completion accepts snippets with first-placeholder selection, Tab forward, Shift+Tab backward and final-cursor navigation. Plain completions move cursor to end.
 - Unit tests passed (225 tests) in Builder CI #831. Windows Executable Build #260 passed SwiftUI Mirror GUI smoke, completion-snippet GUI smoke (prefix replacement, placeholder selection/navigation and $0 cursor), standalone EXE packaging, process-liveness smoke and upload. Builder CI #832 fully passed, including Python tests, Builder experiments, reusable Simulator check, Simulator and unsigned device IPA build/package, validation and uploads.
 - C8 is verified within editor parser and scripted Windows GUI scope; manual Windows desktop validation and real semantic SourceKit-LSP completion remain unverified. C9 is next.
+
+
+## Swift completion C9 — partial, CI pending
+- Added a Windows Tk GUI E2E harness that opens a test project/file, checks static fallback popup, simulates an LSP startup failure, verifies recovery through a deterministic mock LSP and local-symbol candidates, and exercises Up/Down/Return popup interactions.
+- Workflow uploads JSON scenario report. CI run is pending at documentation update.
+- Real SourceKit-LSP completion and manual Windows desktop interaction are not covered by the scripted mock harness; C9 remains partial/blocked for those items.

@@ -249,17 +249,22 @@ Execute only the stage explicitly requested, and validate it before proceeding. 
 - Document requirements, capabilities, limitations and regression checklist.
 **Acceptance:** stability tests pass, measurements are reproducible and scoped honestly, release readiness and remaining gaps documented.
 
-**Next:** C8 — Completion Editing UX & Snippet Navigation. C7 is verified on Builder CI #824 and Windows Executable Build #252.
+**Next:** C9 — Live Windows Editor End-to-End Validation. C8 verified on Builder CI #832 and Windows Executable Build #260.
 
 
-## C8 — Snippet Navigation & Acceptance UX (implementation; CI pending)
-- LSP snippets now retain numbered placeholder ranges and explicit final cursor position while expanding defaults and first-choice alternatives.
-- Acceptance inserts completion text, selects placeholder 1, supports Tab forward and Shift-Tab backward, and exits navigation on Tab after the final placeholder. $0 is honored when no selectable placeholder exists.
-- Completion insertion explicitly positions the cursor after plain-text candidates. Prefix/suffix replacement logic remains in place.
-- Tests cover nested placeholders, choices, Unicode and multiline offsets. CI and interactive GUI validation pending; C8 remains in progress.
+## C8 — Snippet Navigation & Acceptance UX (verified)
+- Snippet parsing retains placeholder ranges and explicit final cursor. Completion acceptance selects placeholder 1; Tab advances, Shift-Tab returns, and Tab after the final placeholder exits navigation at $0 when provided. Plain completions place the cursor at the end.
+- 225 Python tests passed in Builder CI #832. Windows Executable Build #260 passed the snippet GUI smoke, SwiftUI Mirror smoke, EXE packaging, process launch liveness and artifact upload.
+- Evidence: Builder CI #832 and Windows Executable Build #260 links in C8 verification below. C9 follows.
 
 
 ### C8 verification details
 - Windows Executable Build #259 initially failed because the new GUI smoke script did not add the repository root to Python import search path; corrected and re-run in #260, which passed. This was test-script setup, not the editor implementation.
 - Builder CI #832: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46550299529
 - Windows Executable Build #260: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46550299729
+
+## C9 — Live Windows Editor End-to-End Validation (in progress / partial)
+- Added builder/windows_ide/validate_completion_e2e.py, executed on a Windows GUI runner by Windows Executable Build workflow.
+- Scenarios scripted: open project tree and Swift file; static fallback popup; injected LSP startup failure; recovery with mock LSP; project-local symbol candidates; popup Up/Down; Return acceptance; client recreation after failure. JSON report is uploaded as a workflow artifact.
+- Scope limitation: the test uses a deterministic mock LSP for repeatability. Toolchain discovery is recorded, but this harness does not exercise the real SourceKit-LSP process. Manual Windows desktop testing remains unavailable here.
+- CI evidence is pending for the new run. C9 acceptance is not complete; after CI, remaining real-LSP/manual scenarios will be explicitly blocked or partial.

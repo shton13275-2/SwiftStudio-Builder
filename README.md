@@ -159,3 +159,7 @@ Snippet placeholder parsing retains editable ranges and cursor position. Complet
 
 ## Swift completion C8 verified
 Snippet placeholders now retain offsets and final cursor, with Tab/Shift+Tab navigation. Unit tests passed (225 tests); Windows GUI smoke covers replacement, placeholder selection, navigation and cursor placement. Windows Executable Build #260 passed. Builder CI #832 fully passed, including experiments, reusable Simulator build, unsigned Simulator/device IPA package validation and uploads. C9 live editor validation is next.
+
+
+## Swift completion C9 — partial (CI pending)
+Added a Windows Tk GUI E2E harness for project/file open, static fallback popup, simulated LSP failure/recovery, mock local-symbol candidates, popup navigation and acceptance. The workflow uploads scenario JSON. Real SourceKit-LSP completion and manual desktop interaction remain unverified.
