@@ -100,3 +100,10 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Builder CI #569: successful full configured CI https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46265865223
 - Windows EXE Build #49: packaging and 8-second process-liveness smoke passed https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46265865241
 - Interactive GUI/live token operations still unverified; worker tasks do not yet have detailed progress or cancellation UI.
+
+## C9 continuation (2026-12-01)
+- Windows GUI E2E: 10/10 PASS using Mock LSP; live provider is not covered by that result.
+- Latest probe fix: keep compiler standard-library typecheck input valid and separate from the incomplete pri completion source.
+- Added a unit test asserting this separation.
+- Latest commits pushed to main; CI for the fix must be inspected before marking it verified.
+- C9 remains incomplete until Windows SourceKit-LSP typecheck and nonempty completion succeed. C10 remains not started.
