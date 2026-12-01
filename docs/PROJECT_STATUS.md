@@ -453,3 +453,8 @@ Async SourceKit-LSP completion adapter integrated into Tk editor; static fallbac
 - Fixture gates require 5/5 top-rank expected labels, 5/5 top-five presence, and 5/5 insertion expectations. One known duplicate must be removed.
 - 1,000-iteration mapping/ranking timing is report-only and explicitly not an LSP round-trip benchmark.
 - CI pending; stage C5 not yet marked complete.
+
+
+## C5 first CI failure diagnosis — 2026-12-01
+- Builder CI #810 failed only the synthetic snippet fixture: test input had an unnecessary backslash before the snippet placeholder, so the expected snippet expansion was not exercised. The benchmark timing test completed and reported about 0.053 ms per fixture-set iteration on that runner (report-only; not a production/LSP latency measurement).
+- Correct the fixture string and rerun CI; C5 remains pending.

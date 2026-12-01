@@ -420,3 +420,8 @@ Branch `feature/swiftui-mirror-preview`: async LSP completion integration added;
 - C4.5 session-recovery implementation is on the branch; its CI verification was reported green at commit c79805cd (Builder CI #809 and Windows EXE #237).
 - C5 adds a deterministic synthetic fixture benchmark for candidate mapping/ranking and insertion. It gates correctness but reports processing timing only; it does not benchmark live LSP latency or establish real-world semantic accuracy.
 - Check CI on the latest commit and inspect job logs. If tests fail, diagnose/fix. Only after verification should C5 be marked complete. Continue using feature/swiftui-mirror-preview, not main.
+
+
+## C5 first CI failure diagnosis — 2026-12-01
+- Builder CI #810 failed only the synthetic snippet fixture: test input had an unnecessary backslash before the snippet placeholder, so the expected snippet expansion was not exercised. The benchmark timing test completed and reported about 0.053 ms per fixture-set iteration on that runner (report-only; not a production/LSP latency measurement).
+- Correct the fixture string and rerun CI; C5 remains pending.

@@ -190,3 +190,8 @@ Current assessed capability remains Level 2/5: LSP completions are proven on the
 - Correctness gates require 5/5 expected candidates at rank 1 and in top 5, 5/5 expected insertions, case-insensitive uniqueness, and exactly one deliberately injected duplicate removed.
 - A 1,000-iteration processing-time sample is printed as report-only. Timing is not a CI threshold because shared runner timing varies; the fixtures measure mapping/ranking only, not SourceKit-LSP request latency or real Swift project semantic accuracy.
 - Builder CI and Windows EXE validation pending. C5 is not complete until runs are inspected and documentation updated with evidence.
+
+
+## C5 first CI failure diagnosis — 2026-12-01
+- Builder CI #810 failed only the synthetic snippet fixture: test input had an unnecessary backslash before the snippet placeholder, so the expected snippet expansion was not exercised. The benchmark timing test completed and reported about 0.053 ms per fixture-set iteration on that runner (report-only; not a production/LSP latency measurement).
+- Correct the fixture string and rerun CI; C5 remains pending.

@@ -59,7 +59,7 @@ CASES = (
         "name": "snippet_default_text",
         "prefix": "make",
         "raw": [
-            {"label": "makeThing", "insertText": "make \${1:Thing}($0)", "insertTextFormat": 2},
+            {"label": "makeThing", "insertText": "make ${1:Thing}($0)", "insertTextFormat": 2},
             {"label": "makeOther"},
         ],
         "expected_top": "makeThing",
