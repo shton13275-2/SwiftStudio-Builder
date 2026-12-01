@@ -16,7 +16,7 @@ struct MirrorSmokeView: View {
             Text("LineLimit smoke test text that is intentionally much longer than a single line width to verify the local preview truncates this string").lineLimit(1)
             Image(systemName: "star.fill")
             Color.blue.frame(width: 40, height: 20)
-            Color(red: 0.2, green: 0.5, blue: 1.0).frame(width: 40, height: 20)
+            Color(red: 0.2, green: 0.5, blue: 1.0).frame(width: 40, height: 20)\n            RoundedRectangle(cornerRadius: 14).fill(Color.blue).frame(width: 120, height: 60)\n            Circle().stroke(Color.red, lineWidth: 3).frame(width: 44, height: 44)\n            Divider()
             VStack { Text("Background child") }.background(Color(red: 0.2, green: 0.5, blue: 1.0)).foregroundStyle(Color.red)
             Text("Frame trailing").frame(width: 140, alignment: .trailing)
             Text("Flexible width").frame(maxWidth: .infinity).padding(.horizontal, 12)
@@ -158,7 +158,7 @@ def run_smoke_test():
             raise AssertionError("Dark theme toggle did not change state.")
         preview.schedule_refresh(0)
         root.update()
-        print("SwiftUI Mirror GUI smoke passed: nested stacks, static text, disabled Button, VStack/HStack alignment, frame alignment, ZStack top-leading overlay, ScrollView scrollbar, theme toggle, refresh.")
+        print("SwiftUI Mirror GUI smoke passed: static shape primitives (rounded rectangle, circle, divider), nested stacks, static text, disabled Button, alignments, ZStack, ScrollView, theme toggle, refresh.")
         preview.close()
         root.update()
     finally:
