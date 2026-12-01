@@ -177,6 +177,17 @@ def blend_color(color, background, opacity=1.0):
     return "#" + "".join(f"{channel:02X}" for channel in channels)
 
 
+def adaptive_text_wrap_width(container_width, horizontal_padding=16, minimum=80, maximum=300):
+    """Calculate a Tk text wrap width from the available container width."""
+    try:
+        width = int(container_width)
+    except (TypeError, ValueError):
+        width = 0
+    if width <= 1:
+        return maximum
+    return max(minimum, min(maximum, width - max(0, int(horizontal_padding))))
+
+
 def truncate_lines(text, line_limit, max_chars):
     """Approximate static SwiftUI lineLimit by wrapping and adding an ellipsis."""
     limit = max(1, min(12, int(line_limit)))

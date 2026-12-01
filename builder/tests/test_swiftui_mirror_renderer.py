@@ -3,7 +3,7 @@ import tempfile
 import json
 from pathlib import Path
 
-from builder.windows_ide.swiftui_mirror_helpers import static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph, resolve_image_asset, DEVICE_PRESETS, device_preview_geometry
+from builder.windows_ide.swiftui_mirror_helpers import static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph, resolve_image_asset, DEVICE_PRESETS, device_preview_geometry, adaptive_text_wrap_width
 
 
 class SwiftUIMirrorRendererHelperTests(unittest.TestCase):
@@ -21,6 +21,13 @@ class SwiftUIMirrorRendererHelperTests(unittest.TestCase):
         self.assertAlmostEqual(geometry["width"] / geometry["height"], 393 / 852, places=2)
         self.assertEqual(geometry["safe_top"], round(59 * geometry["scale"]))
         self.assertEqual(geometry["safe_bottom"], round(34 * geometry["scale"]))
+
+    def test_adaptive_text_wrap_width_tracks_container(self):
+        self.assertEqual(adaptive_text_wrap_width(250), 234)
+        self.assertEqual(adaptive_text_wrap_width(120), 104)
+        self.assertEqual(adaptive_text_wrap_width(60), 80)
+        self.assertEqual(adaptive_text_wrap_width(500), 300)
+        self.assertEqual(adaptive_text_wrap_width(None), 300)
 
     def test_alignment_anchor_conversion(self):
         self.assertEqual(alignment_anchor(".leading"), "w")

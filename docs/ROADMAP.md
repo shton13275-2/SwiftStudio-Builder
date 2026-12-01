@@ -224,3 +224,10 @@ A milestone is complete only after implementation, tests, documentation, and rel
 - [x] GUI fixture verifies HStack bottom alignment.
 - [ ] CI confirms GUI assertions on Windows.
 - Limitation: alignment guides and custom alignment IDs are not modeled.
+
+
+## Stage 5.4 device-test follow-up — adaptive text wrapping (2026-12-01)
+- Real Windows preview testing found Text and image-symbol labels clipping horizontally even when Device and Safe Area settings changed.
+- Confirmed renderer cause: Text Labels used a fixed `wraplength=300` instead of the available parent width.
+- Text and placeholder/system-symbol labels now calculate wraplength from their parent width and update when the parent resizes. The local preview remains a Tk approximation; native SwiftUI text metrics are not reproduced.
+- Added helper tests and a Windows GUI smoke assertion for width adaptation. CI/device validation is pending.

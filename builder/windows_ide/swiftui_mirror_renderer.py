@@ -101,6 +101,14 @@ class SwiftUIMirrorPreview:
         self.canvas.coords(self.home_indicator, indicator_x, indicator_y, indicator_x + indicator_width, indicator_y + indicator_height)
         self.canvas.itemconfigure(self.home_indicator, state="normal")
 
+    def _adaptive_text_wrap(self, widget, parent):
+        def update_wrap(event=None):
+            width = parent.winfo_width()
+            if width > 1:
+                widget.configure(wraplength=max(80, min(300, width - 16)))
+        update_wrap()
+        parent.bind("<Configure>", update_wrap, add="+")
+
     def toggle_theme(self):
         self.dark = not self.dark
         self.refresh()
@@ -262,7 +270,8 @@ class SwiftUIMirrorPreview:
             if source_type == "systemSymbol":
                 label_text = f"Image · {image_name} {_symbol_glyph(image_name)}"
                 widget = tk.Label(parent, text=label_text, background=background, foreground=foreground,
-                                 font=("Segoe UI Symbol", max(20, font_size + 8), font_style))
+                                 font=("Segoe UI Symbol", max(20, font_size + 8), font_style), wraplength=300)
+                self._adaptive_text_wrap(widget, parent)
                 widget._mirror_symbol_name = image_name
                 widget._mirror_symbol_glyph = _symbol_glyph(image_name)
             else:
@@ -290,7 +299,8 @@ class SwiftUIMirrorPreview:
                     label_text = f"Asset image\n{image_name}"
                     widget = tk.Label(parent, text=label_text, background=background, foreground=foreground,
                                      font=("Segoe UI", font_size, font_style), anchor="center", justify="center",
-                                     wraplength=180)
+                                     wraplength=300)
+                    self._adaptive_text_wrap(widget, parent)
                     widget._mirror_asset_placeholder = image_name
         elif node.kind == "Button":
             widget = tk.Button(parent, text=label_text, relief="groove", background=background, foreground=foreground, font=("Segoe UI", font_size, font_style), state="disabled", anchor=frame_alignment if "frameAlignment" in node.modifiers else getattr(parent, "_mirror_anchor", "center"))
@@ -326,6 +336,7 @@ class SwiftUIMirrorPreview:
             alignment = str(node.modifiers.get("multilineTextAlignment", ".leading"))
             justify = "center" if ".center" in alignment else "right" if ".trailing" in alignment else "left"
             widget = tk.Label(parent, text=label_text, background=background, foreground=foreground, font=("Segoe UI", font_size, font_style), anchor=frame_alignment if "frameAlignment" in node.modifiers else getattr(parent, "_mirror_anchor", "w"), justify=justify, wraplength=300)
+            self._adaptive_text_wrap(widget, parent)
         pack_side = "left" if getattr(parent, "_mirror_orientation", "vertical") == "horizontal" else "top"
         pack_anchor = getattr(parent, "_mirror_anchor", "center")
         spacing = numeric_modifier(getattr(parent, "_mirror_spacing", 6), default=6, maximum=32)

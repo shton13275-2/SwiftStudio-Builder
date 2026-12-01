@@ -111,6 +111,9 @@ def run_smoke_test():
             raise AssertionError("Safe-area guide must hide when toggle is disabled.")
         preview.safe_area_enabled.set(True)
         preview._resize()
+        root_text = next(w for w in _all_widgets(preview.content_frame) if isinstance(w, tk.Label) and w.cget("text") == "Mirror smoke")
+        if root_text.cget("wraplength") > root_text.master.winfo_width():
+            raise AssertionError("Text wraplength should adapt to its parent viewport width.")
         texts = [w.cget("text") for w in _all_widgets(preview.content_frame)
                  if isinstance(w, (tk.Label, tk.Button))]
         expected = {"Mirror smoke", "Spacer vertical start", "Spacer vertical end", "Spacer horizontal start", "Spacer horizontal end", "Stack alignment trailing", "Stack alignment trailing child", "Stack alignment top", "Stack alignment bottom", "Frame trailing", "Flexible width", "Bold weight", "Half opacity", "Inherited bold", "Inherited title", "Sized container", "Flexible container", "Left", "Right", "Disabled action", "Scrollable card", "Overlay base", "Badge", "Clip shape sample"}
@@ -255,7 +258,7 @@ def run_smoke_test():
             raise AssertionError("Dark theme toggle did not change state.")
         preview.schedule_refresh(0)
         root.update()
-        print("SwiftUI Mirror GUI smoke passed: device presets, Safe Area, Dynamic Island/status UI, images/symbols, shapes, stacks, text, disabled Button, alignment, ZStack, ScrollView, theme toggle, refresh.")
+        print("SwiftUI Mirror GUI smoke passed: device presets, Safe Area, Dynamic Island/status UI, adaptive Text wrapping, images/symbols, shapes, stacks, text, disabled Button, alignment, ZStack, ScrollView, theme toggle, refresh.")
         preview.close()
         root.update()
     finally:

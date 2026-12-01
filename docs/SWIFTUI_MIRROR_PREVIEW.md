@@ -101,3 +101,10 @@ Keep the parser/model separate from UI. Initial normalized nodes are data-only (
 ## Stage 5.4 — Stack alignment coverage (implemented; CI pending)
 - The renderer's existing cross-axis alignment mapping is now covered by Windows GUI smoke: `VStack(alignment: .trailing)` anchors children to the right, and `HStack(alignment: .bottom)` anchors children to the bottom.
 - This is Tk pack-anchor behavior; SwiftUI alignment guides and custom alignment IDs are not supported.
+
+
+## Stage 5.4 device-test follow-up — adaptive text wrapping (2026-12-01)
+- Real Windows preview testing found Text and image-symbol labels clipping horizontally even when Device and Safe Area settings changed.
+- Confirmed renderer cause: Text Labels used a fixed `wraplength=300` instead of the available parent width.
+- Text and placeholder/system-symbol labels now calculate wraplength from their parent width and update when the parent resizes. The local preview remains a Tk approximation; native SwiftUI text metrics are not reproduced.
+- Added helper tests and a Windows GUI smoke assertion for width adaptation. CI/device validation is pending.

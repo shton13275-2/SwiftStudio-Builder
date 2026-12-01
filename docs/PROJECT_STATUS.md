@@ -216,3 +216,10 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 ## SwiftUI Mirror Preview Stage 5.4 (2026-12-01)
 - Added Windows GUI smoke coverage for trailing cross-axis alignment in VStack and bottom cross-axis alignment in HStack. The renderer already maps these to Tk east/south anchors; assertions now verify the actual rendered widget pack configuration.
 - CI verification pending.
+
+
+## Stage 5.4 device-test follow-up — adaptive text wrapping (2026-12-01)
+- Real Windows preview testing found Text and image-symbol labels clipping horizontally even when Device and Safe Area settings changed.
+- Confirmed renderer cause: Text Labels used a fixed `wraplength=300` instead of the available parent width.
+- Text and placeholder/system-symbol labels now calculate wraplength from their parent width and update when the parent resizes. The local preview remains a Tk approximation; native SwiftUI text metrics are not reproduced.
+- Added helper tests and a Windows GUI smoke assertion for width adaptation. CI/device validation is pending.

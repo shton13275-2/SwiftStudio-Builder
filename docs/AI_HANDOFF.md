@@ -199,3 +199,10 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - PR #6 branch now includes 5.4 stack-alignment smoke checks: VStack trailing => east anchor; HStack bottom => south anchor.
 - Renderer alignment behavior existed; this stage adds regression coverage rather than a new algorithm. CI pending.
 - Custom alignment guides remain unsupported.
+
+
+## Stage 5.4 device-test follow-up — adaptive text wrapping (2026-12-01)
+- Real Windows preview testing found Text and image-symbol labels clipping horizontally even when Device and Safe Area settings changed.
+- Confirmed renderer cause: Text Labels used a fixed `wraplength=300` instead of the available parent width.
+- Text and placeholder/system-symbol labels now calculate wraplength from their parent width and update when the parent resizes. The local preview remains a Tk approximation; native SwiftUI text metrics are not reproduced.
+- Added helper tests and a Windows GUI smoke assertion for width adaptation. CI/device validation is pending.
