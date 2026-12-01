@@ -7,7 +7,7 @@ class SourceKitLSPProbeTests(unittest.TestCase):
     def test_typecheck_source_is_valid_separate_from_incomplete_completion_source(self):
         typecheck_source, completion_source = _probe_source_texts()
         self.assertIn("print(greeting)", typecheck_source)
-        self.assertNotIn("\npri", typecheck_source)
+        self.assertFalse(typecheck_source.endswith("\npri"))
         self.assertTrue(completion_source.endswith("\npri"))
 
     def test_json_rpc_message_has_content_length_and_body(self):
