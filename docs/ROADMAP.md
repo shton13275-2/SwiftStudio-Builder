@@ -47,8 +47,9 @@ Read [PROJECT_STATUS.md](PROJECT_STATUS.md) and [AI_HANDOFF.md](AI_HANDOFF.md) f
 - [x] Render overlay widgets as aligned layers in the Tk approximation.
 - [x] Parse basic clipShape shape expressions and report the pixel-clipping limitation explicitly.
 - [x] Add parser and Windows GUI smoke assertions.
-- [ ] Verify CI and Windows GUI smoke results.
-- [ ] Merge only after relevant checks are green.
+- [x] Builder CI #46574237175 passed (unit tests, sample builds, reusable Simulator build, unsigned IPA validation).
+- [x] Windows Executable Build #46574237193 passed, including the overlay GUI smoke, EXE packaging, and startup smoke.
+- [ ] Merge PR #3 into main.
 
 ### Remaining fidelity priorities
 - [ ] Image and SF Symbols rendering.
