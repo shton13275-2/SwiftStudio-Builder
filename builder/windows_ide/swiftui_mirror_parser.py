@@ -33,7 +33,7 @@ class PreviewParseResult:
 
 _TOKEN_RE = re.compile(
     r'(?P<space>\s+)|(?P<comment>//[^\n]*|/\*[\s\S]*?\*/)|'
-    r'(?P<string>"(?:\.|[^"\\])*")|(?P<identifier>[A-Za-z_][A-Za-z0-9_]*)|'
+    r'(?P<string>"(?:\\.|[^"\\])*")|(?P<identifier>[A-Za-z_][A-Za-z0-9_]*)|'
     r'(?P<number>\d+(?:\.\d+)?)|(?P<symbol>.)',
     re.MULTILINE,
 )
