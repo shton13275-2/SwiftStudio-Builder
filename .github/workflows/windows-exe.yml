@@ -34,6 +34,9 @@ jobs:
       - name: Run SwiftUI Mirror GUI smoke test
         run: python builder/windows_ide/validate_swiftui_mirror_gui.py
 
+      - name: Run completion snippet GUI smoke test
+        run: python builder/windows_ide/validate_completion_gui.py
+
       - name: Build standalone executable
         run: pyinstaller --noconfirm --clean --windowed --onefile --name SwiftStudio --paths . --hidden-import keyring.backends.Windows --collect-submodules keyring builder/windows_ide/launcher.py
 
