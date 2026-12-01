@@ -74,7 +74,7 @@ class SourceKitLSPProbeTests(unittest.TestCase):
                            "protocol SwiftStudioProbeReadable { var probeValue: Int { get } }\n"
                            "struct SwiftStudioProbeBox<Value> { var value: Value }\n"
                            "enum SwiftStudioProbeMode { case ready, paused }\n"
-                           "class SwiftStudioProbeController { var state = SwiftStudioProbeMode.readyeady }\n"
+                           "class SwiftStudioProbeController { var state = SwiftStudioProbeMode.ready }\n"
                            "extension String { func swiftStudioProbeExtension() -> Int { count } }\n"
                            "func swiftStudioProbeFunction() -> SwiftStudioProbeWidget { SwiftStudioProbeWidget() }\n"
                            "let swiftStudioProbeClosure: (Int) -> Int = { $0 + 1 }\n")
