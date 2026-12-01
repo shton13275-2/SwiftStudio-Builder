@@ -203,7 +203,7 @@ class _Parser:
             if name == "RoundedRectangle":
                 args = self.skip_group("(", ")")
                 raw_args = "".join(token[1] for token in args)
-                radius = re.search(r"cornerRadius\\s*:\\s*(\\d+(?:\\.\\d+)?)", raw_args)
+                radius = re.search(r"cornerRadius\s*:\s*(\d+(?:\.\d+)?)", raw_args)
                 if radius:
                     container_modifiers["cornerRadius"] = radius.group(1)
             elif name in SUPPORTED_CONTAINERS:
