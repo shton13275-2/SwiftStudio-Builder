@@ -44,7 +44,7 @@ class SourceKitLSPClientTests(unittest.TestCase):
                 client._request("textDocument/completion", {}, cancel_event=cancelled)
         self.assertEqual(sent[1]["method"], "$/cancelRequest")
         self.assertEqual(client._pending, {})
-        self.assertEqual(client.metrics.snapshot()["stages"]["lsp_request"]["count"], 1)
+        self.assertEqual(client.metrics.snapshot()["stages"]["lsp_completion_request"]["count"], 1)
 
     def test_timed_out_request_is_removed_from_pending_map(self):
         client = SourceKitLSPClient("fake", request_timeout=0.001)
