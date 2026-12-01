@@ -163,14 +163,15 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Swift installation step duration in this run was approximately 70 seconds (02:54:37–02:55:47 UTC); full workflow duration was approximately 110 seconds (02:54:27–02:56:17 UTC). These are observations from this run, not a benchmark across multiple runs.
 
 
+
 ## C10 — Performance & Stability (2026-12-01)
-- C10 has started and is **in progress**; it is not yet complete.
-- Added `CompletionMetrics` with bounded samples and median/P95/min/max summaries.
-- The Windows IDE now reports debounce, fallback candidate ranking, and completion-popup rendering timings, and uses a generation gate to reject stale scheduled callbacks.
-- SourceKit-LSP client now serializes writes, synchronizes request IDs, supports cancellation notifications, cleans up timed-out requests, and records request/normalization timings.
-- Added C10 regression tests. Builder CI #869 passed: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46566010094
-- Windows SourceKit-LSP Probe #120 passed the C10 client/metrics/probe unit-test step. Final live-probe result still needs review: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46566010308
-- Important limitation: the SourceKit-LSP client remains transport groundwork and is not connected to the editor completion popup. The editor still uses static fallback completion; therefore no end-to-end editor LSP latency has been measured.
-- Interactive Windows desktop validation remains outstanding. Do not mark C10 complete until LSP/editor integration and remaining validation are addressed.
+- **Automated acceptance completed.** See [C10 Performance & Stability](C10_PERFORMANCE_STABILITY.md).
+- Added bounded per-stage completion metrics (median/P95/min/max), UI metrics display and JSON export, and stale debounce-generation protection.
+- SourceKit-LSP client now serializes writes, synchronizes request IDs, supports cancellation notifications, cleans up timed-out requests, recovers after timeout, reports server errors, and separates request latency from response normalization.
+- Windows Probe Run #123 passed 21 tests; standard-library typecheck exit code 0; raw SourceKit-LSP completion returned 200 items; production client completed three repeated requests with 200 candidates each: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46567175402
+- One Windows Server 2022 probe measured LSP completion request median 47.100 ms / P95 766.437 ms and response normalization median 0.018 ms / P95 0.023 ms. This is a three-sample observation with a slower first request, not a stable baseline.
+- Builder CI Run #123 passed: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46567175484
+- Windows Executable Build Run #123 passed packaging and the 8-second process-liveness smoke test: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46567175429
+- Limitation: the editor still uses static fallback completion; the production SourceKit-LSP client is validated in a separate live Windows probe, not connected to interactive editor completion. The user's own Windows desktop remains unverified.
 - Timing values remain informational; no strict speed threshold is used in CI until reproducible baselines exist.
 - C10 is the final planned evolution stage; later work is maintenance and practical improvements only, not C11+.

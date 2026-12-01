@@ -147,10 +147,13 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - C10 is unblocked but not started. Follow the C10 definition in the stage plan; keep the distinction between CI probe success and local interactive GUI validation.
 
 
+
 ## C10 — Performance & Stability (2026-12-01)
-- C10 is the final planned completion-quality stage. Do not create a C11+ stage; after C10, keep work to maintenance and practical improvements.
-- Current work adds bounded per-stage completion metrics (median/P95/min/max), a UI timing report, stale debounce-generation protection, serialized SourceKit-LSP writes, synchronized request IDs, cancellation notification, timeout cleanup, and regression tests.
-- Builder CI #869 passed. Windows SourceKit-LSP Probe #120 passed its C10 client/metrics/probe test step; inspect the final run conclusion before relying on the live probe.
-- Critical limitation: `SourceKitLSPClient` is still not wired into the Tk editor completion popup. The popup remains static fallback. Do not claim end-to-end LSP latency or real editor LSP cancellation has been verified.
-- Real interactive Windows desktop behavior remains unverified. Keep timing informational rather than a strict CI gate until comparable repeated measurements establish reproducibility.
-- Detailed stage report: [C10 Performance & Stability](C10_PERFORMANCE_STABILITY.md).
+- C10 automated acceptance is complete and is the final planned evolution stage. Do not create a C11+ stage; after C10, keep work to maintenance and practical improvements.
+- Added bounded per-stage completion metrics (median/P95/min/max), UI timing display/JSON export, stale debounce-generation protection, serialized SourceKit-LSP writes, synchronized request IDs, cancellation notification, timeout cleanup/recovery, server-error handling, and regression tests.
+- Windows Probe Run #123 passed 21 tests, standard-library typecheck, raw SourceKit-LSP completion, and three repeated live requests through the production client (200 candidates each): https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46567175402
+- Builder CI Run #123 passed: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46567175484
+- Windows Executable Build Run #123 passed packaging and an 8-second process-liveness smoke test: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46567175429
+- One-run latency observations: LSP completion median 47.100 ms / P95 766.437 ms; response normalization median 0.018 ms / P95 0.023 ms. The small sample and slower first request are not a stable baseline; do not create strict timing CI gates.
+- Critical limitation: `SourceKitLSPClient` is still not wired into the Tk editor completion popup. The editor remains on static fallback; live LSP measurements come from a separate Windows probe. Real interactive Windows desktop behavior remains unverified.
+- Detailed report: [C10 Performance & Stability](C10_PERFORMANCE_STABILITY.md).

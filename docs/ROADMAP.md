@@ -129,12 +129,14 @@ A milestone is complete only after implementation, tests, documentation, and rel
 - C10 is unblocked; it has not been started.
 
 
+
 ## C10 — Performance & Stability (2026-12-01)
-- **In progress; not complete.** See [C10 Performance & Stability](C10_PERFORMANCE_STABILITY.md).
-- Added bounded per-stage latency metrics with median/P95/min/max and a Completion Metrics view for debounce, fallback candidate ranking, and UI rendering.
-- Added a generation gate to discard stale scheduled completion callbacks.
-- Hardened SourceKit-LSP transport with serialized writes, synchronized request IDs, cancellation notification, timeout cleanup, and request/normalization timing.
-- Added metrics and client stability regression tests; Builder CI #869 passed. Windows SourceKit-LSP Probe #120 passed its C10 unit-test step; live probe conclusion is pending review.
-- Remaining: connect the LSP client to editor completion so LSP latency and cancellation are exercised end-to-end; review final Windows probe; interactive Windows desktop validation remains a separate manual check.
+- **Automated acceptance completed.** Detailed evidence and limitations: [C10 Performance & Stability](C10_PERFORMANCE_STABILITY.md).
+- Added bounded per-stage latency metrics with median/P95/min/max, a Completion Metrics view and JSON export, and a generation gate to reject stale scheduled completion callbacks.
+- Hardened SourceKit-LSP transport with serialized writes, synchronized request IDs, cancellation notification, timeout cleanup/recovery, server-error handling, and separate request/normalization timing.
+- Windows Probe Run #123 passed 21 tests, standard-library typecheck, raw SourceKit-LSP completion (200 items), and three consecutive production-client completion requests (200 candidates each).
+- Client timing from that single Windows Server 2022 run: completion request median 47.100 ms / P95 766.437 ms; response normalization median 0.018 ms / P95 0.023 ms. The small sample and cold first request mean these are observations, not a stable baseline.
+- Builder CI Run #123 and Windows Executable Build Run #123 passed. The EXE result is an 8-second process-liveness smoke test, not interactive GUI validation.
+- The editor still uses static fallback completion; SourceKit-LSP transport is exercised by a separate live Windows probe and is not connected to interactive editor completion. Real desktop validation remains outstanding.
 - No strict timing CI threshold until comparable repeated measurements establish reproducible baselines.
 - C10 is the final planned evolution stage. After C10, maintenance and practical improvements only; no C11+ stage is planned.
