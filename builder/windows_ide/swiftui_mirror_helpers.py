@@ -163,3 +163,24 @@ def truncate_lines(text, line_limit, max_chars):
         last = last[:max(1, width - 1)]
     kept[-1] = last.rstrip() + "…"
     return "\n".join(kept)
+
+
+_SYMBOL_GLYPHS = {
+    "star": "★", "star.fill": "★", "heart": "♡", "heart.fill": "♥",
+    "plus": "+", "minus": "−", "xmark": "×", "checkmark": "✓",
+    "chevron.left": "‹", "chevron.right": "›", "chevron.up": "⌃", "chevron.down": "⌄",
+    "magnifyingglass": "⌕", "person": "♙", "person.fill": "♟",
+    "house": "⌂", "house.fill": "⌂", "bell": "♧", "bell.fill": "♧",
+    "gear": "⚙", "gearshape": "⚙", "gearshape.fill": "⚙",
+    "trash": "⌫", "trash.fill": "⌫", "pencil": "✎", "square.and.arrow.up": "↑",
+    "play.fill": "▶", "pause.fill": "Ⅱ", "stop.fill": "■",
+    "circle": "○", "circle.fill": "●", "square": "□", "square.fill": "■",
+    "sun.max": "☼", "moon": "☾", "moon.fill": "☾", "cloud": "☁",
+    "wifi": "⌁", "battery.100": "▱", "lock": "▣", "lock.fill": "▣",
+    "globe": "◎", "paperplane": "➤", "paperplane.fill": "➤",
+}
+
+
+def symbol_glyph(name):
+    """Return a Unicode stand-in, not an Apple SF Symbols glyph."""
+    return _SYMBOL_GLYPHS.get(name, "◇")
