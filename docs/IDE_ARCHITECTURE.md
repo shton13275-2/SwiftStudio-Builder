@@ -23,6 +23,7 @@ Build outputs supported by the cloud workflow:
 - Auto Track background polling for a dispatched run.
 - Read-only source Sync Preview for additions, updates and conservative deletion candidates.
 - Static fallback completion popup (Ctrl+Space/typing, filtering, keyboard navigation).
+- SwiftUI Mirror Preview: local static SwiftUI subset parser/renderer with 600 ms debounced refresh, active-tab switching and light/dark theme.
 
 The Windows EXE workflow's smoke test only verifies that the process remains alive for eight seconds. Actual desktop interaction and live GitHub-token operations are not verified.
 
@@ -98,3 +99,10 @@ The Windows EXE workflow's smoke test only verifies that the process remains ali
 - [GitHub Integration API](IDE_INTEGRATION_API.md)
 - [Repository Audit](REPOSITORY_AUDIT_2026-11-29.md)
 - [Repair Backlog](REPAIR_BACKLOG_2026-11-29.md)
+
+
+## SwiftUI Mirror Preview
+
+The **SwiftUI Mirror** toolbar action opens a local approximation for the active Swift source tab. It parses a conservative static subset into data-only nodes, then renders those nodes with Tkinter. The editor refreshes the preview after changes (600 ms debounce) and when switching tabs. The preview window supports light/dark theme switching.
+
+This is not Apple's SwiftUI runtime. It does not execute Swift code, closures, dynamic expressions, or build commands. Unsupported constructs produce diagnostics/placeholders. Layout, font metrics, colors, scrolling and platform controls are approximations; use a real Xcode/Simulator build for authoritative rendering.
