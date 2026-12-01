@@ -75,6 +75,18 @@ class SwiftUIMirrorPreview:
         self.window.protocol("WM_DELETE_WINDOW", self.close)
         self.refresh()
 
+    def _toggle_always_on_top(self):
+        """Apply the checkbox state to the native Tk window topmost attribute."""
+        try:
+            self.window.attributes("-topmost", bool(self.always_on_top.get()))
+        except tk.TclError:
+            # If the platform rejects the window attribute, keep the UI state truthful.
+            self.always_on_top.set(False)
+            try:
+                self.window.attributes("-topmost", False)
+            except tk.TclError:
+                pass
+
     def _device_changed(self, event=None):
         self._resize()
 

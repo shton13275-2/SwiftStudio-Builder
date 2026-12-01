@@ -133,3 +133,7 @@ Keep the parser/model separate from UI. Initial normalized nodes are data-only (
 - If the local renderer throws during refresh, the preview window now shows a readable error placeholder and diagnostic instead of leaving a blank canvas.
 - If preview initialization fails, the IDE removes the partial window and reports the exception in a dialog.
 - The error-handling behavior must be verified in the Windows GUI smoke validator; this is not proof of every real SwiftUI source renders correctly.
+
+
+## Verified runtime initialization fix
+- Windows CI log identified the blank-window root cause: the Always-on-top checkbox callback referenced a method that was not implemented. The missing callback has now been added; verify GUI smoke again.

@@ -255,3 +255,8 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - User-reported Windows screenshot showed the preview window only partially initialized and an empty rendering area.
 - Added exception handling for renderer refresh and preview initialization so errors become visible and partial windows are cleaned up.
 - Windows GUI smoke verification is pending; screenshot diagnosis is user-reported, exact exception not yet known.
+
+
+## PR #6 runtime initialization fix (2026-12-01)
+- Verified the failed Windows GUI smoke log: `SwiftUIMirrorPreview.__init__` referenced `_toggle_always_on_top`, but the method was missing, causing `AttributeError` before the preview UI could finish constructing. This explains the user's blank preview screenshot.
+- Added the missing method to apply the Tk `-topmost` attribute and safely reset the checkbox if unsupported. CI rerun is pending.

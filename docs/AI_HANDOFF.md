@@ -236,3 +236,7 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - A Windows user screenshot reported a partially displayed preview window. The exact exception is not yet captured.
 - Renderer refresh should now show an error placeholder/diagnostic rather than a blank canvas, and initialization errors should be reported with partial-window cleanup.
 - Validate on Windows and do not infer root cause until the surfaced exception is reviewed.
+
+
+## PR #6 runtime init bug verified
+- Windows GUI smoke failed with `AttributeError: SwiftUIMirrorPreview has no attribute _toggle_always_on_top` during Checkbutton construction. Add/keep method and rerun Windows smoke before user testing.
