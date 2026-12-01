@@ -179,3 +179,7 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Stage 4 branch: `preview-fidelity-image-assets`. Adds safe static asset lookup from the active Swift file's directory, common resource folders, and `.xcassets` image sets. Currently supports Tk's PNG/GIF/PPM/PGM formats. The preview holds Tk image references to prevent garbage collection and downsizes large images by integer subsampling. No upscaling or dynamic image expressions.
 - Resolver rejects asset names with path separators and requires resolved files to remain under the project directory. JPEG and other formats are not supported in this batch.
 - Added resolver unit tests and Windows GUI smoke fixture for actual PNG loading. Await CI; do not mark Stage 4 complete before checks pass.
+
+### Stage 4 smoke fixture correction (2026-12-01)
+- PR #5 Windows Executable Build failed at the GUI smoke fixture: `tk.PhotoImage.save()` is not a supported method.
+- Fixed fixture generation by writing a valid embedded PNG byte fixture (no Tk save API or additional package required). This corrective commit is pushed to `preview-fidelity-image-assets`; inspect the rerun CI before considering Stage 4 verified.
