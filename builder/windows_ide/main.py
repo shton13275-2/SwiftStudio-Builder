@@ -44,6 +44,9 @@ class SwiftStudioApp:
         self._completion_items = []
         self._completion_editor = None
         self._completion_job = None
+        self._snippet_marks = []
+        self._snippet_index = 0
+        self._snippet_editor = None
         self._lsp_completion = None
         self._lsp_request_key = None
         self._completion_snapshot = None
@@ -145,6 +148,7 @@ class SwiftStudioApp:
         editor.bind("<KeyRelease>", self._completion_key_release, add="+")
         editor.bind("<Control-space>", self._completion_manual, add="+")
         editor.bind("<KeyPress>", self._completion_key_press, add="+")
+        editor.bind("<Shift-Tab>", self._snippet_previous, add="+")
         editor.bind("<ButtonRelease-1>", self._update_cursor_status)
         editor.bind("<MouseWheel>", self._mousewheel_sync)
         self.notebook.add(tab, text=self._display_tab_name(path))
@@ -212,6 +216,9 @@ class SwiftStudioApp:
         return None
 
     def _completion_key_press(self, event):
+        if event.keysym == "Tab" and self._snippet_marks:
+            self._snippet_next()
+            return "break"
         if not self._completion_popup or not self._completion_list:
             return None
         if event.keysym in ("Escape",):
@@ -311,10 +318,73 @@ class SwiftStudioApp:
         prefix = completion_prefix(before)
         suffix = completion_suffix(after)
         editor.delete(f"insert-{len(prefix)}c", f"insert+{len(suffix)}c")
+        start_index = editor.index("insert")
         editor.insert("insert", item.insert_text)
+        self._clear_snippet_marks()
+        if item.snippet_placeholders:
+            self._snippet_editor = editor
+            self._snippet_marks = []
+            for number, start, end in item.snippet_placeholders:
+                start_mark = f"swiftstudio_snippet_{id(editor)}_{len(self._snippet_marks)}_start"
+                end_mark = f"swiftstudio_snippet_{id(editor)}_{len(self._snippet_marks)}_end"
+                editor.mark_set(start_mark, f"{start_index}+{start}c")
+                editor.mark_set(end_mark, f"{start_index}+{end}c")
+                editor.mark_gravity(start_mark, "left")
+                editor.mark_gravity(end_mark, "right")
+                self._snippet_marks.append((number, start_mark, end_mark))
+            self._snippet_marks.sort(key=lambda entry: entry[0])
+            self._snippet_index = 0
+            self._snippet_select_current()
+        elif item.snippet_final_cursor is not None:
+            editor.mark_set("insert", f"{start_index}+{item.snippet_final_cursor}c")
+        else:
+            editor.mark_set("insert", f"{start_index}+{len(item.insert_text)}c")
         self._hide_completion()
         self._editor_changed(type("EditorEvent", (), {"widget": editor})())
         self._update_cursor_status()
+
+    def _clear_snippet_marks(self):
+        editor = self._snippet_editor
+        if editor:
+            for _, start_mark, end_mark in self._snippet_marks:
+                for mark in (start_mark, end_mark):
+                    try: editor.mark_unset(mark)
+                    except tk.TclError: pass
+        self._snippet_marks = []
+        self._snippet_index = 0
+        self._snippet_editor = None
+
+    def _snippet_select_current(self):
+        if not self._snippet_editor or not self._snippet_marks: return
+        _, start_mark, end_mark = self._snippet_marks[self._snippet_index]
+        editor = self._snippet_editor
+        editor.tag_remove("swiftstudio_snippet_active", "1.0", "end")
+        editor.tag_add("swiftstudio_snippet_active", start_mark, end_mark)
+        editor.tag_configure("swiftstudio_snippet_active", background="#CDE8FF")
+        editor.mark_set("insert", end_mark)
+        editor.tag_remove("sel", "1.0", "end")
+        editor.tag_add("sel", start_mark, end_mark)
+        editor.see(start_mark)
+
+    def _snippet_next(self):
+        if not self._snippet_marks: return False
+        self._snippet_index += 1
+        if self._snippet_index >= len(self._snippet_marks):
+            editor = self._snippet_editor
+            self._clear_snippet_marks()
+            if editor:
+                editor.tag_remove("swiftstudio_snippet_active", "1.0", "end")
+                editor.tag_remove("sel", "1.0", "end")
+            return False
+        self._snippet_select_current()
+        return True
+
+    def _snippet_previous(self, event=None):
+        if self._snippet_marks:
+            self._snippet_index = max(0, self._snippet_index - 1)
+            self._snippet_select_current()
+            return "break"
+        return None
 
     def _hide_completion(self):
         if self._lsp_completion and self._lsp_request_key:

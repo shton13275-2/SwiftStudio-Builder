@@ -467,3 +467,9 @@ Branch `feature/swiftui-mirror-preview`: async LSP completion integration added;
 - Builder CI #824 passed; Windows Executable Build #252 passed. Python regression tests and Windows EXE smoke/package checks passed.
 - C7 is complete. Next: **C8 — Completion Editing UX & Snippet Navigation**. Stop after C8 when explicitly requested; do not proceed automatically.
 - Evidence: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46548823415 and https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46548823395
+
+
+### Swift completion C8 implementation (CI pending)
+- CompletionItem carries snippet placeholder ranges and final cursor metadata. Snippet parsing expands defaults and first-choice alternatives while retaining navigation offsets.
+- Acceptance selects placeholder 1, supports Tab/Shift-Tab navigation, and places the cursor at $0 when no selectable placeholder exists.
+- Tests cover nested placeholders, choice alternatives, Unicode and multiline text. CI is pending; static fallback remains active while Windows SourceKit-LSP standard-library completion is blocked.

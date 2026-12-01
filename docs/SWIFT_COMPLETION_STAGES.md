@@ -250,3 +250,10 @@ Execute only the stage explicitly requested, and validate it before proceeding. 
 **Acceptance:** stability tests pass, measurements are reproducible and scoped honestly, release readiness and remaining gaps documented.
 
 **Next:** C7 — Context-aware Candidate Filtering & Ranking. C6 completed and verified on commit `29818bb9`; Builder CI #823, SourceKit-LSP Windows Probe #107, and Windows Executable Build #251 passed.
+
+
+## C8 — Snippet Navigation & Acceptance UX (implementation; CI pending)
+- LSP snippets now retain numbered placeholder ranges and explicit final cursor position while expanding defaults and first-choice alternatives.
+- Acceptance inserts completion text, selects placeholder 1, supports Tab forward and Shift-Tab backward, and exits navigation on Tab after the final placeholder. $0 is honored when no selectable placeholder exists.
+- Completion insertion explicitly positions the cursor after plain-text candidates. Prefix/suffix replacement logic remains in place.
+- Tests cover nested placeholders, choices, Unicode and multiline offsets. CI and interactive GUI validation pending; C8 remains in progress.

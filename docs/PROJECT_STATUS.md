@@ -501,3 +501,8 @@ Async SourceKit-LSP completion adapter integrated into Tk editor; static fallbac
 - Verified code commit: `706e0c04ddfe40d664e08613d8833c720a54725e`. Documentation status refresh commit follows separately.
 - Evidence: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46548823415 and https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46548823395
 - Next stage: **C8 — Completion Editing UX & Snippet Navigation**.
+
+
+## Swift completion C8 — implementation pending CI
+- Snippet parser retains numbered placeholder offsets and explicit final cursor; acceptance selects the first placeholder and supports Tab/Shift-Tab navigation. Plain-text cursor placement is explicit.
+- Regression coverage added for nested placeholders, choices, Unicode and multiline snippet offsets. CI and interactive GUI verification are pending; C8 is in progress.

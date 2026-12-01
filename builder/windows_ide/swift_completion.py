@@ -16,6 +16,8 @@ class CompletionItem:
     insert_text: str
     kind: str = "keyword"
     detail: str = ""
+    snippet_placeholders: tuple = ()
+    snippet_final_cursor: int | None = None
 
 
 _GENERAL_ITEMS = (
@@ -169,24 +171,30 @@ def detect_sourcekit_lsp(explicit_path: str | None = None):
     return None
 
 
-def expand_lsp_snippet(snippet: str) -> str:
-    """Convert common LSP snippet placeholders to plain Swift insertion text."""
-    text = str(snippet or "")
+def parse_lsp_snippet(snippet: str):
+    """Expand snippet text and return placeholder ranges plus final cursor offset."""
+    source = str(snippet or "")
+    placeholders = []
+    final_cursor = None
+
     def parse(value):
-        output = []
+        nonlocal final_cursor
+        result = []
         i = 0
         while i < len(value):
             ch = value[i]
             if ch == "\\" and i + 1 < len(value) and value[i + 1] in "$}":
-                output.append(value[i + 1]); i += 2; continue
+                result.append(value[i + 1]); i += 2; continue
             if ch != "$":
-                output.append(ch); i += 1; continue
+                result.append(ch); i += 1; continue
             if i + 1 < len(value) and value[i + 1].isdigit():
                 j = i + 1
                 while j < len(value) and value[j].isdigit(): j += 1
+                index = int(value[i + 1:j])
+                if index == 0: final_cursor = len("".join(result))
                 i = j; continue
             if i + 1 >= len(value) or value[i + 1] != "{":
-                output.append("$"); i += 1; continue
+                result.append("$"); i += 1; continue
             depth = 1; j = i + 2
             while j < len(value) and depth:
                 if value[j] == "\\" and j + 1 < len(value):
@@ -195,16 +203,38 @@ def expand_lsp_snippet(snippet: str) -> str:
                 elif value[j] == "}": depth -= 1
                 j += 1
             if depth:
-                output.append(value[i:]); break
+                result.append(value[i:]); break
             body = value[i + 2:j - 1]
             colon = body.find(":"); pipe = body.find("|")
-            if colon >= 0: output.append(parse(body[colon + 1:]))
+            if colon >= 0:
+                try: index = int(body[:colon])
+                except ValueError: index = None
+                content = parse(body[colon + 1:])
             elif pipe >= 0 and body.endswith("|"):
-                options = body[pipe + 1:-1].split(",")
-                if options: output.append(options[0].replace("\\|", "|"))
+                try: index = int(body[:pipe])
+                except ValueError: index = None
+                choices = body[pipe + 1:-1].split(",")
+                content = choices[0].replace("\\|", "|") if choices else ""
+            else:
+                try: index = int(body)
+                except ValueError: index = None
+                content = ""
+            start = len("".join(result))
+            result.append(content)
+            end = start + len(content)
+            if index == 0: final_cursor = start
+            elif index is not None and content: placeholders.append((index, start, end))
             i = j
-        return "".join(output)
-    return parse(text)
+        return "".join(result)
+
+    expanded = parse(source)
+    placeholders.sort(key=lambda entry: (entry[0], entry[1]))
+    return expanded, placeholders, final_cursor
+
+
+def expand_lsp_snippet(snippet: str) -> str:
+    """Expand snippet placeholders to plain text for non-interactive consumers."""
+    return parse_lsp_snippet(snippet)[0]
 
 
 def completion_prefix(text_before_cursor: str):

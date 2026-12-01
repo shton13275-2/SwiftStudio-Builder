@@ -21,6 +21,22 @@ class AsyncCompletionTests(unittest.TestCase):
         self.assertEqual(mapped[0].insert_text,"func name(arg: Type) {}")
         self.assertEqual(mapped[1].insert_text,"Button")
 
+
+    def test_snippet_parser_tracks_nested_placeholders_and_final_cursor(self):
+        from builder.windows_ide.swift_completion import parse_lsp_snippet
+        text, ranges, final = parse_lsp_snippet("func ${1:name}(${2:arg}: ${3:Type}) { ${0} }")
+        self.assertEqual(text, "func name(arg: Type) {  }")
+        self.assertEqual(ranges, [(1,5,9),(2,10,13),(3,15,19)])
+        self.assertEqual(final,22)
+
+    def test_snippet_choices_escaping_multiline_and_unicode_offsets(self):
+        from builder.windows_ide.swift_completion import parse_lsp_snippet
+        text, ranges, final = parse_lsp_snippet("${1|one,two|} 😀\n${2:日本語}\n$0")
+        self.assertEqual(text, "one 😀\n日本語\n")
+        self.assertEqual(ranges[0], (1,0,3))
+        self.assertEqual(ranges[1], (2,6,9))
+        self.assertEqual(final,10)
+
     def test_prefix_ranking_prefers_case_sensitive_then_case_insensitive_then_substring(self):
         raw=[
             {"label":"PrintValue"},

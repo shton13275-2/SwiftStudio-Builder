@@ -151,3 +151,7 @@ The Windows probe now uses a clean `print("hi")` typecheck file separate from th
 - Windows Swift 6.4.3 `swiftc -typecheck` with the discovered SDK succeeded (`exitCode=0`), confirming this clean source typecheck can resolve implicit Swift standard library use. The diagnostic module inventory did not locate Swift.swiftmodule using the currently tested paths, so that inventory is incomplete or modules are supplied through another toolchain mechanism; no missing-stdlib conclusion is drawn.
 - Probe #41 `swift build` failed during Package manifest evaluation with “Missing or empty JSON output from manifest compilation”. The generated package now declares its executable product explicitly; the next Probe run will re-test this independently.
 - The correction batch is in CI now; successful LSP initialize/completion has not yet been verified.
+
+
+## Swift completion C8 (verification pending)
+Snippet placeholder parsing retains editable ranges and cursor position. Completion acceptance selects placeholder 1; Tab advances and Shift-Tab returns. Parser tests cover nested placeholders, choices, Unicode and multiline offsets. Builder CI and Windows GUI smoke verification are pending.
