@@ -96,7 +96,7 @@ class SourceKitLSPProbeTests(unittest.TestCase):
                              "let probeClosure = swiftStudioProbeClosure(1)\n"
                              "let probeClass = SwiftStudioProbeController()\n"
                              "let probeEnumType = SwiftStudioProbeMode.ready\n"
-                             "let probeEnumCase = SwiftStudioProbeMode.r\n")
+                             "let probeEnumCase = SwiftStudioProbeMode.ready\n")
             self.assertEqual([case["name"] for case in cases], ["type_expression", "type_annotation", "type_metatype", "type_cast", "function", "property", "method", "standard", "generic_type", "protocol_type", "extension_member", "closure_symbol", "class_type", "enum_type", "enum_case"])
             self.assertEqual([case["line"] for case in cases], list(range(1, 16)))
             self.assertEqual([case["character"] for case in cases], [
