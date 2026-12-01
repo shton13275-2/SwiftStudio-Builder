@@ -186,6 +186,27 @@ class SwiftUIMirrorPreview:
             widget.pack_propagate(False)
         elif node.kind == "Button":
             widget = tk.Button(parent, text=label_text, relief="groove", background=background, foreground=foreground, font=("Segoe UI", font_size, font_style), state="disabled", anchor=frame_alignment if "frameAlignment" in node.modifiers else getattr(parent, "_mirror_anchor", "center"))
+        elif node.kind in ("Rectangle", "RoundedRectangle", "Circle", "Capsule", "Ellipse"):
+            shape_width = dimensions.get("width", 100)
+            shape_height = dimensions.get("height", 100)
+            widget = tk.Canvas(parent, width=shape_width, height=shape_height, background=bg, highlightthickness=0)
+            fill_color = _static_color(node.modifiers.get("fill"), "")
+            stroke_raw = node.modifiers.get("stroke") or node.modifiers.get("strokeBorder")
+            stroke_color = _static_color(stroke_raw, "")
+            stroke_width = numeric_modifier(stroke_raw, default=1, maximum=12)
+            inset = max(1, stroke_width // 2)
+            coords = (inset, inset, max(inset + 1, shape_width - inset), max(inset + 1, shape_height - inset))
+            if node.kind in ("Circle", "Ellipse"):
+                widget.create_oval(*coords, fill=fill_color, outline=stroke_color, width=stroke_width if stroke_color else 0)
+            elif node.kind == "RoundedRectangle":
+                radius = numeric_modifier(node.modifiers.get("cornerRadius"), default=12, maximum=64)
+                widget.create_roundrect(*coords, radius=radius, fill=fill_color, outline=stroke_color, width=stroke_width if stroke_color else 0)
+            elif node.kind == "Capsule":
+                widget.create_roundrect(*coords, radius=min(shape_width, shape_height) // 2, fill=fill_color, outline=stroke_color, width=stroke_width if stroke_color else 0)
+            else:
+                widget.create_rectangle(*coords, fill=fill_color, outline=stroke_color, width=stroke_width if stroke_color else 0)
+        elif node.kind == "Divider":
+            widget = tk.Frame(parent, background="#8A8A8A", height=1, width=100)
         elif node.kind == "Spacer":
             orientation = getattr(parent, "_mirror_orientation", "vertical")
             widget = tk.Frame(parent, background=bg, width=18 if orientation == "horizontal" else 2, height=2 if orientation == "horizontal" else 8)
