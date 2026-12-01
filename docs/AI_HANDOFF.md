@@ -261,3 +261,5 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Smoke PNG fixture now persists for the whole GUI test, including forced-render-error recovery and normal rerender, to prevent false asset loading failures.
 
 - GUI smoke setup fixed so the temporary PNG fixture is available throughout the test.
+
+- Corrected a missing closing parenthesis in the smoke PNG fixture helper after Windows CI syntax check failure.

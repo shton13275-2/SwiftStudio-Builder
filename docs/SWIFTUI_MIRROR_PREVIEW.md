@@ -164,3 +164,5 @@ Keep the parser/model separate from UI. Initial normalized nodes are data-only (
 
 ## GUI smoke fixture indentation correction
 - Reworked the test setup block to ensure the PNG fixture is created once and the temporary directory persists through all recovery checks.
+
+- Fixed the PNG smoke-fixture helper syntax (missing closing parenthesis), caught by Windows CI before GUI tests could run.

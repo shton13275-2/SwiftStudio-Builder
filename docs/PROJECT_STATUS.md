@@ -282,3 +282,5 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - GUI smoke fixture directory lifetime extended to cover the recovery re-render; previous CI failure was a test fixture cleanup timing issue, not renderer asset loading.
 
 - Corrected smoke-test setup indentation and fixture lifetime; Windows GUI test rerun pending.
+
+- Windows CI caught and corrected a syntax error in the PNG fixture helper; rerun is pending.
