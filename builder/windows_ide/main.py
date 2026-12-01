@@ -311,11 +311,11 @@ class SwiftStudioApp:
         if not destination:
             return
         try:
-            Path(destination).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+            Path(destination).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         except OSError as exc:
             messagebox.showerror("Export Completion Metrics", str(exc), parent=self.root)
             return
-        messagebox.showinfo("Export Completion Metrics", f"Saved performance report:\\n{destination}", parent=self.root)
+        messagebox.showinfo("Export Completion Metrics", f"Saved performance report:\n{destination}", parent=self.root)
 
     def _insert_completion(self):
         if not self._completion_editor or not self._completion_list:
