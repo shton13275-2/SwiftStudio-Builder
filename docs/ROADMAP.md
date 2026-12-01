@@ -32,7 +32,7 @@ Read [PROJECT_STATUS.md](PROJECT_STATUS.md) and [AI_HANDOFF.md](AI_HANDOFF.md) f
 - [ ] Live dispatch/build against a separate caller repository with a real token.
 - [ ] Full interactive Windows runtime validation.
 
-## Windows IDE prototype and standalone EXE (implemented; interactive validation pending)
+## SwiftUI Mirror Preview fidelity follow-up (PR #2, validation pending)\n- [x] Parse common static shapes and Divider.\n- [x] Draw shapes using Tk Canvas and preserve explicit dimensions.\n- [x] Static fill/stroke, background color, and opacity blending.\n- [x] GUI smoke assertions for shape drawing and background opacity.\n- [ ] Verify latest Actions runs and merge only after green.\n- [ ] Next: improve overlay/clip and image/SF Symbols handling, with safe unsupported-syntax diagnostics.\n\n## Windows IDE prototype and standalone EXE (implemented; interactive validation pending)
 - [x] Tkinter editor, starter project, tree, tabs, save/dirty prompts, line numbers, basic highlighting.
 - [x] GitHub workflow integration and artifact UI.
 - [x] Standalone PyInstaller EXE; Windows Actions process-liveness smoke test.
