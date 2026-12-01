@@ -80,17 +80,45 @@ jobs:
       - name: Locate Swift Windows SDK and configure SDKROOT
         shell: pwsh
         run: |
+          # Swift toolset components install beneath the vendor directory (Swift) for system-wide installs.
           $sdkRoots = @(
-            "$env:ProgramFiles\Platforms\Windows.platform\Developer\SDKs\Windows.sdk",
-            "$env:LOCALAPPDATA\Programs\Swift\Platforms\Windows.platform\Developer\SDKs\Windows.sdk"
+            "$env:ProgramFiles\Swift\Platforms\Windows.platform\Developer\SDKs",
+            "$env:ProgramFiles\Platforms\Windows.platform\Developer\SDKs",
+            "$env:LOCALAPPDATA\Programs\Swift\Platforms\Windows.platform\Developer\SDKs",
+            "$env:LOCALAPPDATA\Programs\Platforms\Windows.platform\Developer\SDKs"
           )
-          $sdk = $sdkRoots | Where-Object { Test-Path $_ } | Select-Object -First 1
-          if ($sdk) {
-            Write-Host "Swift Windows SDK: $sdk"
-            Add-Content -Path $env:GITHUB_ENV -Value "SDKROOT=$sdk"
-          } else {
-            Write-Host "Swift Windows SDK was not found in expected installation roots; diagnostics will capture the missing SDK."
+          $sdk = $null
+          foreach ($root in $sdkRoots) {
+            $candidate = Join-Path $root "Windows.sdk"
+            if (Test-Path -LiteralPath $candidate -PathType Container) {
+              $sdk = (Resolve-Path -LiteralPath $candidate).Path
+              break
+            }
           }
+          # Fallback: search only known Swift/platform install roots for a Windows.sdk directory.
+          if (-not $sdk) {
+            $searchRoots = @(
+              "$env:ProgramFiles\Swift\Platforms",
+              "$env:ProgramFiles\Platforms",
+              "$env:LOCALAPPDATA\Programs\Swift\Platforms",
+              "$env:LOCALAPPDATA\Programs\Platforms"
+            ) | Where-Object { Test-Path -LiteralPath $_ -PathType Container }
+            foreach ($root in $searchRoots) {
+              $found = Get-ChildItem -LiteralPath $root -Directory -Filter Windows.sdk -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+              if ($found) {
+                $sdk = $found.FullName
+                break
+              }
+            }
+          }
+          if (-not $sdk) {
+            Write-Host "Swift Windows SDK candidate roots:"
+            foreach ($root in $sdkRoots) { Write-Host " - $root (exists: $(Test-Path -LiteralPath $root))" }
+            throw "Windows.sdk was not found. The Swift platform SDK component appears absent or installed in an unsupported location."
+          }
+          Write-Host "Detected Swift Windows SDK: $sdk"
+          Add-Content -Path $env:GITHUB_ENV -Value "SDKROOT=$sdk"
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "Swift Windows SDK detected: `$sdk"
 
       - name: Run probe unit tests
         run: python -m unittest builder.tests.test_sourcekit_lsp_probe -v
