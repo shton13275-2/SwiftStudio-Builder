@@ -170,5 +170,5 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 ## SwiftUI Mirror Preview — current fidelity work (2026-12-01)
 - Static-shape PR #2 is merged to main (merge commit 0836ba2); Builder CI and Windows EXE checks passed on its PR head.
 - Active follow-up branch: `preview-fidelity-overlay-clipping`. This batch parses and renders static overlay closures with alignment; clipShape parsing is intentionally diagnostic-only because Tk child widgets are not pixel-masked.
-- Added parser tests and Windows GUI smoke assertions. CI evidence is pending; verify before merging.
+- Parser tests passed in Builder CI #46574237175. Windows GUI smoke, EXE build, and 8-second startup smoke passed in Windows Executable Build #46574237193. The PR remains open; check the latest docs-only commit's Actions before merging.
 - Follow [SWIFTUI_MIRROR_PREVIEW.md](SWIFTUI_MIRROR_PREVIEW.md) and [ROADMAP.md](ROADMAP.md) for limitations and priorities.
