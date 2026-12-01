@@ -144,7 +144,7 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Swift Windows SDK was found under the versioned per-user Swift platform directory and set as `SDKROOT`.
 - SourceKit probe unit tests: 4/4 passed. The valid standard-library typecheck returned exit code 0. SourceKit-LSP initialize and completion both succeeded; `completionItemCount=200`.
 - Together with the already documented mock GUI E2E 10/10, C9's automated acceptance criteria are met. Do not overstate this as validation on the user's own Windows desktop; interactive Windows GUI behavior remains unverified.
-- C10 is unblocked but not started. Follow the C10 definition in the stage plan; keep the distinction between CI probe success and local interactive GUI validation.
+- Historical note: C10 had not started at the time of the preceding C9 verification entry. Its current completed automated status and remaining limitations are recorded in the C10 section below.
 
 
 

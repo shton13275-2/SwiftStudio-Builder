@@ -88,8 +88,8 @@ A milestone is complete only after implementation, tests, documentation, and rel
 - [Documentation index](README.md)
 
 ## Completion stage tracking (2026-12-01)
-- C9: In progress. Windows GUI mock E2E 10/10; SourceKit-LSP Windows probe is still required. Probe now separates valid typecheck input from the incomplete completion input; latest CI is pending verification.
-- C10: Not started. Do not begin until C9 acceptance evidence is reviewed.
+- C9 automated acceptance: completed. Windows GUI mock E2E 10/10 and the live Windows SourceKit-LSP probe passed. Interactive validation on the user's own Windows desktop remains separate.
+- C10 automated acceptance: completed. See [C10 Performance & Stability](C10_PERFORMANCE_STABILITY.md) for the implementation, metrics, CI evidence, and limitations.
 
 
 ## C9 Windows SourceKit-LSP prerequisite repair (2026-12-01)
