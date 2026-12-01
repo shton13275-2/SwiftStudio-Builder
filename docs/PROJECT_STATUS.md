@@ -114,3 +114,11 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Builder CI #569 fully passed: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46265865223
 - Windows Executable Build #49 passed packaging and 8-second process-liveness smoke: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46265865241
 - Interactive Windows GUI/live GitHub token operations remain unverified. Progress/cancellation UI is still future work.
+
+## C9 continuation — 2026-12-01
+- Windows GUI E2E verification reached 10/10 passing with the mock LSP provider; this validates UI flows but not a live SourceKit-LSP.
+- Continued the Windows SourceKit-LSP feasibility probe.
+- Fixed a probe design issue: the standard-library typecheck had been run against the intentionally incomplete completion snippet (identifier prefix pri), making the compiler check invalid as a clean standard-library test.
+- The probe now creates two separate inputs: a valid Foundation sample for swiftc -typecheck, and an intentionally incomplete pri source for the LSP completion request.
+- Added regression coverage for the separated inputs.
+- CI verification for these latest commits is pending; C9 remains incomplete until the Windows probe provides successful typecheck and nonempty completion, and GUI/live Windows validation remains outstanding.
