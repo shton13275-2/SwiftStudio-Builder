@@ -200,7 +200,13 @@ class _Parser:
                 else:
                     self.diagnostics.append(PreviewDiagnostic("Color view requires a static color name."))
         elif self.peek("("):
-            if name in SUPPORTED_CONTAINERS:
+            if name == "RoundedRectangle":
+                args = self.skip_group("(", ")")
+                raw_args = "".join(token[1] for token in args)
+                radius = re.search(r"cornerRadius\\s*:\\s*(\\d+(?:\\.\\d+)?)", raw_args)
+                if radius:
+                    container_modifiers["cornerRadius"] = radius.group(1)
+            elif name in SUPPORTED_CONTAINERS:
                 args = self.skip_group("(", ")")
                 raw_args = "".join(token[1] for token in args)
                 spacing = re.search(r"spacing\s*:\s*(\d+(?:\.\d+)?)", raw_args)
