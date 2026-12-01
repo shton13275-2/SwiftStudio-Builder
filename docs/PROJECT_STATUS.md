@@ -179,7 +179,7 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - C10 is the final planned evolution stage; later work is maintenance and practical improvements only, not C11+.
 
 
-## SwiftUI Mirror Preview integration (2026-12-01)
+## SwiftUI Mirror Preview fidelity update (2026-12-01)\n- Working branch `preview-fidelity-shapes`: parser/renderer added static `Rectangle`, `RoundedRectangle`, `Circle`, `Capsule`, `Ellipse`, and `Divider` nodes plus `.fill`, `.stroke`, and `.strokeBorder` static color support.\n- Windows GUI smoke test extended to check shape drawing and size handling. CI has not yet run for this branch; do not report this batch as verified until its checks complete.\n- No Swift execution; unsupported modifiers and non-static values remain approximations/diagnostics.\n\n## SwiftUI Mirror Preview integration (2026-12-01)
 - Added the local SwiftUI Mirror Preview to the Windows IDE toolbar. It opens for the active Swift source tab and refreshes after editor changes with a 600 ms debounce; tab changes trigger immediate refresh.
 - Parser and renderer are intentionally static-only. Swift code, action closures, expressions, and project build commands are not executed. Unsupported syntax is reported as a diagnostic; output is an approximation, not Apple's SwiftUI runtime.
 - Added parser/helper regression tests and a Windows Tk GUI smoke test to the Windows EXE workflow. CI outcome is pending until the new run completes.
