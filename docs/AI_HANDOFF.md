@@ -31,7 +31,7 @@ The user is a beginner and prefers direct repo edits and complete outcomes over 
 - Artifact list/download, overwrite confirmation, streaming size cap and ZIP metadata/checksum inspection.
 - Auto Track background polling.
 - Read-only Sync Preview (add/update/deletion candidates; no remote delete action).
-- SourceKit-LSP async integration with static fallback, normalization/ranking and popup UX; C0–C6 verified, C7 context-aware ranking implementation awaiting CI validation.
+- SourceKit-LSP async integration with static fallback, normalization/ranking and popup UX; C0–C7 verified; next C8 editing UX and snippet navigation.
 
 ## Verification and current blockers
 
@@ -459,3 +459,11 @@ Branch `feature/swiftui-mirror-preview`: async LSP completion integration added;
 - C7 adds syntax-only member-access context detection and weak LSP-kind ranking as tie-break after prefix ranking. No candidate filtering/type inference; unknown kinds remain, expression context keeps server ordering within prefix tiers.
 - Regression tests cover context detection, rank tiers, unknown kinds, and request-flow context. Validate Python tests, Builder CI, Windows EXE CI and inspect results before declaring C7 complete.
 - Next stage after C7 is C8; stop at C7 unless explicitly asked to continue.
+
+
+## Swift completion C7 — verified (2026-12-01)
+- C7 code commit: `706e0c04ddfe40d664e08613d8833c720a54725e` on `feature/swiftui-mirror-preview`.
+- Added conservative member-access detection and LSP-kind tie-break ranking; prefix tiers remain primary. No candidates are filtered; unknown kinds stay in list; expression context preserves server order within prefix tiers; no semantic type inference.
+- Builder CI #824 passed; Windows Executable Build #252 passed. Python regression tests and Windows EXE smoke/package checks passed.
+- C7 is complete. Next: **C8 — Completion Editing UX & Snippet Navigation**. Stop after C8 when explicitly requested; do not proceed automatically.
+- Evidence: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46548823415 and https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46548823395

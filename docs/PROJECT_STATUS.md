@@ -24,7 +24,7 @@ A Windows workflow to create/edit Swift/iOS projects, review and submit source t
 - Auto Track: background polling for a dispatched run.
 - Sync Preview: read-only additions, updates, and conservative deletion candidates; remote deletion/commit action does not exist.
 - Submission: allowlisted text and bounded binary assets, generated/credential filters, review warnings and explicit confirmation.
-- Completion: SourceKit-LSP async integration, static fallback, candidate normalization/ranking and popup UX. C0–C6 verified; C7 context-aware ranking implemented with CI validation pending. Live Windows desktop interaction remains unverified.
+- Completion: SourceKit-LSP async integration, static fallback, candidate normalization/ranking and popup UX. C0–C7 verified; next C8 editing UX and snippet navigation. Live Windows desktop interaction remains unverified.
 - Cloud targets: iOS Simulator ZIP and generic iOS-device unsigned IPA.
 - Standalone EXE: PyInstaller one-file/windowed package.
 
@@ -492,3 +492,12 @@ Async SourceKit-LSP completion adapter integrated into Tk editor; static fallbac
 - Added syntax-only member-access context detection (cursor preceded by a dot) and a conservative LSP-kind tie-break ranking for member-access context only. Prefix tiers remain primary; unknown candidate kinds are retained; expression context preserves server order within prefix tiers. This does not perform type inference or remove candidates.
 - Added regression tests for context detection, metadata-based ranking, prefix priority, stable expression ordering, and request-path context propagation.
 - C7 validation pending CI. C6 verified by Builder CI #823, Windows Probe #107, Windows Build #251 at `29818bb9`.
+
+
+## Swift completion C7 — verified (2026-12-01)
+- C7 implemented syntax-only member-access detection (cursor before dot) and weak LSP-kind ranking tie-breaks for member-access contexts. Prefix tiers stay primary; unknown kinds are retained. Expression context preserves server order within prefix tiers. No candidate filtering or type inference is performed.
+- Regression tests cover context detection, member-kind order, unknown kinds, expression stability and request-path context propagation.
+- Builder CI #824 passed (Python tests, Builder experiments, reusable Simulator build checks); Windows Executable Build #252 passed GUI smoke, packaging, executable launch smoke and upload.
+- Verified code commit: `706e0c04ddfe40d664e08613d8833c720a54725e`. Documentation status refresh commit follows separately.
+- Evidence: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46548823415 and https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46548823395
+- Next stage: **C8 — Completion Editing UX & Snippet Navigation**.
