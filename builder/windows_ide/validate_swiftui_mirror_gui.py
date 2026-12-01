@@ -78,6 +78,21 @@ def run_smoke_test():
             (Path(asset_root) / "smokeAsset.png").write_bytes(png_data)
             preview = SwiftUIMirrorPreview(root, lambda: SAMPLE, lambda: asset_root)
         root.update()
+        if preview.device_name.get() != "iPhone 16 (393 × 852)" or not preview.safe_area_enabled.get():
+            raise AssertionError("Default preview should select iPhone 16 and Safe Area.")
+        if preview.canvas.itemcget(preview.dynamic_island, "state") != "normal":
+            raise AssertionError("iPhone 16 preset should show Dynamic Island.")
+        preview.device_name.set("Generic iPhone (390 × 844)")
+        preview._resize()
+        if preview.canvas.itemcget(preview.dynamic_island, "state") != "hidden":
+            raise AssertionError("Generic device preset should not show Dynamic Island.")
+        preview.device_name.set("iPhone 16 (393 × 852)")
+        preview.safe_area_enabled.set(False)
+        preview._resize()
+        if preview.canvas.itemcget(preview.safe_area_outline, "state") != "hidden":
+            raise AssertionError("Safe-area guide must hide when toggle is disabled.")
+        preview.safe_area_enabled.set(True)
+        preview._resize()
         texts = [w.cget("text") for w in _all_widgets(preview.content_frame)
                  if isinstance(w, (tk.Label, tk.Button))]
         expected = {"Mirror smoke", "Frame trailing", "Flexible width", "Bold weight", "Half opacity", "Inherited bold", "Inherited title", "Sized container", "Flexible container", "Left", "Right", "Disabled action", "Scrollable card", "Overlay base", "Badge", "Clip shape sample"}
@@ -206,7 +221,7 @@ def run_smoke_test():
             raise AssertionError("Dark theme toggle did not change state.")
         preview.schedule_refresh(0)
         root.update()
-        print("SwiftUI Mirror GUI smoke passed: image symbol glyph/name, static shape primitives, nested stacks, static text, disabled Button, alignments, ZStack, ScrollView, theme toggle, refresh.")
+        print("SwiftUI Mirror GUI smoke passed: device presets, Safe Area, Dynamic Island/status UI, images/symbols, shapes, stacks, text, disabled Button, alignment, ZStack, ScrollView, theme toggle, refresh.")
         preview.close()
         root.update()
     finally:
