@@ -17,7 +17,7 @@ Last updated: 2026-11-29
 
 A Windows workflow to create/edit Swift/iOS projects, review and submit source to a GitHub repository, dispatch a remote macOS Xcode build, track runs, inspect logs, and download Simulator or unsigned device artifacts.
 
-## Current implementation
+## SwiftUI Mirror fidelity follow-up (2026-12-01)\n- PR #2 branch adds static shape nodes (Rectangle, RoundedRectangle, Circle, Capsule, Ellipse, Divider), static fill/stroke colors, shape background and opacity blending.\n- Windows GUI smoke checks explicit shape dimensions, drawing, and background-opacity blend.\n- PR #2 is not merged. Its first Windows smoke run failed from a syntax error introduced in the renderer; that syntax and an escaped-newline issue in the smoke fixture were corrected. Latest CI must be checked before claiming success.\n- Static mirror still does not execute Swift or match SwiftUI runtime layout/behavior.\n\n## Current implementation
 
 - SwiftUI Mirror Preview: local static parser and Tk renderer for a documented SwiftUI subset; 600 ms debounced refresh, light/dark theme, unsupported syntax diagnostics. It does not execute Swift or represent Apple's actual SwiftUI runtime.
 
