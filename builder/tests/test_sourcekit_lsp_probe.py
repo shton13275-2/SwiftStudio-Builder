@@ -73,6 +73,8 @@ class SourceKitLSPProbeTests(unittest.TestCase):
                            "}\n"
                            "protocol SwiftStudioProbeReadable { var probeValue: Int { get } }\n"
                            "struct SwiftStudioProbeBox<Value> { var value: Value }\n"
+                           "enum SwiftStudioProbeMode { case ready, paused }\n"
+                           "class SwiftStudioProbeController { var state = SwiftStudioProbeMode.ready }\n"
                            "extension String { func swiftStudioProbeExtension() -> Int { count } }\n"
                            "func swiftStudioProbeFunction() -> SwiftStudioProbeWidget { SwiftStudioProbeWidget() }\n"
                            "let swiftStudioProbeClosure: (Int) -> Int = { $0 + 1 }\n")
@@ -90,10 +92,14 @@ class SourceKitLSPProbeTests(unittest.TestCase):
                              "let probeGeneric = SwiftStudioProbeBox<Int>(value: 1)\n"
                              "let probeProtocol: SwiftStudioProbeReadable = SwiftStudioProbeWidget()\n"
                              'let probeExtension = "text".swiftStudioProbeExtension()\n'
-                             "let probeClosure = swiftStudioProbeClosure(1)\n")
-            self.assertEqual([case["name"] for case in cases], ["type_expression", "type_annotation", "type_metatype", "type_cast", "function", "property", "method", "standard", "generic_type", "protocol_type", "extension_member", "closure_symbol"])
-            self.assertEqual([case["line"] for case in cases], list(range(12)))
+                             "let probeClosure = swiftStudioProbeClosure(1)\n"
+                             "let probeClass = SwiftStudioProbeController()\n"
+                             "let probeEnumType = SwiftStudioProbeMode.ready\n"
+                             "let probeEnumCase = SwiftStudioProbeMode.r\n")
+            self.assertEqual([case["name"] for case in cases], ["type_expression", "type_annotation", "type_metatype", "type_cast", "function", "property", "method", "standard", "generic_type", "protocol_type", "extension_member", "closure_symbol", "class_type", "enum_type", "enum_case"])
+            self.assertEqual([case["line"] for case in cases], list(range(1, 16)))
             self.assertEqual([case["character"] for case in cases], [
+                len("import Swift"),
                 len("let probeTypeExpression = SwiftStudioProbeW"),
                 len("let probeTypeAnnotation: SwiftStudioProbeW"),
                 len("let probeMetatype = SwiftStudioProbeW"),
@@ -106,6 +112,9 @@ class SourceKitLSPProbeTests(unittest.TestCase):
                 len("let probeProtocol: SwiftStudioProbeR"),
                 len('let probeExtension = "text".swiftStudioProbeE'),
                 len("let probeClosure = swiftStudioProbeC"),
+                len("let probeClass = SwiftStudioProbeC"),
+                len("let probeEnumType = SwiftStudioProbeM"),
+                len("let probeEnumCase = SwiftStudioProbeMode.r"),
             ])
 
     def test_failure_line_extractor_captures_linker_errors_and_bounds_output(self):
@@ -218,7 +227,7 @@ class SourceKitLSPProbeTests(unittest.TestCase):
             self.assertEqual(main_source.read_text(encoding="utf-8"), 'let widget = swiftStudioProbeFunction()\nprint(widget.probeMethod())\n')
             completion, cases = _write_project_completion_fixture(Path(tmp))
             self.assertNotEqual(completion, main_source)
-            self.assertEqual(len(cases), 12)
+            self.assertEqual(len(cases), 15)
 
 
     def test_workspace_lsp_config_explicitly_sets_sdk_and_target(self):

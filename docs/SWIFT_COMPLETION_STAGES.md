@@ -210,10 +210,10 @@ Execute only the stage explicitly requested, and validate it before proceeding. 
 
 ### C6 — Real-project Completion Corpus & Regression Matrix
 **Goal:** extend synthetic-only tests into reproducible realistic Swift editing contexts.
-- Create an original small Swift fixture project (no copied project code) with structs/classes/enums, protocols/extensions, generics, imports, members, closures and SwiftUI patterns where supported.
-- Define completion contexts and expected candidates/insertion behavior for valid and incomplete editor snapshots; document toolchain dependencies.
-- Separate fixture build/typecheck validity from intentionally incomplete completion query contexts.
-- Run corpus through the available probe, inspect reports, and add deterministic CI regression tests.
+- Create an original small Swift fixture project (no copied project code) with structs/classes/enums, protocols/extensions, generics, imports, members, and closures. SwiftUI contexts are excluded from this Windows probe unless module support is confirmed.
+- Define completion contexts and expected candidates for valid editor snapshots: expression/type, annotation, metatype, cast, function, property, method, standard library, generic, protocol, extension member, closure symbol, class, enum type and enum case.
+- Keep declarations separate from the query fixture. Separate package build validity from completion-query context assertions.
+- Run corpus through the available Windows probe, inspect reports, and add deterministic CI regression tests.
 **Acceptance:** repeatable suite, stable assertions passing, unsupported contexts explicitly documented. Curated fixtures do not establish real-world accuracy.
 
 ### C7 — Context-aware Candidate Filtering & Ranking

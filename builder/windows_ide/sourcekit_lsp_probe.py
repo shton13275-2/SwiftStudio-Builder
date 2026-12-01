@@ -334,6 +334,8 @@ def _write_package_workspace(workspace):
         "}\n"
         "protocol SwiftStudioProbeReadable { var probeValue: Int { get } }\n"
         "struct SwiftStudioProbeBox<Value> { var value: Value }\n"
+        "enum SwiftStudioProbeMode { case ready, paused }\n"
+        "class SwiftStudioProbeController { var state = SwiftStudioProbeMode.ready }\n"
         "extension String { func swiftStudioProbeExtension() -> Int { count } }\n"
         "func swiftStudioProbeFunction() -> SwiftStudioProbeWidget { SwiftStudioProbeWidget() }\n"
         "let swiftStudioProbeClosure: (Int) -> Int = { $0 + 1 }\n",
@@ -352,6 +354,7 @@ def _write_project_completion_fixture(workspace):
     """Create valid package source with completion cursors inside full identifiers."""
     path = workspace / "Sources" / "App" / "CompletionProbe.swift"
     lines = [
+        "import Swift",
         "let probeTypeExpression = SwiftStudioProbeWidget()",
         "let probeTypeAnnotation: SwiftStudioProbeWidget = SwiftStudioProbeWidget()",
         "let probeMetatype = SwiftStudioProbeWidget.self",
@@ -364,20 +367,26 @@ def _write_project_completion_fixture(workspace):
         "let probeProtocol: SwiftStudioProbeReadable = SwiftStudioProbeWidget()",
         'let probeExtension = "text".swiftStudioProbeExtension()',
         "let probeClosure = swiftStudioProbeClosure(1)",
+        "let probeClass = SwiftStudioProbeController()",
+        "let probeEnumType = SwiftStudioProbeMode.ready",
+        "let probeEnumCase = SwiftStudioProbeMode.r",
     ]
     cases = [
-        {"name": "type_expression", "line": 0, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
+        {"name": "type_expression", "line": 4, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
         {"name": "type_annotation", "line": 1, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
         {"name": "type_metatype", "line": 2, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
         {"name": "type_cast", "line": 3, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
-        {"name": "function", "line": 4, "prefix": "swiftStudioProbeF", "expected": "swiftStudioProbeFunction"},
-        {"name": "property", "line": 5, "prefix": "SwiftStudioProbeWidget().probeV", "expected": "probeValue"},
-        {"name": "method", "line": 6, "prefix": "SwiftStudioProbeWidget().probeM", "expected": "probeMethod"},
-        {"name": "standard", "line": 7, "prefix": "pri", "expected": "print("},
-        {"name": "generic_type", "line": 8, "prefix": "SwiftStudioProbeB", "expected": "SwiftStudioProbeBox"},
-        {"name": "protocol_type", "line": 9, "prefix": "SwiftStudioProbeR", "expected": "SwiftStudioProbeReadable"},
-        {"name": "extension_member", "line": 10, "prefix": '"text".swiftStudioProbeE', "expected": "swiftStudioProbeExtension"},
-        {"name": "closure_symbol", "line": 11, "prefix": "swiftStudioProbeC", "expected": "swiftStudioProbeClosure"},
+        {"name": "function", "line": 5, "prefix": "swiftStudioProbeF", "expected": "swiftStudioProbeFunction"},
+        {"name": "property", "line": 6, "prefix": "SwiftStudioProbeWidget().probeV", "expected": "probeValue"},
+        {"name": "method", "line": 7, "prefix": "SwiftStudioProbeWidget().probeM", "expected": "probeMethod"},
+        {"name": "standard", "line": 8, "prefix": "pri", "expected": "print("},
+        {"name": "generic_type", "line": 9, "prefix": "SwiftStudioProbeB", "expected": "SwiftStudioProbeBox"},
+        {"name": "protocol_type", "line": 10, "prefix": "SwiftStudioProbeR", "expected": "SwiftStudioProbeReadable"},
+        {"name": "extension_member", "line": 11, "prefix": '"text".swiftStudioProbeE', "expected": "swiftStudioProbeExtension"},
+        {"name": "closure_symbol", "line": 12, "prefix": "swiftStudioProbeC", "expected": "swiftStudioProbeClosure"},
+        {"name": "class_type", "line": 13, "prefix": "SwiftStudioProbeC", "expected": "SwiftStudioProbeController"},
+        {"name": "enum_type", "line": 14, "prefix": "SwiftStudioProbeM", "expected": "SwiftStudioProbeMode"},
+        {"name": "enum_case", "line": 15, "prefix": "SwiftStudioProbeMode.r", "expected": "ready"},
     ]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     for case in cases:

@@ -59,6 +59,11 @@ Builder CI #569 completed successfully, including all configured tests and build
 - Full UI responsive behavior during slow network requests.
 - Signed/device installation; this is intentionally excluded.
 
+## Swift completion C6 — in progress
+- Expanded the Windows SourceKit-LSP probe corpus to 15 completion contexts across standard/project symbols, generic types, protocol, extension member, closure, class, enum type and enum case; a separate SwiftPM source declares the symbols and the query file includes explicit `import Swift`.
+- Deterministic tests assert generated source, context names, line/cursor offsets and case count. C6 acceptance remains pending Builder CI and the Windows probe report.
+- SwiftUI module completion is not in this Windows corpus; no claim of semantic/type-aware completion or live Windows desktop validation.
+
 ## Accelerated development workflow
 
 - Added [Accelerated Development](ACCELERATED_DEVELOPMENT.md) policy: batch coherent changes, use tiered verification, parallelize independent work, and prioritize release scope.

@@ -62,6 +62,9 @@ Open priorities:
 6. Validate interactive Windows runtime when available.
 7. Refactor monolithic Tkinter UI gradually with regression tests.
 
+## C6 probe corpus (in progress)
+- Current Windows completion probe covers 15 contexts in a synthetic package. SwiftUI framework contexts are excluded until toolchain support is verified; the stage is pending CI/probe evidence.
+
 ## Accelerated development mode
 
 Read [ACCELERATED_DEVELOPMENT.md](ACCELERATED_DEVELOPMENT.md). Batch related implementation/tests/docs, proceed across independent work without repeatedly waiting for user direction, parallelize non-overlapping tasks, use focused checks while coding and full CI at batch/release gates. CI is now path-filtered to skip docs-only Builder CI runs, and Python unit tests run in parallel with build/package jobs. Never report unverified checks as passed. Keep release scope focused; avoid merging to main without explicit request.
