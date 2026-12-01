@@ -7,6 +7,8 @@ on:
       - "builder/**"
       - "requirements-build-windows.txt"
       - ".github/workflows/windows-exe.yml"
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
