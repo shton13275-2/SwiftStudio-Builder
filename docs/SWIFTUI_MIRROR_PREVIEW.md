@@ -154,3 +154,5 @@ Keep the parser/model separate from UI. Initial normalized nodes are data-only (
 
 ## GUI smoke test layout caveat
 - The CI GUI smoke intentionally withdraws the root window; widget widths can remain at 1 px before mapping. Text wrap assertions now compare against the shared helper output instead of assuming a realized viewport width, while unit tests verify actual width calculations.
+
+- Corrected the launch-error dialog's newline formatting so the exception appears on separate lines rather than as escaped characters.

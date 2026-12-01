@@ -276,3 +276,5 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 
 ## GUI smoke test correction
 - CI runs the Tk smoke test with a withdrawn root, so initial parent viewport widths can be unrealized (1 px). Corrected the wrap assertion to compare with the shared adaptive helper rather than incorrectly requiring wraplength to be <= current mapped width.
+
+- Corrected the preview launch-error dialog line breaks.

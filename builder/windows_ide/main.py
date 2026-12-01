@@ -189,7 +189,7 @@ class SwiftStudioApp:
                     except tk.TclError:
                         pass
             self._mirror_preview = None
-            messagebox.showerror("SwiftUI Mirror failed to open", f"Preview initialization failed:\\n\\n{exc}")
+            messagebox.showerror("SwiftUI Mirror failed to open", f"Preview initialization failed:\n\n{exc}")
 
     def _check_sourcekit_lsp(self):
         path = detect_sourcekit_lsp()

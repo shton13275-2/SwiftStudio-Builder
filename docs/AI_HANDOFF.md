@@ -255,3 +255,5 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 
 ## GUI smoke wrap assertion
 - The smoke test root is withdrawn; widths may not be mapped yet. Compare wraplength to helper result, not raw width limit, then rerun Windows GUI smoke.
+
+- Launch exception dialog now uses readable line breaks.
