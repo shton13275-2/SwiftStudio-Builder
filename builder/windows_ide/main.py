@@ -75,6 +75,7 @@ class SwiftStudioApp:
         self.cloud_track_button.pack(side="left", padx=3)
         ttk.Button(toolbar, text="Check Swift LSP", command=self._check_sourcekit_lsp).pack(side="left", padx=3)
         ttk.Button(toolbar, text="Completion Metrics", command=self._show_completion_metrics).pack(side="left", padx=3)
+        ttk.Button(toolbar, text="Export Metrics", command=self._export_completion_metrics).pack(side="left", padx=3)
 
         split = ttk.Panedwindow(self.root, orient="horizontal")
         split.pack(fill="both", expand=True)
@@ -294,6 +295,27 @@ class SwiftStudioApp:
             )
         lines.extend(["", "Measurements are local observations, not CI pass/fail thresholds."])
         messagebox.showinfo("Completion Metrics", "\n".join(lines))
+
+    def _export_completion_metrics(self):
+        report = self._completion_metrics.snapshot()
+        if not report.get("stages"):
+            messagebox.showinfo("Export Completion Metrics", "No completion timing samples have been recorded yet.")
+            return
+        destination = filedialog.asksaveasfilename(
+            parent=self.root,
+            title="Export Completion Metrics",
+            initialfile="swiftstudio-completion-metrics.json",
+            defaultextension=".json",
+            filetypes=[("JSON report", "*.json"), ("All files", "*.*")],
+        )
+        if not destination:
+            return
+        try:
+            Path(destination).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        except OSError as exc:
+            messagebox.showerror("Export Completion Metrics", str(exc), parent=self.root)
+            return
+        messagebox.showinfo("Export Completion Metrics", f"Saved performance report:\\n{destination}", parent=self.root)
 
     def _insert_completion(self):
         if not self._completion_editor or not self._completion_list:
