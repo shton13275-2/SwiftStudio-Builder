@@ -107,3 +107,11 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Added a unit test asserting this separation.
 - Latest commits pushed to main; CI for the fix must be inspected before marking it verified.
 - C9 remains incomplete until Windows SourceKit-LSP typecheck and nonempty completion succeed. C10 remains not started.
+
+
+## C9 Windows SourceKit-LSP prerequisite repair (2026-12-01)
+- Verified the previous live probe failed: Swift compiler could not load the Windows standard library and SourceKit-LSP returned 0 completion items.
+- The Windows runner image was Windows Server 2025 / `windows-2025-vs2026`; the probe installed Swift Toolchain but did not explicitly install Swift.org's documented Windows platform dependencies.
+- Updated the probe workflow to install Visual Studio 2022 Community with the documented MSVC x64/x86, ARM64, and Windows SDK 22621 components before Swift; timeout is 60 minutes.
+- Added a step to locate the Swift Windows SDK at the documented install path and set `SDKROOT` for later steps when found.
+- This is a corrective environment change, not yet verified successful: inspect the new Actions run for dependency installation, SDKROOT detection, typecheck, and nonempty completion. C9 remains incomplete until both checks pass; GUI/device checks remain separate.
