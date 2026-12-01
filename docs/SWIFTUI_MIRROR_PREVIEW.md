@@ -89,3 +89,10 @@ Keep the parser/model separate from UI. Initial normalized nodes are data-only (
 
 ### Stage 4 smoke-test follow-up (2026-12-01)
 - Latest Windows GUI smoke run failed because PNG fixture byte literals were double-escaped and wrote text instead of binary PNG bytes. Corrected the fixture source to use normal Python byte escapes in commit `ef29870`; rerun CI before declaring Stage 4 verified.
+
+
+## Stage 5.3 — Spacer and stack-axis expansion (implemented; CI pending)
+- The preview root now fills the available device content viewport, giving flexible layouts a bounded area to expand within.
+- Static `Spacer()` nodes expand along their parent stack's main axis: vertical in VStack/LazyVStack, horizontal in HStack/LazyHStack. Multiple spacers share available pack expansion approximately.
+- GUI smoke coverage checks vertical and horizontal Spacer fill/expand configuration.
+- This remains Tk pack geometry, not SwiftUI layout negotiation. Flexible spacing, alignment, intrinsic sizes, and nested frames can differ from native SwiftUI.
