@@ -204,3 +204,10 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 
 ### Second Stage 4 smoke-fixture correction (2026-12-01)
 - CI on head `7029a62` failed the Windows GUI smoke assertion because the fixture PNG byte literals were double-escaped (the file contained literal `\\x..` text, not binary escape bytes). The fixture now uses proper Python byte escapes (`\\x..`) to generate valid PNG data; commit `ef29870` fixes the test fixture. Re-run both checks and verify before claiming Stage 4 passes.
+
+
+## SwiftUI Mirror Preview Stage 5.3 (2026-12-01)
+- Implemented root viewport fill and axis-aware Spacer expansion in the PR #6 branch.
+- VStack/LazyVStack Spacer expands vertically; HStack/LazyHStack Spacer expands horizontally.
+- Added GUI smoke fixtures/assertions for both directions. CI has not yet verified this update.
+- PR #6 now includes stages 5.1, 5.2, and 5.3; do not merge before both configured checks pass.
