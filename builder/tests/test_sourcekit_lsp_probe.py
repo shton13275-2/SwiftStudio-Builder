@@ -67,11 +67,15 @@ class SourceKitLSPProbeTests(unittest.TestCase):
             self.assertEqual(main_source.read_text(encoding="utf-8"),
                            'let widget = swiftStudioProbeFunction()\nprint(widget.probeMethod())\n')
             self.assertEqual(symbols.read_text(encoding="utf-8"),
-                           "struct SwiftStudioProbeWidget {\n"
+                           "struct SwiftStudioProbeWidget: SwiftStudioProbeReadable {\n"
                            "    var probeValue: Int = 7\n"
                            "    func probeMethod() -> String { \"project-method\" }\n"
                            "}\n"
-                           "func swiftStudioProbeFunction() -> SwiftStudioProbeWidget { SwiftStudioProbeWidget() }\n")
+                           "protocol SwiftStudioProbeReadable { var probeValue: Int { get } }\n"
+                           "struct SwiftStudioProbeBox<Value> { var value: Value }\n"
+                           "extension String { func swiftStudioProbeExtension() -> Int { count } }\n"
+                           "func swiftStudioProbeFunction() -> SwiftStudioProbeWidget { SwiftStudioProbeWidget() }\n"
+                           "let swiftStudioProbeClosure: (Int) -> Int = { $0 + 1 }\n")
             self.assertEqual(fixture.name, "CompletionProbe.swift")
             self.assertEqual(fixture.parent.name, "App")
             self.assertEqual(fixture.read_text(encoding="utf-8"),
@@ -82,9 +86,13 @@ class SourceKitLSPProbeTests(unittest.TestCase):
                              "let probeFunction = swiftStudioProbeFunction()\n"
                              "let probeProperty = SwiftStudioProbeWidget().probeValue\n"
                              "let probeMethod = SwiftStudioProbeWidget().probeMethod()\n"
-                             'let probeStandard = print("completion probe")\n')
-            self.assertEqual([case["name"] for case in cases], ["type_expression", "type_annotation", "type_metatype", "type_cast", "function", "property", "method", "standard"])
-            self.assertEqual([case["line"] for case in cases], list(range(8)))
+                             'let probeStandard = print("completion probe")\n'
+                             "let probeGeneric = SwiftStudioProbeBox<Int>(value: 1)\n"
+                             "let probeProtocol: SwiftStudioProbeReadable = SwiftStudioProbeWidget()\n"
+                             'let probeExtension = "text".swiftStudioProbeExtension()\n'
+                             "let probeClosure = swiftStudioProbeClosure(1)\n")
+            self.assertEqual([case["name"] for case in cases], ["type_expression", "type_annotation", "type_metatype", "type_cast", "function", "property", "method", "standard", "generic_type", "protocol_type", "extension_member", "closure_symbol"])
+            self.assertEqual([case["line"] for case in cases], list(range(12)))
             self.assertEqual([case["character"] for case in cases], [
                 len("let probeTypeExpression = SwiftStudioProbeW"),
                 len("let probeTypeAnnotation: SwiftStudioProbeW"),
@@ -94,6 +102,10 @@ class SourceKitLSPProbeTests(unittest.TestCase):
                 len("let probeProperty = SwiftStudioProbeWidget().probeV"),
                 len("let probeMethod = SwiftStudioProbeWidget().probeM"),
                 len("let probeStandard = pri"),
+                len("let probeGeneric = SwiftStudioProbeB"),
+                len("let probeProtocol: SwiftStudioProbeR"),
+                len('let probeExtension = "text".swiftStudioProbeE'),
+                len("let probeClosure = swiftStudioProbeC"),
             ])
 
     def test_failure_line_extractor_captures_linker_errors_and_bounds_output(self):
@@ -206,7 +218,7 @@ class SourceKitLSPProbeTests(unittest.TestCase):
             self.assertEqual(main_source.read_text(encoding="utf-8"), 'let widget = swiftStudioProbeFunction()\nprint(widget.probeMethod())\n')
             completion, cases = _write_project_completion_fixture(Path(tmp))
             self.assertNotEqual(completion, main_source)
-            self.assertEqual(len(cases), 8)
+            self.assertEqual(len(cases), 12)
 
 
     def test_workspace_lsp_config_explicitly_sets_sdk_and_target(self):

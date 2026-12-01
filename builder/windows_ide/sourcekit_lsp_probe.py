@@ -328,11 +328,15 @@ def _write_package_workspace(workspace):
     )
     project_symbols = source_dir / "ProjectSymbols.swift"
     project_symbols.write_text(
-        "struct SwiftStudioProbeWidget {\n"
+        "struct SwiftStudioProbeWidget: SwiftStudioProbeReadable {\n"
         "    var probeValue: Int = 7\n"
         "    func probeMethod() -> String { \"project-method\" }\n"
         "}\n"
-        "func swiftStudioProbeFunction() -> SwiftStudioProbeWidget { SwiftStudioProbeWidget() }\n",
+        "protocol SwiftStudioProbeReadable { var probeValue: Int { get } }\n"
+        "struct SwiftStudioProbeBox<Value> { var value: Value }\n"
+        "extension String { func swiftStudioProbeExtension() -> Int { count } }\n"
+        "func swiftStudioProbeFunction() -> SwiftStudioProbeWidget { SwiftStudioProbeWidget() }\n"
+        "let swiftStudioProbeClosure: (Int) -> Int = { $0 + 1 }\n",
         encoding="utf-8",
     )
     build_source = source_dir / "main.swift"
@@ -356,6 +360,10 @@ def _write_project_completion_fixture(workspace):
         "let probeProperty = SwiftStudioProbeWidget().probeValue",
         "let probeMethod = SwiftStudioProbeWidget().probeMethod()",
         'let probeStandard = print("completion probe")',
+        "let probeGeneric = SwiftStudioProbeBox<Int>(value: 1)",
+        "let probeProtocol: SwiftStudioProbeReadable = SwiftStudioProbeWidget()",
+        'let probeExtension = "text".swiftStudioProbeExtension()',
+        "let probeClosure = swiftStudioProbeClosure(1)",
     ]
     cases = [
         {"name": "type_expression", "line": 0, "prefix": "SwiftStudioProbeW", "expected": "SwiftStudioProbeWidget"},
@@ -366,6 +374,10 @@ def _write_project_completion_fixture(workspace):
         {"name": "property", "line": 5, "prefix": "SwiftStudioProbeWidget().probeV", "expected": "probeValue"},
         {"name": "method", "line": 6, "prefix": "SwiftStudioProbeWidget().probeM", "expected": "probeMethod"},
         {"name": "standard", "line": 7, "prefix": "pri", "expected": "print("},
+        {"name": "generic_type", "line": 8, "prefix": "SwiftStudioProbeB", "expected": "SwiftStudioProbeBox"},
+        {"name": "protocol_type", "line": 9, "prefix": "SwiftStudioProbeR", "expected": "SwiftStudioProbeReadable"},
+        {"name": "extension_member", "line": 10, "prefix": '"text".swiftStudioProbeE', "expected": "swiftStudioProbeExtension"},
+        {"name": "closure_symbol", "line": 11, "prefix": "swiftStudioProbeC", "expected": "swiftStudioProbeClosure"},
     ]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     for case in cases:

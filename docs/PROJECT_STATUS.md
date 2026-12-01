@@ -1,6 +1,6 @@
 # Project Status and Goal
 
-Last updated: 2026-11-30
+Last updated: 2026-12-01
 
 ## Project identity
 
@@ -24,7 +24,7 @@ A Windows workflow to create/edit Swift/iOS projects, review and submit source t
 - Auto Track: background polling for a dispatched run.
 - Sync Preview: read-only additions, updates, and conservative deletion candidates; remote deletion/commit action does not exist.
 - Submission: allowlisted text and bounded binary assets, generated/credential filters, review warnings and explicit confirmation.
-- Completion: static fallback candidate popup. SourceKit-LSP executable detection is available; LSP transport groundwork is not connected to editor.
+- Completion: SourceKit-LSP async integration, static fallback, candidate normalization/ranking and popup UX. C0–C5 verified; C6 corpus expansion is in progress. Live Windows desktop interaction remains unverified.
 - Cloud targets: iOS Simulator ZIP and generic iOS-device unsigned IPA.
 - Standalone EXE: PyInstaller one-file/windowed package.
 
@@ -68,7 +68,7 @@ Builder CI #569 completed successfully, including all configured tests and build
 
 1. Verify latest Builder CI for accelerated-development changes and the current SwiftUI Mirror batch.
 2. Verify latest Windows EXE build and flexible-frame GUI smoke.
-3. C1 project-symbol completion verification passed in Probe #92. Next: investigate C2 indexing-preparation failure, then C3 editor integration; keep static fallback until integrated.
+3. Swift completion C0–C5 are complete. Current work is C6 real-project completion corpus/regression matrix. The Windows probe checks a synthetic package; live desktop LSP completion remains unverified.
 4. Workflow files are now shown in a restricted tree view and prominently flagged in source review; verify CI.
 5. Pin reusable workflow/tool versions or define a versioned release/update policy.
 6. Validate interactive Windows runtime when available.

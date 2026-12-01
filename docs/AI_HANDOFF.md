@@ -31,7 +31,7 @@ The user is a beginner and prefers direct repo edits and complete outcomes over 
 - Artifact list/download, overwrite confirmation, streaming size cap and ZIP metadata/checksum inspection.
 - Auto Track background polling.
 - Read-only Sync Preview (add/update/deletion candidates; no remote delete action).
-- Static fallback completion. SourceKit-LSP detection exists; client transport is groundwork and not connected to editor.
+- SourceKit-LSP async integration with static fallback, normalization/ranking and popup UX; C0–C5 verified, C6 corpus expansion in progress.
 
 ## Verification and current blockers
 
@@ -55,7 +55,7 @@ Audit fixes committed:
 
 Open priorities:
 1. Verify the latest audit Builder CI.
-2. Continue SourceKit-LSP diagnosis; keep static fallback until actual nonempty completions succeed.
+2. Execute C6 real-project completion corpus/regression matrix, then C7–C10 bounded quality stages; live Windows desktop validation remains separate.
 3. GitHub Connect verification/branch listing, source commit, dispatch, run/artifact checks, and download/inspection are now worker-based. Detailed progress/cancellation UI remains outstanding.
 4. Workflow review visibility implemented: restricted `.github/workflows` tree view and `WORKFLOW CONFIG` warnings in source review; verify CI.
 5. Pin reusable workflow/tool versions or establish a versioned release policy.

@@ -75,7 +75,7 @@ For each requested stage:
 8. Stop at stage boundary and summarize. Continue only if the user asked for multiple stages or says to continue.
 
 ## Current stage pointer
-C0–C5 are complete and verified to their documented scope. **Next stage: C6 — Real-project Completion Corpus & Regression Matrix.** LSP editor integration is implemented and CI-verified, but live Windows desktop interaction with Swift/SourceKit-LSP remains unverified. Semantic/type-aware ranking is not established. Static fallback remains available.
+C0–C5 are complete and verified to their documented scope. **Current stage: C6 — Real-project Completion Corpus & Regression Matrix (in progress).** LSP editor integration is implemented and CI-verified, but live Windows desktop interaction with Swift/SourceKit-LSP remains unverified. Semantic/type-aware ranking is not established. Static fallback remains available.
 
 
 ### C1 diagnostic note — Probe #74 (2026-11-30)
