@@ -328,17 +328,17 @@ def _write_package_workspace(workspace):
     )
     project_symbols = source_dir / "ProjectSymbols.swift"
     project_symbols.write_text(
-        "struct SwiftStudioProbeWidget: SwiftStudioProbeReadable {\n"
+        "struct SwiftStudioProbeWidget: SwiftStudioProbeReadable, Sendable {\n"
         "    var probeValue: Int = 7\n"
         "    func probeMethod() -> String { \"project-method\" }\n"
         "}\n"
-        "protocol SwiftStudioProbeReadable { var probeValue: Int { get } }\n"
-        "struct SwiftStudioProbeBox<Value> { var value: Value }\n"
+        "protocol SwiftStudioProbeReadable: Sendable { var probeValue: Int { get } }\n"
+        "struct SwiftStudioProbeBox<Value: Sendable>: Sendable { var value: Value }\n"
         "enum SwiftStudioProbeMode { case ready, paused }\n"
-        "class SwiftStudioProbeController { var state = SwiftStudioProbeMode.ready }\n"
+        "final class SwiftStudioProbeController: Sendable { let state = SwiftStudioProbeMode.ready }\n"
         "extension String { func swiftStudioProbeExtension() -> Int { count } }\n"
         "func swiftStudioProbeFunction() -> SwiftStudioProbeWidget { SwiftStudioProbeWidget() }\n"
-        "let swiftStudioProbeClosure: (Int) -> Int = { $0 + 1 }\n",
+        "let swiftStudioProbeClosure: @Sendable (Int) -> Int = { $0 + 1 }\n",
         encoding="utf-8",
     )
     build_source = source_dir / "main.swift"

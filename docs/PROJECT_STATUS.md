@@ -73,7 +73,7 @@ Builder CI #569 completed successfully, including all configured tests and build
 
 1. Verify latest Builder CI for accelerated-development changes and the current SwiftUI Mirror batch.
 2. Verify latest Windows EXE build and flexible-frame GUI smoke.
-3. Swift completion C0–C5 are complete. Current work is C6 real-project completion corpus/regression matrix. The Windows probe checks a synthetic package; live desktop LSP completion remains unverified.
+3. Swift completion C0–C5 are complete. C6 probe #106: all 15 completion checks passed, but package build/indexing failed due Swift 6.4 concurrency safety (`Sendable`) errors in synthetic global declarations. Fixture fix committed, rerun pending. The Windows probe checks a synthetic package; live desktop LSP completion remains unverified.
 4. Workflow files are now shown in a restricted tree view and prominently flagged in source review; verify CI.
 5. Pin reusable workflow/tool versions or define a versioned release/update policy.
 6. Validate interactive Windows runtime when available.

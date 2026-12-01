@@ -209,6 +209,7 @@ C0–C5 are complete and verified to their documented scope. **Current stage: C6
 Execute only the stage explicitly requested, and validate it before proceeding. Preserve static fallback; do not claim semantic/type-aware or live desktop behavior without evidence.
 
 ### C6 — Real-project Completion Corpus & Regression Matrix
+**Latest probe:** all 15 completion quality assertions passed. Package build/index preparation failed because synthetic global symbols lacked Swift 6.4 concurrency-safe `Sendable` declarations. Fixture adjusted accordingly; rerun pending.
 **Goal:** extend synthetic-only tests into reproducible realistic Swift editing contexts.
 - Create an original small Swift fixture project (no copied project code) with structs/classes/enums, protocols/extensions, generics, imports, members, and closures. SwiftUI contexts are excluded from this Windows probe unless module support is confirmed.
 - Define completion contexts and expected candidates for valid editor snapshots: expression/type, annotation, metatype, cast, function, property, method, standard library, generic, protocol, extension member, closure symbol, class, enum type and enum case.

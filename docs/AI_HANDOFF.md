@@ -63,7 +63,7 @@ Open priorities:
 7. Refactor monolithic Tkinter UI gradually with regression tests.
 
 ## C6 probe corpus (in progress)
-- Current Windows completion probe covers 15 contexts in a synthetic package. SwiftUI framework contexts are excluded until toolchain support is verified; the stage is pending CI/probe evidence.
+- Current Windows completion probe covers 15 contexts in a synthetic package. Probe #106: 15 candidate quality checks passed, but the package build/index check failed on Swift 6.4 concurrency-safety (`Sendable`) diagnostics. Fixture updated to use Sendable-safe declarations; rerun required. SwiftUI framework contexts are excluded until toolchain support is verified; the stage is pending CI/probe evidence.
 
 ## Accelerated development mode
 
