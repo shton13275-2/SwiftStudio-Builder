@@ -82,3 +82,6 @@ Keep the parser/model separate from UI. Initial normalized nodes are data-only (
 
 ### Stage 4 CI fixture fix (2026-12-01)
 - First Windows GUI smoke run failed in fixture setup (`PhotoImage.save` is unavailable). The smoke fixture now writes a valid tiny PNG directly from embedded bytes, without extra dependencies. Rerun CI; Stage 4 remains pending until verified.
+
+### Second Stage 4 smoke-fixture correction (2026-12-01)
+- The previous correction did not replace the fixture lines; CI log confirmed `PhotoImage.save()` was still called. This has now been corrected directly: the GUI smoke test builds a valid 1×1 RGBA PNG using standard-library `struct` and `zlib`, then writes it as bytes. Verify the new CI run before claiming Stage 4 passes.
