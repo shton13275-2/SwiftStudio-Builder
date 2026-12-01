@@ -142,7 +142,7 @@ A milestone is complete only after implementation, tests, documentation, and rel
 - C10 is the final planned evolution stage. After C10, maintenance and practical improvements only; no C11+ stage is planned.
 
 
-## SwiftUI Mirror Preview (2026-12-01)
+## SwiftUI Mirror Preview fidelity follow-up\n- [x] Static shape node parsing for Rectangle, RoundedRectangle, Circle, Capsule, Ellipse and Divider.\n- [x] Static fill/stroke color capture and Tk Canvas drawing.\n- [x] Windows GUI smoke test coverage added.\n- [ ] Validate branch CI before merging.\n- [ ] Interactive Windows desktop validation remains pending.\n\n## SwiftUI Mirror Preview (2026-12-01)
 - [x] Static parser/model and regression tests for the supported SwiftUI subset.
 - [x] Tkinter renderer, light/dark theme toggle, diagnostics and approximate device canvas.
 - [x] IDE toolbar integration for the active Swift tab, 600 ms debounced editor refresh and tab-switch refresh.
