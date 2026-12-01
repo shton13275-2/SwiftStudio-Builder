@@ -240,3 +240,10 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 
 ## PR #6 runtime init bug verified
 - Windows GUI smoke failed with `AttributeError: SwiftUIMirrorPreview has no attribute _toggle_always_on_top` during Checkbutton construction. Add/keep method and rerun Windows smoke before user testing.
+
+
+## PR #6 post-incident code audit
+- Focused review found the adaptive-wrap helper's tests were not testing the renderer's actual formula. Renderer now calls the helper directly.
+- Narrow containers now use a wrap width capped to available parent width instead of an 80 px floor.
+- GUI smoke now exercises error placeholder and recovery path by injecting a render exception.
+- Check latest CI before user testing.

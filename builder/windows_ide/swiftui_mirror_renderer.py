@@ -9,7 +9,7 @@ except ImportError:
 
 
 try:
-    from .swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph as _symbol_glyph, resolve_image_asset as _resolve_image_asset, device_preview_geometry as _device_preview_geometry, DEVICE_PRESETS as _DEVICE_PRESETS, capsule_polygon_points as _capsule_polygon_points
+    from .swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph as _symbol_glyph, resolve_image_asset as _resolve_image_asset, device_preview_geometry as _device_preview_geometry, DEVICE_PRESETS as _DEVICE_PRESETS, capsule_polygon_points as _capsule_polygon_points, adaptive_text_wrap_width as _adaptive_text_wrap_width
 except ImportError:
     from swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph as _symbol_glyph, resolve_image_asset as _resolve_image_asset, device_preview_geometry as _device_preview_geometry, DEVICE_PRESETS as _DEVICE_PRESETS, capsule_polygon_points as _capsule_polygon_points
 
@@ -133,7 +133,7 @@ class SwiftUIMirrorPreview:
         def update_wrap(event=None):
             width = parent.winfo_width()
             if width > 1:
-                widget.configure(wraplength=max(80, min(300, width - 16)))
+                widget.configure(wraplength=_adaptive_text_wrap_width(width))
         update_wrap()
         parent.bind("<Configure>", update_wrap, add="+")
 
@@ -194,7 +194,7 @@ class SwiftUIMirrorPreview:
                 self.content_frame.pack_propagate(False)
                 tk.Label(
                     self.content_frame,
-                    text="Preview rendering failed\\n\\n" + str(exc)[:500],
+                    text="Preview rendering failed\n\n" + str(exc)[:500],
                     background=bg, foreground=fg, justify="center", wraplength=280,
                 ).pack(expand=True, padx=12, pady=12)
                 self.status.set("Preview rendering error — source remains editable")

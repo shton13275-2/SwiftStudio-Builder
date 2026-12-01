@@ -125,6 +125,23 @@ def run_smoke_test():
         preview._resize()
         if preview.canvas.itemcget(preview.safe_area_outline, "state") != "hidden":
             raise AssertionError("Safe-area guide must hide when toggle is disabled.")
+        # Regression: renderer failures should be surfaced, not leave a blank window.
+        original_source = preview.get_source
+        preview.get_source = lambda: (_ for _ in ()).throw(RuntimeError("forced smoke render failure"))
+        preview.refresh()
+        if "rendering error" not in preview.status.get().lower():
+            raise AssertionError("A render exception should update preview status to an error state.")
+        if "forced smoke render failure" not in preview.diagnostics.get():
+            raise AssertionError("Render exception text should be visible in diagnostics.")
+        error_labels = [w for w in _all_widgets(preview.content_frame)
+                        if isinstance(w, tk.Label) and "Preview rendering failed" in w.cget("text")]
+        if not error_labels or "forced smoke render failure" not in error_labels[0].cget("text"):
+            raise AssertionError("Render exception should be shown in the preview error placeholder.")
+        preview.get_source = original_source
+        preview.refresh()
+        if "rendering error" in preview.status.get().lower():
+            raise AssertionError("Preview should recover after restoring valid source.");
+
         preview.safe_area_enabled.set(True)
         preview._resize()
         root_text = next(w for w in _all_widgets(preview.content_frame) if isinstance(w, tk.Label) and w.cget("text") == "Mirror smoke")

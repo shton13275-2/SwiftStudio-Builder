@@ -197,7 +197,7 @@ def capsule_polygon_points(x, y, width, height, segments=12):
     return points
 
 
-def adaptive_text_wrap_width(container_width, horizontal_padding=16, minimum=80, maximum=300):
+def adaptive_text_wrap_width(container_width, horizontal_padding=16, minimum=1, maximum=300):
     """Calculate a Tk text wrap width from the available container width."""
     try:
         width = int(container_width)

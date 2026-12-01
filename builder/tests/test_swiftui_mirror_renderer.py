@@ -39,7 +39,8 @@ class SwiftUIMirrorRendererHelperTests(unittest.TestCase):
     def test_adaptive_text_wrap_width_tracks_container(self):
         self.assertEqual(adaptive_text_wrap_width(250), 234)
         self.assertEqual(adaptive_text_wrap_width(120), 104)
-        self.assertEqual(adaptive_text_wrap_width(60), 80)
+        self.assertEqual(adaptive_text_wrap_width(60), 44)
+        self.assertEqual(adaptive_text_wrap_width(12), 1)
         self.assertEqual(adaptive_text_wrap_width(500), 300)
         self.assertEqual(adaptive_text_wrap_width(None), 300)
 

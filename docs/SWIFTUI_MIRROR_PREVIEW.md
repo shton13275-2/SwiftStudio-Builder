@@ -137,3 +137,10 @@ Keep the parser/model separate from UI. Initial normalized nodes are data-only (
 
 ## Verified runtime initialization fix
 - Windows CI log identified the blank-window root cause: the Always-on-top checkbox callback referenced a method that was not implemented. The missing callback has now been added; verify GUI smoke again.
+
+
+## Audit follow-up (2026-12-01)
+- Reviewed PR #6 renderer/helper/test changes after the blank-window incident. Found the adaptive wrap helper was tested but the renderer duplicated the logic, and the 80 px minimum could exceed narrow parent widths.
+- Renderer now uses the tested helper and the wrap width is bounded to the available width. GUI smoke now injects a rendering exception, verifies visible error status/diagnostics/placeholder, then verifies recovery with valid source.
+- Fixed the render-error placeholder newline escaping so the error text is formatted across lines.
+- Verification is pending on the updated PR head.

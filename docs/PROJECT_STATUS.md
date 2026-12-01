@@ -260,3 +260,10 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 ## PR #6 runtime initialization fix (2026-12-01)
 - Verified the failed Windows GUI smoke log: `SwiftUIMirrorPreview.__init__` referenced `_toggle_always_on_top`, but the method was missing, causing `AttributeError` before the preview UI could finish constructing. This explains the user's blank preview screenshot.
 - Added the missing method to apply the Tk `-topmost` attribute and safely reset the checkbox if unsupported. CI rerun is pending.
+
+
+## PR #6 focused audit follow-up (2026-12-01)
+- Review found a test/code divergence: `adaptive_text_wrap_width` was unit-tested but the renderer used a separate inline formula. The renderer now calls the tested helper.
+- Fixed narrow-view wrapping: wrap length no longer has an 80 px floor that can exceed the parent width.
+- Added Windows GUI regression coverage for renderer exception display and recovery; corrected the error-placeholder line breaks.
+- New CI verification pending.

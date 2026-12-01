@@ -251,3 +251,10 @@ A milestone is complete only after implementation, tests, documentation, and rel
 - Stage 5.1–5.4, adaptive text wrapping, and Dynamic Island silhouette refinement are implemented; automated CI passed on `6c8cea5`.
 - Fixed direct-import fallback helper import after reviewing portability path.
 - Manual Windows visual confirmation remains; next practical fidelity candidate is frame sizing/constraints, not a new C-stage milestone.
+
+
+### PR #6 follow-up quality audit (2026-12-01)
+- [x] Unify renderer adaptive wrapping with the tested helper
+- [x] Avoid wraplength exceeding narrow container width
+- [x] GUI smoke covers render exception placeholder and recovery
+- [ ] Verify latest CI and manual Windows behavior
