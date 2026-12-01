@@ -75,7 +75,7 @@ For each requested stage:
 8. Stop at stage boundary and summarize. Continue only if the user asked for multiple stages or says to continue.
 
 ## Current stage pointer
-C0–C7 are complete and verified to their documented scope. **Current stage: C8 — Completion Editing UX & Snippet Navigation.** C7 passed Builder CI #824 and Windows EXE Build #252 on commit `706e0c04`. C6 Windows Probe #107 and the C7 CI evidence are recorded. Live Windows desktop interaction remains unverified. Semantic type inference is not established. Static fallback remains available.
+C0–C8 are complete and verified to their documented scope. **Current stage: C9 — Live Windows Editor End-to-End Validation.** C8 parser/editor tests and scripted Windows Tk GUI smoke passed. The GUI smoke is not manual end-user desktop validation. SourceKit-LSP semantic completion remains blocked on the Windows toolchain; static fallback is retained.
 
 
 ### C1 diagnostic note — Probe #74 (2026-11-30)
@@ -249,7 +249,7 @@ Execute only the stage explicitly requested, and validate it before proceeding. 
 - Document requirements, capabilities, limitations and regression checklist.
 **Acceptance:** stability tests pass, measurements are reproducible and scoped honestly, release readiness and remaining gaps documented.
 
-**Next:** C7 — Context-aware Candidate Filtering & Ranking. C6 completed and verified on commit `29818bb9`; Builder CI #823, SourceKit-LSP Windows Probe #107, and Windows Executable Build #251 passed.
+**Next:** C8 — Completion Editing UX & Snippet Navigation. C7 is verified on Builder CI #824 and Windows Executable Build #252.
 
 
 ## C8 — Snippet Navigation & Acceptance UX (implementation; CI pending)

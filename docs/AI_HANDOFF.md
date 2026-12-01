@@ -31,7 +31,7 @@ The user is a beginner and prefers direct repo edits and complete outcomes over 
 - Artifact list/download, overwrite confirmation, streaming size cap and ZIP metadata/checksum inspection.
 - Auto Track background polling.
 - Read-only Sync Preview (add/update/deletion candidates; no remote delete action).
-- SourceKit-LSP async integration with static fallback, normalization/ranking and popup UX; C0–C7 verified; next C8 editing UX and snippet navigation.
+- SourceKit-LSP async integration with static fallback, normalization/ranking and popup UX; C0–C8 verified; C9 live Windows editor validation is next.
 
 ## Verification and current blockers
 
@@ -473,3 +473,9 @@ Branch `feature/swiftui-mirror-preview`: async LSP completion integration added;
 - CompletionItem carries snippet placeholder ranges and final cursor metadata. Snippet parsing expands defaults and first-choice alternatives while retaining navigation offsets.
 - Acceptance selects placeholder 1, supports Tab/Shift-Tab navigation, and places the cursor at $0 when no selectable placeholder exists.
 - Tests cover nested placeholders, choice alternatives, Unicode and multiline text. CI is pending; static fallback remains active while Windows SourceKit-LSP standard-library completion is blocked.
+
+
+### Swift completion C8 — verified (2026-12-01)
+- Snippet mapping now preserves placeholder offsets and $0 final cursor. Acceptance supports Tab and Shift+Tab navigation; plain text cursor placement is explicit.
+- 225 Python tests passed in Builder CI #831. Windows Executable Build #260 passed the added snippet Tk GUI smoke (prefix replacement, placeholder selections, forward/reverse navigation, final cursor), Mirror GUI smoke, EXE packaging, launch liveness and artifact upload.
+- Builder CI #832 Python tests and reusable Simulator check passed; full Builder experiment pipeline is pending. Scripted GUI validation is distinct from manual interactive Windows desktop validation. C9 is next.

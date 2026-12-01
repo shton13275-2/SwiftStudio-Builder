@@ -155,3 +155,7 @@ The Windows probe now uses a clean `print("hi")` typecheck file separate from th
 
 ## Swift completion C8 (verification pending)
 Snippet placeholder parsing retains editable ranges and cursor position. Completion acceptance selects placeholder 1; Tab advances and Shift-Tab returns. Parser tests cover nested placeholders, choices, Unicode and multiline offsets. Builder CI and Windows GUI smoke verification are pending.
+
+
+## Swift completion C8 verified
+Snippet placeholders now retain offsets and final cursor, with Tab/Shift+Tab navigation. Unit tests passed (225 tests); Windows GUI smoke covers replacement, placeholder selection, navigation and cursor placement. Windows Executable Build #260 passed. Builder CI #832 Python tests and reusable Simulator check passed; full Builder experiment job is still pending. C9 live editor validation is next.

@@ -503,6 +503,7 @@ Async SourceKit-LSP completion adapter integrated into Tk editor; static fallbac
 - Next stage: **C8 — Completion Editing UX & Snippet Navigation**.
 
 
-## Swift completion C8 — implementation pending CI
-- Snippet parser retains numbered placeholder offsets and explicit final cursor; acceptance selects the first placeholder and supports Tab/Shift-Tab navigation. Plain-text cursor placement is explicit.
-- Regression coverage added for nested placeholders, choices, Unicode and multiline snippet offsets. CI and interactive GUI verification are pending; C8 is in progress.
+## Swift completion C8 — verified
+- Snippet parser returns expanded text, placeholder ranges and explicit final cursor. Completion accepts snippets with first-placeholder selection, Tab forward, Shift+Tab backward and final-cursor navigation. Plain completions move cursor to end.
+- Unit tests passed (225 tests) in Builder CI #831. Windows Executable Build #260 passed SwiftUI Mirror GUI smoke, completion-snippet GUI smoke (prefix replacement, placeholder selection/navigation and $0 cursor), standalone EXE packaging, process-liveness smoke and upload. Builder CI #832's unit tests and reusable Simulator check passed; full experiment/build pipeline is pending at documentation update.
+- C8 is verified within editor parser and scripted Windows GUI scope; manual Windows desktop validation and real semantic SourceKit-LSP completion remain unverified. C9 is next.
