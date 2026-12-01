@@ -2,7 +2,8 @@
 import tkinter as tk
 import sys
 import tempfile
-from pathlib import Path
+import struct
+import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -65,9 +66,16 @@ def run_smoke_test():
     try:
         root.withdraw()
         with tempfile.TemporaryDirectory() as asset_root:
-            fixture = tk.PhotoImage(master=root, width=4, height=4)
-            fixture.put("#3366CC", to=(0, 0, 4, 4))
-            fixture.save(str(Path(asset_root) / "smokeAsset.png"), format="png")
+            # Build a valid 1x1 RGBA PNG using only the standard library.
+            def png_chunk(kind, payload):
+                return (struct.pack(">I", len(payload)) + kind + payload
+                        + struct.pack(">I", zlib.crc32(kind + payload) & 0xFFFFFFFF))
+
+            png_data = (b"\\x89PNG\\r\\n\\x1a\\n"
+                        + png_chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0))
+                        + png_chunk(b"IDAT", zlib.compress(b"\\x00\\x33\\x66\\xcc\\xff"))
+                        + png_chunk(b"IEND", b""))
+            (Path(asset_root) / "smokeAsset.png").write_bytes(png_data)
             preview = SwiftUIMirrorPreview(root, lambda: SAMPLE, lambda: asset_root)
         root.update()
         texts = [w.cget("text") for w in _all_widgets(preview.content_frame)
