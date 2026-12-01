@@ -51,12 +51,12 @@ Read [PROJECT_STATUS.md](PROJECT_STATUS.md) and [AI_HANDOFF.md](AI_HANDOFF.md) f
 - [x] Windows Executable Build #46574237193 passed, including the overlay GUI smoke, EXE packaging, and startup smoke.
 - [x] PR #3 merged into main (merge commit `8969cd51ae862c2bbc2c0d184e516b1fd462d7ca`).
 
-### Batch 3 — Images and system-symbol stand-ins (in progress)
+### Batch 3 — Images and system-symbol stand-ins (merged 2026-12-01)
 - [x] Parse static `Image("asset-name")` and `Image(systemName: "...")` requests.
 - [x] Render common symbol names with portable Unicode approximations and generic fallback glyph.
 - [x] Keep asset images as named placeholders; do not load files in this batch.
 - [x] Add parser/helper regression tests.
-- [ ] Verify Builder CI and Windows GUI smoke before merge.
+- [x] Verify Builder CI and Windows GUI smoke before merge (both passed on PR #4 head).
 
 ### Remaining fidelity priorities
 - [ ] Actual asset loading and image sizing.
@@ -189,3 +189,13 @@ A milestone is complete only after implementation, tests, documentation, and rel
 - [ ] Verify the new Builder CI and Windows GUI smoke run on the integration branch.
 - [ ] Interactive validation on the user's Windows desktop when available.
 - Scope: no Swift execution; unsupported/dynamic syntax is not rendered faithfully. This is a local approximation, not Apple's SwiftUI runtime.
+
+
+### Batch 4 — Local image asset loading (in progress)
+- [x] Resolve named image files in the Swift source directory and common resource directories, plus `.xcassets` image-set `Contents.json` entries.
+- [x] Load supported local PNG/GIF/PPM/PGM images into Tk preview widgets; keep named placeholder for missing/unsupported assets.
+- [x] Bound large image display using integer subsampling; do not upscale.
+- [x] Reject path-like asset names and ensure resolved image paths stay within project directory.
+- [x] Add helper tests and Windows GUI smoke fixture that verifies actual PNG loading.
+- [ ] Run Builder CI and Windows Executable Build; review failures and merge only after both pass.
+- Limitations: no JPEG/WebP in this batch, no precise SwiftUI image resizing/aspect mode, and no dynamic image expression execution.
