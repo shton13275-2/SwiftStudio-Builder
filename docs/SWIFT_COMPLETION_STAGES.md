@@ -75,7 +75,7 @@ For each requested stage:
 8. Stop at stage boundary and summarize. Continue only if the user asked for multiple stages or says to continue.
 
 ## Current stage pointer
-Current assessed capability remains Level 2/5: LSP completions are proven on the probe fixture, but they are not editor-integrated. **Current stage: C4.5 — LSP failure recovery and fallback reliability.** C0–C2 are complete, C3 is implemented and CI-verified with live desktop/toolchain interaction still unverified, and C4.1 candidate normalization is verified. Static fallback remains active if LSP is unavailable or returns no items.
+C0–C5 are complete and verified to their documented scope. **Next stage: C6 — Real-project Completion Corpus & Regression Matrix.** LSP editor integration is implemented and CI-verified, but live Windows desktop interaction with Swift/SourceKit-LSP remains unverified. Semantic/type-aware ranking is not established. Static fallback remains available.
 
 
 ### C1 diagnostic note — Probe #74 (2026-11-30)
@@ -203,3 +203,48 @@ Current assessed capability remains Level 2/5: LSP completions are proven on the
 
 ## C5 syntax fix — 2026-12-01
 - CI #812 exposed a missing closing parenthesis in the corrected duplicate-count assertion, causing benchmark test module import failure (SyntaxError). Fixed assertion syntax and clarified fixture comment. CI rerun pending.
+
+## Next completion roadmap — C6 through C10
+
+Execute only the stage explicitly requested, and validate it before proceeding. Preserve static fallback; do not claim semantic/type-aware or live desktop behavior without evidence.
+
+### C6 — Real-project Completion Corpus & Regression Matrix
+**Goal:** extend synthetic-only tests into reproducible realistic Swift editing contexts.
+- Create an original small Swift fixture project (no copied project code) with structs/classes/enums, protocols/extensions, generics, imports, members, closures and SwiftUI patterns where supported.
+- Define completion contexts and expected candidates/insertion behavior for valid and incomplete editor snapshots; document toolchain dependencies.
+- Separate fixture build/typecheck validity from intentionally incomplete completion query contexts.
+- Run corpus through the available probe, inspect reports, and add deterministic CI regression tests.
+**Acceptance:** repeatable suite, stable assertions passing, unsupported contexts explicitly documented. Curated fixtures do not establish real-world accuracy.
+
+### C7 — Context-aware Candidate Filtering & Ranking
+**Goal:** improve relevance using verified LSP evidence, without claiming semantic type inference.
+- Inspect actual candidate kinds/details and request contexts from C6 corpus.
+- Add only evidence-backed context rules (such as member-access vs expression contexts), retaining conservative fallback ordering.
+- Preserve deterministic ordering and result limits; tests demonstrate each rule and fallback.
+- Avoid filtering based on guessed types.
+**Acceptance:** ranking tests pass; measured fixture report documents gains and possible false exclusions; static fallback unchanged.
+
+### C8 — Completion Editing UX & Snippet Navigation
+**Goal:** improve accepted-suggestion editing behavior.
+- Audit candidate detail/documentation display and popup selection/accessibility.
+- If supported by editor text widget, implement snippet placeholder navigation and cursor placement; otherwise keep plain-text expansion and document limitation.
+- Test insertion ranges, cursor position, selection replacement, Unicode/multiline text and snippet edge cases.
+- Consider activation/acceptance preferences only if compatible with existing architecture.
+**Acceptance:** editor tests and GUI smoke pass; behavior and remaining limitations documented.
+
+### C9 — Live Windows Editor End-to-End Validation
+**Goal:** validate in the actual packaged Windows editor, not only CI smoke.
+- Prepare a reproducible test checklist on a Windows desktop with supported Swift/SourceKit-LSP configured.
+- Validate project open, completion trigger/accept, local symbols, popup keyboard controls, LSP restart/recovery and static fallback.
+- Record versions, logs and evidence; don't claim desktop interaction if only headless CI ran.
+**Acceptance:** evidence recorded per scenario. If desktop runner is unavailable, explicitly mark blocked/partial instead of treating headless smoke as equivalent.
+
+### C10 — Completion Performance, Stability & Release Gate
+**Goal:** establish reliable performance and stability signals.
+- Measure request timing, separating debounce, LSP/transport, mapping/ranking and UI delivery; report sample count and median/p95 when enough samples exist.
+- Test repeated requests, rapid typing/cancellation, document changes, server recovery, timeout, malformed/empty responses and fallback transitions.
+- Gate stable functional/reliability metrics; timing remains report-only until runner variance is characterized.
+- Document requirements, capabilities, limitations and regression checklist.
+**Acceptance:** stability tests pass, measurements are reproducible and scoped honestly, release readiness and remaining gaps documented.
+
+**Next:** C6. C5 was verified at commit 8c25bbf9 by Builder CI #813 and Windows Build #241. C6 is planned only; not started.

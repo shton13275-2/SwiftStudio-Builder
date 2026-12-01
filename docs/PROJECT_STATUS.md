@@ -466,3 +466,11 @@ Async SourceKit-LSP completion adapter integrated into Tk editor; static fallbac
 
 ## C5 syntax fix — 2026-12-01
 - CI #812 exposed a missing closing parenthesis in the corrected duplicate-count assertion, causing benchmark test module import failure (SyntaxError). Fixed assertion syntax and clarified fixture comment. CI rerun pending.
+
+## Completion C5 verification — 2026-12-01
+- Commit `8c25bbf9e211ab3088362ec21209b9344f82a535` passed Builder CI #813 and Windows Executable Build #241.
+- Builder CI: Python unit tests, reusable simulator request/build checks, Builder experiments, Swift sample compile/smoke, Simulator packaging, unsigned device IPA packaging and artifact upload all passed.
+- Windows workflow: GUI smoke, standalone EXE packaging, launch smoke and artifact upload passed.
+- C5 synthetic completion benchmark passed fixture gates. Timing is report-only and does not measure live LSP round-trip or real-world semantic completion quality.
+- Links: https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46542573026 and https://github.com/shton13275-2/SwiftStudio-Builder/actions/runs/46542572929.
+- **Next planned stage: C6 — Real-project Completion Corpus & Regression Matrix.** C6 has not started.
