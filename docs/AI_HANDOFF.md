@@ -247,3 +247,7 @@ The artifact inspector rejects drive prefixes and colon-containing path componen
 - Narrow containers now use a wrap width capped to available parent width instead of an 80 px floor.
 - GUI smoke now exercises error placeholder and recovery path by injecting a render exception.
 - Check latest CI before user testing.
+
+
+## SwiftUI Mirror launch path audit
+- Launch path now handles stale/destroyed preview references and constructor exceptions. It destroys partial preview Toplevels and shows the initialization error. Verify latest CI.

@@ -144,3 +144,9 @@ Keep the parser/model separate from UI. Initial normalized nodes are data-only (
 - Renderer now uses the tested helper and the wrap width is bounded to the available width. GUI smoke now injects a rendering exception, verifies visible error status/diagnostics/placeholder, then verifies recovery with valid source.
 - Fixed the render-error placeholder newline escaping so the error text is formatted across lines.
 - Verification is pending on the updated PR head.
+
+
+## Audit: preview initialization failure handling (2026-12-01)
+- Preview initialization is wrapped at the IDE launch point. If construction fails, the IDE removes any partially created SwiftUI Mirror Toplevel, clears the stale preview reference, and shows the exception dialog.
+- Reopening a preview also handles a stale/destroyed window reference.
+- CI pending.

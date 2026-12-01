@@ -267,3 +267,8 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 - Fixed narrow-view wrapping: wrap length no longer has an 80 px floor that can exceed the parent width.
 - Added Windows GUI regression coverage for renderer exception display and recovery; corrected the error-placeholder line breaks.
 - New CI verification pending.
+
+
+## PR #6 robustness audit — launch failure cleanup (2026-12-01)
+- Added guarded preview-window reuse and constructor exception handling in the IDE. A failed initialization cleans partial Toplevels, clears the stale object, and reports the exception rather than propagating to the IDE.
+- Verification pending on latest PR head.
