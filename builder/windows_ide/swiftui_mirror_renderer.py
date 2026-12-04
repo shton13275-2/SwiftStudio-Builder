@@ -9,9 +9,9 @@ except ImportError:
 
 
 try:
-    from .swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph as _symbol_glyph, resolve_image_asset as _resolve_image_asset
+    from .swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph as _symbol_glyph, resolve_image_asset as _resolve_image_asset, device_preview_geometry as _device_preview_geometry, DEVICE_PRESETS as _DEVICE_PRESETS, capsule_polygon_points as _capsule_polygon_points, adaptive_text_wrap_width as _adaptive_text_wrap_width
 except ImportError:
-    from swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph as _symbol_glyph, resolve_image_asset as _resolve_image_asset
+    from swiftui_mirror_helpers import static_color as _static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor as _alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph as _symbol_glyph, resolve_image_asset as _resolve_image_asset, device_preview_geometry as _device_preview_geometry, DEVICE_PRESETS as _DEVICE_PRESETS, capsule_polygon_points as _capsule_polygon_points
 
 
 
@@ -34,7 +34,25 @@ class SwiftUIMirrorPreview:
         header = ttk.Frame(self.window, padding=(8, 6))
         header.pack(fill="x")
         ttk.Label(header, text="SwiftUI Mirror", font=("Segoe UI", 10, "bold")).pack(side="left")
+        self.always_on_top = tk.BooleanVar(value=False)
+        self.always_on_top_toggle = ttk.Checkbutton(
+            header, text="Always on top", variable=self.always_on_top,
+            command=self._toggle_always_on_top,
+        )
+        self.always_on_top_toggle.pack(side="right", padx=(8, 10))
         ttk.Button(header, text="Toggle Light / Dark", command=self.toggle_theme).pack(side="right")
+        device_controls = ttk.Frame(self.window, padding=(8, 2))
+        device_controls.pack(fill="x")
+        ttk.Label(device_controls, text="Device").pack(side="left")
+        self.device_name = tk.StringVar(value="iPhone 16 (393 × 852)")
+        self.device_selector = ttk.Combobox(device_controls, textvariable=self.device_name,
+                                           values=tuple(_DEVICE_PRESETS), state="readonly", width=25)
+        self.device_selector.pack(side="left", padx=(6, 12))
+        self.device_selector.bind("<<ComboboxSelected>>", self._device_changed)
+        self.safe_area_enabled = tk.BooleanVar(value=True)
+        self.safe_area_toggle = ttk.Checkbutton(device_controls, text="Safe Area", variable=self.safe_area_enabled,
+                                                command=self._resize)
+        self.safe_area_toggle.pack(side="left")
         self.status = tk.StringVar(value="Local approximation · Swift is not executed")
         ttk.Label(self.window, textvariable=self.status, foreground="#777777").pack(fill="x", padx=10)
 
@@ -43,21 +61,81 @@ class SwiftUIMirrorPreview:
         self.canvas = tk.Canvas(center, background="#D9DDE2", highlightthickness=0)
         self.canvas.pack(fill="both", expand=True)
         self.phone = self.canvas.create_rectangle(0, 0, 0, 0, fill="#FFFFFF", outline="#555555", width=2)
+        self.safe_area_outline = self.canvas.create_rectangle(0, 0, 0, 0, outline="#E49B45", dash=(3, 3), width=1, state="hidden")
         self.content_window = self.canvas.create_window(0, 0, anchor="nw")
+        self.dynamic_island = self.canvas.create_polygon(0, 0, 0, 0, smooth=True, splinesteps=24, fill="#080808", outline="#1A1A1A", width=1, state="hidden")
+        self.island_sensor_ring = self.canvas.create_oval(0, 0, 0, 0, fill="#111111", outline="#242424", width=1, state="hidden")
+        self.island_sensor = self.canvas.create_oval(0, 0, 0, 0, fill="#26394D", outline="", state="hidden")
+        self.status_left = self.canvas.create_text(0, 0, text="9:41", anchor="nw", fill="#202020", font=("Segoe UI", 7, "bold"), state="hidden")
+        self.status_right = self.canvas.create_text(0, 0, text="●  Wi-Fi  ▰", anchor="ne", fill="#202020", font=("Segoe UI", 7), state="hidden")
+        self.home_indicator = self.canvas.create_rectangle(0, 0, 0, 0, fill="#202020", outline="", state="hidden")
         self.diagnostics = tk.StringVar(value="")
         ttk.Label(self.window, textvariable=self.diagnostics, wraplength=480, justify="left").pack(fill="x", padx=10, pady=(0, 8))
         self.canvas.bind("<Configure>", self._resize)
         self.window.protocol("WM_DELETE_WINDOW", self.close)
         self.refresh()
 
+    def _toggle_always_on_top(self):
+        """Apply the checkbox state to the native Tk window topmost attribute."""
+        try:
+            self.window.attributes("-topmost", bool(self.always_on_top.get()))
+        except tk.TclError:
+            # If the platform rejects the window attribute, keep the UI state truthful.
+            self.always_on_top.set(False)
+            try:
+                self.window.attributes("-topmost", False)
+            except tk.TclError:
+                pass
+
+    def _device_changed(self, event=None):
+        self._resize()
+
     def _resize(self, event=None):
-        width = max(200, min(340, self.canvas.winfo_width() - 40))
-        height = int(width * 1.95)
-        x = (self.canvas.winfo_width() - width) // 2
-        y = max(10, (self.canvas.winfo_height() - height) // 2)
+        geometry = _device_preview_geometry(self.canvas.winfo_width(), self.canvas.winfo_height(), self.device_name.get())
+        x, y, width, height, scale = geometry["x"], geometry["y"], geometry["width"], geometry["height"], geometry["scale"]
         self.canvas.coords(self.phone, x, y, x + width, y + height)
-        self.canvas.coords(self.content_window, x + 10, y + 12)
-        self.canvas.itemconfigure(self.content_window, width=width - 20, height=height - 24)
+        margin_x = round(8 * scale)
+        top_inset = geometry["safe_top"] if self.safe_area_enabled.get() else 0
+        bottom_inset = geometry["safe_bottom"] if self.safe_area_enabled.get() else 0
+        content_x, content_y = x + margin_x, y + top_inset + round(8 * scale)
+        content_width = max(1, width - 2 * margin_x)
+        content_height = max(1, height - top_inset - bottom_inset - round(16 * scale))
+        self.canvas.coords(self.content_window, content_x, content_y)
+        self.canvas.itemconfigure(self.content_window, width=content_width, height=content_height)
+        self.canvas.coords(self.safe_area_outline, x + margin_x, y + top_inset, x + width - margin_x, y + height - bottom_inset)
+        self.canvas.itemconfigure(self.safe_area_outline, state="normal" if self.safe_area_enabled.get() else "hidden")
+        if geometry["dynamic_island"]:
+            iw, ih = geometry["island_width"], geometry["island_height"]
+            ix, iy = x + (width - iw) // 2, y + geometry["island_top"]
+            self.canvas.coords(self.dynamic_island, *_capsule_polygon_points(ix, iy, iw, ih))
+            self.canvas.itemconfigure(self.dynamic_island, state="normal")
+            sensor_size = geometry["island_sensor_size"]
+            sensor_inner = geometry["island_sensor_inner_size"]
+            sensor_x = ix + round(17 * scale)
+            sensor_y = iy + (ih - sensor_size) // 2
+            self.canvas.coords(self.island_sensor_ring, sensor_x - sensor_size // 2, sensor_y - sensor_size // 2, sensor_x + sensor_size // 2, sensor_y + sensor_size // 2)
+            self.canvas.coords(self.island_sensor, sensor_x - sensor_inner // 2, sensor_y - sensor_inner // 2, sensor_x + sensor_inner // 2, sensor_y + sensor_inner // 2)
+            self.canvas.itemconfigure(self.island_sensor_ring, state="normal")
+            self.canvas.itemconfigure(self.island_sensor, state="normal")
+            self.canvas.coords(self.status_left, x + round(22 * scale), y + round(15 * scale))
+            self.canvas.coords(self.status_right, x + width - round(22 * scale), y + round(15 * scale))
+            self.canvas.itemconfigure(self.status_left, state="normal")
+            self.canvas.itemconfigure(self.status_right, state="normal")
+        else:
+            for item in (self.dynamic_island, self.island_sensor_ring, self.island_sensor, self.status_left, self.status_right):
+                self.canvas.itemconfigure(item, state="hidden")
+        indicator_width, indicator_height = round(108 * scale), max(2, round(4 * scale))
+        indicator_x, indicator_y = x + (width - indicator_width) // 2, y + height - round(12 * scale)
+        self.canvas.coords(self.home_indicator, indicator_x, indicator_y, indicator_x + indicator_width, indicator_y + indicator_height)
+        self.canvas.itemconfigure(self.home_indicator, state="normal")
+
+    def _adaptive_text_wrap(self, widget, parent):
+        def update_wrap(event=None):
+            width = parent.winfo_width()
+            if width > 1:
+                widget.configure(wraplength=_adaptive_text_wrap_width(width))
+        update_wrap()
+        parent.bind("<Configure>", update_wrap, add="+")
 
     def toggle_theme(self):
         self.dark = not self.dark
@@ -75,25 +153,54 @@ class SwiftUIMirrorPreview:
         if not self.window.winfo_exists():
             return
         self.pending_job = None
-        source = self.get_source() or ""
-        self._image_refs.clear()
-        parsed = parse_swiftui_preview(source)
-        bg = "#1D1D1F" if self.dark else "#FFFFFF"
-        fg = "#F5F5F7" if self.dark else "#111111"
-        self.canvas.itemconfigure(self.phone, fill=bg)
-        if hasattr(self, "content_frame") and self.content_frame.winfo_exists():
-            self.content_frame.destroy()
-        self.content_frame = tk.Frame(self.canvas, background=bg)
-        self.canvas.itemconfigure(self.content_window, window=self.content_frame)
-        self.content_frame.pack_propagate(False)
-        if parsed.root:
-            self._render_node(self.content_frame, parsed.root, bg, fg)
-            self.status.set("Mirror approximation · auto-refresh · no Swift execution")
-        else:
-            tk.Label(self.content_frame, text="No supported view found", background=bg, foreground=fg).pack(pady=20)
-            self.status.set("Preview unavailable for current source")
-        messages = [d.message for d in parsed.diagnostics]
-        self.diagnostics.set("Warnings: " + "; ".join(messages[:4]) if messages else "No parser warnings for supported syntax.")
+        try:
+            if not self.window.winfo_exists():
+                return
+            self.pending_job = None
+            source = self.get_source() or ""
+            self._image_refs.clear()
+            parsed = parse_swiftui_preview(source)
+            bg = "#1D1D1F" if self.dark else "#FFFFFF"
+            fg = "#F5F5F7" if self.dark else "#111111"
+            self.canvas.itemconfigure(self.phone, fill=bg)
+            self.canvas.itemconfigure(self.status_left, fill="#F5F5F7" if self.dark else "#202020")
+            self.canvas.itemconfigure(self.status_right, fill="#F5F5F7" if self.dark else "#202020")
+            self.canvas.itemconfigure(self.home_indicator, fill="#F5F5F7" if self.dark else "#202020")
+            self.canvas.itemconfigure(self.dynamic_island, fill="#101010")
+            self._resize()
+            if hasattr(self, "content_frame") and self.content_frame.winfo_exists():
+                self.content_frame.destroy()
+            self.content_frame = tk.Frame(self.canvas, background=bg)
+            self.canvas.itemconfigure(self.content_window, window=self.content_frame)
+            self.content_frame.pack_propagate(False)
+            if parsed.root:
+                root_widget = self._render_node(self.content_frame, parsed.root, bg, fg, pack_widget=False)
+                root_widget.pack(fill="both", expand=True)
+                self.status.set("Mirror approximation · auto-refresh · no Swift execution")
+            else:
+                tk.Label(self.content_frame, text="No supported view found", background=bg, foreground=fg).pack(pady=20)
+                self.status.set("Preview unavailable for current source")
+            messages = [d.message for d in parsed.diagnostics]
+            self.diagnostics.set("Warnings: " + "; ".join(messages[:4]) if messages else "No parser warnings for supported syntax.")
+        except Exception as exc:
+            # Keep the preview window usable and expose the failure instead of leaving a blank canvas.
+            try:
+                bg = "#1D1D1F" if self.dark else "#FFFFFF"
+                fg = "#F5F5F7" if self.dark else "#111111"
+                if hasattr(self, "content_frame") and self.content_frame.winfo_exists():
+                    self.content_frame.destroy()
+                self.content_frame = tk.Frame(self.canvas, background=bg)
+                self.canvas.itemconfigure(self.content_window, window=self.content_frame)
+                self.content_frame.pack_propagate(False)
+                tk.Label(
+                    self.content_frame,
+                    text="Preview rendering failed\n\n" + str(exc)[:500],
+                    background=bg, foreground=fg, justify="center", wraplength=280,
+                ).pack(expand=True, padx=12, pady=12)
+                self.status.set("Preview rendering error — source remains editable")
+                self.diagnostics.set("Render error: " + str(exc)[:500])
+            except tk.TclError:
+                pass
 
     def _apply_overlay(self, target, node, bg, fg, inherited_font_size=12, inherited_font_style="normal"):
         overlay_node = node.modifiers.get("overlayNode")
@@ -214,7 +321,8 @@ class SwiftUIMirrorPreview:
             if source_type == "systemSymbol":
                 label_text = f"Image · {image_name} {_symbol_glyph(image_name)}"
                 widget = tk.Label(parent, text=label_text, background=background, foreground=foreground,
-                                 font=("Segoe UI Symbol", max(20, font_size + 8), font_style))
+                                 font=("Segoe UI Symbol", max(20, font_size + 8), font_style), wraplength=300)
+                self._adaptive_text_wrap(widget, parent)
                 widget._mirror_symbol_name = image_name
                 widget._mirror_symbol_glyph = _symbol_glyph(image_name)
             else:
@@ -242,7 +350,8 @@ class SwiftUIMirrorPreview:
                     label_text = f"Asset image\n{image_name}"
                     widget = tk.Label(parent, text=label_text, background=background, foreground=foreground,
                                      font=("Segoe UI", font_size, font_style), anchor="center", justify="center",
-                                     wraplength=180)
+                                     wraplength=300)
+                    self._adaptive_text_wrap(widget, parent)
                     widget._mirror_asset_placeholder = image_name
         elif node.kind == "Button":
             widget = tk.Button(parent, text=label_text, relief="groove", background=background, foreground=foreground, font=("Segoe UI", font_size, font_style), state="disabled", anchor=frame_alignment if "frameAlignment" in node.modifiers else getattr(parent, "_mirror_anchor", "center"))
@@ -278,6 +387,7 @@ class SwiftUIMirrorPreview:
             alignment = str(node.modifiers.get("multilineTextAlignment", ".leading"))
             justify = "center" if ".center" in alignment else "right" if ".trailing" in alignment else "left"
             widget = tk.Label(parent, text=label_text, background=background, foreground=foreground, font=("Segoe UI", font_size, font_style), anchor=frame_alignment if "frameAlignment" in node.modifiers else getattr(parent, "_mirror_anchor", "w"), justify=justify, wraplength=300)
+            self._adaptive_text_wrap(widget, parent)
         pack_side = "left" if getattr(parent, "_mirror_orientation", "vertical") == "horizontal" else "top"
         pack_anchor = getattr(parent, "_mirror_anchor", "center")
         spacing = numeric_modifier(getattr(parent, "_mirror_spacing", 6), default=6, maximum=32)
@@ -289,8 +399,10 @@ class SwiftUIMirrorPreview:
             height_value = dimensions["height"] if node.kind in ("Spacer", "Color", "Rectangle", "RoundedRectangle", "Circle", "Capsule", "Ellipse") else max(1, round(dimensions["height"] / 18))
             widget.configure(height=height_value)
         fill = "y" if pack_side == "left" else "x"
+        spacer_expand = node.kind == "Spacer"
+        spacer_fill = "x" if pack_side == "left" else "y"
         if pack_widget:
-            widget.pack(side=pack_side, fill=("both" if flex["maxWidth"] and flex["maxHeight"] else "x" if flex["maxWidth"] else "y" if flex["maxHeight"] else fill), expand=bool(flex["maxHeight"]), anchor=pack_anchor, padx=(spacing // 2 + pad_left, spacing // 2 + pad_right), pady=(spacing // 2 + pad_top, spacing // 2 + pad_bottom))
+            widget.pack(side=pack_side, fill=(spacer_fill if spacer_expand else "both" if flex["maxWidth"] and flex["maxHeight"] else "x" if flex["maxWidth"] else "y" if flex["maxHeight"] else fill), expand=(spacer_expand or bool(flex["maxHeight"])), anchor=pack_anchor, padx=(spacing // 2 + pad_left, spacing // 2 + pad_right), pady=(spacing // 2 + pad_top, spacing // 2 + pad_bottom))
         self._apply_overlay(widget, node, background, foreground, font_size, font_style)
         return widget
 

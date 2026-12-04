@@ -209,3 +209,52 @@ A milestone is complete only after implementation, tests, documentation, and rel
 
 ### Stage 4 smoke-test follow-up (2026-12-01)
 - Latest Windows GUI smoke run failed because PNG fixture byte literals were double-escaped and wrote text instead of binary PNG bytes. Corrected the fixture source to use normal Python byte escapes in commit `ef29870`; rerun CI before declaring Stage 4 verified.
+
+
+### Stage 5.3 — Spacer and layout-axis behavior (implemented; CI pending)
+- [x] Preview root fills the selected device content viewport.
+- [x] Static Spacer expands on its parent stack's main axis (VStack vertical; HStack horizontal).
+- [x] Windows GUI smoke assertions for both axis directions.
+- [ ] Verify Builder CI and Windows EXE GUI smoke on PR head.
+- Limitations: Tk pack expansion is an approximation; SwiftUI's proposal/response layout algorithm is not replicated.
+
+
+### Stage 5.4 — Stack alignment verification (implemented; CI pending)
+- [x] GUI fixture verifies VStack trailing alignment.
+- [x] GUI fixture verifies HStack bottom alignment.
+- [ ] CI confirms GUI assertions on Windows.
+- Limitation: alignment guides and custom alignment IDs are not modeled.
+
+
+## Stage 5.4 device-test follow-up — adaptive text wrapping (2026-12-01)
+- Real Windows preview testing found Text and image-symbol labels clipping horizontally even when Device and Safe Area settings changed.
+- Confirmed renderer cause: Text Labels used a fixed `wraplength=300` instead of the available parent width.
+- Text and placeholder/system-symbol labels now calculate wraplength from their parent width and update when the parent resizes. The local preview remains a Tk approximation; native SwiftUI text metrics are not reproduced.
+- Added helper tests and a Windows GUI smoke assertion for width adaptation. CI/device validation is pending.
+
+
+## Dynamic Island visual refinement (2026-12-01)
+- Refined the island pill with a dark fill and subtle outline.
+- Added a small camera/sensor detail to iPhone presets, scaled with the viewport; generic preset hides it.
+- Added helper geometry checks and GUI smoke assertions for sensor visibility.
+- Still a Tk approximation: it does not emulate live Dynamic Island activities, animations, or iOS status-bar behavior.
+
+
+## Dynamic Island shape refinement
+- Replaced the ellipse with a smooth capsule outline (rounded ends, elongated pill silhouette).
+- Moved the camera/lens detail to the left end of the capsule.
+- Added geometry unit tests and a GUI smoke assertion for the capsule renderer.
+- This remains a Tk approximation, not native iOS rendering.
+
+
+## SwiftUI Mirror Preview follow-up (PR #6)
+- Stage 5.1–5.4, adaptive text wrapping, and Dynamic Island silhouette refinement are implemented; automated CI passed on `6c8cea5`.
+- Fixed direct-import fallback helper import after reviewing portability path.
+- Manual Windows visual confirmation remains; next practical fidelity candidate is frame sizing/constraints, not a new C-stage milestone.
+
+
+### PR #6 follow-up quality audit (2026-12-01)
+- [x] Unify renderer adaptive wrapping with the tested helper
+- [x] Avoid wraplength exceeding narrow container width
+- [x] GUI smoke covers render exception placeholder and recovery
+- [ ] Verify latest CI and manual Windows behavior

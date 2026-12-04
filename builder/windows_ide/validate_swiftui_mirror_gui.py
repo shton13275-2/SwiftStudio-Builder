@@ -9,6 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from builder.windows_ide.swiftui_mirror_renderer import SwiftUIMirrorPreview
+from builder.windows_ide.swiftui_mirror_helpers import adaptive_text_wrap_width
 
 
 SAMPLE = """
@@ -16,6 +17,24 @@ struct MirrorSmokeView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Mirror smoke").font(.title2)
+            VStack(alignment: .trailing, spacing: 4) {
+                Text("Stack alignment trailing")
+                Text("Stack alignment trailing child")
+            }.frame(width: 150, height: 48)
+            HStack(alignment: .bottom, spacing: 8) {
+                Text("Stack alignment top")
+                Text("Stack alignment bottom")
+            }.frame(height: 36)
+            VStack {
+                Text("Spacer vertical start")
+                Spacer()
+                Text("Spacer vertical end")
+            }.frame(height: 90)
+            HStack {
+                Text("Spacer horizontal start")
+                Spacer()
+                Text("Spacer horizontal end")
+            }.frame(width: 180)
             Text("LineLimit smoke test text that is intentionally much longer than a single line width to verify the local preview truncates this string").lineLimit(1)
             Image(systemName: "star.fill")
             Image("smokeAsset")
@@ -63,27 +82,102 @@ def _all_widgets(widget):
 
 def run_smoke_test():
     root = tk.Tk()
+    asset_temp = tempfile.TemporaryDirectory()
+    asset_root = asset_temp.name
     try:
         root.withdraw()
-        with tempfile.TemporaryDirectory() as asset_root:
-            # Build a valid 1x1 RGBA PNG using only the standard library.
-            def png_chunk(kind, payload):
-                return (struct.pack(">I", len(payload)) + kind + payload
-                        + struct.pack(">I", zlib.crc32(kind + payload) & 0xFFFFFFFF))
+        # Build a valid 1x1 RGBA PNG using only the standard library.
+        def png_chunk(kind, payload):
+            return (struct.pack(">I", len(payload)) + kind + payload
+                    + struct.pack(">I", zlib.crc32(kind + payload) & 0xFFFFFFFF))
 
-            png_data = (b"\x89PNG\r\n\x1a\n"
-                        + png_chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0))
-                        + png_chunk(b"IDAT", zlib.compress(b"\x00\x33\x66\xcc\xff"))
-                        + png_chunk(b"IEND", b""))
-            (Path(asset_root) / "smokeAsset.png").write_bytes(png_data)
-            preview = SwiftUIMirrorPreview(root, lambda: SAMPLE, lambda: asset_root)
+        png_data = (b"\x89PNG\r\n\x1a\n"
+                    + png_chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0))
+                    + png_chunk(b"IDAT", zlib.compress(b"\x00\x33\x66\xcc\xff"))
+                    + png_chunk(b"IEND", b""))
+        (Path(asset_root) / "smokeAsset.png").write_bytes(png_data)
+        preview = SwiftUIMirrorPreview(root, lambda: SAMPLE, lambda: asset_root)
         root.update()
+        if preview.device_name.get() != "iPhone 16 (393 × 852)" or not preview.safe_area_enabled.get():
+            raise AssertionError("Default preview should select iPhone 16 and Safe Area.")
+        if preview.window.attributes("-topmost"):
+            raise AssertionError("Always-on-top should be disabled by default.")
+        preview.always_on_top.set(True)
+        preview._toggle_always_on_top()
+        if not preview.window.attributes("-topmost"):
+            raise AssertionError("Always-on-top toggle should enable the topmost window attribute.")
+        preview.always_on_top.set(False)
+        preview._toggle_always_on_top()
+        if preview.window.attributes("-topmost"):
+            raise AssertionError("Always-on-top toggle should disable the topmost window attribute.")
+        if preview.canvas.type(preview.dynamic_island) != "polygon":
+            raise AssertionError("Dynamic Island should use a capsule polygon shape.")
+        if preview.canvas.itemcget(preview.dynamic_island, "state") != "normal":
+            raise AssertionError("iPhone 16 preset should show Dynamic Island.")
+        if preview.canvas.itemcget(preview.island_sensor, "state") != "normal":
+            raise AssertionError("iPhone preset should show camera sensor detail.")
+        preview.device_name.set("Generic iPhone (390 × 844)")
+        preview._resize()
+        if preview.canvas.itemcget(preview.dynamic_island, "state") != "hidden":
+            raise AssertionError("Generic device preset should not show Dynamic Island.")
+        if preview.canvas.itemcget(preview.island_sensor, "state") != "hidden":
+            raise AssertionError("Generic preset should hide Dynamic Island sensor detail.")
+        preview.device_name.set("iPhone 16 (393 × 852)")
+        preview.safe_area_enabled.set(False)
+        preview._resize()
+        if preview.canvas.itemcget(preview.safe_area_outline, "state") != "hidden":
+            raise AssertionError("Safe-area guide must hide when toggle is disabled.")
+        # Regression: renderer failures should be surfaced, not leave a blank window.
+        original_source = preview.get_source
+        preview.get_source = lambda: (_ for _ in ()).throw(RuntimeError("forced smoke render failure"))
+        preview.refresh()
+        if "rendering error" not in preview.status.get().lower():
+            raise AssertionError("A render exception should update preview status to an error state.")
+        if "forced smoke render failure" not in preview.diagnostics.get():
+            raise AssertionError("Render exception text should be visible in diagnostics.")
+        error_labels = [w for w in _all_widgets(preview.content_frame)
+                        if isinstance(w, tk.Label) and "Preview rendering failed" in w.cget("text")]
+        if not error_labels or "forced smoke render failure" not in error_labels[0].cget("text"):
+            raise AssertionError("Render exception should be shown in the preview error placeholder.")
+        preview.get_source = original_source
+        preview.refresh()
+        if "rendering error" in preview.status.get().lower():
+            raise AssertionError("Preview should recover after restoring valid source.");
+
+        preview.safe_area_enabled.set(True)
+        preview._resize()
+        root_text = next(w for w in _all_widgets(preview.content_frame) if isinstance(w, tk.Label) and w.cget("text") == "Mirror smoke")
+        parent_width = root_text.master.winfo_width()
+        expected_wrap = adaptive_text_wrap_width(parent_width)
+        if root_text.cget("wraplength") != expected_wrap:
+            raise AssertionError(f"Text wraplength should use the shared adaptive helper: expected {expected_wrap}, got {root_text.cget('wraplength')}.")
+        root_text = next(w for w in _all_widgets(preview.content_frame) if isinstance(w, tk.Label) and w.cget("text") == "Mirror smoke")
+        parent_width = root_text.master.winfo_width()
+        expected_wrap = adaptive_text_wrap_width(parent_width)
+        if root_text.cget("wraplength") != expected_wrap:
+            raise AssertionError(f"Text wraplength should use the shared adaptive helper: expected {expected_wrap}, got {root_text.cget('wraplength')}.")
         texts = [w.cget("text") for w in _all_widgets(preview.content_frame)
                  if isinstance(w, (tk.Label, tk.Button))]
-        expected = {"Mirror smoke", "Frame trailing", "Flexible width", "Bold weight", "Half opacity", "Inherited bold", "Inherited title", "Sized container", "Flexible container", "Left", "Right", "Disabled action", "Scrollable card", "Overlay base", "Badge", "Clip shape sample"}
+        expected = {"Mirror smoke", "Spacer vertical start", "Spacer vertical end", "Spacer horizontal start", "Spacer horizontal end", "Stack alignment trailing", "Stack alignment trailing child", "Stack alignment top", "Stack alignment bottom", "Frame trailing", "Flexible width", "Bold weight", "Half opacity", "Inherited bold", "Inherited title", "Sized container", "Flexible container", "Left", "Right", "Disabled action", "Scrollable card", "Overlay base", "Badge", "Clip shape sample"}
         missing = expected - set(texts)
         if missing:
             raise AssertionError(f"Preview widgets missing expected text: {sorted(missing)}")
+        vertical_end = next(w for w in _all_widgets(preview.content_frame) if isinstance(w, tk.Label) and w.cget("text") == "Spacer vertical end")
+        vertical_spacer = next(w for w in vertical_end.master.winfo_children() if isinstance(w, tk.Frame) and w is not vertical_end)
+        if vertical_spacer.pack_info().get("expand") != 1 or vertical_spacer.pack_info().get("fill") != "y":
+            raise AssertionError(f"VStack Spacer should expand vertically, got {vertical_spacer.pack_info()}")
+        horizontal_end = next(w for w in _all_widgets(preview.content_frame) if isinstance(w, tk.Label) and w.cget("text") == "Spacer horizontal end")
+        horizontal_spacer = next(w for w in horizontal_end.master.winfo_children() if isinstance(w, tk.Frame) and w is not horizontal_end)
+        if horizontal_spacer.pack_info().get("expand") != 1 or horizontal_spacer.pack_info().get("fill") != "x":
+            raise AssertionError(f"HStack Spacer should expand horizontally, got {horizontal_spacer.pack_info()}")
+        trailing_stack = next(w for w in _all_widgets(preview.content_frame) if isinstance(w, tk.Frame) and getattr(w, "_mirror_orientation", None) == "vertical" and any(isinstance(c, tk.Label) and c.cget("text") == "Stack alignment trailing" for c in w.winfo_children()))
+        trailing_child = next(c for c in trailing_stack.winfo_children() if isinstance(c, tk.Label) and c.cget("text") == "Stack alignment trailing")
+        if trailing_child.pack_info().get("anchor") != "e":
+            raise AssertionError(f"VStack trailing alignment should use east anchor, got {trailing_child.pack_info()}")
+        bottom_stack = next(w for w in _all_widgets(preview.content_frame) if isinstance(w, tk.Frame) and getattr(w, "_mirror_orientation", None) == "horizontal" and any(isinstance(c, tk.Label) and c.cget("text") == "Stack alignment top" for c in w.winfo_children()))
+        bottom_child = next(c for c in bottom_stack.winfo_children() if isinstance(c, tk.Label) and c.cget("text") == "Stack alignment top")
+        if bottom_child.pack_info().get("anchor") != "s":
+            raise AssertionError(f"HStack bottom alignment should use south anchor, got {bottom_child.pack_info()}")
         image_widget = next((w for w in _all_widgets(preview.content_frame)
                              if isinstance(w, tk.Label) and getattr(w, "_mirror_asset_placeholder", None) == "smokeAsset"
                              and getattr(w, "_mirror_asset_path", None)), None)
@@ -206,10 +300,12 @@ def run_smoke_test():
             raise AssertionError("Dark theme toggle did not change state.")
         preview.schedule_refresh(0)
         root.update()
-        print("SwiftUI Mirror GUI smoke passed: image symbol glyph/name, static shape primitives, nested stacks, static text, disabled Button, alignments, ZStack, ScrollView, theme toggle, refresh.")
+        print("SwiftUI Mirror GUI smoke passed: device presets, Safe Area, Dynamic Island/status UI, adaptive Text wrapping, images/symbols, shapes, stacks, text, disabled Button, alignment, ZStack, ScrollView, theme toggle, refresh.")
         preview.close()
         root.update()
+        asset_temp.cleanup()
     finally:
+        asset_temp.cleanup()
         root.destroy()
 
 

@@ -3,10 +3,47 @@ import tempfile
 import json
 from pathlib import Path
 
-from builder.windows_ide.swiftui_mirror_helpers import static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph, resolve_image_asset
+from builder.windows_ide.swiftui_mirror_helpers import static_color, font_spec, frame_dimensions, numeric_modifier, alignment_anchor, padding_insets, frame_flex, opacity_value, blend_color, truncate_lines, symbol_glyph, resolve_image_asset, DEVICE_PRESETS, device_preview_geometry, adaptive_text_wrap_width, capsule_polygon_points
 
 
 class SwiftUIMirrorRendererHelperTests(unittest.TestCase):
+    def test_device_preset_data_and_safe_area_insets(self):
+        self.assertEqual(DEVICE_PRESETS["iPhone 16 (393 × 852)"]["width"], 393)
+        self.assertEqual(DEVICE_PRESETS["iPhone 16 (393 × 852)"]["height"], 852)
+        self.assertEqual(DEVICE_PRESETS["iPhone 16 (393 × 852)"]["safe_top"], 59)
+        self.assertEqual(DEVICE_PRESETS["iPhone 16 (393 × 852)"]["safe_bottom"], 34)
+        geometry = device_preview_geometry(400, 600, "iPhone 16 (393 × 852)")
+        self.assertGreater(geometry["island_sensor_size"], geometry["island_sensor_inner_size"])
+        self.assertGreater(geometry["island_sensor_inner_size"], 0)
+        generic = device_preview_geometry(400, 600, "Generic iPhone (390 × 844)")
+        self.assertEqual(generic["island_sensor_size"], 0)
+        self.assertEqual(DEVICE_PRESETS["Generic iPhone (390 × 844)"]["safe_top"], 0)
+
+    def test_geometry_fits_canvas_and_keeps_device_ratio(self):
+        geometry = device_preview_geometry(400, 600, "iPhone 16 (393 × 852)")
+        self.assertLessEqual(geometry["width"], 370)
+        self.assertLessEqual(geometry["height"], 570)
+        self.assertAlmostEqual(geometry["width"] / geometry["height"], 393 / 852, places=2)
+        self.assertEqual(geometry["safe_top"], round(59 * geometry["scale"]))
+        self.assertEqual(geometry["safe_bottom"], round(34 * geometry["scale"]))
+
+    def test_dynamic_island_capsule_geometry(self):
+        points = capsule_polygon_points(10, 20, 120, 36)
+        self.assertEqual(len(points), 52)
+        xs, ys = points[0::2], points[1::2]
+        self.assertAlmostEqual(min(xs), 10, places=4)
+        self.assertAlmostEqual(max(xs), 130, places=4)
+        self.assertAlmostEqual(min(ys), 20, places=4)
+        self.assertAlmostEqual(max(ys), 56, places=4)
+
+    def test_adaptive_text_wrap_width_tracks_container(self):
+        self.assertEqual(adaptive_text_wrap_width(250), 234)
+        self.assertEqual(adaptive_text_wrap_width(120), 104)
+        self.assertEqual(adaptive_text_wrap_width(60), 44)
+        self.assertEqual(adaptive_text_wrap_width(12), 1)
+        self.assertEqual(adaptive_text_wrap_width(500), 300)
+        self.assertEqual(adaptive_text_wrap_width(None), 300)
+
     def test_alignment_anchor_conversion(self):
         self.assertEqual(alignment_anchor(".leading"), "w")
         self.assertEqual(alignment_anchor(".trailing"), "e")

@@ -1,5 +1,6 @@
 """Pure color/layout helpers used by the SwiftUI Mirror renderer."""
 import re
+import math
 import textwrap
 _BASIC_COLORS = {
     "red": "#D94B4B", "blue": "#3977D5", "green": "#45A36A",
@@ -7,6 +8,35 @@ _BASIC_COLORS = {
     "yellow": "#D6B53C", "black": "#111111", "white": "#FFFFFF",
     "gray": "#808080", "grey": "#808080", "clear": "",
 }
+
+
+DEVICE_PRESETS = {
+    "Generic iPhone (390 × 844)": {"width": 390, "height": 844, "safe_top": 0, "safe_bottom": 0, "dynamic_island": False},
+    "iPhone 16 (393 × 852)": {"width": 393, "height": 852, "safe_top": 59, "safe_bottom": 34, "dynamic_island": True},
+    "iPhone 16 Plus (430 × 932)": {"width": 430, "height": 932, "safe_top": 59, "safe_bottom": 34, "dynamic_island": True},
+}
+
+
+def device_preview_geometry(canvas_width, canvas_height, preset_name):
+    """Fit logical device dimensions in a Tk canvas; return scaled display and safe-area geometry."""
+    preset = DEVICE_PRESETS.get(preset_name, DEVICE_PRESETS["Generic iPhone (390 × 844)"])
+    logical_width, logical_height = preset["width"], preset["height"]
+    available_width = max(120, int(canvas_width) - 30)
+    available_height = max(160, int(canvas_height) - 30)
+    scale = min(340 / logical_width, available_width / logical_width, available_height / logical_height)
+    width, height = max(1, round(logical_width * scale)), max(1, round(logical_height * scale))
+    x, y = (int(canvas_width) - width) // 2, (int(canvas_height) - height) // 2
+    return {
+        "x": x, "y": y, "width": width, "height": height, "scale": scale,
+        "logical_width": logical_width, "logical_height": logical_height,
+        "safe_top": round(preset["safe_top"] * scale), "safe_bottom": round(preset["safe_bottom"] * scale),
+        "island_width": round(125 * scale) if preset["dynamic_island"] else 0,
+        "island_height": round(37 * scale) if preset["dynamic_island"] else 0,
+        "island_sensor_size": round(10 * scale) if preset["dynamic_island"] else 0,
+        "island_sensor_inner_size": max(2, round(4 * scale)) if preset["dynamic_island"] else 0,
+        "island_top": round(11.3 * scale) if preset["dynamic_island"] else 0,
+        "dynamic_island": preset["dynamic_island"],
+    }
 
 
 def static_color(raw, default):
@@ -148,6 +178,34 @@ def blend_color(color, background, opacity=1.0):
         return color
     channels = [round(s * opacity + d * (1.0 - opacity)) for s, d in zip(src, dest)]
     return "#" + "".join(f"{channel:02X}" for channel in channels)
+
+
+def capsule_polygon_points(x, y, width, height, segments=12):
+    """Return polygon points for a smooth capsule with rounded ends."""
+    width, height = max(1.0, float(width)), max(1.0, float(height))
+    radius = min(height / 2.0, width / 2.0)
+    left_center, right_center = x + radius, x + width - radius
+    points = []
+    for step in range(segments + 1):
+        angle = math.radians(-90 + 180 * step / segments)
+        points.extend((right_center + radius * math.cos(angle),
+                       y + height / 2 + radius * math.sin(angle)))
+    for step in range(segments + 1):
+        angle = math.radians(90 + 180 * step / segments)
+        points.extend((left_center + radius * math.cos(angle),
+                       y + height / 2 + radius * math.sin(angle)))
+    return points
+
+
+def adaptive_text_wrap_width(container_width, horizontal_padding=16, minimum=1, maximum=300):
+    """Calculate a Tk text wrap width from the available container width."""
+    try:
+        width = int(container_width)
+    except (TypeError, ValueError):
+        width = 0
+    if width <= 1:
+        return maximum
+    return max(minimum, min(maximum, width - max(0, int(horizontal_padding))))
 
 
 def truncate_lines(text, line_limit, max_chars):

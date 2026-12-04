@@ -204,3 +204,83 @@ Artifact ZIP inspection rejects Windows drive prefixes and colon-containing path
 
 ### Second Stage 4 smoke-fixture correction (2026-12-01)
 - CI on head `7029a62` failed the Windows GUI smoke assertion because the fixture PNG byte literals were double-escaped (the file contained literal `\\x..` text, not binary escape bytes). The fixture now uses proper Python byte escapes (`\\x..`) to generate valid PNG data; commit `ef29870` fixes the test fixture. Re-run both checks and verify before claiming Stage 4 passes.
+
+
+## SwiftUI Mirror Preview Stage 5.3 (2026-12-01)
+- Implemented root viewport fill and axis-aware Spacer expansion in the PR #6 branch.
+- VStack/LazyVStack Spacer expands vertically; HStack/LazyHStack Spacer expands horizontally.
+- Added GUI smoke fixtures/assertions for both directions. CI has not yet verified this update.
+- PR #6 now includes stages 5.1, 5.2, and 5.3; do not merge before both configured checks pass.
+
+
+## SwiftUI Mirror Preview Stage 5.4 (2026-12-01)
+- Added Windows GUI smoke coverage for trailing cross-axis alignment in VStack and bottom cross-axis alignment in HStack. The renderer already maps these to Tk east/south anchors; assertions now verify the actual rendered widget pack configuration.
+- CI verification pending.
+
+
+## Stage 5.4 device-test follow-up — adaptive text wrapping (2026-12-01)
+- Real Windows preview testing found Text and image-symbol labels clipping horizontally even when Device and Safe Area settings changed.
+- Confirmed renderer cause: Text Labels used a fixed `wraplength=300` instead of the available parent width.
+- Text and placeholder/system-symbol labels now calculate wraplength from their parent width and update when the parent resizes. The local preview remains a Tk approximation; native SwiftUI text metrics are not reproduced.
+- Added helper tests and a Windows GUI smoke assertion for width adaptation. CI/device validation is pending.
+
+
+## Dynamic Island visual refinement (2026-12-01)
+- Refined the island pill with a dark fill and subtle outline.
+- Added a small camera/sensor detail to iPhone presets, scaled with the viewport; generic preset hides it.
+- Added helper geometry checks and GUI smoke assertions for sensor visibility.
+- Still a Tk approximation: it does not emulate live Dynamic Island activities, animations, or iOS status-bar behavior.
+
+
+## Dynamic Island shape refinement
+- Replaced the ellipse with a smooth capsule outline (rounded ends, elongated pill silhouette).
+- Moved the camera/lens detail to the left end of the capsule.
+- Added geometry unit tests and a GUI smoke assertion for the capsule renderer.
+- This remains a Tk approximation, not native iOS rendering.
+
+
+## Latest PR #6 CI / portability fix (2026-12-01)
+
+- Stage 5.1–5.4, text-wrap adaptation, and Dynamic Island refinement passed Builder CI and Windows EXE Build on commit `6c8cea5`.
+- Fixed the direct-script import fallback to include the Dynamic Island capsule polygon helper, preventing a missing-name error when renderer imports are not package-relative.
+- PR remains open; Windows GUI/manual validation of the latest Dynamic Island rendering is still needed.
+
+
+## SwiftUI Mirror Preview — Always-on-top toggle
+- Added an optional checkbox to keep the live preview window above other windows (Tk `-topmost` attribute). Default is off; user can toggle on/off.
+- GUI smoke validator covers both enable and disable transitions. CI verification pending.
+
+
+## SwiftUI Mirror runtime repair (2026-12-01)
+- User-reported Windows screenshot showed the preview window only partially initialized and an empty rendering area.
+- Added exception handling for renderer refresh and preview initialization so errors become visible and partial windows are cleaned up.
+- Windows GUI smoke verification is pending; screenshot diagnosis is user-reported, exact exception not yet known.
+
+
+## PR #6 runtime initialization fix (2026-12-01)
+- Verified the failed Windows GUI smoke log: `SwiftUIMirrorPreview.__init__` referenced `_toggle_always_on_top`, but the method was missing, causing `AttributeError` before the preview UI could finish constructing. This explains the user's blank preview screenshot.
+- Added the missing method to apply the Tk `-topmost` attribute and safely reset the checkbox if unsupported. CI rerun is pending.
+
+
+## PR #6 focused audit follow-up (2026-12-01)
+- Review found a test/code divergence: `adaptive_text_wrap_width` was unit-tested but the renderer used a separate inline formula. The renderer now calls the tested helper.
+- Fixed narrow-view wrapping: wrap length no longer has an 80 px floor that can exceed the parent width.
+- Added Windows GUI regression coverage for renderer exception display and recovery; corrected the error-placeholder line breaks.
+- New CI verification pending.
+
+
+## PR #6 robustness audit — launch failure cleanup (2026-12-01)
+- Added guarded preview-window reuse and constructor exception handling in the IDE. A failed initialization cleans partial Toplevels, clears the stale object, and reports the exception rather than propagating to the IDE.
+- Verification pending on latest PR head.
+
+
+## GUI smoke test correction
+- CI runs the Tk smoke test with a withdrawn root, so initial parent viewport widths can be unrealized (1 px). Corrected the wrap assertion to compare with the shared adaptive helper rather than incorrectly requiring wraplength to be <= current mapped width.
+
+- Corrected the preview launch-error dialog line breaks.
+
+- GUI smoke fixture directory lifetime extended to cover the recovery re-render; previous CI failure was a test fixture cleanup timing issue, not renderer asset loading.
+
+- Corrected smoke-test setup indentation and fixture lifetime; Windows GUI test rerun pending.
+
+- Windows CI caught and corrected a syntax error in the PNG fixture helper; rerun is pending.

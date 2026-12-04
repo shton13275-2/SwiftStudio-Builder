@@ -89,3 +89,80 @@ Keep the parser/model separate from UI. Initial normalized nodes are data-only (
 
 ### Stage 4 smoke-test follow-up (2026-12-01)
 - Latest Windows GUI smoke run failed because PNG fixture byte literals were double-escaped and wrote text instead of binary PNG bytes. Corrected the fixture source to use normal Python byte escapes in commit `ef29870`; rerun CI before declaring Stage 4 verified.
+
+
+## Stage 5.3 — Spacer and stack-axis expansion (implemented; CI pending)
+- The preview root now fills the available device content viewport, giving flexible layouts a bounded area to expand within.
+- Static `Spacer()` nodes expand along their parent stack's main axis: vertical in VStack/LazyVStack, horizontal in HStack/LazyHStack. Multiple spacers share available pack expansion approximately.
+- GUI smoke coverage checks vertical and horizontal Spacer fill/expand configuration.
+- This remains Tk pack geometry, not SwiftUI layout negotiation. Flexible spacing, alignment, intrinsic sizes, and nested frames can differ from native SwiftUI.
+
+
+## Stage 5.4 — Stack alignment coverage (implemented; CI pending)
+- The renderer's existing cross-axis alignment mapping is now covered by Windows GUI smoke: `VStack(alignment: .trailing)` anchors children to the right, and `HStack(alignment: .bottom)` anchors children to the bottom.
+- This is Tk pack-anchor behavior; SwiftUI alignment guides and custom alignment IDs are not supported.
+
+
+## Stage 5.4 device-test follow-up — adaptive text wrapping (2026-12-01)
+- Real Windows preview testing found Text and image-symbol labels clipping horizontally even when Device and Safe Area settings changed.
+- Confirmed renderer cause: Text Labels used a fixed `wraplength=300` instead of the available parent width.
+- Text and placeholder/system-symbol labels now calculate wraplength from their parent width and update when the parent resizes. The local preview remains a Tk approximation; native SwiftUI text metrics are not reproduced.
+- Added helper tests and a Windows GUI smoke assertion for width adaptation. CI/device validation is pending.
+
+
+## Dynamic Island visual refinement (2026-12-01)
+- Refined the island pill with a dark fill and subtle outline.
+- Added a small camera/sensor detail to iPhone presets, scaled with the viewport; generic preset hides it.
+- Added helper geometry checks and GUI smoke assertions for sensor visibility.
+- Still a Tk approximation: it does not emulate live Dynamic Island activities, animations, or iOS status-bar behavior.
+
+
+## Dynamic Island shape refinement
+- Replaced the ellipse with a smooth capsule outline (rounded ends, elongated pill silhouette).
+- Moved the camera/lens detail to the left end of the capsule.
+- Added geometry unit tests and a GUI smoke assertion for the capsule renderer.
+- This remains a Tk approximation, not native iOS rendering.
+
+
+## Window behavior — Always on top
+- The local preview window includes an **Always on top** checkbox. When enabled, it requests the Tk/Windows topmost window attribute so the preview stays above other windows. It is off by default and can be switched off at any time.
+- This is a native window-level toggle; it does not change the rendered preview or project source.
+
+
+## Runtime error handling (2026-12-01)
+- If the local renderer throws during refresh, the preview window now shows a readable error placeholder and diagnostic instead of leaving a blank canvas.
+- If preview initialization fails, the IDE removes the partial window and reports the exception in a dialog.
+- The error-handling behavior must be verified in the Windows GUI smoke validator; this is not proof of every real SwiftUI source renders correctly.
+
+
+## Verified runtime initialization fix
+- Windows CI log identified the blank-window root cause: the Always-on-top checkbox callback referenced a method that was not implemented. The missing callback has now been added; verify GUI smoke again.
+
+
+## Audit follow-up (2026-12-01)
+- Reviewed PR #6 renderer/helper/test changes after the blank-window incident. Found the adaptive wrap helper was tested but the renderer duplicated the logic, and the 80 px minimum could exceed narrow parent widths.
+- Renderer now uses the tested helper and the wrap width is bounded to the available width. GUI smoke now injects a rendering exception, verifies visible error status/diagnostics/placeholder, then verifies recovery with valid source.
+- Fixed the render-error placeholder newline escaping so the error text is formatted across lines.
+- Verification is pending on the updated PR head.
+
+
+## Audit: preview initialization failure handling (2026-12-01)
+- Preview initialization is wrapped at the IDE launch point. If construction fails, the IDE removes any partially created SwiftUI Mirror Toplevel, clears the stale preview reference, and shows the exception dialog.
+- Reopening a preview also handles a stale/destroyed window reference.
+- CI pending.
+
+
+## GUI smoke test layout caveat
+- The CI GUI smoke intentionally withdraws the root window; widget widths can remain at 1 px before mapping. Text wrap assertions now compare against the shared helper output instead of assuming a realized viewport width, while unit tests verify actual width calculations.
+
+- Corrected the launch-error dialog's newline formatting so the exception appears on separate lines rather than as escaped characters.
+
+
+## GUI smoke fixture lifetime correction
+- The render-error recovery test re-renders the preview, so the temporary asset directory must remain alive for the entire smoke test. Changed asset tempdir lifetime from constructor-only scope to test scope to avoid false image-load failures.
+
+
+## GUI smoke fixture indentation correction
+- Reworked the test setup block to ensure the PNG fixture is created once and the temporary directory persists through all recovery checks.
+
+- Fixed the PNG smoke-fixture helper syntax (missing closing parenthesis), caught by Windows CI before GUI tests could run.
